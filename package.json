@@ -20,6 +20,9 @@
         },
         "micromark-extension-math": {
             "katex": "0.18.11"
+        },
+        "sockjs": {
+            "uuid": "11.1.1"
         }
     }
 }
