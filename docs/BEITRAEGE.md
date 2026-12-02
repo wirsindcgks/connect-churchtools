@@ -25,7 +25,7 @@ Abgefragt wird mit dem API-Key aus *Einstellungen → Verbindung*. Der Key brauc
 
 ## Einbinden
 
-**Block oder WPBakery:** „ChurchTools Beiträge“ einfügen. Ohne Haken bei den Gruppen erscheinen die Beiträge aller öffentlichen Gruppen. Dazu kommen die Ansicht „Raster“ oder „Hervorgehoben“, die Spaltenzahl und die Anzahl der Beiträge.
+**Block oder WPBakery:** „Beiträge (ChurchTools)“ einfügen. Ohne Haken bei den Gruppen erscheinen die Beiträge aller öffentlichen Gruppen. Dazu kommen die Ansicht „Raster“ oder „Hervorgehoben“, die Spaltenzahl und die Anzahl der Beiträge.
 
 **Shortcode:**
 

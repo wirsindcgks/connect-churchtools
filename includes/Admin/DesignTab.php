@@ -657,7 +657,7 @@ final class DesignTab
             );
         }
         echo '<p class="description">'
-            . esc_html__('Gilt überall, wo Termine eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Events → Einbinden“).', 'churchtools-plugin')
+            . esc_html__('Gilt überall, wo Termine eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Termine → Einbinden“).', 'churchtools-plugin')
             . '</p>';
     }
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
     <!--
-        Das Symbol des Elements „ChurchTools Beiträge": ein Megafon, wie das
+        Das Symbol des Elements „Beiträge (ChurchTools)": ein Megafon, wie das
         Dashicon des Blocks. Gezeichnet wie wpbakery-element-icon.svg - weiss,
         randfuellend, gleiche Strichstaerke -, damit alle drei Elemente
         nebeneinander zusammenpassen. Siehe WpBakeryIntegration::enqueueElementIcon().

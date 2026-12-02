@@ -43,21 +43,6 @@ final class DetailDesignTest extends TestCase
     }
 
     /**
-     * The detail order is stored separately from the card order, so it can
-     * still arrive on the pre-split key set independently of it.
-     */
-    public function testUpgradeOrderExpandsLegacyMetaKeyInPlace(): void
-    {
-        $upgraded = DetailDesign::upgradeOrder(['media', 'calendar', 'title', 'subtitle', 'meta', 'description']);
-
-        $this->assertSame(
-            ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'share', 'ics', 'subscribe'],
-            $upgraded
-        );
-        $this->assertTrue(DetailDesign::isValidOrder($upgraded));
-    }
-
-    /**
      * Der Fall, der jede Bestandsseite betrifft: Eine vor 1.17.0 gespeicherte
      * Reihenfolge kennt „share" nicht. Ohne das Anhängen fiele sie durch
      * isValidOrder() und die Detailansicht schnappte auf DEFAULT_ORDER zurück —

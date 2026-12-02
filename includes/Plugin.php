@@ -6,7 +6,6 @@ namespace ChurchToolsPlugin;
 
 use ChurchToolsPlugin\Admin\GroupsTab;
 use ChurchToolsPlugin\Admin\PostsTab;
-use ChurchToolsPlugin\Admin\MajorVersionNotice;
 use ChurchToolsPlugin\Admin\PrivacyPolicy;
 use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Admin\SyncHealthNotice;
@@ -61,7 +60,6 @@ final class Plugin
             (new PostsTab())->register();
             (new SyncHealthNotice())->register();
             (new PrivacyPolicy())->register();
-            (new MajorVersionNotice())->register();
             (new TemplateVersionNotice())->register();
         }
 

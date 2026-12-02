@@ -65,36 +65,62 @@ final class ApiKeyTest extends TestCase
         $this->assertStringContainsString('Kein API-Key', ApiKey::unusableMessage());
     }
 
-    /** Die alte Verschluesselung wird einmal in die neue umgeschrieben. */
-    public function testMigrateRewritesALegacyValue(): void
+    /**
+     * Ein Key aus der Verschluesselung vor 1.27.0 (2.0.0 liest sie nicht mehr)
+     * gilt als nicht lesbar, geht nie als Token hinaus und bekommt eine
+     * eigene Meldung - mit AUTH_KEY hat er nichts zu tun.
+     *
+     * @dataProvider outdatedCiphertexts
+     */
+    public function testAKeyFromBefore127IsReportedAsOutdated(string $stored): void
     {
-        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => 'ctp1:' . ctp_test_legacy_encrypt('alter-token')]);
+        ctp_test_set_option('ctp_settings', ['api_key' => $stored]);
 
-        $this->assertTrue(ApiKey::migrate());
-
-        $stored = get_option('ctp_settings');
-        $this->assertStringStartsWith('ctp2:', $stored['api_key']);
-        $this->assertSame('musterkirche', $stored['instance']);
-        $this->assertSame('alter-token', ApiKey::current());
-        $this->assertFalse(ApiKey::migrate(), 'Ein zweiter Durchlauf hat nichts mehr zu tun.');
+        $this->assertSame('', ApiKey::current());
+        $this->assertTrue(ApiKey::isConfigured());
+        $this->assertTrue(ApiKey::decryptionFailed());
+        $this->assertTrue(ApiKey::isOutdatedFormat());
+        $this->assertStringContainsString('vor 1.27.0', ApiKey::unusableMessage());
+        $this->assertStringNotContainsString('AUTH_KEY', ApiKey::unusableMessage());
     }
 
-    /** Auch der doppelt verschluesselte Wert aus der Zeit vor 0.12.4. */
-    public function testMigrateUnwrapsTheDoubleEncryptedValue(): void
+    /** @return array<string, array{string}> */
+    public static function outdatedCiphertexts(): array
     {
-        ctp_test_set_option('ctp_settings', ['api_key' => ctp_test_legacy_encrypt(ctp_test_legacy_encrypt('token-aus-der-kaputten-zeit'))]);
-
-        $this->assertTrue(ApiKey::migrate());
-        $this->assertSame('token-aus-der-kaputten-zeit', ApiKey::current());
+        return [
+            'ctp1: (1.x bis 1.26)' => ['ctp1:' . ctp_test_legacy_encrypt('alter-token')],
+            'ohne Praefix (vor 0.12.4)' => [ctp_test_legacy_encrypt('noch-aelterer-token')],
+            'doppelt verschluesselt (vor 0.12.4)' => [ctp_test_legacy_encrypt(ctp_test_legacy_encrypt('kaputte-zeit'))],
+        ];
     }
 
-    /** Nicht lesbar heisst: stehen lassen, nicht loeschen. */
-    public function testMigrateLeavesAnUnreadableValueAlone(): void
+    /** Der alte Wert bleibt stehen - geloescht saehe er aus wie „nie eingerichtet". */
+    public function testAnOutdatedKeyIsLeftInPlace(): void
     {
-        ctp_test_set_option('ctp_settings', ['api_key' => 'ctp1:' . base64_encode(random_bytes(48))]);
+        ctp_test_set_option('ctp_settings', ['api_key' => 'ctp1:' . ctp_test_legacy_encrypt('alter-token')]);
         $before = get_option('ctp_settings');
 
-        $this->assertFalse(ApiKey::migrate());
+        ApiKey::current();
+        ApiKey::unusableMessage();
+
         $this->assertSame($before, get_option('ctp_settings'));
+    }
+
+    public function testAnOutdatedKeyDoesNotMatterWhenTheConfigHasOne(): void
+    {
+        ctp_test_set_option('ctp_settings', ['api_key' => 'ctp1:' . ctp_test_legacy_encrypt('alter-token')]);
+        putenv(ApiKey::CONSTANT . '=aus-der-umgebung');
+
+        $this->assertFalse(ApiKey::isOutdatedFormat());
+        $this->assertFalse(ApiKey::decryptionFailed());
+        $this->assertSame('aus-der-umgebung', ApiKey::current());
+    }
+
+    /** Ein aktueller, aber nicht lesbarer Key verdaechtigt weiter AUTH_KEY. */
+    public function testAnUnreadableCurrentKeyIsNotCalledOutdated(): void
+    {
+        ctp_test_set_option('ctp_settings', ['api_key' => 'ctp2:' . base64_encode(random_bytes(64))]);
+
+        $this->assertFalse(ApiKey::isOutdatedFormat());
     }
 }

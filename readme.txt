@@ -1,16 +1,18 @@
-=== ChurchTools Events ===
+=== Connect ChurchTools ===
 Contributors: wirsindcgks
 Tags: churchtools, calendar, events, sync
-Requires at least: 6.4
+Requires at least: 6.6
 Tested up to: 7.1
-Requires PHP: 8.1
-Stable tag: 1.39.0
+Requires PHP: 8.3
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Termine, Gruppen und Beiträge aus ChurchTools auf der eigenen WordPress-Website – einmal in ChurchTools gepflegt, auf der Website von selbst aktuell.
 
 == Description ==
+
+Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.
 
 Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf Wunsch die Beiträge öffentlicher Gruppen regelmäßig ab und zeigt sie in fertig gestalteten Ansichten an. Farben, Ecken und Aufbau stellt man im Backend mit Live-Vorschau ein, ganz ohne CSS.
 
@@ -32,17 +34,17 @@ Die Reiter dieses Fensters sind die Referenz: *Verwendung* beschreibt jede Optio
 1. Unter https://github.com/wirsindcgks/connect-churchtools/releases/latest die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen – nicht „Source code (zip)“, darin fehlen die gebauten Bestandteile.
 2. In WordPress unter Plugins → Installieren → Plugin hochladen die ZIP-Datei installieren und aktivieren. Im linken Menü erscheint „ChurchTools“.
 3. Unter ChurchTools → Einstellungen → Verbindung den Instanz-Namen (z. B. `musterkirche` für https://musterkirche.church.tools) und den API-Key hinterlegen, dann „Verbindung testen“.
-4. Unter ChurchTools → Events → Kalender auf „Kalender von ChurchTools laden“ klicken und die gewünschten Kalender anhaken, optional mit Farbe und Standardbild.
+4. Unter ChurchTools → Termine → Kalender auf „Kalender von ChurchTools laden“ klicken und die gewünschten Kalender anhaken, optional mit Farbe und Standardbild.
 5. In der Übersicht einmal „Jetzt synchronisieren“ – danach übernimmt WP-Cron.
-6. Den Block „ChurchTools Events“ auf einer Seite einfügen, oder das WPBakery-Element bzw. einen Shortcode. Fertige Beispiele stehen unter Events → Einbinden, für Gruppen unter Gruppen → Einbinden.
+6. Den Block „Termine (ChurchTools)“ auf einer Seite einfügen, oder das WPBakery-Element bzw. einen Shortcode. Fertige Beispiele stehen unter Termine → Einbinden, für Gruppen unter Gruppen → Einbinden.
 
-Das Backend hat vier Bereiche im linken Menü unter „ChurchTools“: Übersicht (Zustand von Events und Gruppen, Fehler im Klartext), Events (Terminliste, Kalender, Räume, Synchronisation, Einbinden), Gruppen (Gruppenliste, Homepages, Synchronisation, Einbinden) und Einstellungen (Verbindung, Design, Updates, Protokoll). Termine und Gruppen sind gleich aufgebaut: dieselben Reiter in derselben Reihenfolge, dieselben Knöpfe und Hinweise.
+Das Backend hat fünf Bereiche im linken Menü unter „ChurchTools“: Übersicht (Zustand von Terminen, Gruppen und Beiträgen, Fehler im Klartext), Termine (Terminliste, Kalender, Räume, Synchronisation, Einbinden), Gruppen (Gruppenliste, Homepages, Synchronisation, Einbinden), Beiträge (Beitragsliste, Synchronisation, Einbinden) und Einstellungen (Verbindung, Design, Updates, Protokoll). Termine und Gruppen sind gleich aufgebaut: dieselben Reiter in derselben Reihenfolge, dieselben Knöpfe und Hinweise.
 
 Neue Versionen meldet das Plugin selbst.
 
 == Verwendung ==
 
-Termine lassen sich per Shortcode, Gutenberg-Block oder WPBakery-Element einbinden – alle drei nutzen dieselbe Rendering-Basis und bieten dieselben Optionen. Welche Kalender-IDs/-Namen zur Verfügung stehen, zeigt Events → Kalender im Backend.
+Termine lassen sich per Shortcode, Gutenberg-Block oder WPBakery-Element einbinden – alle drei nutzen dieselbe Rendering-Basis und bieten dieselben Optionen. Welche Kalender-IDs/-Namen zur Verfügung stehen, zeigt Termine → Kalender im Backend.
 
 = Shortcode =
 
@@ -88,19 +90,19 @@ Das Wort stellt man unter „Einstellungen → Design“ im Bereich „Stil“ b
 
 Die Zeitraumlänge ist global unter „Einstellungen → Design“ im Bereich „Listen“ einstellbar (Standard: 2 Monate) und pro Shortcode/Block/Element per `months` überschreibbar; der Nachladen-Button lässt sich mit `paging="0"` abschalten (z. B. für eine kurze Teaser-Liste mit `limit="3"`). Die Grenzen liegen immer auf Monatsanfängen, passen also exakt zu den Monatstrennern (`month_dividers="1"`). Enthält ein Zeitraum überhaupt keine Termine, springt die Ansicht automatisch weiter bis zum nächsten Monat mit Terminen, statt eine leere Liste zu zeigen.
 
-Der Button erscheint nur, wenn hinter dem aktuellen Zeitraum tatsächlich noch Termine liegen, und verschwindet am Ende des synchronisierten Zeitraums (siehe „Sync-Zeitraum“ unter Events → Synchronisation) von selbst. Kalenderfilter, Suche und Eventfinder greifen auch auf nachgeladene Termine. Die „Nächster Termin“-Ansicht kennt kein Nachladen – sie zeigt weiterhin eine feste Anzahl Termine über `limit`.
+Der Button erscheint nur, wenn hinter dem aktuellen Zeitraum tatsächlich noch Termine liegen, und verschwindet am Ende des synchronisierten Zeitraums (siehe „Sync-Zeitraum“ unter Termine → Synchronisation) von selbst. Kalenderfilter, Suche und Eventfinder greifen auch auf nachgeladene Termine. Die „Nächster Termin“-Ansicht kennt kein Nachladen – sie zeigt weiterhin eine feste Anzahl Termine über `limit`.
 
 Alternativ zum Kalenderfilter steht der **Eventfinder** (`finder="1"`) zur Verfügung: eine geführte Werkzeugleiste unter der Frage „Welche Angebote sprechen dich an?“, mit Buttons pro Kalender sowie für die Zeiträume „Diese Woche“, „Dieses Wochenende“ und „Diesen Monat“, mit `search="1"` samt Suchfeld – gedacht für Besucher, die nicht wissen, wonach sie in einem Dropdown suchen sollen. Ist `finder` aktiv, wird `filter` ignoriert und das Suchfeld steht im Eventfinder (keine doppelte Werkzeugleiste); `month_dividers` lässt sich weiterhin unabhängig dazu aktivieren. Findet ein Zeitraum keine Termine mehr – „Diesen Monat" am Monatsende etwa –, bleibt die Liste nicht leer: Darunter stehen bis zu drei der Termine, die *danach* kommen, mit einem Satz davor, der den Grund nennt. Der Zeitraum selbst wird dabei nicht erweitert, und Kalenderauswahl wie Suchbegriff gelten für den Ausblick weiter.
 
 = Gutenberg-Block =
 
-Block „ChurchTools Events“ einfügen und in der Seitenleiste unter „Auswahl“ die Kalender (Checkbox-Liste der unter Events → Kalender geladenen Kalender), unter „Darstellung“ Ansicht, Spaltenzahl (nur bei Raster), maximale Anzahl der Termine, Klickverhalten sowie (außer bei „Nächster Termin“) Eventfinder, Kalenderfilter, Suchleiste, Monatsgruppierung, Nachladen-Button und Zeitraum pro Seite festlegen.
+Block „Termine (ChurchTools)“ einfügen und in der Seitenleiste unter „Auswahl“ die Kalender (Checkbox-Liste der unter Termine → Kalender geladenen Kalender), unter „Darstellung“ Ansicht, Spaltenzahl (nur bei Raster), maximale Anzahl der Termine, Klickverhalten sowie (außer bei „Nächster Termin“) Eventfinder, Kalenderfilter, Suchleiste, Monatsgruppierung, Nachladen-Button und Zeitraum pro Seite festlegen.
 
-Die Blöcke „ChurchTools Events“, „ChurchTools Gruppen“ und „ChurchTools Beiträge“ lassen sich in der Werkzeugleiste auf „Weite Breite“ oder „Volle Breite“ stellen, sofern das Theme das anbietet. Das ist der Weg zu mehr Spalten, wenn der Inhaltsbereich des Themes schmal ist. Ein Shortcode im Shortcode-Block bekommt dieselbe Breite, wenn er in einem Gruppe-Block mit weiter Breite steht.
+Die Blöcke „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“ lassen sich in der Werkzeugleiste auf „Weite Breite“ oder „Volle Breite“ stellen, sofern das Theme das anbietet. Das ist der Weg zu mehr Spalten, wenn der Inhaltsbereich des Themes schmal ist. Ein Shortcode im Shortcode-Block bekommt dieselbe Breite, wenn er in einem Gruppe-Block mit weiter Breite steht.
 
 = WPBakery-Element =
 
-Element „ChurchTools Events“ aus der Kategorie „ChurchTools“ einfügen. Oben stehen die Kalender als Liste zum Anhaken (leer = alle aktiven Kalender, mit Filter), wie die Gruppen im Element „ChurchTools Gruppen“, darunter alle übrigen Optionen des Shortcodes; die Spalten-Option erscheint, sobald „Raster“ als Ansicht gewählt ist. Ein Shortcode, der Kalender beim Namen nennt, wird beim Öffnen erkannt und beim Speichern mit den IDs geschrieben; ein Name ohne passenden Kalender bleibt als „nicht gefunden“ stehen.
+Element „Termine (ChurchTools)“ aus der Kategorie „ChurchTools“ einfügen. Oben stehen die Kalender als Liste zum Anhaken (leer = alle aktiven Kalender, mit Filter), wie die Gruppen im Element „Gruppen (ChurchTools)“, darunter alle übrigen Optionen des Shortcodes; die Spalten-Option erscheint, sobald „Raster“ als Ansicht gewählt ist. Ein Shortcode, der Kalender beim Namen nennt, wird beim Öffnen erkannt und beim Speichern mit den IDs geschrieben; ein Name ohne passenden Kalender bleibt als „nicht gefunden“ stehen.
 
 = Gruppen =
 
@@ -118,7 +120,7 @@ Der Bereich „Gruppen“ übernimmt die Gruppen einer Gruppen-Homepage aus Chur
 * `finder` – Gruppenfinder anzeigen, Knöpfe für Kategorie, Wochentag und Zielgruppe: `1` oder `0` (Standard). Nur bei `grid`. Mit `search="1"` steht das Suchfeld im Gruppenfinder.
 * `search` – Freitext-Suchleiste anzeigen: `1` oder `0` (Standard). Nur bei `grid`. Durchsucht Name, Kategorie, Wochentag, Zielgruppe und Beschreibung.
 
-Im Block „ChurchTools Gruppen“ und im WPBakery-Element „ChurchTools Gruppen“ stehen dieselben Möglichkeiten zur Auswahl: Zuerst wird gewählt, ob alle Gruppen einer Homepage oder einzelne Gruppen erscheinen, danach zeigt das Formular nur das passende Feld – die Homepage oder die Gruppenauswahl mit Reihenfolge und Filter –, dazu die Ansicht und die Schalter „Gruppenfinder anzeigen“ und „Suchleiste anzeigen“ – dieselben wie im Block „ChurchTools Events“. Eine gewählte Gruppe, die auf keiner aktiven Homepage mehr steht, verschwindet von der Seite; der Block zeigt sie als „nicht mehr verfügbar“.
+Im Block „Gruppen (ChurchTools)“ und im WPBakery-Element „Gruppen (ChurchTools)“ stehen dieselben Möglichkeiten zur Auswahl: Zuerst wird gewählt, ob alle Gruppen einer Homepage oder einzelne Gruppen erscheinen, danach zeigt das Formular nur das passende Feld – die Homepage oder die Gruppenauswahl mit Reihenfolge und Filter –, dazu die Ansicht und die Schalter „Gruppenfinder anzeigen“ und „Suchleiste anzeigen“ – dieselben wie im Block „Termine (ChurchTools)“. Eine gewählte Gruppe, die auf keiner aktiven Homepage mehr steht, verschwindet von der Seite; der Block zeigt sie als „nicht mehr verfügbar“.
 
 Abgefragt wird mit dem API-Key aus „Einstellungen → Verbindung“. Welche Gruppen erscheinen und ob Bilder dabei sind, entscheidet die Gruppen-Homepage in ChurchTools; eine zweite Auswahl in WordPress gibt es nicht. Übernommen werden Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, Plätze und Bild. Leiter und Angaben über Personen übernimmt das Plugin bewusst nicht, auch wenn ChurchTools sie mitschickt.
 
@@ -139,7 +141,7 @@ Der Bereich „Beiträge“ übernimmt die Beiträge öffentlicher Gruppen aus C
 * `layout` – `grid` (Kachelraster mit Auszug, Standard) oder `featured` (je Beitrag eine große Kachel, Bild daneben).
 * `columns` – höchstens so viele Spalten, 2–6 (Standard: 3); nur so viele, wie in den Inhaltsbereich passen. Nur bei `grid`.
 
-Im Block „ChurchTools Beiträge“ und im WPBakery-Element „ChurchTools Beiträge“ stehen dieselben Möglichkeiten zur Auswahl: die Gruppen, aus denen gerade Beiträge vorliegen, als Liste zum Anhaken (leer = alle), die Ansicht, die Spaltenzahl und die Anzahl.
+Im Block „Beiträge (ChurchTools)“ und im WPBakery-Element „Beiträge (ChurchTools)“ stehen dieselben Möglichkeiten zur Auswahl: die Gruppen, aus denen gerade Beiträge vorliegen, als Liste zum Anhaken (leer = alle), die Ansicht, die Spaltenzahl und die Anzahl.
 
 Übernommen werden nur Beiträge, die ChurchTools ausdrücklich als öffentlich führt: aus einer Gruppe mit der Sichtbarkeit „öffentlich“ und für alle sichtbar, die die Gruppe sehen. Beiträge nur für Gruppenmitglieder, Beiträge aus internen, eingeschränkten oder versteckten Gruppen, abgelaufene und gesperrte Beiträge sowie Beiträge anderer ChurchTools-Instanzen bleiben draußen – auch wenn der API-Key sie sehen darf. Übernommen werden Titel, Text, Veröffentlichungs- und Ablaufdatum, Gruppe und bis zu vier Bilder je Beitrag; Verfasser, Kommentare und Reaktionen bewusst nicht. Vorgehalten werden die neuesten 30.
 
@@ -182,21 +184,23 @@ Jede Ansicht liegt als eigenständige Template-Datei vor (`event-list.php`, `eve
 
 == Frequently Asked Questions ==
 
-= Was ändert sich mit Version 2.0? =
+= Was hat sich mit Version 2.0 geändert? =
 
-Das Plugin heißt dann „Connect ChurchTools“, braucht PHP 8.3 und WordPress 6.6, und Übergangswege für Einstellungen aus älteren Versionen entfallen: der API-Key in der Verschlüsselung vor 1.27.0, die Räume-Einstellung aus 1.12 und die Weiterleitung alter Backend-Adressen. Einstellungen, Kalender- und Gruppenauswahl, Design, Shortcodes, Blöcke, WPBakery-Elemente und die Adressen der Terminseiten und Abos bleiben erhalten; Updates kommen weiter auf dem gewohnten Weg. Die Übersicht im Backend prüft, was auf der eigenen Website vorher noch zu tun ist.
+Das Plugin heißt „Connect ChurchTools“, braucht PHP 8.3 und WordPress 6.6, und Übergangswege für Einstellungen aus älteren Versionen sind entfallen: der API-Key in der Verschlüsselung vor 1.27.0 (das Backend meldet ihn, dann einmal neu eintragen), die Räume-Einstellung aus 1.12 und die Weiterleitung alter Backend-Adressen. Einstellungen, Kalender- und Gruppenauswahl, Design, Shortcodes, Blöcke, WPBakery-Elemente und die Adressen der Terminseiten und Abos sind erhalten geblieben; Updates kommen weiter auf dem gewohnten Weg.
 
-Ab 2.0 gilt eine Kompatibilitätszusage: Shortcode-Attribute, die überschreibbaren Vorlagen samt ihrer Variablen, die dort verwendeten CSS-Klassen, die CSS-Variablen für eigene Farben und die öffentlichen Adressen ändern sich nur noch mit einer neuen Hauptversion. Die Einzelheiten stehen in `docs/COMPATIBILITY.md` im Repository.
+Seit 2.0 gilt eine Kompatibilitätszusage: Shortcode-Attribute, die überschreibbaren Vorlagen samt ihrer Variablen, die dort verwendeten CSS-Klassen, die CSS-Variablen für eigene Farben und die öffentlichen Adressen ändern sich nur noch mit einer neuen Hauptversion. Die Einzelheiten stehen in `docs/COMPATIBILITY.md` im Repository.
 
 = Ich habe eine Vorlage ins Theme kopiert. Was ist bei Updates zu beachten? =
 
 Eine Kopie unter `churchtools-plugin/` im Theme bekommt Änderungen am Original nicht mit. Jede Vorlage trägt deshalb im Kopf eine Zeile `@version`: die Version, mit der sie sich zuletzt so geändert hat, dass Kopien nachziehen sollten. Ist die Kopie älter oder fehlt ihr die Zeile, nennt ein Hinweis auf den Seiten des Plugins die Datei. Die Kopie dann mit dem Original unter `includes/Frontend/templates/` vergleichen, übernehmen, was fehlt, und die Zeile `@version` in der Kopie auf die Version des Originals setzen – danach verschwindet der Hinweis.
 
-Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.
+= Gehört Connect ChurchTools zu ChurchTools? =
+
+Nein. Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH. Fragen und Fehlermeldungen zum Plugin gehören deshalb ins Repository auf GitHub, nicht an den ChurchTools-Support.
 
 = Wie weit im Voraus werden Termine synchronisiert? =
 
-Standardmäßig 365 Tage, einstellbar unter Events → Synchronisation. Der Wert bestimmt zugleich, wie weit „Weitere Termine laden“ im Frontend reicht. Wird er verkleinert, entfernt der nächste Sync die Termine jenseits des neuen Zeitraums wieder aus der Datenbank – sie kommen zurück, sobald der Zeitraum wieder vergrößert wird.
+Standardmäßig 365 Tage, einstellbar unter Termine → Synchronisation. Der Wert bestimmt zugleich, wie weit „Weitere Termine laden“ im Frontend reicht. Wird er verkleinert, entfernt der nächste Sync die Termine jenseits des neuen Zeitraums wieder aus der Datenbank – sie kommen zurück, sobald der Zeitraum wieder vergrößert wird.
 
 = Was passiert, wenn ich einen Kalender wieder deaktiviere? =
 
@@ -204,21 +208,21 @@ Seine Termine verschwinden sofort aus allen Frontend-Ansichten – auch dort, wo
 
 = Wie werde ich einen Kalender ganz aus der Liste los? =
 
-Gar nicht von Hand – und das ist Absicht: Die Liste unter Events → Kalender spiegelt, was ChurchTools dem hinterlegten API-Zugang zeigt. Jede Synchronisation gleicht sie automatisch mit ab, ein Klick auf „Kalender von ChurchTools laden“ holt sie sofort. Verliert der Zugang die Leseberechtigung für einen Kalender (oder wird der Kalender dort gelöscht), verschwindet er damit von selbst aus der Liste; ein dort neu angelegter Kalender taucht ebenso von selbst auf (zunächst deaktiviert). Bleibt er trotzdem stehen, liefert die API ihn weiterhin aus – dann ist die Berechtigung auf ChurchTools-Seite noch nicht so gesetzt, wie gedacht.
+Gar nicht von Hand – und das ist Absicht: Die Liste unter Termine → Kalender spiegelt, was ChurchTools dem hinterlegten API-Zugang zeigt. Jede Synchronisation gleicht sie automatisch mit ab, ein Klick auf „Kalender von ChurchTools laden“ holt sie sofort. Verliert der Zugang die Leseberechtigung für einen Kalender (oder wird der Kalender dort gelöscht), verschwindet er damit von selbst aus der Liste; ein dort neu angelegter Kalender taucht ebenso von selbst auf (zunächst deaktiviert). Bleibt er trotzdem stehen, liefert die API ihn weiterhin aus – dann ist die Berechtigung auf ChurchTools-Seite noch nicht so gesetzt, wie gedacht.
 
 Seine gespeicherten Termine ist ein Kalender schon los, sobald er hier abgewählt ist (siehe die Frage davor) – dafür muss er nicht aus der Liste verschwinden.
 
 = Woran merke ich, dass der Sync nicht mehr läuft? =
 
-Das Plugin sagt es von selbst: Schlägt ein Lauf fehl, fehlt der Zeitplan, oder liegt der letzte erfolgreiche Lauf zu lange zurück, erscheint im WordPress-Backend ein Hinweis mit Link zu Events → Synchronisation bzw. Gruppen → Synchronisation. Termine und Gruppen werden dabei gleich behandelt, jeweils mit ihrem eigenen Intervall. „Zu lange“ heißt: mehr als das Dreifache des eingestellten Intervalls, mindestens aber 24 Stunden – ein als „stündlich“ eingestellter Sync, der über Nacht mangels Besuchern nicht läuft, ist normal (siehe die nächste Frage) und keinen Hinweis wert. Ein fehlender Cron-Zeitplan wird beim nächsten Aufruf des Backends zusätzlich automatisch wieder angelegt.
+Das Plugin sagt es von selbst: Schlägt ein Lauf fehl, fehlt der Zeitplan, oder liegt der letzte erfolgreiche Lauf zu lange zurück, erscheint im WordPress-Backend ein Hinweis mit Link zu Termine → Synchronisation bzw. Gruppen → Synchronisation. Termine und Gruppen werden dabei gleich behandelt, jeweils mit ihrem eigenen Intervall. „Zu lange“ heißt: mehr als das Dreifache des eingestellten Intervalls, mindestens aber 24 Stunden – ein als „stündlich“ eingestellter Sync, der über Nacht mangels Besuchern nicht läuft, ist normal (siehe die nächste Frage) und keinen Hinweis wert. Ein fehlender Cron-Zeitplan wird beim nächsten Aufruf des Backends zusätzlich automatisch wieder angelegt.
 
-Lässt sich ein Bild nicht übernehmen, bleibt der Lauf trotzdem erfolgreich – die Termine und Gruppen sind wichtiger als ihre Bilder. Die Übersicht und die Seite mit dem jeweiligen Knopf zum Synchronisieren (Events → Synchronisation, Gruppen → Synchronisation) zeigen dann einen gelben Hinweis: wann, wie viele Serien bzw. Gruppen und warum, etwa „HTTP 401 Unauthorized (3×)“. Jeder weitere Lauf versucht die Bilder erneut; der erste ohne Fehlschlag entfernt den Hinweis.
+Lässt sich ein Bild nicht übernehmen, bleibt der Lauf trotzdem erfolgreich – die Termine und Gruppen sind wichtiger als ihre Bilder. Die Übersicht und die Seite mit dem jeweiligen Knopf zum Synchronisieren (Termine → Synchronisation, Gruppen → Synchronisation) zeigen dann einen gelben Hinweis: wann, wie viele Serien bzw. Gruppen und warum, etwa „HTTP 401 Unauthorized (3×)“. Jeder weitere Lauf versucht die Bilder erneut; der erste ohne Fehlschlag entfernt den Hinweis.
 
 Kommt von ChurchTools gar keine Antwort mit Terminen zurück, obwohl für den abgefragten Zeitraum bereits Termine gespeichert sind, bricht das Plugin den Lauf ab und löscht nichts – eine leere Antwort wird zunächst als Störung behandelt, nicht als „alle Termine abgesagt“. Bleibt sie leer, gilt sie ab dem dritten Lauf in Folge als richtig, und die gespeicherten Termine werden entfernt: Ein Kalender, der wirklich geleert wurde, soll nicht dauerhaft alte Termine auf der Website stehen lassen. Gezählt wird dabei die Zeit dreier planmäßiger Läufe – wer den Button „Jetzt synchronisieren“ dreimal hintereinander drückt, löst das Löschen nicht vorzeitig aus.
 
 = Wie zuverlässig läuft der Sync im eingestellten Intervall? =
 
-Standardmäßig nutzt das Plugin WP-Cron, WordPress' eingebauten Cron-Mechanismus. WP-Cron feuert aber nicht wie ein echter Systemdienst zur genauen Uhrzeit, sondern nur, wenn tatsächlich ein Seitenaufruf stattfindet – auf wenig besuchten Gemeinde-Websites kann ein als „stündlich“ eingestellter Sync dadurch real deutlich seltener laufen (auch der „Jetzt synchronisieren“-Button (in der Übersicht und unter Events → Synchronisation bzw. Gruppen → Synchronisation) löst jederzeit einen sofortigen, manuellen Lauf aus, unabhängig davon).
+Standardmäßig nutzt das Plugin WP-Cron, WordPress' eingebauten Cron-Mechanismus. WP-Cron feuert aber nicht wie ein echter Systemdienst zur genauen Uhrzeit, sondern nur, wenn tatsächlich ein Seitenaufruf stattfindet – auf wenig besuchten Gemeinde-Websites kann ein als „stündlich“ eingestellter Sync dadurch real deutlich seltener laufen (auch der „Jetzt synchronisieren“-Button (in der Übersicht und unter Termine → Synchronisation bzw. Gruppen → Synchronisation) löst jederzeit einen sofortigen, manuellen Lauf aus, unabhängig davon).
 
 Wer verlässlichere Zeitabstände braucht, kann WP-Cron über die Konstante `DISABLE_WP_CRON` in `wp-config.php` deaktivieren und stattdessen einen echten System-Cronjob einrichten, der `wp-cron.php` in regelmäßigen Abständen per `wget`/`curl` aufruft, z. B. alle 15 Minuten:
 
@@ -293,7 +297,7 @@ Bilder brauchen nichts weiter: Das Bild im Popup trägt bereits `skip-lazy` und 
 
 = Welche Daten werden gespeichert? =
 
-Das Plugin dupliziert Termindaten der ausgewählten ChurchTools-Kalender lokal in eine eigene Datenbanktabelle auf dem WordPress-Server (Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalenderzugehörigkeit, dazu die übrige Antwort von ChurchTools zum Termin als Rohdaten – ohne Verweise auf Personen wie „angelegt von“) und importiert verknüpfte Bilder in die WordPress-Medienbibliothek, statt sie von ChurchTools aus einzubinden (Hotlinking) – Website-Besucher laden Bilder dadurch ausschließlich vom eigenen Server, nicht von ChurchTools. Vergangene Termine werden nach der eingestellten Aufbewahrungsfrist automatisch wieder gelöscht (siehe Events → Synchronisation).
+Das Plugin dupliziert Termindaten der ausgewählten ChurchTools-Kalender lokal in eine eigene Datenbanktabelle auf dem WordPress-Server (Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalenderzugehörigkeit, dazu die übrige Antwort von ChurchTools zum Termin als Rohdaten – ohne Verweise auf Personen wie „angelegt von“) und importiert verknüpfte Bilder in die WordPress-Medienbibliothek, statt sie von ChurchTools aus einzubinden (Hotlinking) – Website-Besucher laden Bilder dadurch ausschließlich vom eigenen Server, nicht von ChurchTools. Vergangene Termine werden nach der eingestellten Aufbewahrungsfrist automatisch wieder gelöscht (siehe Termine → Synchronisation).
 
 Für die Gruppenliste speichert das Plugin je aktiver Gruppen-Homepage Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Höchst- und Mitgliederzahl der dort öffentlich gezeigten Gruppen und importiert deren Bilder in die Medienbibliothek. Namen von Mitgliedern oder Leitern werden nicht übernommen. Wird eine Homepage deaktiviert, entfernt der nächste Abgleich ihre Gruppen und Bilder wieder.
 
@@ -312,6 +316,10 @@ Ja. Unter Einstellungen → Datenschutz → „Richtlinien-Leitfaden“ steht ei
 Da Termindaten aus ChurchTools lokal auf dem eigenen WordPress-Server dupliziert werden, ist die Nutzung dieses Plugins bei der Bewertung des Verarbeitungsverzeichnisses/AVV-Bedarfs für die jeweilige ChurchTools-Instanz zu berücksichtigen.
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+
+Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 = 1.39.0 =
 
@@ -556,6 +564,15 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.0.0 =
+
+* Geändert: Neuer Name „Connect ChurchTools“. Blöcke und WPBakery-Elemente heißen „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“, der Bereich „Events“ heißt „Termine“. Shortcodes, Block-Namen, Einstellungen und gespeicherte Seiten bleiben. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH.
+* Geändert: Mindestversionen PHP 8.3 und WordPress 6.6.
+* Geändert: Neues Symbol im WordPress-Menü statt des Kalenders – drei Kacheln für Termine, Gruppen und Beiträge und ein Punkt für die Verbindung.
+* Geändert: Die Kompatibilitätszusage gilt – Shortcodes, Blöcke, Elemente, Vorlagen und Adressen ändern sich nur noch mit einer neuen Hauptversion.
+* Geändert: Übergangswege aus älteren Versionen entfallen: API-Key in der Verschlüsselung vor 1.27.0 (das Backend meldet ihn, dann neu eintragen), Räume-Einstellung aus 1.12, Weiterleitung alter Backend-Adressen.
+* Geändert: Hinweis „Version 2.0.0 kommt“ und „Vorbereitung auf 2.0.0“ in der Übersicht entfallen.
 
 = 1.39.0 =
 

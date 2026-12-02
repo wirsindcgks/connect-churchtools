@@ -2,9 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: ChurchTools Events 1.39.0\n"
+"Project-Id-Version: Connect ChurchTools 2.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/wirsindcgks/connect-churchtools/issues\n"
-"POT-Creation-Date: 2026-10-27 07:59:01+0000\n"
+"POT-Creation-Date: 2026-12-02 16:03:49+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -27,7 +27,7 @@ msgid "Kalender (leer = alle aktiven Kalender)"
 msgstr ""
 
 #: blocks/event-list/index.js:61
-msgid "Keine Kalender geladen. Unter „ChurchTools → Events → Kalender“ zuerst Kalender laden."
+msgid "Keine Kalender geladen. Unter „ChurchTools → Termine → Kalender“ zuerst Kalender laden."
 msgstr ""
 
 #: blocks/event-list/index.js:76 blocks/group-list/index.js:121 blocks/post-list/index.js:78
@@ -70,7 +70,7 @@ msgstr ""
 msgid "Nur als Obergrenze pro Nachlade-Schritt. Wie viel angezeigt wird, bestimmt der Zeitraum."
 msgstr ""
 
-#: blocks/event-list/index.js:116 includes/Admin/SettingsPage.php:1355 includes/Integrations/WpBakeryIntegration.php:347
+#: blocks/event-list/index.js:116 includes/Admin/SettingsPage.php:1319 includes/Integrations/WpBakeryIntegration.php:347
 msgid "Klickverhalten"
 msgstr ""
 
@@ -78,15 +78,15 @@ msgstr ""
 msgid "Standard (Design-Einstellung)"
 msgstr ""
 
-#: blocks/event-list/index.js:120 includes/Admin/SettingsPage.php:1335 includes/Integrations/WpBakeryIntegration.php:351
+#: blocks/event-list/index.js:120 includes/Admin/SettingsPage.php:1299 includes/Integrations/WpBakeryIntegration.php:351
 msgid "Keine"
 msgstr ""
 
-#: blocks/event-list/index.js:121 includes/Admin/SettingsPage.php:1336 includes/Integrations/WpBakeryIntegration.php:352
+#: blocks/event-list/index.js:121 includes/Admin/SettingsPage.php:1300 includes/Integrations/WpBakeryIntegration.php:352
 msgid "Popup"
 msgstr ""
 
-#: blocks/event-list/index.js:122 includes/Admin/SettingsPage.php:1337 includes/Integrations/WpBakeryIntegration.php:353
+#: blocks/event-list/index.js:122 includes/Admin/SettingsPage.php:1301 includes/Integrations/WpBakeryIntegration.php:353
 msgid "Eigene Seite"
 msgstr ""
 
@@ -298,15 +298,15 @@ msgstr ""
 msgid "Standardbild"
 msgstr ""
 
-#: includes/Admin/CalendarsTab.php:247 includes/Admin/SettingsPage.php:363
+#: includes/Admin/CalendarsTab.php:247 includes/Admin/SettingsPage.php:327
 msgid "Ersetzen"
 msgstr ""
 
-#: includes/Admin/CalendarsTab.php:247 includes/Admin/SettingsPage.php:364
+#: includes/Admin/CalendarsTab.php:247 includes/Admin/SettingsPage.php:328
 msgid "Bild wählen"
 msgstr ""
 
-#: includes/Admin/CalendarsTab.php:250 includes/Admin/DesignTab.php:312 includes/Admin/SettingsPage.php:387 includes/Integrations/WpBakeryIntegration.php:872 includes/Integrations/WpBakeryIntegration.php:907
+#: includes/Admin/CalendarsTab.php:250 includes/Admin/DesignTab.php:312 includes/Admin/SettingsPage.php:351 includes/Integrations/WpBakeryIntegration.php:872 includes/Integrations/WpBakeryIntegration.php:907
 msgid "Entfernen"
 msgstr ""
 
@@ -330,19 +330,19 @@ msgstr ""
 msgid "Farben und Formen"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:71 includes/Admin/SettingsPage.php:1360
+#: includes/Admin/DesignTab.php:71 includes/Admin/SettingsPage.php:1324
 msgid "Ecken"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:72 includes/Admin/SettingsPage.php:1372
+#: includes/Admin/DesignTab.php:72 includes/Admin/SettingsPage.php:1336
 msgid "Akzentfarbe"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:73 includes/Admin/SettingsPage.php:1384
+#: includes/Admin/DesignTab.php:73 includes/Admin/SettingsPage.php:1348
 msgid "Buttonfarbe"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:81 includes/Admin/SettingsPage.php:1399
+#: includes/Admin/DesignTab.php:81 includes/Admin/SettingsPage.php:1363
 msgid "Laufende Termine"
 msgstr ""
 
@@ -358,7 +358,7 @@ msgstr ""
 msgid "Ausgeblendete Felder"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:95 includes/Admin/SettingsPage.php:1389
+#: includes/Admin/DesignTab.php:95 includes/Admin/SettingsPage.php:1353
 msgid "Bild-Seitenverhältnis"
 msgstr ""
 
@@ -506,7 +506,7 @@ msgstr ""
 msgid "Die Grundlage für alle Ansichten: Rundungen, Schatten, Ränder und das Verhalten unter der Maus."
 msgstr ""
 
-#: includes/Admin/DesignTab.php:382 includes/Admin/EmbedTab.php:117 includes/Admin/GroupsTab.php:641 includes/Admin/PostsTab.php:434 includes/Admin/SettingsPage.php:1383
+#: includes/Admin/DesignTab.php:382 includes/Admin/EmbedTab.php:117 includes/Admin/GroupsTab.php:641 includes/Admin/PostsTab.php:434 includes/Admin/SettingsPage.php:1347
 msgid "Standard"
 msgstr ""
 
@@ -538,7 +538,7 @@ msgstr ""
 msgid "Kontrastreich und redaktionell: rechtwinklig, ohne Schatten, dafür eine kräftige Kante in der Kalenderfarbe und deutliche Trennlinien."
 msgstr ""
 
-#: includes/Admin/DesignTab.php:441 includes/Admin/EventsTab.php:141 includes/Admin/EventsTab.php:202 includes/Admin/EventsTab.php:479 includes/Admin/SettingsPage.php:255 includes/Integrations/WpBakeryIntegration.php:313 includes/Integrations/WpBakeryIntegration.php:775
+#: includes/Admin/DesignTab.php:441 includes/Admin/EventsTab.php:141 includes/Admin/EventsTab.php:202 includes/Admin/EventsTab.php:479 includes/Admin/SettingsPage.php:219 includes/Integrations/WpBakeryIntegration.php:313 includes/Integrations/WpBakeryIntegration.php:775
 msgid "Kalender"
 msgstr ""
 
@@ -550,11 +550,11 @@ msgstr ""
 msgid "Wie viel Liste und Grid auf einmal laden und was „Weitere Termine laden“ nachholt."
 msgstr ""
 
-#: includes/Admin/DesignTab.php:472 includes/Admin/SettingsPage.php:1340
+#: includes/Admin/DesignTab.php:472 includes/Admin/SettingsPage.php:1304
 msgid "Rund"
 msgstr ""
 
-#: includes/Admin/DesignTab.php:473 includes/Admin/SettingsPage.php:1341
+#: includes/Admin/DesignTab.php:473 includes/Admin/SettingsPage.php:1305
 msgid "Eckig"
 msgstr ""
 
@@ -627,7 +627,7 @@ msgid "Eigene Seite – verlinkt auf eine eigene Termin-URL"
 msgstr ""
 
 #: includes/Admin/DesignTab.php:660
-msgid "Gilt überall, wo Termine eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Events → Einbinden“)."
+msgid "Gilt überall, wo Termine eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Termine → Einbinden“)."
 msgstr ""
 
 #: includes/Admin/DesignTab.php:695
@@ -759,7 +759,7 @@ msgid "Drei Wege, dieselbe Darstellung"
 msgstr ""
 
 #: includes/Admin/EmbedTab.php:36
-msgid "Termine lassen sich per Shortcode, über den Gutenberg-Block „ChurchTools Events“ oder über das WPBakery-Element „ChurchTools Events“ einbinden. Alle drei rendern dasselbe – was unter „Einstellungen → Design“ eingestellt ist, gilt für jeden von ihnen, ohne ein weiteres Attribut. Die Optionen unten überschreiben diese Einstellungen nur für den einen Baustein, in dem sie stehen."
+msgid "Termine lassen sich per Shortcode, über den Gutenberg-Block „Termine (ChurchTools)“ oder über das WPBakery-Element „Termine (ChurchTools)“ einbinden. Alle drei rendern dasselbe – was unter „Einstellungen → Design“ eingestellt ist, gilt für jeden von ihnen, ohne ein weiteres Attribut. Die Optionen unten überschreiben diese Einstellungen nur für den einen Baustein, in dem sie stehen."
 msgstr ""
 
 #: includes/Admin/EmbedTab.php:39
@@ -855,7 +855,7 @@ msgstr ""
 msgid "Mit importiertem Bild"
 msgstr ""
 
-#: includes/Admin/EventsTab.php:118 includes/Admin/OverviewTab.php:140 includes/Admin/SettingsPage.php:1244 includes/Admin/SettingsPage.php:1430
+#: includes/Admin/EventsTab.php:118 includes/Admin/OverviewTab.php:139 includes/Admin/SettingsPage.php:1208 includes/Admin/SettingsPage.php:1394
 msgid "Gespeicherte Termine"
 msgstr ""
 
@@ -920,7 +920,7 @@ msgstr ""
 msgid "Serien"
 msgstr ""
 
-#: includes/Admin/EventsTab.php:266 includes/Admin/LogTab.php:129 includes/Frontend/EventFeed.php:220
+#: includes/Admin/EventsTab.php:266 includes/Admin/LogTab.php:129 includes/Admin/OverviewTab.php:49 includes/Admin/SettingsPage.php:91 includes/Frontend/EventFeed.php:220
 msgid "Termine"
 msgstr ""
 
@@ -957,11 +957,11 @@ msgstr ""
 msgid "ChurchTools-ID"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:83 includes/Admin/GroupsTab.php:168 includes/Admin/PostsTab.php:65 includes/Admin/SettingsPage.php:1081 includes/Admin/SettingsPage.php:1217 includes/Admin/SettingsPage.php:1281
+#: includes/Admin/GroupsTab.php:83 includes/Admin/GroupsTab.php:168 includes/Admin/PostsTab.php:65 includes/Admin/SettingsPage.php:1045 includes/Admin/SettingsPage.php:1181 includes/Admin/SettingsPage.php:1245
 msgid "noch nie"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:86 includes/Admin/PostsTab.php:68 includes/Admin/SettingsPage.php:1087
+#: includes/Admin/GroupsTab.php:86 includes/Admin/PostsTab.php:68 includes/Admin/SettingsPage.php:1051
 msgid "nicht geplant"
 msgstr ""
 
@@ -975,11 +975,11 @@ msgstr ""
 
 #. translators: 1: number of enabled group homepages, 2: total number of known group homepages
 #. translators: 1: number of enabled calendars, 2: total number of known calendars
-#: includes/Admin/GroupsTab.php:149 includes/Admin/GroupsTab.php:501 includes/Admin/OverviewTab.php:134 includes/Admin/SettingsPage.php:1168 includes/Admin/SettingsPage.php:1201
+#: includes/Admin/GroupsTab.php:149 includes/Admin/GroupsTab.php:501 includes/Admin/OverviewTab.php:133 includes/Admin/SettingsPage.php:1132 includes/Admin/SettingsPage.php:1165
 msgid "%1$d von %2$d"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:153 includes/Admin/SettingsPage.php:1205
+#: includes/Admin/GroupsTab.php:153 includes/Admin/SettingsPage.php:1169
 msgid "Zur Synchronisation aktiviert"
 msgstr ""
 
@@ -991,16 +991,16 @@ msgstr ""
 msgid "Homepage-Liste zuletzt geladen"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:188 includes/Admin/GroupsTab.php:511 includes/Admin/OverviewTab.php:144 includes/Admin/PostsTab.php:131 includes/Admin/PostsTab.php:347 includes/Admin/SettingsPage.php:1177 includes/Admin/SettingsPage.php:1228
+#: includes/Admin/GroupsTab.php:188 includes/Admin/GroupsTab.php:511 includes/Admin/OverviewTab.php:143 includes/Admin/PostsTab.php:131 includes/Admin/PostsTab.php:347 includes/Admin/SettingsPage.php:1141 includes/Admin/SettingsPage.php:1192
 msgid "Letzte Synchronisation"
 msgstr ""
 
 #. translators: %s: configured sync recurrence, e.g. "Stündlich"
-#: includes/Admin/GroupsTab.php:196 includes/Admin/GroupsTab.php:517 includes/Admin/OverviewTab.php:150 includes/Admin/PostsTab.php:139 includes/Admin/PostsTab.php:353 includes/Admin/SettingsPage.php:1236
+#: includes/Admin/GroupsTab.php:196 includes/Admin/GroupsTab.php:517 includes/Admin/OverviewTab.php:149 includes/Admin/PostsTab.php:139 includes/Admin/PostsTab.php:353 includes/Admin/SettingsPage.php:1200
 msgid "Nächste Synchronisation (%s)"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:206 includes/Admin/GroupsTab.php:372 includes/Admin/GroupsTab.php:507 includes/Admin/SettingsPage.php:1440
+#: includes/Admin/GroupsTab.php:206 includes/Admin/GroupsTab.php:372 includes/Admin/GroupsTab.php:507 includes/Admin/SettingsPage.php:1404
 msgid "Gespeicherte Gruppen"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:246 includes/Admin/GroupsTab.php:470 includes/Admin/LogTab.php:130 includes/Admin/SettingsPage.php:93 includes/Integrations/WpBakeryIntegration.php:525
+#: includes/Admin/GroupsTab.php:246 includes/Admin/GroupsTab.php:470 includes/Admin/LogTab.php:130 includes/Admin/SettingsPage.php:92 includes/Integrations/WpBakeryIntegration.php:525
 msgid "Gruppen"
 msgstr ""
 
@@ -1044,11 +1044,11 @@ msgstr ""
 msgid "Nur aktive Homepages werden synchronisiert. Gruppen einer gerade deaktivierten Homepage entfernt der nächste Sync samt Bildern."
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:317 includes/Admin/GroupsTab.php:527 includes/Admin/OverviewTab.php:167 includes/Admin/PostsTab.php:176 includes/Admin/PostsTab.php:362 includes/Admin/SettingsPage.php:417
+#: includes/Admin/GroupsTab.php:317 includes/Admin/GroupsTab.php:527 includes/Admin/OverviewTab.php:166 includes/Admin/PostsTab.php:176 includes/Admin/PostsTab.php:362 includes/Admin/SettingsPage.php:381
 msgid "Sync-Einstellungen"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:330 includes/Admin/PostsTab.php:209 includes/Admin/SettingsPage.php:418
+#: includes/Admin/GroupsTab.php:330 includes/Admin/PostsTab.php:209 includes/Admin/SettingsPage.php:382
 msgid "Sync-Intervall"
 msgstr ""
 
@@ -1098,7 +1098,7 @@ msgstr ""
 msgid "Plätze"
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:485 includes/Admin/OverviewTab.php:60 includes/Admin/PostsTab.php:326 includes/Admin/SettingsPage.php:996
+#: includes/Admin/GroupsTab.php:485 includes/Admin/OverviewTab.php:59 includes/Admin/PostsTab.php:326 includes/Admin/SettingsPage.php:960
 msgid "Jetzt synchronisieren"
 msgstr ""
 
@@ -1136,7 +1136,7 @@ msgid "Einzelne Gruppen hervorheben"
 msgstr ""
 
 #: includes/Admin/GroupsTab.php:592
-msgid "Gruppen lassen sich per Shortcode, über den Gutenberg-Block „ChurchTools Gruppen“ oder über das WPBakery-Element „ChurchTools Gruppen“ einbinden. Alle drei zeigen dieselben Kacheln; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“."
+msgid "Gruppen lassen sich per Shortcode, über den Gutenberg-Block „Gruppen (ChurchTools)“ oder über das WPBakery-Element „Gruppen (ChurchTools)“ einbinden. Alle drei zeigen dieselben Kacheln; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“."
 msgstr ""
 
 #: includes/Admin/GroupsTab.php:595
@@ -1184,7 +1184,7 @@ msgstr ""
 msgid "Gruppenfinder: Knöpfe für Kategorie, Wochentag und Zielgruppe (nur grid). Mit search steht das Suchfeld im Gruppenfinder."
 msgstr ""
 
-#: includes/Admin/GroupsTab.php:691 includes/Admin/GroupsTab.php:722 includes/Admin/PostsTab.php:477 includes/Admin/SettingsPage.php:1773 includes/Admin/SettingsPage.php:1803 includes/Admin/SettingsPage.php:1834 includes/Admin/SettingsPage.php:1872 includes/Admin/SettingsPage.php:1899
+#: includes/Admin/GroupsTab.php:691 includes/Admin/GroupsTab.php:722 includes/Admin/PostsTab.php:477 includes/Admin/SettingsPage.php:1737 includes/Admin/SettingsPage.php:1767 includes/Admin/SettingsPage.php:1798 includes/Admin/SettingsPage.php:1836 includes/Admin/SettingsPage.php:1863
 msgid "Keine Berechtigung."
 msgstr ""
 
@@ -1192,7 +1192,7 @@ msgstr ""
 msgid "Bitte zuerst unter „Einstellungen → Verbindung“ die ChurchTools-Instanz eintragen."
 msgstr ""
 
-#: includes/Admin/LogTab.php:42 includes/Admin/SettingsPage.php:272
+#: includes/Admin/LogTab.php:42 includes/Admin/SettingsPage.php:236
 msgid "Protokoll"
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: includes/Admin/LogTab.php:131 includes/Admin/PostsTab.php:319 includes/Admin/SettingsPage.php:94
+#: includes/Admin/LogTab.php:131 includes/Admin/PostsTab.php:319 includes/Admin/SettingsPage.php:93
 msgid "Beiträge"
 msgstr ""
 
@@ -1269,115 +1269,75 @@ msgstr ""
 msgid "Seite %1$d von %2$d – %3$d Einträge"
 msgstr ""
 
-#: includes/Admin/MajorVersionNotice.php:61 includes/Admin/SyncHealthNotice.php:347
-msgid "ChurchTools Events:"
-msgstr ""
-
-#. translators: %d: number of open items before the update
-#: includes/Admin/MajorVersionNotice.php:66
-msgid "Auf dieser Website sind vorher noch Punkte zu erledigen: %d."
-msgstr ""
-
-#: includes/Admin/MajorVersionNotice.php:69
-msgid "Diese Website ist dafür bereit."
-msgstr ""
-
-#: includes/Admin/MajorVersionNotice.php:71
-msgid "Details in der Übersicht"
-msgstr ""
-
-#: includes/Admin/MajorVersionNotice.php:73
-msgid "Ausblenden"
-msgstr ""
-
-#. translators: 1: next major version, 2: new plugin name, 3: minimum PHP version, 4: minimum WordPress version
-#: includes/Admin/MajorVersionNotice.php:82
-msgid "Version %1$s kommt: Das Plugin heißt dann „%2$s“, braucht PHP %3$s und WordPress %4$s, und Übergangswege für Einstellungen aus älteren Versionen entfallen."
-msgstr ""
-
-#. translators: %s: next major version
-#: includes/Admin/MajorVersionNotice.php:104
-msgid "Vorbereitung auf %s"
-msgstr ""
-
-#. translators: %s: new plugin name
-#: includes/Admin/MajorVersionNotice.php:112
-msgid "„%s“ ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH. Shortcodes, Blöcke, Einstellungen und Adressen bleiben beim Update erhalten."
-msgstr ""
-
-#: includes/Admin/OverviewTab.php:44
+#: includes/Admin/OverviewTab.php:43
 msgid "WP-Cron ist per DISABLE_WP_CRON deaktiviert. Der geplante Sync läuft dann nur, wenn ein System-Cronjob wp-cron.php regelmäßig aufruft (siehe readme.txt)."
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:50 includes/Admin/SettingsPage.php:92
-msgid "Events"
-msgstr ""
-
-#: includes/Admin/OverviewTab.php:61
+#: includes/Admin/OverviewTab.php:60
 msgid "Holt die Termine aller aktiven Kalender sofort, unabhängig vom Intervall."
 msgstr ""
 
 #. translators: 1: date/time the sync last failed, 2: error message
-#: includes/Admin/OverviewTab.php:70
+#: includes/Admin/OverviewTab.php:69
 msgid "Letzter Sync-Fehler (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: link to "Einstellungen → Verbindung"
-#: includes/Admin/OverviewTab.php:88
+#: includes/Admin/OverviewTab.php:87
 msgid "Noch keine Instanz/API-Key hinterlegt. Unter %s eintragen."
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:90
+#: includes/Admin/OverviewTab.php:89
 msgid "Einstellungen → Verbindung"
 msgstr ""
 
 #. translators: 1: date/time the calendar refresh last failed, 2: error message
-#: includes/Admin/OverviewTab.php:119
+#: includes/Admin/OverviewTab.php:118
 msgid "Der Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:131 includes/Admin/SettingsPage.php:1172
+#: includes/Admin/OverviewTab.php:130 includes/Admin/SettingsPage.php:1136
 msgid "Aktive Kalender"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:165
+#: includes/Admin/OverviewTab.php:164
 msgid "Gespeicherte Termine ansehen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:166
+#: includes/Admin/OverviewTab.php:165
 msgid "Kalender auswählen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:168
+#: includes/Admin/OverviewTab.php:167
 msgid "Termine einbinden"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:180
+#: includes/Admin/OverviewTab.php:177
 msgid "Version"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:184
+#: includes/Admin/OverviewTab.php:181
 msgid "Installiert"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:188
+#: includes/Admin/OverviewTab.php:185
 msgid "Verfügbar"
 msgstr ""
 
 #. translators: %s: newer version number available via GitHub
-#: includes/Admin/OverviewTab.php:194
+#: includes/Admin/OverviewTab.php:191
 msgid "%s (Update über die Plugins-Übersicht einspielen)"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:199 includes/Admin/SettingsPage.php:1273
+#: includes/Admin/OverviewTab.php:196 includes/Admin/SettingsPage.php:1237
 msgid "aktuell"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:207
+#: includes/Admin/OverviewTab.php:204
 msgid "Letzte Änderungen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:216
+#: includes/Admin/OverviewTab.php:213
 msgid "Alle Änderungen unter „Einstellungen → Updates“"
 msgstr ""
 
@@ -1389,7 +1349,7 @@ msgstr ""
 msgid "An"
 msgstr ""
 
-#: includes/Admin/PostsTab.php:122 includes/Admin/SettingsPage.php:1398
+#: includes/Admin/PostsTab.php:122 includes/Admin/SettingsPage.php:1362
 msgid "Aus"
 msgstr ""
 
@@ -1397,7 +1357,7 @@ msgstr ""
 msgid "Synchronisation der Beiträge"
 msgstr ""
 
-#: includes/Admin/PostsTab.php:149 includes/Admin/PostsTab.php:242 includes/Admin/PostsTab.php:339 includes/Admin/SettingsPage.php:1449
+#: includes/Admin/PostsTab.php:149 includes/Admin/PostsTab.php:242 includes/Admin/PostsTab.php:339 includes/Admin/SettingsPage.php:1413
 msgid "Gespeicherte Beiträge"
 msgstr ""
 
@@ -1478,7 +1438,7 @@ msgid "Nur Beiträge der Gruppe „%s“"
 msgstr ""
 
 #: includes/Admin/PostsTab.php:399
-msgid "Beiträge lassen sich per Shortcode, über den Gutenberg-Block „ChurchTools Beiträge“ oder über das WPBakery-Element „ChurchTools Beiträge“ einbinden. Alle drei zeigen dieselben Kacheln wie die Gruppen; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“."
+msgid "Beiträge lassen sich per Shortcode, über den Gutenberg-Block „Beiträge (ChurchTools)“ oder über das WPBakery-Element „Beiträge (ChurchTools)“ einbinden. Alle drei zeigen dieselben Kacheln wie die Gruppen; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“."
 msgstr ""
 
 #: includes/Admin/PostsTab.php:402
@@ -1499,12 +1459,12 @@ msgid "grid: Kachelraster mit Auszug. featured: je Beitrag eine große Kachel, B
 msgstr ""
 
 #. Plugin Name of the plugin
-#: includes/Admin/PrivacyPolicy.php:32 includes/Admin/SettingsPage.php:52 includes/Integrations/WpBakeryIntegration.php:300 churchtools-plugin.php:1
-msgid "ChurchTools Events"
+#: includes/Admin/PrivacyPolicy.php:32 includes/Admin/SettingsPage.php:51 churchtools-plugin.php:1
+msgid "Connect ChurchTools"
 msgstr ""
 
 #: includes/Admin/PrivacyPolicy.php:40
-msgid "Termine und Gruppen auf dieser Website stammen aus der Gemeindeverwaltung ChurchTools. Das Plugin „ChurchTools Events“ ruft sie mit einem Zugang der Gemeinde ab und speichert eine Kopie auf dem Server dieser Website: Titel, Untertitel, Zeitraum, Ort mit Anschrift, Beschreibung und Kalender eines Termins; Name, Beschreibung, Kategorie, Zielgruppe, Treffzeit und freie Plätze einer Gruppe. Bilder werden in die Mediathek dieser Website übernommen. Namen von Mitgliedern oder Leitern einer Gruppe werden nicht übernommen."
+msgid "Termine und Gruppen auf dieser Website stammen aus der Gemeindeverwaltung ChurchTools. Das Plugin „Connect ChurchTools“ ruft sie mit einem Zugang der Gemeinde ab und speichert eine Kopie auf dem Server dieser Website: Titel, Untertitel, Zeitraum, Ort mit Anschrift, Beschreibung und Kalender eines Termins; Name, Beschreibung, Kategorie, Zielgruppe, Treffzeit und freie Plätze einer Gruppe. Bilder werden in die Mediathek dieser Website übernommen. Namen von Mitgliedern oder Leitern einer Gruppe werden nicht übernommen."
 msgstr ""
 
 #: includes/Admin/PrivacyPolicy.php:41
@@ -1613,386 +1573,386 @@ msgstr ""
 msgid "Ortsangabe vorhanden: %1$d von %2$d gespeicherten Terminen."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:53 includes/Integrations/WpBakeryIntegration.php:302 includes/Integrations/WpBakeryIntegration.php:423 includes/Integrations/WpBakeryIntegration.php:520
+#: includes/Admin/SettingsPage.php:52 includes/Integrations/WpBakeryIntegration.php:302 includes/Integrations/WpBakeryIntegration.php:423 includes/Integrations/WpBakeryIntegration.php:520
 msgid "ChurchTools"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:91 includes/Admin/SettingsPage.php:253
+#: includes/Admin/SettingsPage.php:90 includes/Admin/SettingsPage.php:217
 msgid "Übersicht"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:95
+#: includes/Admin/SettingsPage.php:94
 msgid "Einstellungen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:142
-msgid "Der Zustand von Events, Gruppen und Beiträgen auf einen Blick."
+#: includes/Admin/SettingsPage.php:141
+msgid "Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:146
-msgid "Kalender-Events aus ChurchTools synchronisieren und anzeigen."
+#: includes/Admin/SettingsPage.php:145
+msgid "Termine aus ChurchTools-Kalendern synchronisieren und anzeigen."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:150
+#: includes/Admin/SettingsPage.php:149
 msgid "Gruppen aus den Gruppen-Homepages in ChurchTools übernehmen und anzeigen."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:154
+#: includes/Admin/SettingsPage.php:153
 msgid "Beiträge öffentlicher Gruppen aus ChurchTools übernehmen und anzeigen."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:158
-msgid "Verbindung, Design und Updates – gilt für Events, Gruppen und Beiträge."
+#: includes/Admin/SettingsPage.php:157
+msgid "Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:254
+#: includes/Admin/SettingsPage.php:218
 msgid "Verbindung"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:256
+#: includes/Admin/SettingsPage.php:220
 msgid "Räume"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:257
+#: includes/Admin/SettingsPage.php:221
 msgid "Gruppenliste"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:258
+#: includes/Admin/SettingsPage.php:222
 msgid "Homepages"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:259 includes/Admin/SettingsPage.php:262 includes/Admin/SettingsPage.php:264
+#: includes/Admin/SettingsPage.php:223 includes/Admin/SettingsPage.php:226 includes/Admin/SettingsPage.php:228
 msgid "Synchronisation"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:260 includes/Admin/SettingsPage.php:263 includes/Admin/SettingsPage.php:266
+#: includes/Admin/SettingsPage.php:224 includes/Admin/SettingsPage.php:227 includes/Admin/SettingsPage.php:230
 msgid "Einbinden"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:261
+#: includes/Admin/SettingsPage.php:225
 msgid "Beitragsliste"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:265
+#: includes/Admin/SettingsPage.php:229
 msgid "Design"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:270
+#: includes/Admin/SettingsPage.php:234
 msgid "Terminliste"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:271
+#: includes/Admin/SettingsPage.php:235
 msgid "Updates"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:351
+#: includes/Admin/SettingsPage.php:315
 msgid "Prüfe…"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:352 includes/Admin/SettingsPage.php:1791
+#: includes/Admin/SettingsPage.php:316 includes/Admin/SettingsPage.php:1755
 msgid "Verbindung erfolgreich"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:353
+#: includes/Admin/SettingsPage.php:317
 msgid "Verbindung fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:354
+#: includes/Admin/SettingsPage.php:318
 msgid "Lade…"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:355
+#: includes/Admin/SettingsPage.php:319
 msgid "Laden fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:356
+#: includes/Admin/SettingsPage.php:320
 msgid "Übernehme…"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:357
+#: includes/Admin/SettingsPage.php:321
 msgid "Übernommen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:358
+#: includes/Admin/SettingsPage.php:322
 msgid "Übernehmen fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:359
+#: includes/Admin/SettingsPage.php:323
 msgid "Synchronisiere…"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:360
+#: includes/Admin/SettingsPage.php:324
 msgid "Synchronisation fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:361
+#: includes/Admin/SettingsPage.php:325
 msgid "Fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:362
+#: includes/Admin/SettingsPage.php:326
 msgid "Standardbild wählen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:365
+#: includes/Admin/SettingsPage.php:329
 msgid "Prüfung fehlgeschlagen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:366
+#: includes/Admin/SettingsPage.php:330
 msgid "Kopiert!"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:408
+#: includes/Admin/SettingsPage.php:372
 msgid "ChurchTools-Instanz"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:409 includes/Admin/SettingsPage.php:1160 includes/Admin/SettingsPage.php:1423
+#: includes/Admin/SettingsPage.php:373 includes/Admin/SettingsPage.php:1124 includes/Admin/SettingsPage.php:1387
 msgid "Instanz"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:411
+#: includes/Admin/SettingsPage.php:375
 msgid "API-Key & Verbindungstest"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:412 includes/Admin/SettingsPage.php:1474
+#: includes/Admin/SettingsPage.php:376 includes/Admin/SettingsPage.php:1438
 msgid "API-Key"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:419
+#: includes/Admin/SettingsPage.php:383
 msgid "Sync-Zeitraum (Tage in die Zukunft)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:420
-msgid "Aufbewahrung nach Event-Ende (Tage)"
+#: includes/Admin/SettingsPage.php:384
+msgid "Aufbewahrung nach Terminende (Tage)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:425
+#: includes/Admin/SettingsPage.php:389
 msgid "Deinstallieren"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:426
+#: includes/Admin/SettingsPage.php:390
 msgid "Beim Deinstallieren"
 msgstr ""
 
 #. translators: %s: name of the stored ChurchTools instance
-#: includes/Admin/SettingsPage.php:464
+#: includes/Admin/SettingsPage.php:428
 msgid "Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:475
+#: includes/Admin/SettingsPage.php:439
 msgid "Bitte Instanz und API-Key eingeben."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:832
+#: includes/Admin/SettingsPage.php:796
 msgid "Nur der Instanz-Name eintragen, z. B. „musterkirche“ für https://musterkirche.church.tools"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:842
+#: includes/Admin/SettingsPage.php:806
 msgid "Aus der Serverkonfiguration (CTP_API_KEY)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:843
+#: includes/Admin/SettingsPage.php:807
 msgid "Der Key steht in wp-config.php oder in einer Umgebungsvariable und nicht in der Datenbank. Ändern lässt er sich nur dort. Der Test prüft ihn mit der Instanz aus dem Feld oben."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:845
+#: includes/Admin/SettingsPage.php:809
 msgid "Hinterlegt – zum Ändern neuen Key eingeben"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:846
+#: includes/Admin/SettingsPage.php:810
 msgid "Der Test fragt ChurchTools mit Instanz und Key aus den Feldern oben ab – auch ungespeichert. Ein leeres Key-Feld greift auf den gespeicherten Key zurück, aber nur für die gespeicherte Instanz. Empfohlen: ein eigener ChurchTools-Benutzer, der nur die übernommenen Kalender und Räume sehen darf. Wer den Key nicht in der Datenbank haben will, trägt ihn als Konstante CTP_API_KEY in wp-config.php ein."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:864
+#: includes/Admin/SettingsPage.php:828
 msgid "Verbindung testen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:880
+#: includes/Admin/SettingsPage.php:844
 msgid "Stündlich"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:881
+#: includes/Admin/SettingsPage.php:845
 msgid "Zweimal täglich"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:882
+#: includes/Admin/SettingsPage.php:846
 msgid "Täglich"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:883
+#: includes/Admin/SettingsPage.php:847
 msgid "Wöchentlich"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:905
+#: includes/Admin/SettingsPage.php:869
 msgid "Beim Speichern wird der WP-Cron-Termin auf dieses Intervall umgestellt. Wann er tatsächlich feuert, hängt vom Seitenaufkommen ab – siehe Hinweis zu WP-Cron in der readme.txt."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:924 includes/Admin/SettingsPage.php:937
+#: includes/Admin/SettingsPage.php:888 includes/Admin/SettingsPage.php:901
 msgid "Tage"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:927
+#: includes/Admin/SettingsPage.php:891
 msgid "Wie weit im Voraus Termine synchronisiert werden. Betrifft nur den Sync-Zeitraum, nicht die Aufbewahrung vergangener Termine."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:940
+#: includes/Admin/SettingsPage.php:904
 msgid "Wie lange bereits vergangene Termine noch gespeichert bleiben, bevor der Sync sie entfernt. 0 = sofort nach Ende des Termins löschen."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:957
+#: includes/Admin/SettingsPage.php:921
 msgid "Termine, Gruppen, importierte Bilder und Einstellungen beim Deinstallieren behalten"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:960
+#: includes/Admin/SettingsPage.php:924
 msgid "Gilt nur für „Deinstallieren“ (Plugin löschen), nicht für „Deaktivieren“. Standardmäßig aus, damit ein versehentliches Löschen keine Daten hinterlässt, die niemand mehr sieht."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:997
+#: includes/Admin/SettingsPage.php:961
 msgid "Läuft sofort, unabhängig vom Intervall. Änderungen unten vorher speichern."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1038
+#: includes/Admin/SettingsPage.php:1002
 msgid "Keine offenen Änderungen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1039
+#: includes/Admin/SettingsPage.php:1003
 msgid "Nicht gespeicherte Änderungen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1041
+#: includes/Admin/SettingsPage.php:1005
 msgid "Änderungen speichern"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1195
+#: includes/Admin/SettingsPage.php:1159
 msgid "Bekannte Kalender"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1211
+#: includes/Admin/SettingsPage.php:1175
 msgid "Termine aus aktiven Kalendern"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1218
+#: includes/Admin/SettingsPage.php:1182
 msgid "Kalenderliste zuletzt geladen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1249
+#: includes/Admin/SettingsPage.php:1213
 msgid "Sync-Zeitraum"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1254
+#: includes/Admin/SettingsPage.php:1218
 msgid "sofort löschen"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1256
-msgid "Aufbewahrung nach Event-Ende"
+#: includes/Admin/SettingsPage.php:1220
+msgid "Aufbewahrung nach Terminende"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1269
+#: includes/Admin/SettingsPage.php:1233
 msgid "Installierte Version"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1274
+#: includes/Admin/SettingsPage.php:1238
 msgid "Verfügbare Version"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1282
+#: includes/Admin/SettingsPage.php:1246
 msgid "Letzte Update-Prüfung"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1286
+#: includes/Admin/SettingsPage.php:1250
 msgid "GitHub Releases"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1287
+#: includes/Admin/SettingsPage.php:1251
 msgid "Bezugsquelle"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1344
+#: includes/Admin/SettingsPage.php:1308
 msgid "Breit · 16:9"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1345
+#: includes/Admin/SettingsPage.php:1309
 msgid "Quadratisch · 1:1"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1346
+#: includes/Admin/SettingsPage.php:1310
 msgid "Hoch · 4:5"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1371
+#: includes/Admin/SettingsPage.php:1335
 msgid "vom Theme"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1468
+#: includes/Admin/SettingsPage.php:1432
 msgid "nicht lesbar"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1470
+#: includes/Admin/SettingsPage.php:1434
 msgid "aus Konfiguration"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1472
+#: includes/Admin/SettingsPage.php:1436
 msgid "hinterlegt"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1473
+#: includes/Admin/SettingsPage.php:1437
 msgid "fehlt"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1548
+#: includes/Admin/SettingsPage.php:1512
 msgid "1 Tag"
 msgstr ""
 
 #. translators: %d: number of days
-#: includes/Admin/SettingsPage.php:1553
+#: includes/Admin/SettingsPage.php:1517
 msgid "%d Tage"
 msgstr ""
 
 #. translators: 1: date/time of the group sync, 2: number of groups whose image failed, 3: reasons with counts
-#: includes/Admin/SettingsPage.php:1609
+#: includes/Admin/SettingsPage.php:1573
 msgid "Beim letzten Gruppen-Sync (%1$s) ließen sich nicht alle Gruppenbilder übernehmen – betroffene Gruppen: %2$d. Grund: %3$s. Die Gruppen selbst sind aktuell; jeder weitere Sync versucht es erneut."
 msgstr ""
 
 #. translators: 1: date/time of the post sync, 2: number of post images that failed, 3: reasons with counts
-#: includes/Admin/SettingsPage.php:1612
+#: includes/Admin/SettingsPage.php:1576
 msgid "Beim letzten Beitrags-Sync (%1$s) ließen sich nicht alle Bilder übernehmen – betroffene Bilder: %2$d. Grund: %3$s. Die Beiträge selbst sind aktuell; jeder weitere Sync versucht es erneut."
 msgstr ""
 
 #. translators: 1: date/time of the sync, 2: number of series whose image failed, 3: reasons with counts
-#: includes/Admin/SettingsPage.php:1615
+#: includes/Admin/SettingsPage.php:1579
 msgid "Beim letzten Sync (%1$s) ließen sich nicht alle Terminbilder übernehmen – betroffene Serien: %2$d. Grund: %3$s. Die Termine selbst sind aktuell; jeder weitere Sync versucht es erneut."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1682
+#: includes/Admin/SettingsPage.php:1646
 msgid "Bereiche"
 msgstr ""
 
 #. translators: %s: full name of the authenticated ChurchTools person
-#: includes/Admin/SettingsPage.php:1790
+#: includes/Admin/SettingsPage.php:1754
 msgid "Verbunden als %s"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1878
+#: includes/Admin/SettingsPage.php:1842
 msgid "Die Update-Prüfung steht auf dieser Installation nicht zur Verfügung."
 msgstr ""
 
 #. translators: %s: newer version number available via GitHub
-#: includes/Admin/SettingsPage.php:1885
+#: includes/Admin/SettingsPage.php:1849
 msgid "Version %s steht bereit."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1891
+#: includes/Admin/SettingsPage.php:1855
 msgid "Das Plugin ist auf dem aktuellen Stand."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1906
+#: includes/Admin/SettingsPage.php:1870
 msgid "Bitte zuerst die Verbindung zu ChurchTools einrichten."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1941
+#: includes/Admin/SettingsPage.php:1905
 msgid "Kein Kalender ist aktiv – die gespeicherten Termine wurden entfernt."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:1963
+#: includes/Admin/SettingsPage.php:1927
 msgid "Synchronisation abgeschlossen."
 msgstr ""
 
@@ -2041,25 +2001,29 @@ msgid "Die letzte erfolgreiche Synchronisation der Beiträge liegt %s zurück �
 msgstr ""
 
 #. translators: %d: number of warnings logged since the last successful run
-#: includes/Admin/SyncHealthNotice.php:333
+#: includes/Admin/SyncHealthNotice.php:332
 msgid "Seit dem letzten erfolgreichen Lauf stehen neue Warnungen im Protokoll: %d."
 msgstr ""
 
+#: includes/Admin/SyncHealthNotice.php:346
+msgid "Connect ChurchTools:"
+msgstr ""
+
 #. translators: %s: error message from the last failed sync
-#: includes/Admin/SyncHealthNotice.php:365
+#: includes/Admin/SyncHealthNotice.php:364
 msgid "Die letzte Synchronisation ist fehlgeschlagen: %s"
 msgstr ""
 
-#: includes/Admin/SyncHealthNotice.php:375
+#: includes/Admin/SyncHealthNotice.php:374
 msgid "Für die Synchronisation ist kein Zeitplan hinterlegt – es werden derzeit keine Termine mehr aktualisiert."
 msgstr ""
 
-#: includes/Admin/SyncHealthNotice.php:386
+#: includes/Admin/SyncHealthNotice.php:385
 msgid "Es wurde noch nie synchronisiert, und der geplante Lauf ist überfällig – vermutlich läuft WP-Cron auf dieser Website nicht."
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "3 days"
-#: includes/Admin/SyncHealthNotice.php:394
+#: includes/Admin/SyncHealthNotice.php:393
 msgid "Die letzte erfolgreiche Synchronisation liegt %s zurück – die angezeigten Termine könnten veraltet sein."
 msgstr ""
 
@@ -2081,101 +2045,62 @@ msgstr ""
 msgid "Die Kopien unter churchtools-plugin/ im Theme mit den Originalen in includes/Frontend/templates/ des Plugins vergleichen und danach die Zeile @version in der Kopie anheben. Bis dahin fehlt auf der Website womöglich, was neuere Versionen über die Vorlage bringen."
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:67
+#: includes/Admin/UpdatesTab.php:65
 msgid "Plugin-Updates über GitHub"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:71
+#: includes/Admin/UpdatesTab.php:69
 msgid "Jetzt auf Updates prüfen"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:72
+#: includes/Admin/UpdatesTab.php:70
 msgid "Verwirft die zwischengespeicherte Update-Prüfung von WordPress und fragt GitHub sofort neu."
 msgstr ""
 
 #. translators: %s: newer version number available via GitHub
-#: includes/Admin/UpdatesTab.php:82
+#: includes/Admin/UpdatesTab.php:80
 msgid "Version %s steht bereit. Einspielen lässt sie sich über die Plugins-Übersicht von WordPress."
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:87
+#: includes/Admin/UpdatesTab.php:85
 msgid "Zur Plugins-Übersicht"
 msgstr ""
 
 #. translators: %s: link to the plugin's GitHub repository
-#: includes/Admin/UpdatesTab.php:97
+#: includes/Admin/UpdatesTab.php:95
 msgid "Dieses Plugin liegt nicht auf WordPress.org, sondern bezieht seine Updates aus den GitHub-Releases von %s. Das Repository ist öffentlich – es ist kein Zugangstoken nötig."
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:106
+#: includes/Admin/UpdatesTab.php:104
 msgid "Repository auf GitHub"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:110
+#: includes/Admin/UpdatesTab.php:108
 msgid "Alle Releases"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:114
+#: includes/Admin/UpdatesTab.php:112
 msgid "Vollständiger Changelog"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:118
+#: includes/Admin/UpdatesTab.php:116
 msgid "Problem melden"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:142
+#: includes/Admin/UpdatesTab.php:140
 msgid "Änderungen der letzten Versionen"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:150
+#: includes/Admin/UpdatesTab.php:148
 msgid "installiert"
 msgstr ""
 
-#: includes/Admin/UpdatesTab.php:157
+#: includes/Admin/UpdatesTab.php:155
 msgid "Keine Stichpunkte hinterlegt."
 msgstr ""
 
-#. translators: 1: required PHP version, 2: PHP version of this site
-#: includes/Admin/UpgradeReadiness.php:51
-msgid "PHP %1$s oder neuer (hier: %2$s)"
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:52
-msgid "Beim Hoster die PHP-Version anheben. Ohne das lässt sich 2.0 nicht aktivieren."
-msgstr ""
-
-#. translators: 1: required WordPress version, 2: WordPress version of this site
-#: includes/Admin/UpgradeReadiness.php:60
-msgid "WordPress %1$s oder neuer (hier: %2$s)"
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:61
-msgid "WordPress aktualisieren."
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:71
-msgid "API-Key in der aktuellen Verschlüsselung gespeichert"
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:72
-msgid "Den API-Key unter „Einstellungen → Verbindung“ neu eintragen und speichern."
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:85
-msgid "Räume-Einstellung im aktuellen Format"
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:86
-msgid "Unter „Events → Räume“ einmal speichern – die Auswahl bleibt, sie wird nur im neuen Format abgelegt."
-msgstr ""
-
-#: includes/Admin/UpgradeReadiness.php:92
-msgid "Eigene Vorlagen im Theme"
-msgstr ""
-
-#. translators: %s: comma-separated list of template file names
-#: includes/Admin/UpgradeReadiness.php:97
-msgid "Das Theme überschreibt %s. Nach dem Update auf 2.0 mit den mitgelieferten Vorlagen vergleichen – ab 2.0 gilt für sie die Kompatibilitätszusage."
+#: includes/Admin/UpdatesTab.php:174
+msgid "Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH."
 msgstr ""
 
 #. translators: %s: shortened beginning of the unexpected response body
@@ -2192,7 +2117,7 @@ msgstr ""
 msgid "Unerwartete Antwort der ChurchTools-API (kein „data“-Feld): %s"
 msgstr ""
 
-#: includes/Api/Client.php:259 includes/Security/ApiKey.php:109
+#: includes/Api/Client.php:259 includes/Security/ApiKey.php:125
 msgid "Kein API-Key hinterlegt – bitte unter „Einstellungen → Verbindung“ eintragen."
 msgstr ""
 
@@ -2427,6 +2352,10 @@ msgstr ""
 msgid "Ja"
 msgstr ""
 
+#: includes/Integrations/WpBakeryIntegration.php:300
+msgid "Termine (ChurchTools)"
+msgstr ""
+
 #: includes/Integrations/WpBakeryIntegration.php:314
 msgid "Leer = alle aktiven Kalender."
 msgstr ""
@@ -2460,7 +2389,7 @@ msgid "Überschreibt die globale Einstellung unter „Einstellungen → Design�
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:421
-msgid "ChurchTools Gruppen"
+msgid "Gruppen (ChurchTools)"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:465
@@ -2468,7 +2397,7 @@ msgid "Zur Auswahl stehen die Gruppen der aktiven Homepages, in der Reihenfolge 
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:518
-msgid "ChurchTools Beiträge"
+msgid "Beiträge (ChurchTools)"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:526
@@ -2508,7 +2437,7 @@ msgid "Keine Kalender gewählt – es gelten alle aktiven Kalender."
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:781
-msgid "Noch keine Kalender geladen. Unter „ChurchTools → Events → Kalender“ zuerst Kalender laden."
+msgid "Noch keine Kalender geladen. Unter „ChurchTools → Termine → Kalender“ zuerst Kalender laden."
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:808
@@ -2536,7 +2465,11 @@ msgstr ""
 msgid "Die Synchronisation der Beiträge ist ausgeschaltet. Bitte zuerst unter „Beiträge → Synchronisation“ einschalten und speichern."
 msgstr ""
 
-#: includes/Security/ApiKey.php:98
+#: includes/Security/ApiKey.php:111
+msgid "Der gespeicherte API-Key stammt aus einer Version vor 1.27.0 und wird seit 2.0.0 nicht mehr gelesen – bitte unter „Einstellungen → Verbindung“ neu eingeben."
+msgstr ""
+
+#: includes/Security/ApiKey.php:114
 msgid "Der gespeicherte API-Key lässt sich nicht mehr entschlüsseln (z. B. nach einer Änderung von AUTH_KEY) – bitte unter „Einstellungen → Verbindung“ neu eingeben."
 msgstr ""
 
@@ -2588,5 +2521,5 @@ msgstr ""
 
 #. Description of the plugin
 #: churchtools-plugin.php:1
-msgid "Synchronisiert Kalender-Events aus der ChurchTools API, speichert sie lokal und zeigt sie per Shortcode, Gutenberg-Block oder WPBakery-Element an."
+msgid "Termine, Gruppen und Beiträge aus ChurchTools auf der eigenen Website – als Shortcode, Gutenberg-Block oder WPBakery-Element. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH."
 msgstr ""

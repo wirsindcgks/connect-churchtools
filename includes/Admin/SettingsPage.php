@@ -36,7 +36,6 @@ final class SettingsPage
     public function register(): void
     {
         add_action('admin_menu', [$this, 'addMenuPage']);
-        add_action('admin_init', [$this, 'redirectLegacyTabUrl']);
         add_action('admin_init', [$this, 'registerSettings']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('wp_ajax_ctp_test_connection', [$this, 'ajaxTestConnection']);
@@ -46,15 +45,40 @@ final class SettingsPage
         add_action('wp_ajax_ctp_check_updates', [$this, 'ajaxCheckUpdates']);
     }
 
+    /**
+     * Das Symbol des Plugins im WordPress-Menue (seit 2.0.0, vorher
+     * `dashicons-calendar-alt` - das Plugin zeigt laengst nicht mehr nur
+     * Termine): drei Kacheln fuer Termine, Gruppen und Beitraege, auf dem
+     * vierten Platz ein Punkt fuer die Verbindung, dazwischen ein Kreuz als
+     * Luecke. Bewusst kein Nachbau der ChurchTools-Bildmarke (siehe den
+     * Hinweis auf Unabhaengigkeit im Reiter „Updates“).
+     *
+     * Jede Form traegt ein eigenes `fill`: WordPress faerbt Menue-Symbole aus
+     * data-URIs per svg-painter.js nach dem Farbschema um, indem es genau
+     * diese Attribute ersetzt.
+     */
+    public static function menuIcon(): string
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+            . '<rect fill="black" x="1" y="1" width="8" height="8" rx="2.6"/>'
+            . '<rect fill="black" x="11" y="1" width="8" height="8" rx="2.6"/>'
+            . '<rect fill="black" x="1" y="11" width="8" height="8" rx="2.6"/>'
+            . '<circle fill="black" cx="15" cy="15" r="4"/>'
+            . '</svg>';
+
+        // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- data-URI fuer add_menu_page(), so verlangt es WordPress.
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
     public function addMenuPage(): void
     {
         $this->pageHooks[] = (string) add_menu_page(
-            __('ChurchTools Events', 'churchtools-plugin'),
+            __('Connect ChurchTools', 'churchtools-plugin'),
             __('ChurchTools', 'churchtools-plugin'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'renderPage'],
-            'dashicons-calendar-alt',
+            self::menuIcon(),
             26
         );
 
@@ -89,7 +113,7 @@ final class SettingsPage
     {
         return [
             'overview' => __('Übersicht', 'churchtools-plugin'),
-            'events' => __('Events', 'churchtools-plugin'),
+            'events' => __('Termine', 'churchtools-plugin'),
             'groups' => __('Gruppen', 'churchtools-plugin'),
             'posts' => __('Beiträge', 'churchtools-plugin'),
             'settings' => __('Einstellungen', 'churchtools-plugin'),
@@ -139,11 +163,11 @@ final class SettingsPage
         $headers = [
             'overview' => [
                 'icon' => 'dashboard',
-                'tagline' => __('Der Zustand von Events, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
+                'tagline' => __('Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
             ],
             'events' => [
                 'icon' => 'calendar-alt',
-                'tagline' => __('Kalender-Events aus ChurchTools synchronisieren und anzeigen.', 'churchtools-plugin'),
+                'tagline' => __('Termine aus ChurchTools-Kalendern synchronisieren und anzeigen.', 'churchtools-plugin'),
             ],
             'groups' => [
                 'icon' => 'groups',
@@ -155,7 +179,7 @@ final class SettingsPage
             ],
             'settings' => [
                 'icon' => 'admin-settings',
-                'tagline' => __('Verbindung, Design und Updates – gilt für Events, Gruppen und Beiträge.', 'churchtools-plugin'),
+                'tagline' => __('Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge.', 'churchtools-plugin'),
             ],
         ];
 
@@ -205,41 +229,6 @@ final class SettingsPage
             array_merge(['page' => self::areaSlug(self::areaOfTab($tab)), 'tab' => $tab], $extra),
             admin_url('admin.php')
         );
-    }
-
-    /**
-     * Alte Adressen (`page=churchtools-plugin&tab=calendars`) stehen in
-     * Lesezeichen, in der Doku und in Hinweisen, die vor einem Update
-     * erschienen sind. Sie fuehren auf die Unterseite des Bereichs, samt
-     * allem, was sonst in der Adresse stand (`section`, `event_id`, Filter,
-     * `settings-updated`).
-     */
-    public function redirectLegacyTabUrl(): void
-    {
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only navigation, the redirect only rewrites where the same page is shown.
-        if (sanitize_key((string) ($_GET['page'] ?? '')) !== self::PAGE_SLUG || !isset($_GET['tab'])) {
-            return;
-        }
-
-        $tab = sanitize_key((string) $_GET['tab']);
-
-        if (!array_key_exists($tab, self::tabs()) || self::areaOfTab($tab) === 'overview') {
-            return;
-        }
-
-        $extra = [];
-
-        foreach (wp_unslash($_GET) as $key => $value) {
-            if (in_array($key, ['page', 'tab'], true) || !is_scalar($value)) {
-                continue;
-            }
-
-            $extra[sanitize_key((string) $key)] = sanitize_text_field((string) $value);
-        }
-        // phpcs:enable
-
-        wp_safe_redirect(self::tabUrl($tab, $extra));
-        exit;
     }
 
     /**
@@ -417,7 +406,7 @@ final class SettingsPage
         add_settings_section('ctp_sync', __('Sync-Einstellungen', 'churchtools-plugin'), [self::class, 'renderSyncIntro'], $syncPage);
         add_settings_field('sync_interval', __('Sync-Intervall', 'churchtools-plugin'), [$this, 'renderSyncIntervalField'], $syncPage, 'ctp_sync');
         add_settings_field('sync_days_ahead', __('Sync-Zeitraum (Tage in die Zukunft)', 'churchtools-plugin'), [$this, 'renderSyncDaysAheadField'], $syncPage, 'ctp_sync');
-        add_settings_field('retention_days', __('Aufbewahrung nach Event-Ende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
+        add_settings_field('retention_days', __('Aufbewahrung nach Terminende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
 
         // Gilt fuer Termine *und* Gruppen (siehe uninstall.php) und stand bis
         // 2026-09-15 trotzdem unter „Events → Synchronisation". Jetzt unter
@@ -723,8 +712,8 @@ final class SettingsPage
      * gestern offen ist, oder aus einer zwischengespeicherten Admin-Seite.
      * Ohne die Verbreiterung schnappte das auf DEFAULT_ORDER, und der
      * Betreiber verlöre beim Speichern einer ganz anderen Einstellung seine
-     * eingestellte Anordnung. Betrifft „meta" aus 1.x genauso wie „share" aus
-     * 1.17.0.
+     * eingestellte Anordnung. Betrifft „share" aus 1.17.0 und jedes künftig neue
+     * Element.
      */
     private static function sanitizeDetailElementOrder(string $raw): array
     {
@@ -1253,7 +1242,7 @@ final class SettingsPage
                         'value' => (int) $settings['retention_days'] === 0
                             ? __('sofort löschen', 'churchtools-plugin')
                             : self::dayCountLabel((int) $settings['retention_days']),
-                        'label' => __('Aufbewahrung nach Event-Ende', 'churchtools-plugin'),
+                        'label' => __('Aufbewahrung nach Terminende', 'churchtools-plugin'),
                     ],
                 ]);
 
@@ -1974,9 +1963,8 @@ final class SettingsPage
      */
     private static function sanitizeRoomsMode(array $input, array $existing): string
     {
-        // Ueber resolveRoomsMode() und nicht direkt aus $existing: Sonst
-        // schriebe das Speichern eines *anderen* Reiters die Bruecke aus 1.12.0
-        // still auf den Standard um.
+        // Ueber resolveMode() und nicht direkt aus $existing, damit ein
+        // ungueltiger gespeicherter Wert als Standard weitergeschrieben wird.
         $bestehend = ResourceList::resolveMode($existing);
 
         if (!array_key_exists('resources', $input)) {

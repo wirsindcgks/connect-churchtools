@@ -324,9 +324,8 @@ final class SyncHealthNotice
         return [
             'type' => 'warning',
             'message' => sprintf(
-                // Zahl am Satzende statt vor dem Substantiv (wie
-                // MajorVersionNotice::render() es fuer "Punkte" schon
-                // macht) - so bleibt der Satz fuer jede Anzahl richtig,
+                // Zahl am Satzende statt vor dem Substantiv - so bleibt
+                // der Satz fuer jede Anzahl richtig,
                 // ohne fuer eine Singular-/Pluralform extra uebersetzt
                 // werden zu muessen.
                 /* translators: %d: number of warnings logged since the last successful run */
@@ -344,7 +343,7 @@ final class SyncHealthNotice
         printf(
             '<div class="notice notice-%1$s is-dismissible"><p><strong>%2$s</strong> %3$s <a href="%4$s">%5$s</a></p></div>',
             esc_attr($problem['type']),
-            esc_html__('ChurchTools Events:', 'churchtools-plugin'),
+            esc_html__('Connect ChurchTools:', 'churchtools-plugin'),
             esc_html($problem['message']),
             esc_url($url),
             esc_html($linkLabel)

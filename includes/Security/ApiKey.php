@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Security;
 
-use ChurchToolsPlugin\Settings;
-
 /**
  * Woher der ChurchTools-API-Key kommt und ob er brauchbar ist - die eine
  * Stelle, die Sync, Gruppen-Sync, Backend und Hinweise danach fragen.
@@ -93,8 +91,26 @@ final class ApiKey
         return !self::isFromConfig() && self::storedCiphertext() !== '' && self::current() === '';
     }
 
+    /**
+     * Gespeichert in der Verschluesselung vor 1.27.0, die 2.0.0 nicht mehr
+     * liest. 1.27.0 bis 1.39.0 haben sie bei jedem Update umgeschrieben; uebrig
+     * bleibt sie nur auf einer Website, die direkt von einer aelteren Version
+     * auf 2.x springt. Dann hilft nur Neu-Eintragen - und das soll die Meldung
+     * auch so sagen, statt AUTH_KEY zu verdaechtigen.
+     */
+    public static function isOutdatedFormat(): bool
+    {
+        $ciphertext = self::storedCiphertext();
+
+        return !self::isFromConfig() && $ciphertext !== '' && !Crypto::isCiphertext($ciphertext);
+    }
+
     public static function decryptionErrorMessage(): string
     {
+        if (self::isOutdatedFormat()) {
+            return __('Der gespeicherte API-Key stammt aus einer Version vor 1.27.0 und wird seit 2.0.0 nicht mehr gelesen – bitte unter „Einstellungen → Verbindung“ neu eingeben.', 'churchtools-plugin');
+        }
+
         return __('Der gespeicherte API-Key lässt sich nicht mehr entschlüsseln (z. B. nach einer Änderung von AUTH_KEY) – bitte unter „Einstellungen → Verbindung“ neu eingeben.', 'churchtools-plugin');
     }
 
@@ -110,77 +126,21 @@ final class ApiKey
     }
 
     /**
-     * Schreibt einen gespeicherten Key aus einer alten Verschluesselung in der
-     * aktuellen neu. Laeuft einmal je Versionssprung (Installer::maybeUpgrade()),
-     * nicht bei jedem Lesen.
-     *
-     * Am Sanitizer vorbei (Settings::writeUnsanitized()): Er reichte einen
-     * `ctp1:`-Wert unveraendert durch - der soll hier aber gerade ersetzt
-     * werden.
-     *
-     * @return bool ob neu geschrieben wurde
-     */
-    public static function migrate(): bool
-    {
-        $ciphertext = self::storedCiphertext();
-
-        if (!Crypto::isLegacy($ciphertext)) {
-            return false;
-        }
-
-        $plaintext = self::decryptStored($ciphertext);
-
-        // Nicht lesbar: stehen lassen. decryptionFailed() meldet es, und ein
-        // Neu-Eintragen ersetzt ihn - ein geloeschter Wert saehe dagegen aus
-        // wie „nie eingerichtet".
-        if ($plaintext === '') {
-            return false;
-        }
-
-        $settings = get_option(self::SETTINGS_OPTION, []);
-        $settings['api_key'] = Crypto::encrypt($plaintext);
-
-        Settings::writeUnsanitized($settings);
-
-        return true;
-    }
-
-    /**
      * Der gespeicherte Token, entschluesselt - oder '', wenn dabei nichts
      * Brauchbares herauskommt.
-     *
-     * Packt dabei aus, was vor 0.12.4 beim allerersten Speichern doppelt
-     * verschluesselt wurde (siehe Crypto::PREFIX; diese Werte tragen kein
-     * Praefix). Einmal entschluesselt kommt bei ihnen der base64-Text der
-     * inneren Verschluesselung heraus - druckbar und kurz genug, also fuer
-     * isPlausible() ein gueltiger Token, der dann als "401: No valid token"
-     * bei ChurchTools landete. Ein echter Token entschluesselt sich zu nichts,
-     * deshalb entscheidet allein das Ergebnis der zweiten Runde, ob es eine zu
-     * entpacken gab. migrate() schreibt beide Faelle in der neuen Form zurueck.
      */
     private static function decryptStored(string $ciphertext): string
     {
-        if ($ciphertext === '') {
-            return '';
-        }
-
         $decrypted = Crypto::decrypt($ciphertext);
-
-        if (!Crypto::isCiphertext($ciphertext)) {
-            $unwrapped = Crypto::decrypt($decrypted);
-
-            if (self::isPlausible($unwrapped)) {
-                return $unwrapped;
-            }
-        }
 
         return self::isPlausible($decrypted) ? $decrypted : '';
     }
 
     /**
-     * Ein falscher Schluessel kann bei der alten Verschluesselung zufaellig
-     * „gelingen" und Binaerdaten liefern - die gingen sonst geradewegs in den
-     * Authorization-Header und scheiterten als irrefuehrender 401.
+     * Zweite Sicherung vor dem Authorization-Header: Nur ein druckbarer,
+     * kurzer Wert geht an ChurchTools. Bei der authentifizierten
+     * Verschluesselung kommt Binaermuell praktisch nicht mehr vor; die Pruefung
+     * kostet nichts und haelt den Header sauber, falls doch.
      */
     private static function isPlausible(string $token): bool
     {

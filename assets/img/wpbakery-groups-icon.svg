@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
     <!--
-        Das Symbol des Elements „ChurchTools Gruppen": drei Personen statt des
+        Das Symbol des Elements „Gruppen (ChurchTools)": drei Personen statt des
         Kalenders der Termine. Gezeichnet wie wpbakery-element-icon.svg - weiss,
         randfuellend, gleiche Strichstaerke -, damit beide nebeneinander wie
         ein Paar aussehen. Siehe WpBakeryIntegration::enqueueElementIcon().

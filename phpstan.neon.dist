@@ -12,7 +12,7 @@ parameters:
     # verspricht (siehe GroupSettings::get()). Solche Schutzabfragen sind
     # gewollt und keine toten Zweige.
     treatPhpDocTypesAsCertain: false
-    phpVersion: 80100
+    phpVersion: 80300
     paths:
         - churchtools-plugin.php
         - uninstall.php

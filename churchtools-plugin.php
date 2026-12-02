@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Plugin Name:       ChurchTools Events
+ * Plugin Name:       Connect ChurchTools
  * Plugin URI:        https://github.com/wirsindcgks/connect-churchtools
- * Description:       Synchronisiert Kalender-Events aus der ChurchTools API, speichert sie lokal und zeigt sie per Shortcode, Gutenberg-Block oder WPBakery-Element an.
- * Version:           1.39.0
- * Requires at least: 6.4
- * Requires PHP:      8.1
+ * Description:       Termine, Gruppen und Beiträge aus ChurchTools auf der eigenen Website – als Shortcode, Gutenberg-Block oder WPBakery-Element. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH.
+ * Version:           2.0.0
+ * Requires at least: 6.6
+ * Requires PHP:      8.3
  * Author:            wirsindcgks
  * Author URI:        https://github.com/wirsindcgks
  * License:           GPL v2 or later
@@ -30,7 +30,7 @@ if (!defined('ABSPATH')) {
 // browsers kept serving a stale stylesheet after an update (it happened: the
 // constant sat at 0.2.0 while the header already read 0.5.0), so
 // tests/VersionConsistencyTest.php now asserts all four agree.
-define('CTP_VERSION', '1.39.0');
+define('CTP_VERSION', '2.0.0');
 define('CTP_PLUGIN_FILE', __FILE__);
 define('CTP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CTP_PLUGIN_URL', plugin_dir_url(__FILE__));

@@ -169,6 +169,10 @@ final class UpdatesTab
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
+
+        <p class="description ctp-independence">
+            <?php esc_html_e('Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.', 'churchtools-plugin'); ?>
+        </p>
         <?php
     }
 

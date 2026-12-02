@@ -17,7 +17,7 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
   2. `readme.txt`: `Stable tag:`; unter `== Changelog ==` ein Abschnitt `= X.Y.Z =` mit Zeilen „* Neu: …“, „* Geändert: …“,
      „* Behoben: …“; unter `== Upgrade Notice ==` ein Abschnitt `= X.Y.Z =` **nur**, wenn Nutzer nach dem Update etwas wissen
      oder tun müssen.
-  3. `languages/churchtools-plugin.pot`: `Project-Id-Version: ChurchTools Events X.Y.Z`.
+  3. `languages/churchtools-plugin.pot`: `Project-Id-Version: Connect ChurchTools X.Y.Z`.
   4. `update.json` – nicht von Hand: `php bin/make-update-json.php .` (liest Kopf, `CHANGELOG.md` und `readme.txt`).
 - **Changelog:** `CHANGELOG.md`, Abschnitt `## [X.Y.Z] - JJJJ-MM-TT` (Bindestrich) ganz oben, Unterabschnitte `### Added`,
   `### Changed`, `### Fixed`, Einträge auf Deutsch. **Kein „Unreleased“** – der Reiter „Updates“ im Plugin liest die Datei.

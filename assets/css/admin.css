@@ -1,5 +1,5 @@
 /*
- * ChurchTools Events – admin settings screen. Applies one consistent panel/spacing
+ * Connect ChurchTools – admin settings screen. Applies one consistent panel/spacing
  * system across all tabs instead of the previous mix of ad-hoc inline styles (some
  * sections wrapped in a card, most not). Structural palette (surface/border/text
  * tokens below) stays close to wp-admin's own values; the plugin's own signature
@@ -1670,22 +1670,4 @@ ul.ctp-hint-list li::before {
     font-size: 16px;
     width: 16px;
     height: 16px;
-}
-
-/* Vorbereitung auf 2.0 (Admin\MajorVersionNotice::renderOverviewPanel()):
- * Symbol vorn in der Farbe des Befunds, Text daneben. */
-.ctp-admin .ctp-readiness__icon {
-    width: 28px;
-}
-
-.ctp-admin .ctp-readiness__row--ok .dashicons {
-    color: #00a32a;
-}
-
-.ctp-admin .ctp-readiness__row--action .dashicons {
-    color: #d63638;
-}
-
-.ctp-admin .ctp-readiness__row--hint .dashicons {
-    color: #2271b1;
 }

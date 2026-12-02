@@ -1,4 +1,4 @@
-# ChurchTools Events
+# Connect ChurchTools
 
 [![Version](https://img.shields.io/github/v/release/wirsindcgks/connect-churchtools?label=Version)](https://github.com/wirsindcgks/connect-churchtools/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/wirsindcgks/connect-churchtools/total?label=Downloads "Abrufe der Release-Pakete – automatische Updates zählen mit, es sind also keine Installationszahlen")](https://github.com/wirsindcgks/connect-churchtools/releases)
@@ -8,6 +8,8 @@
 [![Lizenz](https://img.shields.io/github/license/wirsindcgks/connect-churchtools?label=Lizenz)](LICENSE)
 
 **Termine, Gruppen und Beiträge aus ChurchTools auf der eigenen WordPress-Website – einmal in ChurchTools gepflegt, auf der Website von selbst aktuell.**
+
+*Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.*
 
 Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf Wunsch die Beiträge öffentlicher Gruppen regelmäßig ab und zeigt sie in fertig gestalteten Ansichten an. Farben, Ecken und Aufbau stellt man im Backend mit Live-Vorschau ein, ganz ohne CSS.
 
@@ -63,7 +65,7 @@ Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf 
 
 ## Installation
 
-Voraussetzungen: WordPress ab 6.4, PHP ab 8.1, eine ChurchTools-Instanz und ein API-Key dafür.
+Voraussetzungen: WordPress ab 6.6, PHP ab 8.3, eine ChurchTools-Instanz und ein API-Key dafür.
 
 1. Unter [Releases](https://github.com/wirsindcgks/connect-churchtools/releases/latest) die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen. **Nicht** „Source code (zip)“ – darin fehlen die gebauten Bestandteile, das Plugin läuft damit nicht.
 2. In WordPress unter *Plugins → Installieren → Plugin hochladen* die ZIP-Datei installieren und aktivieren.
@@ -74,9 +76,9 @@ Voraussetzungen: WordPress ab 6.4, PHP ab 8.1, eine ChurchTools-Instanz und ein 
 ## Erste Schritte
 
 1. **Verbinden:** *ChurchTools → Einstellungen → Verbindung* – Instanz-Name und API-Key eintragen.
-2. **Kalender wählen:** *ChurchTools → Events → Kalender* – Kalender laden und anhaken.
+2. **Kalender wählen:** *ChurchTools → Termine → Kalender* – Kalender laden und anhaken.
 3. **Abgleichen:** *ChurchTools → Übersicht* – **Jetzt synchronisieren**.
-4. **Einbauen:** auf einer Seite den Block „ChurchTools Events“ einfügen, oder als Shortcode:
+4. **Einbauen:** auf einer Seite den Block „Termine (ChurchTools)“ einfügen, oder als Shortcode:
 
    ```
    [ctp_events layout="list" finder="1" search="1" month_dividers="1"]
@@ -93,14 +95,12 @@ Die ausführliche Anleitung mit Design, eigenen Terminseiten, Gruppen und Beitr�
 | [Gruppen anzeigen](docs/GRUPPEN.md) | Gruppen-Homepages, Gruppenfinder, einzelne Gruppen hervorheben |
 | [Beiträge anzeigen](docs/BEITRAEGE.md) | Beiträge öffentlicher Gruppen als Neuigkeiten, was übernommen wird |
 | [Gut zu wissen](docs/GUT-ZU-WISSEN.md) | Caching-Plugins, Spaltenzahl, Grenzen, häufige Fragen |
-| [readme.txt](readme.txt) | Vollständige Referenz aller Optionen und FAQ, im Backend unter *Plugins → ChurchTools Events → Details* |
+| [readme.txt](readme.txt) | Vollständige Referenz aller Optionen und FAQ, im Backend unter *Plugins → Connect ChurchTools → Details* |
 | [Changelog](CHANGELOG.md) | Was sich mit jeder Version geändert hat |
 
-## Version 2.0 kommt
+## Version 2.0
 
-Mit 2.0 heißt das Plugin **Connect ChurchTools** und braucht PHP 8.3 und WordPress 6.6. Einstellungen, Shortcodes, Blöcke und Adressen bleiben erhalten. Was vorher noch zu tun ist, zeigt die **Übersicht** im Backend; alles Weitere steht in der [Kompatibilitätszusage](docs/COMPATIBILITY.md).
-
-Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools.
+Seit 2.0 heißt das Plugin **Connect ChurchTools** (vorher *ChurchTools Events*) und braucht PHP 8.3 und WordPress 6.6. Einstellungen, Shortcodes, Blöcke und Adressen sind beim Update erhalten geblieben; Shortcodes, Vorlagen und Blöcke ändern sich seitdem nur noch mit einer neuen Hauptversion. Was genau zugesagt ist und was mit 2.0 entfallen ist, steht in der [Kompatibilitätszusage](docs/COMPATIBILITY.md).
 
 ## Hilfe und Mitmachen
 

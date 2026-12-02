@@ -1,5 +1,5 @@
 /*
- * ChurchTools Events – frontend styles for all three layouts (list/grid/upcoming).
+ * Connect ChurchTools – frontend styles for all three layouts (list/grid/upcoming).
  * Scoped entirely under .ctp-events so it never leaks into the surrounding theme.
  * Colors/radius/surface pull from the active theme's Global Styles (theme.json)
  * where available, with plain fallbacks for classic themes that don't define them.

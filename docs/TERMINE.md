@@ -6,8 +6,8 @@ Zurück zur [Übersicht](../README.md).
 
 Alle drei benutzen denselben Unterbau und können dasselbe:
 
-- **Gutenberg-Block:** Block „ChurchTools Events“ einfügen, alles Weitere in der Seitenleiste rechts.
-- **WPBakery:** Element „ChurchTools Events“ aus der Kategorie „ChurchTools“ – oben die Kalender zum Anhaken, darunter der Rest, aufgebaut wie das Element „ChurchTools Gruppen“.
+- **Gutenberg-Block:** Block „Termine (ChurchTools)“ einfügen, alles Weitere in der Seitenleiste rechts.
+- **WPBakery:** Element „Termine (ChurchTools)“ aus der Kategorie „ChurchTools“ – oben die Kalender zum Anhaken, darunter der Rest, aufgebaut wie das Element „Gruppen (ChurchTools)“.
 - **Shortcode** `[ctp_events]`: für Theme-Dateien, Widgets und alles andere.
 
 ## Die Ansichten
@@ -62,7 +62,7 @@ Die Entscheidung, ob ein Termin gerade läuft, fällt im Browser des Besuchers u
 [ctp_events calendar="Gottesdienste,Jugend" layout="list" filter="1" search="1"]
 ```
 
-Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Events → Kalender*. Unter *Events → Einbinden* stehen dieselben Beispiele noch einmal – dort mit einem echten Kalender aus der eigenen Instanz, fertig zum Kopieren, samt Tabelle aller Optionen.
+Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Termine → Kalender*. Unter *Termine → Einbinden* stehen dieselben Beispiele noch einmal – dort mit einem echten Kalender aus der eigenen Instanz, fertig zum Kopieren, samt Tabelle aller Optionen.
 
 ## Die wichtigsten Optionen
 
@@ -79,7 +79,7 @@ Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Events → Kalender
 | `months` / `paging` | Länge eines Zeitraums bzw. der „Weitere Termine laden“-Button |
 | `click` | Was ein Klick auf eine Kachel tut: `popup`, `page` oder `none` |
 
-Die vollständige Referenz mit allen Standardwerten steht in der [readme.txt](../readme.txt), im Backend unter *Plugins → ChurchTools Events → Details* im Reiter *Verwendung*.
+Die vollständige Referenz mit allen Standardwerten steht in der [readme.txt](../readme.txt), im Backend unter *Plugins → Connect ChurchTools → Details* im Reiter *Verwendung*.
 
 ## Laden, Filtern, Suchen
 

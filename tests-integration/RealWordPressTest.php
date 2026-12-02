@@ -83,19 +83,70 @@ final class RealWordPressTest extends TestCase
         $this->assertArrayNotHasKey(999, $calendars);
     }
 
-    /** Der Versionssprung schreibt einen Key der alten Verschluesselung neu - mit sodium oder sodium_compat. */
-    public function testTheUpgradeRewritesALegacyKey(): void
+    /**
+     * Seit 2.0.0 schreibt der Versionssprung einen Key der alten
+     * Verschluesselung nicht mehr um: Er bleibt stehen (geloescht saehe er aus
+     * wie „nie eingerichtet"), wird nicht gelesen und bekommt eine eigene
+     * Meldung.
+     */
+    public function testTheUpgradeLeavesALegacyKeyAndReportsIt(): void
     {
         $iv = random_bytes(16);
         $legacy = 'ctp1:' . base64_encode($iv . openssl_encrypt('alter-token', 'aes-256-cbc', hash('sha256', AUTH_KEY, true), OPENSSL_RAW_DATA, $iv));
-        update_option('ctp_settings', array_merge((array) get_option('ctp_settings', []), ['api_key' => $legacy]));
-        update_option('ctp_db_version', '1.7.0');
+        // Direkt in die Tabelle: Der Sanitizer hielte den alten Wert fuer
+        // einen getippten Key und verschluesselte ihn neu.
+        global $wpdb;
+        $wpdb->replace($wpdb->options, [
+            'option_name' => 'ctp_settings',
+            'option_value' => maybe_serialize(['instance' => 'musterkirche', 'api_key' => $legacy]),
+            'autoload' => 'on',
+        ]);
+        wp_cache_delete('ctp_settings', 'options');
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete('notoptions', 'options');
+        update_option('ctp_db_version', '1.9.0');
 
         Installer::maybeUpgrade();
 
-        $this->assertStringStartsWith('ctp2:', get_option('ctp_settings')['api_key']);
-        $this->assertSame('alter-token', ApiKey::current());
+        $this->assertSame($legacy, get_option('ctp_settings')['api_key']);
+        $this->assertSame('', ApiKey::current());
+        $this->assertTrue(ApiKey::isOutdatedFormat());
         $this->assertSame(Installer::DB_VERSION, get_option('ctp_db_version'));
+    }
+
+    /**
+     * Der Sprung auf 2.0.0 schreibt das alte Design-Element „meta" einmal in
+     * die echte Option - am Sanitizer vorbei, der sonst die Reihenfolge
+     * pruefte, bevor sie stimmt.
+     */
+    public function testTheUpgradeWritesTheSplitMetaKey(): void
+    {
+        // Am Sanitizer vorbei, der „meta" nicht mehr kennt: der Stand einer
+        // Website, die ihr Design vor der Aufteilung zuletzt gespeichert hat.
+        global $wpdb;
+        $wpdb->replace($wpdb->options, [
+            'option_name' => 'ctp_settings',
+            'option_value' => maybe_serialize([
+                'instance' => 'musterkirche',
+                'element_order' => ['meta', 'media', 'calendar', 'title', 'subtitle', 'excerpt'],
+                'hidden_elements' => ['meta'],
+            ]),
+            'autoload' => 'on',
+        ]);
+        wp_cache_delete('ctp_settings', 'options');
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete('notoptions', 'options');
+        update_option('ctp_db_version', '1.9.0');
+        // Merker des entfallenen Hinweises „2.0.0 kommt" - das Update raeumt sie weg.
+        update_user_meta(1, 'ctp_dismissed_major_notice', '2.0.0');
+
+        Installer::maybeUpgrade();
+
+        $this->assertSame('', get_user_meta(1, 'ctp_dismissed_major_notice', true));
+        $stored = get_option('ctp_settings');
+        $this->assertSame(['date', 'time', 'location', 'media', 'calendar', 'title', 'subtitle', 'excerpt'], $stored['element_order']);
+        $this->assertSame(['date', 'time', 'location'], $stored['hidden_elements']);
+        $this->assertSame('musterkirche', $stored['instance']);
     }
 
     /** Die Migration entfernt Personenverweise aus bereits gespeicherten Rohdaten. */
@@ -267,7 +318,7 @@ final class RealWordPressTest extends TestCase
 
         $names = array_column(\WP_Privacy_Policy_Content::get_suggested_policy_text(), 'plugin_name');
 
-        $this->assertContains('ChurchTools Events', $names);
+        $this->assertContains('Connect ChurchTools', $names);
     }
 
     /** Deinstallieren mit „Daten behalten": Einstellungen bleiben, der Key nicht. */

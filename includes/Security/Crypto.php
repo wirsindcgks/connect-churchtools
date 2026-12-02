@@ -11,8 +11,10 @@ namespace ChurchToolsPlugin\Security;
  * Seit dem Sicherheits-Review vom 2026-09-14 mit libsodium
  * (`crypto_secretbox`, XSalsa20-Poly1305): verschluesselt *und*
  * authentifiziert - ein veraenderter Ciphertext entschluesselt sich nicht zu
- * irgendetwas, sondern gar nicht. Die Fassung davor (AES-256-CBC ohne MAC)
- * bleibt lesbar, geschrieben wird nur noch die neue (siehe ApiKey::migrate()).
+ * irgendetwas, sondern gar nicht. Die Fassung davor (AES-256-CBC ohne MAC,
+ * Praefix `ctp1:` oder keins) liest das Plugin seit 2.0.0 nicht mehr; 1.27.0
+ * bis 1.39.0 haben sie bei jedem Update umgeschrieben. Ein solcher Wert gilt
+ * als nicht lesbar (ApiKey::isOutdatedFormat()).
  * PHP bringt sodium seit 7.2 mit; wo die Erweiterung fehlt (die lokale
  * XAMPP-Testumgebung ist so ein Fall), stellt WordPress dieselben Funktionen
  * ueber sodium_compat bereit.
@@ -41,15 +43,10 @@ final class Crypto
      * "401: No valid token", waehrend der Verbindungstest gruen blieb, weil
      * der den getippten Wert nimmt und nicht den gespeicherten.
      *
-     * `ctp2:` ist die sodium-Fassung, `ctp1:` die alte mit AES-256-CBC. Werte
-     * aus der Zeit vor `ctp1:` tragen gar kein Praefix; decrypt() liest alle
-     * drei Formen.
+     * `ctp2:` ist die sodium-Fassung; die Formen davor liest decrypt() seit
+     * 2.0.0 nicht mehr.
      */
     private const PREFIX = 'ctp2:';
-
-    private const LEGACY_PREFIX = 'ctp1:';
-
-    private const LEGACY_CIPHER = 'aes-256-cbc';
 
     /**
      * Kontext der Schluesselableitung. `AUTH_KEY` benutzt WordPress selbst
@@ -73,28 +70,20 @@ final class Crypto
     }
 
     /**
-     * Der Klartext, oder '' - bei einem fremden, veraenderten oder mit einem
-     * anderen `AUTH_KEY` verschluesselten Wert.
+     * Der Klartext, oder '' - bei einem fremden, veraenderten, mit einem
+     * anderen `AUTH_KEY` oder in der Fassung vor 1.27.0 verschluesselten Wert.
      */
     public static function decrypt(string $encoded): string
     {
-        if ($encoded === '') {
+        if (!self::isCiphertext($encoded)) {
             return '';
         }
 
-        if (str_starts_with($encoded, self::PREFIX)) {
-            return self::decryptCurrent(substr($encoded, strlen(self::PREFIX)));
-        }
-
-        if (str_starts_with($encoded, self::LEGACY_PREFIX)) {
-            $encoded = substr($encoded, strlen(self::LEGACY_PREFIX));
-        }
-
-        return self::decryptLegacy($encoded);
+        return self::decryptCurrent(substr($encoded, strlen(self::PREFIX)));
     }
 
     /**
-     * Ob dieser Wert von encrypt() stammt - aus dieser oder der alten Fassung.
+     * Ob dieser Wert von encrypt() stammt.
      *
      * Bewusst ausschliesslich am Praefix erkannt und nicht an einem
      * Probe-Entschluesseln: Ein ChurchTools-Token besteht aus Hex-Zeichen und
@@ -106,13 +95,7 @@ final class Crypto
      */
     public static function isCiphertext(string $value): bool
     {
-        return str_starts_with($value, self::PREFIX) || str_starts_with($value, self::LEGACY_PREFIX);
-    }
-
-    /** Ob dieser Wert noch in einer alten Fassung vorliegt und neu verschluesselt werden sollte. */
-    public static function isLegacy(string $value): bool
-    {
-        return $value !== '' && !str_starts_with($value, self::PREFIX);
+        return str_starts_with($value, self::PREFIX);
     }
 
     private static function decryptCurrent(string $encoded): string
@@ -136,36 +119,9 @@ final class Crypto
         return $plaintext === false ? '' : $plaintext;
     }
 
-    private static function decryptLegacy(string $encoded): string
-    {
-        // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- siehe encrypt().
-        $data = base64_decode($encoded, true);
-        if ($data === false) {
-            return '';
-        }
-
-        $ivLength = openssl_cipher_iv_length(self::LEGACY_CIPHER);
-        $iv = substr($data, 0, $ivLength);
-        $ciphertext = substr($data, $ivLength);
-
-        if (strlen($iv) !== $ivLength || $ciphertext === '') {
-            return '';
-        }
-
-        $plaintext = openssl_decrypt($ciphertext, self::LEGACY_CIPHER, self::legacyKey(), OPENSSL_RAW_DATA, $iv);
-
-        return $plaintext === false ? '' : $plaintext;
-    }
-
     private static function key(): string
     {
         return hash_hkdf('sha256', self::secret(), SODIUM_CRYPTO_SECRETBOX_KEYBYTES, self::KDF_CONTEXT);
-    }
-
-    /** Die Ableitung der alten Fassung, nur noch zum Lesen. */
-    private static function legacyKey(): string
-    {
-        return hash('sha256', self::secret(), true);
     }
 
     private static function secret(): string

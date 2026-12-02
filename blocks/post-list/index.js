@@ -29,7 +29,7 @@ registerBlockType(metadata.name, {
 
 		// Gewählte Gruppen ohne gespeicherte Beiträge bleiben mit Hinweis
 		// stehen, statt still aus der Auswahl zu fallen - wie im Block
-		// „ChurchTools Gruppen“.
+		// „Gruppen (ChurchTools)“.
 		const missingIds = selectedIds.filter((id) => !groupsById.has(id));
 
 		return (

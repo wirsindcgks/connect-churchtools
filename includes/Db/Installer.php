@@ -9,13 +9,12 @@ use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
-use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.9.0';
+    public const DB_VERSION = '1.10.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -372,8 +371,11 @@ final class Installer
         }
 
         self::createTables();
-        self::dropRetiredSettings();
-        $keyMigrated = ApiKey::migrate();
+        $designWidened = self::writeSplitMetaKey();
+        // Der Hinweis „2.0.0 kommt" (1.29.0 bis 1.39.0) ist mit 2.0.0
+        // entfallen; was Administratoren zum Ausblenden gespeichert haben,
+        // braucht niemand mehr.
+        delete_metadata('user', 0, 'ctp_dismissed_major_notice', '', true);
         self::stripPersonReferencesFromRawData();
         update_option('ctp_db_version', self::DB_VERSION);
 
@@ -388,9 +390,82 @@ final class Installer
             self::DB_VERSION
         ));
 
-        if ($keyMigrated) {
-            Log::info(Log::AREA_MIGRATION, 'API-Key auf die aktuelle Verschlüsselung (ctp2:) umgestellt.');
+        if ($designWidened) {
+            Log::info(Log::AREA_MIGRATION, 'Design: das alte Element „meta“ in Datum, Uhrzeit und Ort aufgeteilt.');
         }
+    }
+
+    /**
+     * Einmalig mit 2.0.0 (DB 1.10.0): Datum, Uhrzeit und Ort waren frueher
+     * ein Element `meta`. Bis 1.39.0 hat Settings::get() die gespeicherten
+     * Reihenfolgen bei jedem Lesen verbreitert, geschrieben wurde der neue
+     * Stand erst beim naechsten Speichern des Design-Reiters. Diese Bruecke
+     * entfaellt mit 2.0.0 - deshalb hier einmal in die Option, damit eine
+     * Website, die ihr Design seit damals nie gespeichert hat, ihre Anordnung
+     * behaelt (COMPATIBILITY.md, „Wie etwas abgekuendigt wird", Punkt 3).
+     *
+     * @return bool ob etwas umgeschrieben wurde
+     */
+    private static function writeSplitMetaKey(): bool
+    {
+        $settings = get_option('ctp_settings', []);
+
+        if (!is_array($settings)) {
+            return false;
+        }
+
+        $widened = self::widenSplitMetaKey($settings);
+
+        if ($widened === $settings) {
+            return false;
+        }
+
+        Settings::writeUnsanitized($widened);
+
+        return true;
+    }
+
+    /**
+     * Die reine Umschreibung zu writeSplitMetaKey(), ohne Datenbank.
+     *
+     * In den beiden Reihenfolgen steht `meta` an seiner Stelle als Datum,
+     * Uhrzeit, Ort; in den ausgeblendeten Feldern heisst ein ausgeblendetes
+     * `meta`, dass alle drei ausgeblendet bleiben.
+     *
+     * @param array<string, mixed> $settings
+     *
+     * @return array<string, mixed>
+     */
+    public static function widenSplitMetaKey(array $settings): array
+    {
+        $parts = ['date', 'time', 'location'];
+
+        foreach (['element_order', 'detail_element_order'] as $field) {
+            if (!is_array($settings[$field] ?? null) || !in_array('meta', $settings[$field], true)) {
+                continue;
+            }
+
+            $widened = [];
+
+            foreach ($settings[$field] as $key) {
+                if ($key === 'meta') {
+                    array_push($widened, ...$parts);
+
+                    continue;
+                }
+
+                $widened[] = $key;
+            }
+
+            $settings[$field] = $widened;
+        }
+
+        if (is_array($settings['hidden_elements'] ?? null) && in_array('meta', $settings['hidden_elements'], true)) {
+            $hidden = array_values(array_diff($settings['hidden_elements'], ['meta']));
+            $settings['hidden_elements'] = array_values(array_unique(array_merge($hidden, $parts)));
+        }
+
+        return $settings;
     }
 
     /**
@@ -433,35 +508,6 @@ final class Installer
                 }
             }
         } while (count($rows) === 200);
-    }
-
-    /**
-     * Raeumt Einstellungen weg, die es nicht mehr gibt.
-     *
-     * Anlass ist `github_token`: das Feld ist mit 1.5.0 entfallen (das
-     * Repository ist oeffentlich, siehe GitHubUpdateChecker), aber auf
-     * bestehenden Installationen liegt der verschluesselte Wert weiter in
-     * ctp_settings. sanitizeSettings() gibt den Schluessel nicht mehr zurueck,
-     * er verschwaende also spaetestens beim naechsten Speichern von selbst -
-     * bis dahin bliebe ein Geheimnis in der Datenbank stehen, das niemand mehr
-     * liest und deshalb auch niemand mehr zurueckziehen kann.
-     *
-     * Bewusst am Settings-Array vorbei geschrieben, ohne den Sanitizer:
-     * dieselbe Ueberlegung wie in CalendarList::refresh() - der
-     * Sanitizer wuerde hier bereits geprueften Bestand ein zweites Mal durch
-     * seine Allowlists schicken.
-     */
-    private static function dropRetiredSettings(): void
-    {
-        $settings = get_option('ctp_settings', []);
-
-        if (!is_array($settings) || !array_key_exists('github_token', $settings)) {
-            return;
-        }
-
-        unset($settings['github_token']);
-
-        Settings::writeUnsanitized($settings);
     }
 
     private static function createTables(): void

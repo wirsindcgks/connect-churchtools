@@ -1,8 +1,8 @@
 /**
  * Die Auswahlfelder der WPBakery-Elemente: „Einzelne Gruppen" im Element
- * „ChurchTools Gruppen" (WpBakeryIntegration::renderGroupPicker()) und
- * „Kalender" im Element „ChurchTools Events" (renderCalendarPicker()) und
- * „Gruppen" im Element „ChurchTools Beiträge" (renderPostGroupPicker()) -
+ * „Gruppen (ChurchTools)" (WpBakeryIntegration::renderGroupPicker()) und
+ * „Kalender" im Element „Termine (ChurchTools)" (renderCalendarPicker()) und
+ * „Gruppen" im Element „Beiträge (ChurchTools)" (renderPostGroupPicker()) -
  * dasselbe Feld, bei Kalendern und Beitragsgruppen ohne Reihenfolge.
  *
  * WPBakery fuegt das Bearbeitungsfenster erst beim Oeffnen ins Dokument ein,
