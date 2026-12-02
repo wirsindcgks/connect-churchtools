@@ -10,7 +10,7 @@ Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): E
 - **Mindestversionen: PHP 8.3 und WordPress 6.6.** Darunter lässt sich 2.0 nicht aktivieren, und WordPress bietet das Update dort nicht an.
 - **Übergangswege für Einstellungen aus älteren Versionen sind entfallen.** 1.27.0 bis 1.39.0 haben sie bei jedem Update ins aktuelle Format umgeschrieben und in der Übersicht unter „Vorbereitung auf 2.0.0“ gezeigt, was noch offen war. Wer von einer älteren Version direkt auf 2.x springt:
   - Ein API-Key in der Verschlüsselung vor 1.27.0 wird nicht mehr gelesen. Das Backend meldet es; dann einmal unter *Einstellungen → Verbindung* neu eintragen.
-  - Die Räume-Einstellung aus 1.12 gilt nicht mehr; ohne neuere Auswahl gilt „Nur nennen, wenn genau ein ausgewählter Raum gebucht ist“. Unter *Events → Räume* lässt sie sich wieder einstellen.
+  - Die Räume-Einstellung aus 1.12 gilt nicht mehr; ohne neuere Auswahl gilt „Nur nennen, wenn genau ein ausgewählter Raum gebucht ist“. Unter *Termine → Räume* lässt sie sich wieder einstellen.
   - Backend-Adressen aus der Zeit vor 1.26 (`page=churchtools-plugin&tab=…`) leiten nicht mehr weiter.
 - **Die Zusage unten gilt.**
 

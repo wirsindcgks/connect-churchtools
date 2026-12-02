@@ -343,7 +343,7 @@ final class SyncHealthNotice
         printf(
             '<div class="notice notice-%1$s is-dismissible"><p><strong>%2$s</strong> %3$s <a href="%4$s">%5$s</a></p></div>',
             esc_attr($problem['type']),
-            esc_html__('ChurchTools Events:', 'churchtools-plugin'),
+            esc_html__('Connect ChurchTools:', 'churchtools-plugin'),
             esc_html($problem['message']),
             esc_url($url),
             esc_html($linkLabel)

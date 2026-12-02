@@ -46,7 +46,7 @@ final class OverviewTab
         <?php endif; ?>
         <div class="ctp-panel">
             <?php // Seit der Teilung in Bereiche (2026-09-14) neben dem Panel „Gruppen" darunter - vorher „Verbindung & Betrieb", obwohl alles darin die Termine betrifft. ?>
-            <h2><?php esc_html_e('Events', 'churchtools-plugin'); ?></h2>
+            <h2><?php esc_html_e('Termine', 'churchtools-plugin'); ?></h2>
             <?php
             /*
              * Aktionsleiste direkt unter der Ueberschrift, nicht mehr am Fuss

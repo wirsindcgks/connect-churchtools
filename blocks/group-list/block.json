@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "churchtools-plugin/group-list",
-    "title": "ChurchTools Gruppen",
+    "title": "Gruppen (ChurchTools)",
     "category": "widgets",
     "icon": "groups",
     "description": "Zeigt die Gruppen einer Gruppen-Homepage oder einzeln ausgewählte Gruppen aus ChurchTools an.",

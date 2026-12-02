@@ -402,7 +402,7 @@ final class Ics
     {
         $version = defined('CTP_VERSION') ? CTP_VERSION : 'dev';
 
-        return '-//wirsindcgks//ChurchTools Events ' . $version . '//DE';
+        return '-//wirsindcgks//Connect ChurchTools ' . $version . '//DE';
     }
 
     /**

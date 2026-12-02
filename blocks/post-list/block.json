@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "churchtools-plugin/post-list",
-    "title": "ChurchTools Beiträge",
+    "title": "Beiträge (ChurchTools)",
     "category": "widgets",
     "icon": "megaphone",
     "description": "Zeigt die Beiträge öffentlicher Gruppen aus ChurchTools an.",

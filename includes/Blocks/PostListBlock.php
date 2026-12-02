@@ -28,7 +28,7 @@ final class PostListBlock
     /**
      * Die Auswahl im Editor: die Gruppen, aus denen gerade Beitraege
      * gespeichert sind (PostSync::selectableGroups()) - wie die einzeln
-     * waehlbaren Gruppen im Block „ChurchTools Gruppen".
+     * waehlbaren Gruppen im Block „Gruppen (ChurchTools)".
      */
     public function localizeGroups(): void
     {

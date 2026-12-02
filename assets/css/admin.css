@@ -1,5 +1,5 @@
 /*
- * ChurchTools Events – admin settings screen. Applies one consistent panel/spacing
+ * Connect ChurchTools – admin settings screen. Applies one consistent panel/spacing
  * system across all tabs instead of the previous mix of ad-hoc inline styles (some
  * sections wrapped in a card, most not). Structural palette (surface/border/text
  * tokens below) stays close to wp-admin's own values; the plugin's own signature

@@ -318,7 +318,7 @@ final class RealWordPressTest extends TestCase
 
         $names = array_column(\WP_Privacy_Policy_Content::get_suggested_policy_text(), 'plugin_name');
 
-        $this->assertContains('ChurchTools Events', $names);
+        $this->assertContains('Connect ChurchTools', $names);
     }
 
     /** Deinstallieren mit „Daten behalten": Einstellungen bleiben, der Key nicht. */

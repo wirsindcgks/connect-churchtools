@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name:       ChurchTools Events
+ * Plugin Name:       Connect ChurchTools
  * Plugin URI:        https://github.com/wirsindcgks/connect-churchtools
- * Description:       Synchronisiert Kalender-Events aus der ChurchTools API, speichert sie lokal und zeigt sie per Shortcode, Gutenberg-Block oder WPBakery-Element an.
+ * Description:       Termine, Gruppen und Beiträge aus ChurchTools auf der eigenen Website – als Shortcode, Gutenberg-Block oder WPBakery-Element. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH.
  * Version:           1.39.0
  * Requires at least: 6.6
  * Requires PHP:      8.3

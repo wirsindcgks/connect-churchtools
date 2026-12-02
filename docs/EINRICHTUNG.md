@@ -25,18 +25,18 @@ Ein Klick auf **Verbindung testen** prüft beides sofort, auch ungespeichert. Oh
 
 ### 2. Kalender auswählen
 
-*ChurchTools → Events → Kalender*: **Kalender von ChurchTools laden**, dann die gewünschten anhaken. Optional je Kalender:
+*ChurchTools → Termine → Kalender*: **Kalender von ChurchTools laden**, dann die gewünschten anhaken. Optional je Kalender:
 
 - eine **Farbe**, die im Frontend als Kategorie-Auszeichnung wieder auftaucht,
 - ein **Standardbild** für Termine ohne eigenes Bild.
 
 ### 3. Erstmals abgleichen
 
-*ChurchTools → Übersicht*: **Jetzt synchronisieren**. Danach übernimmt WP-Cron im eingestellten Intervall. Intervall, Vorlaufzeitraum und die Frist, nach der alte Termine samt Bildern gelöscht werden, stehen unter *Events → Synchronisation*.
+*ChurchTools → Übersicht*: **Jetzt synchronisieren**. Danach übernimmt WP-Cron im eingestellten Intervall. Intervall, Vorlaufzeitraum und die Frist, nach der alte Termine samt Bildern gelöscht werden, stehen unter *Termine → Synchronisation*.
 
 ### 4. Termine einbauen
 
-Auf einer Seite den Block „ChurchTools Events“ einfügen – oder das WPBakery-Element bzw. den Shortcode. Beispiele und Optionen: [Termine anzeigen](TERMINE.md).
+Auf einer Seite den Block „Termine (ChurchTools)“ einfügen – oder das WPBakery-Element bzw. den Shortcode. Beispiele und Optionen: [Termine anzeigen](TERMINE.md).
 
 ### 5. Aussehen anpassen
 

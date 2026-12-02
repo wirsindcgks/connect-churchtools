@@ -12,11 +12,11 @@ Dasselbe gilt für „JavaScript erst bei der ersten Interaktion laden“ – di
 
 `columns` ist eine Obergrenze. Jede Kachel ist mindestens 240px breit; passt die gewünschte Zahl nicht in den Inhaltsbereich des Theme, stehen weniger nebeneinander. Drei Kacheln brauchen rund 790px, viele Block-Themes geben dem Inhalt nur um 650px.
 
-Abhilfe: den Block „ChurchTools Events“ bzw. „ChurchTools Gruppen“ in der Werkzeugleiste auf **Weite Breite** oder **Volle Breite** stellen. Einen Shortcode-Block dafür in einen Gruppe-Block mit weiter Breite legen.
+Abhilfe: den Block „Termine (ChurchTools)“ bzw. „Gruppen (ChurchTools)“ in der Werkzeugleiste auf **Weite Breite** oder **Volle Breite** stellen. Einen Shortcode-Block dafür in einen Gruppe-Block mit weiter Breite legen.
 
 ## Alte Termine räumen sich selbst weg
 
-Samt importierter Bilder, nach der unter *Events → Synchronisation* eingestellten Frist.
+Samt importierter Bilder, nach der unter *Termine → Synchronisation* eingestellten Frist.
 
 ## Grenzen
 
@@ -26,6 +26,6 @@ Samt importierter Bilder, nach der unter *Events → Synchronisation* eingestell
 
 ## Weitere Fragen
 
-Antworten zu Sync-Intervall und WP-Cron, deaktivierten Kalendern, Serverumzügen und Datenschutz stehen im FAQ-Teil der [readme.txt](../readme.txt) – im Backend bequemer zu lesen unter *Plugins → ChurchTools Events → Details*.
+Antworten zu Sync-Intervall und WP-Cron, deaktivierten Kalendern, Serverumzügen und Datenschutz stehen im FAQ-Teil der [readme.txt](../readme.txt) – im Backend bequemer zu lesen unter *Plugins → Connect ChurchTools → Details*.
 
 Nicht dabei? Gern als [Issue](https://github.com/wirsindcgks/connect-churchtools/issues) melden.

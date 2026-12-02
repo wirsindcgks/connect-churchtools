@@ -297,7 +297,7 @@ final class WpBakeryIntegration
         }
 
         vc_map([
-            'name' => __('ChurchTools Events', 'churchtools-plugin'),
+            'name' => __('Termine (ChurchTools)', 'churchtools-plugin'),
             'base' => self::BASE,
             'category' => __('ChurchTools', 'churchtools-plugin'),
             // Klassenname, keine Bildadresse - warum, steht in
@@ -418,7 +418,7 @@ final class WpBakeryIntegration
         ]);
 
         vc_map([
-            'name' => __('ChurchTools Gruppen', 'churchtools-plugin'),
+            'name' => __('Gruppen (ChurchTools)', 'churchtools-plugin'),
             'base' => self::GROUPS_BASE,
             'category' => __('ChurchTools', 'churchtools-plugin'),
             'icon' => self::GROUPS_ICON_CLASS,
@@ -515,7 +515,7 @@ final class WpBakeryIntegration
         ]);
 
         vc_map([
-            'name' => __('ChurchTools Beiträge', 'churchtools-plugin'),
+            'name' => __('Beiträge (ChurchTools)', 'churchtools-plugin'),
             'base' => self::POSTS_BASE,
             'category' => __('ChurchTools', 'churchtools-plugin'),
             'icon' => self::POSTS_ICON_CLASS,
@@ -778,7 +778,7 @@ final class WpBakeryIntegration
             'heading' => __('Ausgewählt', 'churchtools-plugin'),
             'empty' => __('Keine Kalender gewählt – es gelten alle aktiven Kalender.', 'churchtools-plugin'),
             'filter' => __('Kalender filtern …', 'churchtools-plugin'),
-            'none' => __('Noch keine Kalender geladen. Unter „ChurchTools → Events → Kalender“ zuerst Kalender laden.', 'churchtools-plugin'),
+            'none' => __('Noch keine Kalender geladen. Unter „ChurchTools → Termine → Kalender“ zuerst Kalender laden.', 'churchtools-plugin'),
         ], false);
     }
 

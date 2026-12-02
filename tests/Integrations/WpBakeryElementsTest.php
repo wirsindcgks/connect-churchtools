@@ -37,7 +37,7 @@ namespace ChurchToolsPlugin\Tests\Integrations {
     use PHPUnit\Framework\TestCase;
 
     /**
-     * Die WPBakery-Elemente „ChurchTools Events" und „ChurchTools Gruppen" -
+     * Die WPBakery-Elemente „Termine (ChurchTools)" und „Gruppen (ChurchTools)" -
      * einheitlich aufgebaut (Nutzerwunsch 2026-09-15). Ein echtes WPBakery
      * laeuft in den Tests nicht; geprueft wird die Definition, die die
      * Elemente an vc_map() geben, die Ausgabe der Auswahlfelder und dass der

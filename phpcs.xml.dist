@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="ChurchTools Plugin">
-    <description>Coding standard for the ChurchTools Events plugin.</description>
+    <description>Coding standard for the Connect ChurchTools plugin.</description>
 
     <file>.</file>
     <exclude-pattern>/vendor/*</exclude-pattern>

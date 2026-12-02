@@ -48,7 +48,7 @@ final class SettingsPage
     public function addMenuPage(): void
     {
         $this->pageHooks[] = (string) add_menu_page(
-            __('ChurchTools Events', 'churchtools-plugin'),
+            __('Connect ChurchTools', 'churchtools-plugin'),
             __('ChurchTools', 'churchtools-plugin'),
             'manage_options',
             self::PAGE_SLUG,
@@ -88,7 +88,7 @@ final class SettingsPage
     {
         return [
             'overview' => __('Übersicht', 'churchtools-plugin'),
-            'events' => __('Events', 'churchtools-plugin'),
+            'events' => __('Termine', 'churchtools-plugin'),
             'groups' => __('Gruppen', 'churchtools-plugin'),
             'posts' => __('Beiträge', 'churchtools-plugin'),
             'settings' => __('Einstellungen', 'churchtools-plugin'),
@@ -138,11 +138,11 @@ final class SettingsPage
         $headers = [
             'overview' => [
                 'icon' => 'dashboard',
-                'tagline' => __('Der Zustand von Events, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
+                'tagline' => __('Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
             ],
             'events' => [
                 'icon' => 'calendar-alt',
-                'tagline' => __('Kalender-Events aus ChurchTools synchronisieren und anzeigen.', 'churchtools-plugin'),
+                'tagline' => __('Termine aus ChurchTools-Kalendern synchronisieren und anzeigen.', 'churchtools-plugin'),
             ],
             'groups' => [
                 'icon' => 'groups',
@@ -154,7 +154,7 @@ final class SettingsPage
             ],
             'settings' => [
                 'icon' => 'admin-settings',
-                'tagline' => __('Verbindung, Design und Updates – gilt für Events, Gruppen und Beiträge.', 'churchtools-plugin'),
+                'tagline' => __('Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge.', 'churchtools-plugin'),
             ],
         ];
 
@@ -381,7 +381,7 @@ final class SettingsPage
         add_settings_section('ctp_sync', __('Sync-Einstellungen', 'churchtools-plugin'), [self::class, 'renderSyncIntro'], $syncPage);
         add_settings_field('sync_interval', __('Sync-Intervall', 'churchtools-plugin'), [$this, 'renderSyncIntervalField'], $syncPage, 'ctp_sync');
         add_settings_field('sync_days_ahead', __('Sync-Zeitraum (Tage in die Zukunft)', 'churchtools-plugin'), [$this, 'renderSyncDaysAheadField'], $syncPage, 'ctp_sync');
-        add_settings_field('retention_days', __('Aufbewahrung nach Event-Ende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
+        add_settings_field('retention_days', __('Aufbewahrung nach Terminende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
 
         // Gilt fuer Termine *und* Gruppen (siehe uninstall.php) und stand bis
         // 2026-09-15 trotzdem unter „Events → Synchronisation". Jetzt unter
@@ -1217,7 +1217,7 @@ final class SettingsPage
                         'value' => (int) $settings['retention_days'] === 0
                             ? __('sofort löschen', 'churchtools-plugin')
                             : self::dayCountLabel((int) $settings['retention_days']),
-                        'label' => __('Aufbewahrung nach Event-Ende', 'churchtools-plugin'),
+                        'label' => __('Aufbewahrung nach Terminende', 'churchtools-plugin'),
                     ],
                 ]);
 
