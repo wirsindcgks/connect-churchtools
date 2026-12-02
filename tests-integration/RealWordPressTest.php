@@ -137,9 +137,12 @@ final class RealWordPressTest extends TestCase
         wp_cache_delete('alloptions', 'options');
         wp_cache_delete('notoptions', 'options');
         update_option('ctp_db_version', '1.9.0');
+        // Merker des entfallenen Hinweises „2.0.0 kommt" - das Update raeumt sie weg.
+        update_user_meta(1, 'ctp_dismissed_major_notice', '2.0.0');
 
         Installer::maybeUpgrade();
 
+        $this->assertSame('', get_user_meta(1, 'ctp_dismissed_major_notice', true));
         $stored = get_option('ctp_settings');
         $this->assertSame(['date', 'time', 'location', 'media', 'calendar', 'title', 'subtitle', 'excerpt'], $stored['element_order']);
         $this->assertSame(['date', 'time', 'location'], $stored['hidden_elements']);

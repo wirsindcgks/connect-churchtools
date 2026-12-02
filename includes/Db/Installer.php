@@ -372,6 +372,10 @@ final class Installer
 
         self::createTables();
         $designWidened = self::writeSplitMetaKey();
+        // Der Hinweis „2.0.0 kommt" (1.29.0 bis 1.39.0) ist mit 2.0.0
+        // entfallen; was Administratoren zum Ausblenden gespeichert haben,
+        // braucht niemand mehr.
+        delete_metadata('user', 0, 'ctp_dismissed_major_notice', '', true);
         self::stripPersonReferencesFromRawData();
         update_option('ctp_db_version', self::DB_VERSION);
 

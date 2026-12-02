@@ -324,9 +324,8 @@ final class SyncHealthNotice
         return [
             'type' => 'warning',
             'message' => sprintf(
-                // Zahl am Satzende statt vor dem Substantiv (wie
-                // MajorVersionNotice::render() es fuer "Punkte" schon
-                // macht) - so bleibt der Satz fuer jede Anzahl richtig,
+                // Zahl am Satzende statt vor dem Substantiv - so bleibt
+                // der Satz fuer jede Anzahl richtig,
                 // ohne fuer eine Singular-/Pluralform extra uebersetzt
                 // werden zu muessen.
                 /* translators: %d: number of warnings logged since the last successful run */

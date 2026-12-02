@@ -1,20 +1,20 @@
 # Kompatibilitätszusage
 
-Was sich an diesem Plugin **nur mit einer neuen Hauptversion** ändert – und was dagegen jederzeit ändern darf. Die Zusage gilt ab **2.0.0**; 1.29.0 kündigt sie an.
+Was sich an diesem Plugin **nur mit einer neuen Hauptversion** ändert – und was dagegen jederzeit ändern darf. Die Zusage gilt seit **2.0.0** (angekündigt mit 1.29.0).
 
 Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): Eine Minor-Version (2.1, 2.2 …) bringt Neues, ohne dass eine Website etwas anpassen muss; eine Patch-Version (2.1.1 …) behebt Fehler. Was unten zugesagt ist, bricht erst eine neue Hauptversion (3.0).
 
-## Was mit 2.0.0 kommt
+## Was sich mit 2.0.0 geändert hat
 
 - **Neuer Name: „Connect ChurchTools“.** Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.
-- **Mindestversionen: PHP 8.3 und WordPress 6.6.** Darunter lässt sich 2.0 nicht aktivieren.
-- **Übergangswege für Einstellungen aus älteren Versionen entfallen.** Seit 1.27.0 schreibt jedes Update sie ohnehin ins aktuelle Format um; was danach noch im alten Format steht, zeigt die Übersicht unter „Vorbereitung auf 2.0.0“:
-  - der gespeicherte API-Key in der Verschlüsselung vor 1.27.0 (dann einmal neu eintragen)
-  - die Räume-Einstellung aus 1.12 (dann unter *Events → Räume* einmal speichern)
-  - die Weiterleitung der Backend-Adressen aus der Zeit vor 1.26 (alte Lesezeichen führen dann nicht mehr auf die richtige Seite)
+- **Mindestversionen: PHP 8.3 und WordPress 6.6.** Darunter lässt sich 2.0 nicht aktivieren, und WordPress bietet das Update dort nicht an.
+- **Übergangswege für Einstellungen aus älteren Versionen sind entfallen.** 1.27.0 bis 1.39.0 haben sie bei jedem Update ins aktuelle Format umgeschrieben und in der Übersicht unter „Vorbereitung auf 2.0.0“ gezeigt, was noch offen war. Wer von einer älteren Version direkt auf 2.x springt:
+  - Ein API-Key in der Verschlüsselung vor 1.27.0 wird nicht mehr gelesen. Das Backend meldet es; dann einmal unter *Einstellungen → Verbindung* neu eintragen.
+  - Die Räume-Einstellung aus 1.12 gilt nicht mehr; ohne neuere Auswahl gilt „Nur nennen, wenn genau ein ausgewählter Raum gebucht ist“. Unter *Events → Räume* lässt sie sich wieder einstellen.
+  - Backend-Adressen aus der Zeit vor 1.26 (`page=churchtools-plugin&tab=…`) leiten nicht mehr weiter.
 - **Die Zusage unten gilt.**
 
-**Bleibt beim Update auf 2.0 erhalten:** Einstellungen, Kalender- und Gruppenauswahl, die Beiträge, Design, alle Shortcodes, Blöcke und WPBakery-Elemente auf bestehenden Seiten, die Adressen der Terminseiten und der Kalender-Abos. Ordner und technische Kennung des Plugins (`churchtools-plugin`) ändern sich nicht – Updates kommen weiter auf dem gewohnten Weg.
+**Blieb beim Update auf 2.0 erhalten:** Einstellungen, Kalender- und Gruppenauswahl, die Beiträge, Design, alle Shortcodes, Blöcke und WPBakery-Elemente auf bestehenden Seiten, die Adressen der Terminseiten und der Kalender-Abos. Ordner und technische Kennung des Plugins (`churchtools-plugin`) ändern sich nicht – Updates kommen weiter auf dem gewohnten Weg.
 
 ## Was zugesagt ist
 
