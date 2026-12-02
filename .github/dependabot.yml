@@ -5,6 +5,13 @@
 #
 # Monatlich und gruppiert: Das Plugin hat einen Maintainer, und eine Flut
 # einzelner Pull Requests wuerde eher liegen bleiben als gelesen.
+#
+# Gruppiert werden nur Minor- und Patch-Updates. Hauptversionen kommen als
+# eigener PR: Am 2026-12-01 steckten phpunit 13 (braucht PHP 8.4) und
+# plugin-update-checker 6.0 (der Update-Weg jeder Installation) in einem
+# Sammel-PR mit phpstan - die CI scheiterte, und das harmlose Update blieb
+# mit liegen. composer.json setzt dazu config.platform.php auf die
+# Mindestversion, damit nur Pakete vorgeschlagen werden, die dort laufen.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -14,6 +21,7 @@ updates:
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
 
   - package-ecosystem: composer
     directory: /
@@ -22,6 +30,7 @@ updates:
     groups:
       composer:
         patterns: ['*']
+        update-types: [minor, patch]
 
   - package-ecosystem: npm
     directory: /
@@ -30,3 +39,4 @@ updates:
     groups:
       npm:
         patterns: ['*']
+        update-types: [minor, patch]
