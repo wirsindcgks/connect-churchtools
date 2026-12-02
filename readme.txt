@@ -1,9 +1,9 @@
 === ChurchTools Events ===
 Contributors: wirsindcgks
 Tags: churchtools, calendar, events, sync
-Requires at least: 6.4
+Requires at least: 6.6
 Tested up to: 7.1
-Requires PHP: 8.1
+Requires PHP: 8.3
 Stable tag: 1.39.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html

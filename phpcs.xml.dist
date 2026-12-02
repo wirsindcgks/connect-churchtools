@@ -75,7 +75,7 @@
     <rule ref="WordPress.PHP.DevelopmentFunctions"/>
 
     <rule ref="PHPCompatibilityWP"/>
-    <config name="testVersion" value="8.1-"/>
+    <config name="testVersion" value="8.3-"/>
 
     <!-- "ctp"/"CTP" alone are below the sniff's own 4-character minimum; the
          trailing underscore also matches how every hook/option/table name in this

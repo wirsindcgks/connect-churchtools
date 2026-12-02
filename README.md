@@ -63,7 +63,7 @@ Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf 
 
 ## Installation
 
-Voraussetzungen: WordPress ab 6.4, PHP ab 8.1, eine ChurchTools-Instanz und ein API-Key dafür.
+Voraussetzungen: WordPress ab 6.6, PHP ab 8.3, eine ChurchTools-Instanz und ein API-Key dafür.
 
 1. Unter [Releases](https://github.com/wirsindcgks/connect-churchtools/releases/latest) die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen. **Nicht** „Source code (zip)“ – darin fehlen die gebauten Bestandteile, das Plugin läuft damit nicht.
 2. In WordPress unter *Plugins → Installieren → Plugin hochladen* die ZIP-Datei installieren und aktivieren.

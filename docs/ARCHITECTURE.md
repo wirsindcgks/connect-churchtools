@@ -5,7 +5,7 @@ benutzen will, ist in der [README](../README.md) und der von dort verlinkten
 [Anleitung](EINRICHTUNG.md) richtig, die vollständige
 Optionsreferenz steht in [readme.txt](../readme.txt).
 
-Anforderungen: WordPress ≥ 6.4, PHP ≥ 8.1.
+Anforderungen: WordPress ≥ 6.6, PHP ≥ 8.3.
 
 ## Datenhaltung
 
