@@ -53,11 +53,11 @@ final class Settings
              * Referenzinstanz: „exclusive" 50, „single" 81, „all" 85 Termine
              * (bei drei angehakten Raeumen).
              *
-             * Der Standardwert ist bewusst leer und nicht MODE_SINGLE: Sonst
-             * stuende hier nach dem Zusammenfuehren mit den Vorgaben immer ein
-             * gueltiger Modus, und der Rueckfall auf das Kaestchen aus 1.12.0
-             * (`rooms_exclusive`) kaeme nie zum Zug. Aufgeloest wird in
-             * Sync\ResourceList::resolveMode().
+             * Leer heisst MODE_SINGLE, aufgeloest in
+             * Sync\ResourceList::resolveMode(). Leer und nicht gleich
+             * MODE_SINGLE, weil Installer die Rohwerte vergleicht, um nach
+             * einer Aenderung neu abzugleichen - ein neuer Standardwert loeste
+             * sonst auf jeder Website einmal grundlos einen Abgleich aus.
              */
             'rooms_mode' => '',
             'sync_interval' => 'hourly',
@@ -134,19 +134,16 @@ final class Settings
     }
 
     /**
-     * Widens both stored element orders (and the hidden-field list) from the
-     * pre-split key set on every read — date, time and location used to be one
-     * "meta" element. Doing it here rather than in a one-shot upgrade means a
-     * site that never re-saves its Design tab still renders correctly; the
-     * migrated value is written back the next time anything saves.
+     * Ergaenzt die gespeicherte Reihenfolge der Detailansicht bei jedem Lesen
+     * um Elemente, die nach ihr dazukamen (DetailDesign::upgradeOrder()). Die
+     * Aufteilung des alten Elements „meta" schreibt seit 2.0.0 einmalig
+     * Installer::writeSplitMetaKey().
      */
     public static function get(): array
     {
         $settings = wp_parse_args(get_option(self::OPTION_KEY, []), self::defaults());
 
-        $settings['element_order'] = CardDesign::upgradeOrder((array) $settings['element_order']);
         $settings['detail_element_order'] = DetailDesign::upgradeOrder((array) $settings['detail_element_order']);
-        $settings['hidden_elements'] = CardDesign::upgradeHiddenElements((array) $settings['hidden_elements']);
 
         return $settings;
     }

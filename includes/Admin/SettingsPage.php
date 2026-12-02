@@ -36,7 +36,6 @@ final class SettingsPage
     public function register(): void
     {
         add_action('admin_menu', [$this, 'addMenuPage']);
-        add_action('admin_init', [$this, 'redirectLegacyTabUrl']);
         add_action('admin_init', [$this, 'registerSettings']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('wp_ajax_ctp_test_connection', [$this, 'ajaxTestConnection']);
@@ -205,41 +204,6 @@ final class SettingsPage
             array_merge(['page' => self::areaSlug(self::areaOfTab($tab)), 'tab' => $tab], $extra),
             admin_url('admin.php')
         );
-    }
-
-    /**
-     * Alte Adressen (`page=churchtools-plugin&tab=calendars`) stehen in
-     * Lesezeichen, in der Doku und in Hinweisen, die vor einem Update
-     * erschienen sind. Sie fuehren auf die Unterseite des Bereichs, samt
-     * allem, was sonst in der Adresse stand (`section`, `event_id`, Filter,
-     * `settings-updated`).
-     */
-    public function redirectLegacyTabUrl(): void
-    {
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only navigation, the redirect only rewrites where the same page is shown.
-        if (sanitize_key((string) ($_GET['page'] ?? '')) !== self::PAGE_SLUG || !isset($_GET['tab'])) {
-            return;
-        }
-
-        $tab = sanitize_key((string) $_GET['tab']);
-
-        if (!array_key_exists($tab, self::tabs()) || self::areaOfTab($tab) === 'overview') {
-            return;
-        }
-
-        $extra = [];
-
-        foreach (wp_unslash($_GET) as $key => $value) {
-            if (in_array($key, ['page', 'tab'], true) || !is_scalar($value)) {
-                continue;
-            }
-
-            $extra[sanitize_key((string) $key)] = sanitize_text_field((string) $value);
-        }
-        // phpcs:enable
-
-        wp_safe_redirect(self::tabUrl($tab, $extra));
-        exit;
     }
 
     /**
@@ -723,8 +687,8 @@ final class SettingsPage
      * gestern offen ist, oder aus einer zwischengespeicherten Admin-Seite.
      * Ohne die Verbreiterung schnappte das auf DEFAULT_ORDER, und der
      * Betreiber verlöre beim Speichern einer ganz anderen Einstellung seine
-     * eingestellte Anordnung. Betrifft „meta" aus 1.x genauso wie „share" aus
-     * 1.17.0.
+     * eingestellte Anordnung. Betrifft „share" aus 1.17.0 und jedes künftig neue
+     * Element.
      */
     private static function sanitizeDetailElementOrder(string $raw): array
     {
@@ -1974,9 +1938,8 @@ final class SettingsPage
      */
     private static function sanitizeRoomsMode(array $input, array $existing): string
     {
-        // Ueber resolveRoomsMode() und nicht direkt aus $existing: Sonst
-        // schriebe das Speichern eines *anderen* Reiters die Bruecke aus 1.12.0
-        // still auf den Standard um.
+        // Ueber resolveMode() und nicht direkt aus $existing, damit ein
+        // ungueltiger gespeicherter Wert als Standard weitergeschrieben wird.
         $bestehend = ResourceList::resolveMode($existing);
 
         if (!array_key_exists('resources', $input)) {

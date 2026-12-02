@@ -43,16 +43,6 @@ final class CardDesign
     public const SEPARATOR_TYPES = ['spacer', 'divider'];
 
     /**
-     * What the single "meta" element was replaced by, in the position it used
-     * to hold. Date, time and location are three independently placeable
-     * elements now (they used to share one line and one drag handle), so every
-     * order stored before that split has to be widened on read — see
-     * upgradeOrder().
-     */
-    public const LEGACY_META_KEY = 'meta';
-    public const META_KEYS = ['date', 'time', 'location'];
-
-    /**
      * Which of the ELEMENT_KEYS can be hidden entirely from the card via
      * the "Ausgeblendete Felder" admin field — "title" is deliberately excluded,
      * since a card with no title at all isn't a supported/tested state.
@@ -80,58 +70,6 @@ final class CardDesign
     public static function separatorType(string $key): string
     {
         return explode('-', $key, 2)[0];
-    }
-
-    /**
-     * Widens an order stored before date/time/location became three separate
-     * elements: the old single "meta" entry is replaced, in place, by the
-     * three keys it used to stand for. Anything already on the new key set
-     * passes through untouched, so this is safe to run on every read.
-     *
-     * Done here rather than in a one-shot upgrade routine because the option
-     * is written by admins, not by the plugin — a site can still be sitting on
-     * an old value long after the update, and a half-migrated order would
-     * otherwise fail isValidOrder() and snap the whole layout back to the
-     * default (see SettingsPage::sanitizeElementOrder()).
-     *
-     * @param string[] $order
-     *
-     * @return string[]
-     */
-    public static function upgradeOrder(array $order): array
-    {
-        $upgraded = [];
-
-        foreach ($order as $key) {
-            if ($key === self::LEGACY_META_KEY) {
-                array_push($upgraded, ...self::META_KEYS);
-
-                continue;
-            }
-
-            $upgraded[] = $key;
-        }
-
-        return $upgraded;
-    }
-
-    /**
-     * The hidden-fields counterpart to upgradeOrder(): a site that had the
-     * whole meta line switched off keeps all three of its parts switched off.
-     *
-     * @param string[] $hidden
-     *
-     * @return string[]
-     */
-    public static function upgradeHiddenElements(array $hidden): array
-    {
-        if (!in_array(self::LEGACY_META_KEY, $hidden, true)) {
-            return $hidden;
-        }
-
-        $hidden = array_values(array_diff($hidden, [self::LEGACY_META_KEY]));
-
-        return array_values(array_unique(array_merge($hidden, self::META_KEYS)));
     }
 
     /**
@@ -185,7 +123,6 @@ final class CardDesign
         // Defensive fallback: sanitizeSettings() already guarantees a valid
         // order gets stored, but this method has no access to that guarantee
         // on its own (e.g. if called with a stale/foreign array).
-        $elementOrder = self::upgradeOrder($elementOrder);
         if (!self::isValidOrder($elementOrder)) {
             $elementOrder = self::DEFAULT_ORDER;
         }
@@ -305,7 +242,6 @@ final class CardDesign
      */
     public static function renderSeparators(array $elementOrder): string
     {
-        $elementOrder = self::upgradeOrder($elementOrder);
         if (!self::isValidOrder($elementOrder)) {
             $elementOrder = self::DEFAULT_ORDER;
         }

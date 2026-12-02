@@ -57,18 +57,13 @@ final class DetailDesign
     public const SUBSCRIBE_KEY = 'subscribe';
 
     /**
-     * Same widening CardDesign::upgradeOrder() does for the card order, for
-     * the detail view's own key set — date, time and location replaced the
-     * single "meta" entry here too, and both orders are stored per site, so
-     * both can still arrive on the old shape long after an update.
-     *
-     * Dazu die zweite Verbreiterung, die es nur hier gibt: Jede vor 1.17.0
-     * gespeicherte Reihenfolge kennt "share" nicht, und isValidOrder() prüft
+     * Verbreitert eine gespeicherte Reihenfolge um Elemente, die nach ihr
+     * dazukamen: Jede vor 1.17.0 gespeicherte Reihenfolge kennt "share" nicht, und isValidOrder() prüft
      * auf eine *vollständige* Permutation — ohne das Anhängen fiele damit jede
      * Bestandsseite auf DEFAULT_ORDER zurück und verlöre ihre eingestellte
      * Anordnung. Angehängt wird ans Ende: Der Knopf gehört unter den Termin,
-     * nicht zwischen dessen Angaben. Läuft wie die Meta-Verbreiterung bei
-     * jedem Lesen (Settings::get()), nicht als einmalige Migration.
+     * nicht zwischen dessen Angaben. Läuft bei jedem Lesen (Settings::get()),
+     * nicht als einmalige Migration – dasselbe gilt für jedes künftig neue Element.
      *
      * @param string[] $order
      *
@@ -76,8 +71,6 @@ final class DetailDesign
      */
     public static function upgradeOrder(array $order): array
     {
-        $order = CardDesign::upgradeOrder($order);
-
         foreach ([self::SHARE_KEY, self::ICS_KEY, self::SUBSCRIBE_KEY] as $spaeterDazu) {
             if (!in_array($spaeterDazu, $order, true)) {
                 $order[] = $spaeterDazu;

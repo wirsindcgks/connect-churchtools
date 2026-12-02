@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Admin;
 
 use ChurchToolsPlugin\Security\ApiKey;
-use ChurchToolsPlugin\Security\Crypto;
 
 /**
  * Ist diese Website bereit fuer 2.0.0? Die Ankuendigung in 1.29.0 sagt nicht
@@ -64,7 +63,7 @@ final class UpgradeReadiness
         // Seit 1.27.0 schreibt jedes Update einen Key der alten Verschluesselung
         // neu. Steht danach noch einer da, liess er sich nicht lesen - und 2.0
         // liest die alte Form gar nicht mehr.
-        $legacyKey = !ApiKey::isFromConfig() && Crypto::isLegacy(ApiKey::storedCiphertext());
+        $legacyKey = ApiKey::isOutdatedFormat();
         $checks[] = [
             'key' => 'api_key',
             'status' => $legacyKey ? 'action' : 'ok',

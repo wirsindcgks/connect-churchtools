@@ -76,24 +76,25 @@ final class CryptoTest extends TestCase
     }
 
     /**
-     * Bestehende Installationen haben ihren Key ohne Praefix gespeichert; er
-     * bleibt dort liegen, bis ihn jemand neu eintraegt, und muss bis dahin
-     * weiter lesbar sein.
+     * Seit 2.0.0: Werte ohne Praefix (vor 0.12.4 bis 1.26) liest das Plugin
+     * nicht mehr - auch nicht, wenn sie sich mit dem alten Schluessel noch
+     * oeffnen liessen.
      */
-    public function testDecryptStillReadsStoredValuesWithoutPrefix(): void
+    public function testValuesWithoutPrefixAreNoLongerRead(): void
     {
         $legacy = ctp_test_legacy_encrypt('alter-gespeicherter-token');
 
         $this->assertFalse(Crypto::isCiphertext($legacy));
-        $this->assertSame('alter-gespeicherter-token', Crypto::decrypt($legacy));
+        $this->assertSame('', Crypto::decrypt($legacy));
     }
+
     /** Seit dem Review vom 2026-09-14: sodium, erkennbar am neuen Praefix. */
     public function testEncryptWritesTheCurrentFormat(): void
     {
         $ciphertext = Crypto::encrypt('token');
 
         $this->assertStringStartsWith('ctp2:', $ciphertext);
-        $this->assertFalse(Crypto::isLegacy($ciphertext));
+        $this->assertTrue(Crypto::isCiphertext($ciphertext));
     }
 
     /**
@@ -109,14 +110,13 @@ final class CryptoTest extends TestCase
         $this->assertSame('', Crypto::decrypt('ctp2:' . base64_encode($raw)));
     }
 
-    /** Werte der Fassung 1.x (`ctp1:`, AES-256-CBC) bleiben lesbar, bis sie umgeschrieben sind. */
-    public function testTheLegacyPrefixedFormatIsStillRead(): void
+    /** Seit 2.0.0: auch die Fassung `ctp1:` (AES-256-CBC, bis 1.26) ist nicht mehr lesbar. */
+    public function testTheLegacyPrefixedFormatIsNoLongerRead(): void
     {
         $legacy = 'ctp1:' . ctp_test_legacy_encrypt('token-aus-1.26');
 
-        $this->assertTrue(Crypto::isCiphertext($legacy));
-        $this->assertTrue(Crypto::isLegacy($legacy));
-        $this->assertSame('token-aus-1.26', Crypto::decrypt($legacy));
+        $this->assertFalse(Crypto::isCiphertext($legacy));
+        $this->assertSame('', Crypto::decrypt($legacy));
     }
 
     /**

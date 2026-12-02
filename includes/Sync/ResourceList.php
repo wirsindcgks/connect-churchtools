@@ -179,11 +179,9 @@ final class ResourceList
 
     /**
      * Wie die Ortsangabe aus den Buchungen gebildet wird - siehe die
-     * Beschreibung im Tab „Raeume" und die MODE_*-Konstanten.
-     *
-     * Der Rueckfall auf `rooms_exclusive` ist die Bruecke aus 1.12.0, wo an
-     * dieser Stelle noch ein Kaestchen stand: Eine Installation, die damals
-     * streng eingestellt war, bleibt es.
+     * Beschreibung im Tab „Raeume" und die MODE_*-Konstanten. Ohne gueltige
+     * Auswahl gilt MODE_SINGLE. (Der Rueckfall auf das Kaestchen
+     * `rooms_exclusive` aus 1.12.0 ist mit 2.0.0 entfallen.)
      */
     public static function mode(): string
     {
@@ -198,7 +196,7 @@ final class ResourceList
             return $mode;
         }
 
-        return !empty($settings['rooms_exclusive']) ? RoomLookup::MODE_EXCLUSIVE : RoomLookup::MODE_SINGLE;
+        return RoomLookup::MODE_SINGLE;
     }
 
     /**

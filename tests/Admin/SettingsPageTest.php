@@ -956,32 +956,20 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
-     * The pre-split key set has to survive an update without the admin
-     * re-saving the Design tab: get() widens it on read, so a site that had
-     * "meta" stored keeps its layout instead of snapping to the default.
+     * Seit 2.0.0 verbreitert get() nur noch um spaeter dazugekommene Elemente
+     * der Detailansicht; „meta" schreibt einmalig der Installer um
+     * (siehe InstallerSplitMetaKeyTest).
      */
-    public function testGetWidensStoredOrdersFromThePreSplitKeySet(): void
+    public function testGetStillAppendsLaterDetailElements(): void
     {
         ctp_test_set_option('ctp_settings', [
-            'element_order' => ['meta', 'media', 'calendar', 'title', 'subtitle', 'excerpt'],
-            'detail_element_order' => ['media', 'calendar', 'title', 'subtitle', 'meta', 'description'],
-            'hidden_elements' => ['meta'],
+            'detail_element_order' => ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description'],
         ]);
 
-        $settings = Settings::get();
-
-        $this->assertSame(
-            ['date', 'time', 'location', 'media', 'calendar', 'title', 'subtitle', 'excerpt'],
-            $settings['element_order']
-        );
-        // „share" kommt aus derselben Verbreiterung mit (DetailDesign::upgradeOrder()),
-        // und aus demselben Grund: Ohne ihn wäre die gelesene Reihenfolge
-        // unvollständig und fiele auf die Standardanordnung zurück.
         $this->assertSame(
             ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'share', 'ics', 'subscribe'],
-            $settings['detail_element_order']
+            Settings::get()['detail_element_order']
         );
-        $this->assertSame(['date', 'time', 'location'], $settings['hidden_elements']);
     }
 
     /**
@@ -1160,23 +1148,6 @@ final class SettingsPageTest extends TestCase
         $this->assertSame($stored, $sanitized['api_key']);
     }
 
-    /**
-     * Der Bestand aus der Zeit vor dem Praefix: ein doppelt verschluesselter
-     * Key, wie ihn das erste Speichern hinterlassen hat. Er wird beim Lesen
-     * ausgepackt, damit niemand deswegen seinen Token neu eintragen muss -
-     * und darf dabei nicht als „laesst sich nicht entschluesseln“ gelten
-     * (diese Meldung gehoert der AUTH_KEY-Rotation).
-     */
-    public function testDoubleEncryptedKeyFromBeforeTheFixIsUnwrappedOnRead(): void
-    {
-        ctp_test_set_option('ctp_settings', [
-            'api_key' => ctp_test_legacy_encrypt(ctp_test_legacy_encrypt('token-aus-der-kaputten-zeit')),
-        ]);
-
-        $this->assertSame('token-aus-der-kaputten-zeit', ApiKey::current());
-        $this->assertFalse(ApiKey::decryptionFailed());
-    }
-
     public function testSinglyEncryptedKeyIsReadUnchanged(): void
     {
         ctp_test_set_option('ctp_settings', ['api_key' => Crypto::encrypt('ganz-normaler-token')]);
@@ -1187,8 +1158,8 @@ final class SettingsPageTest extends TestCase
 
     /**
      * Ein Wert, der sich mit dem aktuellen AUTH_KEY nicht mehr entschluesseln
-     * laesst, muss weiterhin als solcher gemeldet werden - das Auspacken oben
-     * darf diesen Fall nicht verschlucken.
+     * laesst, muss weiterhin als solcher gemeldet werden - das darf kein
+     * anderer Fall verschlucken.
      */
     public function testUndecryptableKeyIsStillReportedAsBroken(): void
     {
@@ -1689,16 +1660,10 @@ final class SettingsPageTest extends TestCase
         $this->assertSame([23, 24, 25], ResourceList::enabledIds());
     }
 
-    /**
-     * Aus dem Kaestchen von 1.12.0 ist eine Auswahl aus drei Stellungen
-     * geworden. Wer damals streng eingestellt war, bleibt es.
-     */
-    public function testTheOldExclusiveCheckboxStillDecidesWhenNoModeIsStored(): void
+    /** Seit 2.0.0 zaehlt das Kaestchen `rooms_exclusive` aus 1.12.0 nicht mehr. */
+    public function testTheOldExclusiveCheckboxNoLongerDecides(): void
     {
         ctp_test_set_option('ctp_settings', ['rooms_exclusive' => true]);
-        $this->assertSame(RoomLookup::MODE_EXCLUSIVE, ResourceList::mode());
-
-        ctp_test_set_option('ctp_settings', ['rooms_exclusive' => false]);
         $this->assertSame(RoomLookup::MODE_SINGLE, ResourceList::mode());
     }
 

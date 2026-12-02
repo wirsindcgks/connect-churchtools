@@ -50,53 +50,6 @@ final class CardDesignTest extends TestCase
     }
 
     /**
-     * Date, time and location replaced a single "meta" element. An order
-     * stored before that split has to keep meaning what it meant — the three
-     * land where "meta" stood, and nothing else moves.
-     */
-    public function testUpgradeOrderExpandsLegacyMetaKeyInPlace(): void
-    {
-        $upgraded = CardDesign::upgradeOrder(['meta', 'media', 'calendar', 'title', 'subtitle', 'excerpt']);
-
-        $this->assertSame(
-            ['date', 'time', 'location', 'media', 'calendar', 'title', 'subtitle', 'excerpt'],
-            $upgraded
-        );
-        $this->assertTrue(CardDesign::isValidOrder($upgraded));
-    }
-
-    public function testUpgradeOrderLeavesCurrentOrdersUntouched(): void
-    {
-        $this->assertSame(CardDesign::DEFAULT_ORDER, CardDesign::upgradeOrder(CardDesign::DEFAULT_ORDER));
-    }
-
-    public function testUpgradeOrderKeepsSeparators(): void
-    {
-        $upgraded = CardDesign::upgradeOrder(['media', 'divider-a1', 'title', 'subtitle', 'excerpt', 'calendar', 'meta']);
-
-        $this->assertSame(
-            ['media', 'divider-a1', 'title', 'subtitle', 'excerpt', 'calendar', 'date', 'time', 'location'],
-            $upgraded
-        );
-    }
-
-    /**
-     * A site that had the whole meta line switched off must not suddenly see
-     * three fields it deliberately hid.
-     */
-    public function testUpgradeHiddenElementsExpandsLegacyMetaKey(): void
-    {
-        $upgraded = CardDesign::upgradeHiddenElements(['media', 'meta']);
-
-        $this->assertSame(['media', 'date', 'time', 'location'], $upgraded);
-    }
-
-    public function testUpgradeHiddenElementsLeavesOtherListsAlone(): void
-    {
-        $this->assertSame(['media', 'excerpt'], CardDesign::upgradeHiddenElements(['media', 'excerpt']));
-    }
-
-    /**
      * The button color's label is derived, not configured — a dark brand color
      * has to get white text and a pale one black, or the admin picks a color
      * and gets an unreadable button.
