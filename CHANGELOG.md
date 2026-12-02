@@ -5,6 +5,19 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.0] - 2026-12-02
+
+Hauptversion: neuer Name, neue Mindestversionen, Übergangswege entfallen. Ohne neue Funktionen – die kommen mit 2.1.
+
+### Changed
+
+- **Neuer Name: Connect ChurchTools.** Die Blöcke und WPBakery-Elemente heißen „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“, der Bereich „Events“ im Backend heißt „Termine“. Ordner, Shortcodes, Block-Namen und Einstellungen bleiben; gespeicherte Seiten zeigen nach dem Update dasselbe. Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH.
+- **Mindestversionen PHP 8.3 und WordPress 6.6.** Auf älteren Systemen bietet WordPress das Update nicht an.
+- **Die Kompatibilitätszusage gilt** ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)): Shortcodes und ihre Attribute, Blöcke, WPBakery-Elemente, überschreibbare Vorlagen, CSS-Klassen und -Variablen sowie die öffentlichen Adressen ändern sich nur noch mit einer neuen Hauptversion.
+- **Übergangswege für Einstellungen aus älteren Versionen entfallen.** 1.27.0 bis 1.39.0 haben sie bei jedem Update umgeschrieben. Ein API-Key in der Verschlüsselung vor 1.27.0 wird nicht mehr gelesen – das Backend sagt das und bittet, ihn neu einzutragen. Die Räume-Einstellung aus 1.12 und die Weiterleitung alter Backend-Adressen (vor 1.26) gibt es nicht mehr.
+- **Der Hinweis „Version 2.0.0 kommt“ und die „Vorbereitung auf 2.0.0“ in der Übersicht entfallen.** Der Hinweis auf veraltete Vorlagen im Theme bleibt.
+- Design-Einstellungen aus der Zeit, als Datum, Uhrzeit und Ort ein Element waren, schreibt das Update einmal ins neue Format, statt sie bei jedem Aufruf umzurechnen. Sichtbar ändert sich nichts.
+
 ## [1.39.0] - 2026-10-27
 
 ### Added

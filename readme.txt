@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.39.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -317,6 +317,10 @@ Da Termindaten aus ChurchTools lokal auf dem eigenen WordPress-Server dupliziert
 
 == Upgrade Notice ==
 
+= 2.0.0 =
+
+Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein.
+
 = 1.39.0 =
 
 Wer Vorlagen des Plugins im Theme überschreibt, sieht nach dem Update einen Hinweis auf jede Kopie ohne aktuelle Zeile `@version` – auch beim ersten Mal, weil Kopien diese Zeile bisher nicht tragen. Kopie mit dem Original abgleichen und die Zeile übernehmen. Ohne eigene Vorlagen ändert sich nichts.
@@ -560,6 +564,14 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.0.0 =
+
+* Geändert: Neuer Name „Connect ChurchTools“. Blöcke und WPBakery-Elemente heißen „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“, der Bereich „Events“ heißt „Termine“. Shortcodes, Block-Namen, Einstellungen und gespeicherte Seiten bleiben. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH.
+* Geändert: Mindestversionen PHP 8.3 und WordPress 6.6.
+* Geändert: Die Kompatibilitätszusage gilt – Shortcodes, Blöcke, Elemente, Vorlagen und Adressen ändern sich nur noch mit einer neuen Hauptversion.
+* Geändert: Übergangswege aus älteren Versionen entfallen: API-Key in der Verschlüsselung vor 1.27.0 (das Backend meldet ihn, dann neu eintragen), Räume-Einstellung aus 1.12, Weiterleitung alter Backend-Adressen.
+* Geändert: Hinweis „Version 2.0.0 kommt“ und „Vorbereitung auf 2.0.0“ in der Übersicht entfallen.
 
 = 1.39.0 =
 
