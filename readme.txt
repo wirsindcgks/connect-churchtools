@@ -569,6 +569,7 @@ Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von C
 
 * Geändert: Neuer Name „Connect ChurchTools“. Blöcke und WPBakery-Elemente heißen „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“, der Bereich „Events“ heißt „Termine“. Shortcodes, Block-Namen, Einstellungen und gespeicherte Seiten bleiben. Unabhängiges Projekt, nicht von der ChurchTools Innovations GmbH.
 * Geändert: Mindestversionen PHP 8.3 und WordPress 6.6.
+* Geändert: Neues Symbol im WordPress-Menü statt des Kalenders – drei Kacheln für Termine, Gruppen und Beiträge und ein Punkt für die Verbindung.
 * Geändert: Die Kompatibilitätszusage gilt – Shortcodes, Blöcke, Elemente, Vorlagen und Adressen ändern sich nur noch mit einer neuen Hauptversion.
 * Geändert: Übergangswege aus älteren Versionen entfallen: API-Key in der Verschlüsselung vor 1.27.0 (das Backend meldet ihn, dann neu eintragen), Räume-Einstellung aus 1.12, Weiterleitung alter Backend-Adressen.
 * Geändert: Hinweis „Version 2.0.0 kommt“ und „Vorbereitung auf 2.0.0“ in der Übersicht entfallen.

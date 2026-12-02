@@ -16,6 +16,7 @@ Hauptversion: neuer Name, neue Mindestversionen, Übergangswege entfallen. Ohne 
 - **Die Kompatibilitätszusage gilt** (`docs/COMPATIBILITY.md`): Shortcodes und ihre Attribute, Blöcke, WPBakery-Elemente, überschreibbare Vorlagen, CSS-Klassen und -Variablen sowie die öffentlichen Adressen ändern sich nur noch mit einer neuen Hauptversion.
 - **Übergangswege für Einstellungen aus älteren Versionen entfallen.** 1.27.0 bis 1.39.0 haben sie bei jedem Update umgeschrieben. Ein API-Key in der Verschlüsselung vor 1.27.0 wird nicht mehr gelesen – das Backend sagt das und bittet, ihn neu einzutragen. Die Räume-Einstellung aus 1.12 und die Weiterleitung alter Backend-Adressen (vor 1.26) gibt es nicht mehr.
 - **Der Hinweis „Version 2.0.0 kommt“ und die „Vorbereitung auf 2.0.0“ in der Übersicht entfallen.** Der Hinweis auf veraltete Vorlagen im Theme bleibt.
+- **Neues Symbol im WordPress-Menü** statt des Kalenders: drei Kacheln für Termine, Gruppen und Beiträge und ein Punkt für die Verbindung.
 - Design-Einstellungen aus der Zeit, als Datum, Uhrzeit und Ort ein Element waren, schreibt das Update einmal ins neue Format, statt sie bei jedem Aufruf umzurechnen. Sichtbar ändert sich nichts.
 
 ## [1.39.0] - 2026-10-27

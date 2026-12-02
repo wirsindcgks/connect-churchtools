@@ -45,6 +45,31 @@ final class SettingsPage
         add_action('wp_ajax_ctp_check_updates', [$this, 'ajaxCheckUpdates']);
     }
 
+    /**
+     * Das Symbol des Plugins im WordPress-Menue (seit 2.0.0, vorher
+     * `dashicons-calendar-alt` - das Plugin zeigt laengst nicht mehr nur
+     * Termine): drei Kacheln fuer Termine, Gruppen und Beitraege, auf dem
+     * vierten Platz ein Punkt fuer die Verbindung, dazwischen ein Kreuz als
+     * Luecke. Bewusst kein Nachbau der ChurchTools-Bildmarke (siehe den
+     * Hinweis auf Unabhaengigkeit im Reiter „Updates“).
+     *
+     * Jede Form traegt ein eigenes `fill`: WordPress faerbt Menue-Symbole aus
+     * data-URIs per svg-painter.js nach dem Farbschema um, indem es genau
+     * diese Attribute ersetzt.
+     */
+    public static function menuIcon(): string
+    {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+            . '<rect fill="black" x="1" y="1" width="8" height="8" rx="2.6"/>'
+            . '<rect fill="black" x="11" y="1" width="8" height="8" rx="2.6"/>'
+            . '<rect fill="black" x="1" y="11" width="8" height="8" rx="2.6"/>'
+            . '<circle fill="black" cx="15" cy="15" r="4"/>'
+            . '</svg>';
+
+        // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- data-URI fuer add_menu_page(), so verlangt es WordPress.
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
     public function addMenuPage(): void
     {
         $this->pageHooks[] = (string) add_menu_page(
@@ -53,7 +78,7 @@ final class SettingsPage
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'renderPage'],
-            'dashicons-calendar-alt',
+            self::menuIcon(),
             26
         );
 

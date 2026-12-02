@@ -1675,4 +1675,26 @@ final class SettingsPageTest extends TestCase
         ctp_test_set_option('ctp_settings', ['rooms_mode' => 'ausgedacht']);
         $this->assertSame(RoomLookup::MODE_SINGLE, ResourceList::mode());
     }
+
+    /**
+     * Das Menue-Symbol ist eine data-URI, die WordPress einfaerben kann:
+     * svg-painter.js ersetzt die `fill`-Attribute, eine Form ohne eigenes
+     * `fill` bliebe schwarz auf dunklem Menue.
+     */
+    public function testTheMenuIconIsAPaintableSvgDataUri(): void
+    {
+        $icon = SettingsPage::menuIcon();
+
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $icon);
+
+        $svg = base64_decode(substr($icon, strlen('data:image/svg+xml;base64,')), true);
+        $this->assertIsString($svg);
+        $this->assertNotFalse(simplexml_load_string($svg), 'Das Symbol ist kein gueltiges XML.');
+
+        preg_match_all('/<(rect|circle|path)\b[^>]*>/', $svg, $shapes);
+        $this->assertNotEmpty($shapes[0]);
+        foreach ($shapes[0] as $shape) {
+            $this->assertStringContainsString('fill="', $shape);
+        }
+    }
 }
