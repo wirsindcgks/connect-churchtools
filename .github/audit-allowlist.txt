@@ -1,0 +1,10 @@
+# Bewusst offene npm-Advisories, die bin/npm-audit.mjs (Workflow audit.yml)
+# nicht als Fehler meldet. Ein GHSA je Zeile, nach "#" die Begründung und das
+# Datum. Jede Ausnahme ist vorläufig: Sobald die Advisory im Bericht nicht mehr
+# auftaucht, meldet der Lauf das, und die Zeile kommt raus.
+
+# zod 3.25.76 über lighthouse → puppeteer-core 25.12 → chromium-bidi 17 (2026-12-02).
+# Behoben erst in zod 4, chromium-bidi 17 ist für zod 3 geschrieben; ein Override
+# wäre ein Hauptversionssprung. Der Strang gehört zu @wordpress/e2e-test-utils-playwright,
+# das dieses Repository nie ausführt. Dependabot hat den Alert (#36) selbst verworfen.
+GHSA-mrhx-c7xc-m3w5

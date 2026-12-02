@@ -1,0 +1,59 @@
+name: Audit
+
+# Woechentlicher Blick auf bekannte Luecken in den Abhaengigkeiten. Dependabot
+# meldet nicht alles: Neue Advisories erreichen ihn mit Verzug, und Alerts fuer
+# Dev-Abhaengigkeiten verwirft GitHub teils selbst ("auto_dismissed"). Am
+# 2026-12-02 meldete npm audit 29 betroffene Pakete, Dependabot 7 Alerts.
+#
+# Absichtlich nicht in ci.yml: Eine neue Advisory wuerde sonst jeden fremden PR
+# rot machen, obwohl er nichts damit zu tun hat. Ein roter geplanter Lauf geht
+# per Mail an das Konto, das den Zeitplan zuletzt geaendert hat.
+on:
+  schedule:
+    - cron: '17 5 * * 1' # montags 05:17 UTC
+  workflow_dispatch:
+  # Nur PRs, die an den Abhaengigkeiten oder am Audit selbst etwas aendern -
+  # etwa Dependabot-PRs. Kein Pflicht-Check im Ruleset.
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - composer.json
+      - composer.lock
+      - bin/npm-audit.mjs
+      - .github/audit-allowlist.txt
+      - .github/workflows/audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      # Nur die Lockdatei, kein npm ci: Es wird nichts installiert und kein
+      # Paketskript ausgefuehrt.
+      - run: node bin/npm-audit.mjs
+
+  composer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.1'
+          tools: composer
+
+      - run: composer audit --locked
