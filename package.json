@@ -12,17 +12,22 @@
     },
     "overrides": {
         "copy-webpack-plugin": {
-            "serialize-javascript": "7.1.2"
+            "serialize-javascript": "7.1.4"
+        },
+        "faye-websocket": {
+            "websocket-driver": "0.8.3"
         },
         "markdownlint-cli": {
             "smol-toml": "1.9.0",
-            "js-yaml": "5.4.2"
+            "js-yaml": "5.4.2",
+            "minimatch": "11.0.10"
         },
         "micromark-extension-math": {
             "katex": "0.18.11"
         },
         "sockjs": {
-            "uuid": "11.1.1"
+            "uuid": "11.1.1",
+            "websocket-driver": "0.8.3"
         }
     }
 }
