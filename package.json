@@ -8,14 +8,11 @@
         "start:posts": "wp-scripts start blocks/post-list/index.js --output-path=blocks/post-list/build"
     },
     "devDependencies": {
-        "@wordpress/scripts": "^36.0.0"
+        "@wordpress/scripts": "^37.2.0"
     },
     "overrides": {
         "copy-webpack-plugin": {
             "serialize-javascript": "7.1.4"
-        },
-        "faye-websocket": {
-            "websocket-driver": "0.8.3"
         },
         "markdownlint-cli": {
             "smol-toml": "1.9.0",
@@ -24,10 +21,6 @@
         },
         "micromark-extension-math": {
             "katex": "0.18.11"
-        },
-        "sockjs": {
-            "uuid": "11.1.1",
-            "websocket-driver": "0.8.3"
         }
     }
 }
