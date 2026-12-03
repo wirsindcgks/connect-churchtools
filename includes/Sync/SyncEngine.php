@@ -450,6 +450,8 @@ final class SyncEngine
             }
         }
 
+        $rows = self::withHtmlDescriptions($rows, new Markdown($client));
+
         // Unveraenderte Zeilen behalten ihren Zeitstempel - an ihm haengen
         // LAST-MODIFIED/SEQUENCE im Abo und `lastmod` in der Sitemap (siehe
         // EventRepository::unchangedSince()).
@@ -705,8 +707,30 @@ final class SyncEngine
             'location_at_church' => false,
             'location_data' => self::locationData(is_array($base['address'] ?? null) ? $base['address'] : null),
             'image_url' => $imageUrl,
-            'raw_data' => self::withoutPersonReferences(self::withoutDeprecated($envelope)),
+            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated($envelope))),
         ];
+    }
+
+    /**
+     * Die Beschreibungen als HTML (siehe Markdown) - vor dem Vergleich mit dem
+     * Gespeicherten, der sonst jede Zeile fuer geaendert hielte.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function withHtmlDescriptions(array $rows, Markdown $markdown): array
+    {
+        $html = $markdown->toHtml(
+            array_map(static fn (array $row): string => (string) $row['description'], $rows),
+            Log::AREA_EVENTS
+        );
+
+        foreach ($rows as $index => $row) {
+            $rows[$index]['description'] = $html[$index] ?? (string) $row['description'];
+        }
+
+        return $rows;
     }
 
     /**

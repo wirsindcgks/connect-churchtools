@@ -302,8 +302,11 @@ final class GroupSyncTest extends TestCase
         GroupSync::run();
 
         $calls = ctp_test_http_calls();
-        $this->assertCount(2, $calls, 'Die abgewaehlte Homepage wird nicht abgefragt.');
+        // Liste, die angehakte Homepage, die Umwandlung ihrer Beschreibungen
+        // (Sync\Markdown) - die abgewaehlte Homepage fehlt.
+        $this->assertCount(3, $calls, 'Die abgewaehlte Homepage wird nicht abgefragt.');
         $this->assertSame(self::BASE . '/api/grouphomepages/AbC123', $calls[1]['url']);
+        $this->assertSame(self::BASE . '/api/markdown/convert', $calls[2]['url']);
 
         foreach ($calls as $call) {
             $this->assertSame('Login gruppen-token', $call['args']['headers']['Authorization']);

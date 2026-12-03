@@ -10,6 +10,7 @@ use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
+use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
 use ChurchToolsPlugin\Sync\SyncEngine;
 use RuntimeException;
@@ -162,6 +163,17 @@ final class GroupSync
                     if ($normalized !== null) {
                         $groups[] = $normalized;
                     }
+                }
+
+                // Beschreibung als HTML (Markdown aus dem Editor von
+                // ChurchTools, siehe Sync\Markdown); scheitert die
+                // Umwandlung, bleibt der Text.
+                $notes = (new Markdown($client))->toHtml(
+                    array_map(static fn (array $group): string => (string) $group['note'], $groups),
+                    Log::AREA_GROUPS
+                );
+                foreach ($groups as $index => $group) {
+                    $groups[$index]['note'] = $notes[$index] ?? (string) $group['note'];
                 }
 
                 $data[$id] = self::nextHomepageData($stored[$id] ?? null, $groups, $now);

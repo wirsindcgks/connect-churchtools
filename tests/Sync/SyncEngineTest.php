@@ -458,6 +458,22 @@ final class SyncEngineTest extends TestCase
         $this->assertSame('Gottesdienst', $row['title'], 'Die Spalten kommen weiter aus der vollstaendigen Antwort.');
     }
 
+    /**
+     * Eine @-Erwaehnung ist ein Link in die interne Personenansicht samt
+     * Personen-ID. Sie behaelt nur ihren Namen - in der Beschreibung und in
+     * der gespeicherten Rohantwort.
+     */
+    public function testMentionsKeepOnlyTheirTitle(): void
+    {
+        $description = 'Ansprechpartner: [Erika Mustermann](https://musterkirche.church.tools/?q=churchdb\&ctmd_layout=mention#PersonView/searchEntry:%2316/)';
+        $row = $this->mapOccurrence($this->envelope(['appointment' => ['base' => ['description' => $description]]]));
+
+        $json = (string) wp_json_encode($row['raw_data']);
+        $this->assertStringNotContainsString('PersonView', $json);
+        $this->assertStringNotContainsString('ctmd_layout', $json);
+        $this->assertSame('Ansprechpartner: Erika Mustermann', $row['raw_data']['appointment']['base']['description']);
+    }
+
     private function envelope(array $overrides = []): array
     {
         $base = [

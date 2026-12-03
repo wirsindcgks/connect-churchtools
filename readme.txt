@@ -230,6 +230,10 @@ Wer verlässlichere Zeitabstände braucht, kann WP-Cron über die Konstante `DIS
 
 `wp-cron.php` prüft bei jedem Aufruf selbst, welche fälligen Termine (u. a. der Plugin-eigene `ctp_run_sync`) tatsächlich anstehen, ein häufigerer Aufruf löst also keine unnötigen zusätzlichen Syncs aus.
 
+= Wird die Formatierung aus ChurchTools übernommen? =
+
+Ja, seit 2.0.1. ChurchTools speichert Beschreibungen von Terminen und Gruppen sowie Beiträge formatiert – Beiträge seit ChurchTools 3.135, Gruppen seit 3.136, Termine seit 3.137 (fett, kursiv, Überschriften, Listen, Zitate, Links). Das Plugin lässt sie beim Abgleich von ChurchTools selbst umwandeln und zeigt sie wie dort. Erwähnungen (@Person, @Gruppe, @Lied) erscheinen nur als Name, ohne Link – die Seiten dahinter sind intern. Tabellen stehen als eine Zeile je Tabellenzeile da; Durchgestrichenes zeigt auch ChurchTools' Umwandlung nicht. Ältere ChurchTools-Versionen ohne Formatierung zeigen den Text wie bisher.
+
 = Kann das Plugin mehrere ChurchTools-Instanzen anbinden? =
 
 Nein, bewusst nicht: Vorgesehen ist genau eine ChurchTools-Instanz pro WordPress-Installation. Kalender-IDs sind nur innerhalb einer Instanz eindeutig, weshalb Mehrfach-Instanzen das Datenbankschema, die Einstellungen und jede Shortcode-Option betreffen würden. Wer mehrere Standorte abbilden will, betreibt sie als getrennte WordPress-Installationen.
@@ -305,7 +309,7 @@ Ist der Abgleich der Beiträge eingeschaltet, speichert das Plugin die neuesten 
 
 = Können Ort/Beschreibung personenbezogene Daten enthalten? =
 
-Die Felder „Ort“ und „Beschreibung“ werden unverändert aus ChurchTools übernommen und öffentlich im Frontend angezeigt (Liste/Grid/Detailansicht). Freitext-Beschreibungen in ChurchTools können je nach Gemeinde-Praxis Ansprechpartner-Namen, Telefonnummern oder E-Mail-Adressen enthalten – das Plugin filtert das bewusst nicht automatisch heraus, da sich Freitext nicht zuverlässig maschinell von personenbezogenen Daten bereinigen lässt, ohne auch gewollte Angaben (z. B. „Ansprechpartner: Pfarrbüro“) zu zerstören. Verantwortliche sollten die Beschreibungstexte der veröffentlichten Kalender einmalig durchsehen, bevor Termine über das Plugin öffentlich angezeigt werden. E-Mail-Adressen bleiben klickbar, stehen aber verschleiert im Quelltext.
+Die Felder „Ort“ und „Beschreibung“ werden aus ChurchTools übernommen und öffentlich im Frontend angezeigt (Liste/Grid/Detailansicht) – inhaltlich unverändert, nur die Formatierung wird umgewandelt. Erwähnungen von Personen erscheinen als Name ohne Link auf die Person in ChurchTools. Freitext-Beschreibungen in ChurchTools können je nach Gemeinde-Praxis Ansprechpartner-Namen, Telefonnummern oder E-Mail-Adressen enthalten – das Plugin filtert das bewusst nicht automatisch heraus, da sich Freitext nicht zuverlässig maschinell von personenbezogenen Daten bereinigen lässt, ohne auch gewollte Angaben (z. B. „Ansprechpartner: Pfarrbüro“) zu zerstören. Verantwortliche sollten die Beschreibungstexte der veröffentlichten Kalender einmalig durchsehen, bevor Termine über das Plugin öffentlich angezeigt werden. E-Mail-Adressen bleiben klickbar, stehen aber verschleiert im Quelltext.
 
 = Gibt es einen Text für die Datenschutzerklärung? =
 

@@ -323,7 +323,16 @@ final class EventSchema
         // In JSON-LD steht eine Zusammenfassung, kein gesetzter Text: ein
         // Programm mit einer Zeile je Programmpunkt käme sonst als
         // Absatzsalat an (siehe EventFormatter::plainText()).
-        return trim(wp_trim_words(EventFormatter::plainText($text), self::DESCRIPTION_WORDS, '…'));
+        // Entities zurück in Zeichen: Seit 2.0.1 steht die Beschreibung als
+        // HTML aus dem Konverter von ChurchTools in der Tabelle („Kaffee
+        // &amp; Kuchen“, siehe Sync\Markdown), und JSON-LD ist kein HTML –
+        // Suchmaschinen zeigten das „&amp;“ wörtlich. JSON_HEX_TAG unten
+        // hält ein zurückgewonnenes „<“ weiter aus dem Skript-Block.
+        return trim(wp_trim_words(
+            html_entity_decode(EventFormatter::plainText($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            self::DESCRIPTION_WORDS,
+            '…'
+        ));
     }
 
     /**

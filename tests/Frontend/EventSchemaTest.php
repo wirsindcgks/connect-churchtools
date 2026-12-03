@@ -356,6 +356,18 @@ final class EventSchemaTest extends TestCase
      *
      * @return array<string, mixed>
      */
+    /**
+     * Seit 2.0.1 steht die Beschreibung als HTML aus dem Konverter von
+     * ChurchTools in der Tabelle, „&" also als „&amp;". JSON-LD ist kein
+     * HTML - dort gehört das Zeichen hin, nicht die Entity.
+     */
+    public function testTheDescriptionCarriesCharactersNotEntities(): void
+    {
+        $data = EventSchema::forEvent($this->event(['description' => "<p>Kaffee &amp; <strong>Kuchen</strong> &quot;satt&quot;</p>\n<ul>\n<li>Tassen</li>\n</ul>"]));
+
+        $this->assertSame('Kaffee & Kuchen "satt" Tassen', $data['description']);
+    }
+
     private function event(array $overrides = []): array
     {
         return array_merge([
