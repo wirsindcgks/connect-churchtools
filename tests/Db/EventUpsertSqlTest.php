@@ -125,6 +125,26 @@ final class EventUpsertSqlTest extends TestCase
         $this->assertNotContains(true, $this->wpdb->args);
     }
 
+    /**
+     * Ein unveraendertes Vorkommnis behaelt seinen Zeitstempel (siehe
+     * EventRepository::unchangedSince()); ohne einen gilt die Zeile als
+     * jetzt geaendert.
+     */
+    public function testAKnownTimestampIsWrittenAsIs(): void
+    {
+        ctp_test_set_current_time('2026-12-03 15:00:00');
+        $repository = new EventRepository();
+
+        $repository->upsert($this->event(['updated_at' => '2026-11-01 08:00:00']));
+        $this->assertSame('2026-11-01 08:00:00', end($this->wpdb->args));
+
+        $repository->upsert($this->event(['updated_at' => null]));
+        $this->assertSame('2026-12-03 15:00:00', end($this->wpdb->args));
+
+        $repository->upsert($this->event());
+        $this->assertSame('2026-12-03 15:00:00', end($this->wpdb->args));
+    }
+
     private function event(array $overrides = []): array
     {
         return array_replace([

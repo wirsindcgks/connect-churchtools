@@ -77,6 +77,12 @@ final class SqliteWpdb
                 title TEXT NOT NULL DEFAULT \'\',
                 subtitle TEXT NOT NULL DEFAULT \'\',
                 location TEXT NOT NULL DEFAULT \'\',
+                description TEXT NULL,
+                all_day INTEGER NOT NULL DEFAULT 0,
+                location_at_church INTEGER NOT NULL DEFAULT 0,
+                location_data TEXT NULL,
+                image_url TEXT NULL,
+                raw_data TEXT NULL,
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'
         );
@@ -169,6 +175,21 @@ final class SqliteWpdb
     public function esc_like(string $text): string
     {
         return addcslashes($text, '_%\\');
+    }
+
+    /**
+     * Legt eine Zeile mit beliebigen Spalten an - fuer Abfragen, die mehr
+     * vergleichen als seedEvent() kennt (EventRepository::unchangedSince()).
+     *
+     * @param array<string, int|string|null> $columns
+     */
+    public function seedRow(array $columns): void
+    {
+        $names = implode(', ', array_keys($columns));
+        $marks = implode(', ', array_fill(0, count($columns), '?'));
+
+        $this->pdo->prepare("INSERT INTO `wp_ctp_events` ({$names}) VALUES ({$marks})")
+            ->execute(array_values($columns));
     }
 
     public function countRows(): int

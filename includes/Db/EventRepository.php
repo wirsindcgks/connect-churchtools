@@ -29,10 +29,15 @@ class EventRepository
      * separately by SyncEngine's image import step and must survive being upserted
      * again on the next sync run, or every hourly sync would trigger a fresh
      * re-download.
+     *
+     * `updated_at` schreibt der Aufrufer mit, wenn er ihn kennt (siehe
+     * unchangedSince()); sonst gilt die Zeile als jetzt geaendert.
      */
     public function upsert(array $event): void
     {
         global $wpdb;
+
+        $content = self::contentValues($event);
 
         $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
@@ -53,20 +58,124 @@ class EventRepository
                 updated_at = VALUES(updated_at)',
             $this->table,
             $event['ct_event_id'],
-            $event['ct_calendar_id'],
-            $event['title'],
-            $event['subtitle'] ?? '',
-            $event['description'] ?? '',
+            $content['ct_calendar_id'],
+            $content['title'],
+            $content['subtitle'],
+            $content['description'],
             $event['start_date'],
-            $event['end_date'],
-            !empty($event['all_day']) ? 1 : 0,
-            $event['location'] ?? '',
-            !empty($event['location_at_church']) ? 1 : 0,
-            $event['location_data'] ?? '',
-            $event['image_url'] ?? '',
-            wp_json_encode($event['raw_data'] ?? []),
-            current_time('mysql')
+            $content['end_date'],
+            $content['all_day'],
+            $content['location'],
+            $content['location_at_church'],
+            $content['location_data'],
+            $content['image_url'],
+            $content['raw_data'],
+            is_string($event['updated_at'] ?? null) && $event['updated_at'] !== ''
+                ? $event['updated_at']
+                : current_time('mysql')
         ));
+    }
+
+    /**
+     * Fuer welche der uebergebenen Vorkommnisse schon eine Zeile mit genau
+     * diesem Inhalt gespeichert ist - und seit wann. In *einer* Abfrage fuer
+     * den ganzen Lauf.
+     *
+     * Dafuer da, dass `updated_at` nur wandert, wenn sich wirklich etwas
+     * geaendert hat. Bis 2.0.0 setzte jeder Sync die Spalte bei allen Zeilen
+     * neu, und an ihr haengen LAST-MODIFIED und SEQUENCE im Abo (Ics) sowie
+     * `lastmod` in der Termin-Sitemap: Kalender-Programme und Suchmaschinen
+     * sahen stuendlich jeden Termin als geaendert.
+     *
+     * Verglichen wird in PHP und nicht im SQL des Upserts (`IF(a <=> b, …)`),
+     * aus zwei Gruenden: MySQL vergleicht Text je nach Kollation ohne
+     * Gross-/Kleinschreibung - ein nur so korrigierter Titel galte als
+     * unveraendert -, und der SQLite-Uebersetzer von WordPress (Testumgebung,
+     * Playground) kennt `<=>` nicht (gemessen mit 3.0.2: Syntaxfehler).
+     * Verglichen werden dieselben Zeichenketten, die upsert() schreiben
+     * wuerde (contentValues()).
+     *
+     * @param array<int, array<string, mixed>> $events Zeilen wie fuer upsert()
+     *
+     * @return array<string, string> "ct_event_id:start_date" => gespeichertes
+     *                               updated_at, nur fuer unveraenderte Zeilen
+     */
+    public function unchangedSince(array $events): array
+    {
+        global $wpdb;
+
+        $ids = array_values(array_unique(array_filter(array_map(
+            static fn (array $event): int => (int) ($event['ct_event_id'] ?? 0),
+            $events
+        ))));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $columns = implode(', ', array_keys(self::contentValues([])));
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        $sql = "SELECT ct_event_id, start_date, updated_at, {$columns} FROM %i WHERE ct_event_id IN ({$placeholders})";
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql ist aus Literalen, den festen Spaltennamen aus contentValues() und einer "%d,%d,..."-Liste gebaut und geht danach durch prepare(), siehe seriesCounts().
+        $rows = $wpdb->get_results($wpdb->prepare($sql, $this->table, ...$ids), ARRAY_A);
+
+        $stored = [];
+        foreach ($rows ?: [] as $row) {
+            $stored[$row['ct_event_id'] . ':' . $row['start_date']] = $row;
+        }
+
+        $unchanged = [];
+        foreach ($events as $event) {
+            $key = ($event['ct_event_id'] ?? '') . ':' . ($event['start_date'] ?? '');
+            $row = $stored[$key] ?? null;
+
+            // Ein leerer oder Null-Zeitstempel bliebe sonst fuer immer stehen;
+            // so bekommt die Zeile beim naechsten Lauf einen echten.
+            $storedAt = (string) ($row['updated_at'] ?? '');
+            if ($row === null || $storedAt === '' || str_starts_with($storedAt, '0000-00-00')) {
+                continue;
+            }
+
+            foreach (self::contentValues($event) as $column => $value) {
+                if ((string) ($row[$column] ?? '') !== (string) $value) {
+                    continue 2;
+                }
+            }
+
+            $unchanged[$key] = $storedAt;
+        }
+
+        return $unchanged;
+    }
+
+    /**
+     * Die Spalten, die upsert() bei einer bestehenden Zeile ueberschreibt,
+     * mit genau den Werten, die es schreibt. Eine Quelle fuer beide Wege,
+     * damit Schreiben und Vergleichen (unchangedSince()) nicht auseinander-
+     * laufen - eine neue Spalte, die nur hier fehlte, liesse ihre Aenderungen
+     * nie bis zu `updated_at` durch.
+     *
+     * Nicht dabei: die Schluesselspalten (ct_event_id, start_date),
+     * attachment_id (folgt image_url, eigener Schritt) und die Zeitstempel.
+     *
+     * @return array<string, int|string>
+     */
+    private static function contentValues(array $event): array
+    {
+        return [
+            'ct_calendar_id' => (int) ($event['ct_calendar_id'] ?? 0),
+            'title' => (string) ($event['title'] ?? ''),
+            'subtitle' => (string) ($event['subtitle'] ?? ''),
+            'description' => (string) ($event['description'] ?? ''),
+            'end_date' => (string) ($event['end_date'] ?? ''),
+            'all_day' => !empty($event['all_day']) ? 1 : 0,
+            'location' => (string) ($event['location'] ?? ''),
+            'location_at_church' => !empty($event['location_at_church']) ? 1 : 0,
+            'location_data' => (string) ($event['location_data'] ?? ''),
+            'image_url' => (string) ($event['image_url'] ?? ''),
+            'raw_data' => (string) wp_json_encode($event['raw_data'] ?? []),
+        ];
     }
 
     /**
