@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -568,6 +568,12 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.0.1 =
+
+* Behoben: Formatierung aus ChurchTools (fett, kursiv, Überschriften, Listen, Zitate, Links) erscheint formatiert statt als Sternchen und Klammern – in Beiträgen, Gruppen- und Terminbeschreibungen. Tabellen stehen als eine Zeile je Tabellenzeile da.
+* Behoben: Erwähnungen (@Person, @Gruppe, @Lied) erscheinen nur als Name, ohne Link in die interne Ansicht von ChurchTools.
+* Behoben: Kalender-Abo und Termin-Sitemap melden einen Termin nur noch als geändert, wenn er sich geändert hat – nicht mehr nach jedem Abgleich. Beim ersten Abgleich nach dem Update einmal noch alle.
 
 = 2.0.0 =
 

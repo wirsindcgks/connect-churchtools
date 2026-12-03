@@ -5,6 +5,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.1] - 2026-12-03
+
+### Fixed
+
+- **Formatierung aus ChurchTools erscheint formatiert.** ChurchTools speichert Beiträge (seit 3.135), Gruppenbeschreibungen (3.136) und Terminbeschreibungen (3.137) mit Formatierung; auf der Website standen stattdessen Sternchen, Rauten und Klammern. Fett, kursiv, Überschriften, Listen, Zitate und Links erscheinen jetzt wie in ChurchTools – das Plugin lässt die Texte beim Abgleich von ChurchTools selbst umwandeln. Tabellen stehen als eine Zeile je Tabellenzeile da.
+- **Erwähnungen (@Person, @Gruppe, @Lied) erscheinen nur als Name.** Bisher standen sie als `[Name](Adresse)` mit einem halben Link in die interne Ansicht von ChurchTools da, bei Personen samt Personennummer. Auch in der gespeicherten Rohantwort steht nur noch der Name.
+- **Abo und Sitemap melden einen Termin nur noch als geändert, wenn er sich geändert hat.** Bisher galt nach jedem Abgleich jeder Termin als neu bearbeitet (`LAST-MODIFIED`/`SEQUENCE` im Kalender-Abo, `lastmod` in der Termin-Sitemap). Einmal, beim ersten Abgleich nach dem Update, sehen Kalender-Programme die Termine noch als geändert, weil die Beschreibungen dabei neu geschrieben werden.
+
 ## [2.0.0] - 2026-12-02
 
 Hauptversion: neuer Name, neue Mindestversionen, Übergangswege entfallen. Ohne neue Funktionen – die kommen mit 2.1.
