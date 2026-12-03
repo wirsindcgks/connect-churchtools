@@ -5,6 +5,21 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.1.0] - 2026-12-03
+
+### Added
+
+- **Anmeldung am Termin.** Hat ein Termin in ChurchTools eine Anmeldegruppe, zeigt die Detailansicht einen Knopf „Anmelden“, der auf die öffentliche Anmeldeseite in ChurchTools führt – mit den freien Plätzen („Noch 3 Plätze frei“, „Ausgebucht – Warteliste“), ausgebucht ohne Warteliste gesperrt mit „Ausgebucht“. Voraussetzung: Die Anmeldegruppe ist in ChurchTools öffentlich sichtbar und offen. Der Stand der Plätze kommt mit dem Terminabgleich.
+- **Schalter für den Knopf** unter „Einstellungen → ChurchTools → Design“: in der Detailansicht (Standard an) und in Liste, Kacheln und „Nächster Termin“ (Standard aus).
+- **Strukturierte Daten:** Termine mit Anmeldung tragen ein Angebot (`offers`) mit Anmeldeseite und Verfügbarkeit, ohne Preis.
+
+### Changed
+
+- **Der Gruppenknopf nennt die Instanz** („In Musterkirche ansehen“ statt „In ChurchTools ansehen“), wenn ChurchTools einen eigenen Namen führt.
+- **Gruppenbilder tragen die Bildbeschreibung aus ChurchTools als Alternativtext.**
+- Vorlagen `event-upcoming.php`, `group-grid.php` und `group-featured.php` auf `@version 2.1.0` – wer sie im Theme überschreibt, gleicht die Kopie ab.
+- Der Textvorschlag für die Datenschutzerklärung nennt die Anmeldung über ChurchTools.
+
 ## [2.0.1] - 2026-12-03
 
 ### Fixed
