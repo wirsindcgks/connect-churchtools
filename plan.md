@@ -758,7 +758,7 @@ Befund (2026-09-14, GitHub-API): `main` ohne Branch-Schutz, keine Rulesets, kein
 - [x] **0.5 Secret Scanning, Push Protection, Dependabot-Warnungen** einschalten *(Nutzer, Settings → Code security; für öffentliche Repos kostenlos)*.
 - [x] **0.6 Workflows** *(Code)*: Alle Actions auf Commit-SHA pinnen (Versionskommentar dahinter); `permissions: contents: read` ausdrücklich in `ci.yml`; im Release-Job Schreibrecht nur für den Schritt, der es braucht (Build und Veröffentlichen in zwei Jobs trennen). Dazu `.github/dependabot.yml` für `github-actions`, `composer` und `npm`, damit die gepinnten SHAs nicht veralten.
 - [x] **0.7 Herkunftsnachweis** *(Code, klein)*: `actions/attest-build-provenance` für das Release-ZIP. Verhindert nichts, macht aber nachprüfbar, dass ein ZIP aus diesem Workflow stammt.
-- *Zurückgestellt*: **echte Signaturprüfung** der Updates – Ed25519-Schlüssel außerhalb von GitHub, lokal signiert, öffentlicher Schlüssel im Plugin, Prüfung über `upgrader_pre_download` mit `sodium_crypto_sign_verify_detached()`. Erst sinnvoll, wenn andere Gemeinden das Plugin einsetzen; bis dahin decken 0.1–0.5 den realistischen Fall ab (übernommenes Konto oder Token). **Seit 2026-12-02 eingeplant für 2.1** (Phase F2 im Umsetzungsplan 2.0.0).
+- *Zurückgestellt*: **echte Signaturprüfung** der Updates – Ed25519-Schlüssel außerhalb von GitHub, lokal signiert, öffentlicher Schlüssel im Plugin, Prüfung über `upgrader_pre_download` mit `sodium_crypto_sign_verify_detached()`. Erst sinnvoll, wenn andere Gemeinden das Plugin einsetzen; bis dahin decken 0.1–0.5 den realistischen Fall ab (übernommenes Konto oder Token). Am 2026-12-02 für 2.1 eingeplant, **am 2026-12-03 wieder zurückgestellt** (Grillrunde 2.1, siehe Phase F).
 - *Abnahme*: `gh api repos/wirsindcgks/connect-churchtools/rulesets` listet beide Regeln, `…/branches/main/protection` bzw. die Regel-Ansicht zeigt die Status-Checks, `security_and_analysis` meldet Scanning und Push Protection als `enabled`.
 
 #### Phase 1 – Sicherheits-Release (1.26.1, klein)
@@ -980,12 +980,50 @@ Grundgedanke: **Alles, was kein Bruch ist, kommt vorher in eine letzte 1.x-Versi
 - [x] **Alter Key**: Option mit `ctp1:`-Wert → verständliche Meldung, kein Request mit Müll-Token. *(2026-12-02: Meldung „stammt aus einer Version vor 1.27.0 …“ im Hinweis und als letzter Sync-Fehler, null ausgehende Anfragen)*
 - [x] Datenschutz-Vorschlag: WordPress meldet den alten als entfernt, den neuen als neu. *(2026-12-02: „Connect ChurchTools“ plus „ChurchTools Events – Entfernt am … Du hast dieses Plugin … deaktiviert“; der Wortlaut ist WordPress' eigener)*
 - [x] Durchsicht durch den Agenten `pruefer` vor dem PR. *(2026-12-02: keine Fehler zu Zusage, Key, Resten, Lieferkette; behoben: alter Pfad „Events → Kalender“ im Termin-Block, Markdown-Link im Changelog, der in `update.json` und im Reiter „Updates“ als Klartext erschienen wäre. Offen gelassen: Kommentare, die vom Bereich „Events“ erzählen – Geschichte, kein Text für Nutzer)*
-- *Nebenbefund beim Update-Test, nicht 2.0*: Jeder Sync setzt `updated_at` aller Termine neu, auch unveränderter – im Abo wandern `LAST-MODIFIED` und `SEQUENCE`, in der Sitemap `lastmod` stündlich mit. Kalender-Clients und Suchmaschinen sehen dadurch ständig „geändert“. Prüfen, ob die Change-Detection hier greift (eher für 2.1).
+- *Nebenbefund beim Update-Test, nicht 2.0*: Jeder Sync setzt `updated_at` aller Termine neu, auch unveränderter – im Abo wandern `LAST-MODIFIED` und `SEQUENCE`, in der Sitemap `lastmod` stündlich mit. Kalender-Clients und Suchmaschinen sehen dadurch ständig „geändert“. Prüfen, ob die Change-Detection hier greift (eher für 2.1). **Bestätigt 2026-12-03, kommt als 2.0.1** (siehe Phase F).
 - *Menü-Symbol* (Nutzerwunsch 2026-12-02: „Wir machen ja nicht mehr nur Kalenderevents“, „in die Richtung von CT, ohne das eigentliche Logo“): Entwürfe A–C verglichen, **Nutzerentscheidung: A** (drei Kacheln für Termine, Gruppen, Beiträge, ein Punkt für die Verbindung, Kreuz als Lücke). Hinweis an den Nutzer: A ist der Entwurf am nächsten an der Bildmarke von ChurchTools; falls ChurchTools um eine Änderung bittet, ist er in `SettingsPage::menuIcon()` ohne Folgen für Websites tauschbar (B: Ring mit Kreuz, C: verbundene Knoten). Eingebaut als SVG-data-URI mit `fill` je Form, im echten Menü geprüft (grau normal, weiß aktiv).
 
 **Phase E – Release 2.0.0** (Nutzer gibt frei, dann `/release`): Tag, Workflow, ZIP prüfen; Live-Seite aktualisiert sich über „Updates“; Hinweis im ChurchTools-Forum erst zusammen mit 2.1.
 
 **Phase F – 2.1 (Funktionen, Nutzerentscheidung 2026-12-02)**
 
-- [ ] F1 **Grillrunde** für neue Funktionen (CT-API, Bedarf anderer Gemeinden), vor dem Bauen.
-- [ ] F2 **Signierte Updates** (bisher unter Phase 0 „Zurückgestellt“): Ed25519-Schlüssel außerhalb von GitHub, ZIP lokal oder in einem getrennten Schritt signiert, öffentlicher Schlüssel im Plugin, Prüfung über `upgrader_pre_download` mit `sodium_crypto_sign_verify_detached()` (WordPress bringt `sodium_compat` mit, die Funktion steht also auch ohne die PHP-Erweiterung bereit). Offen: wo der private Schlüssel liegt und wie `release.yml` die Signatur bekommt, ohne ihn zu sehen; was bei fehlender Signatur passiert (Übergang: warnen, ab einer späteren Version verweigern).
+- [x] F1 **Grillrunde** für neue Funktionen – **2026-12-03**, Ergebnis unten.
+- [ ] F2 ~~Signierte Updates~~ – **zurückgestellt** (Grillrunde 2026-12-03, Q3), siehe unten.
+
+#### Grillrunde 2.1 vom 2026-12-03
+
+**Faktenlage vor den Fragen** (drei Recherchen, nur lesend):
+
+- *Bedarf von außen*: Der Forumsthread vom 2026-08-30 (Ankündigung, 2026-09-28 Umzugshinweis) hat rund 470 Aufrufe, 3 Upvotes, **keine Antwort** von anderen; keine offenen Issues. Downloads je Release 4–8 (2.0.0: 4, 1.39.0: 8), davon Live-Seite und Tests – also höchstens eine Handvoll fremder Installationen.
+- *Mitbewerber*: Auf wordpress.org kein ChurchTools-Plugin. Stärkster auf GitHub: „ChurchTools Suite“ (Monatskalender, Dienste, Countdown/Karussell, Elementor, CSS je Einbindung). Forum: Wunsch „schöner und gezielter als das iframe“ (gefilterte Ausschnitte, Wochentag, Serien, mehrtägige Termine) und Gruppenanmeldung über die Website (heute meist iframe); öffentlicher Dienstplan kaum gewünscht.
+- *ChurchTools 3.135–3.139*: Termin- und Gruppenbeschreibungen formatiert, mit **@-Erwähnungen** (Personen, Gruppen, Lieder, Wiki) – Ausgabe durch unseren Sanitizer ungeprüft; Gruppenhomepage mit eigenem Titel/Beschreibung; Bildinformationen; alte AJAX-Endpunkte für Ablaufpläne entfernt (nutzt das Plugin nicht).
+- *API-Spec* der Testinstanz: CT 3.139.1, 571 Pfade (3.136.2: 497). Was neu ist, ließ sich nicht sagen – die alte Spec war nicht aufgehoben. **Seit 2026-12-03 liegt die Spec je Version lokal** neben der Testumgebung (`churchtools-plugin-wp-local/ct-spec/openapi-<version>.json`, nicht im Repo). Kandidaten: `signup` am Termin (Schema `AppointmentSignup`) mit `include[]=group` (Anmeldegruppe je Vorkommnis, `apiUrl`/`frontendUrl`) und `/publicgroups/{id}` (anonym; Plätze, Warteliste, `signUpConditions.groupIsPublic`, `imageDescription`); `include[]=tags` am Termin; `/groups/{id}/posts`; `/config` (`brand`). Ablaufplan/`/events` 401 und wegen Personennamen weiter draußen, ebenso `titleSuffix`.
+- *`updated_at`*: Befund bestätigt – `EventRepository::upsert()` setzt `updated_at = VALUES(updated_at)` bei jedem Lauf (`current_time('mysql')`), keine Change-Detection. LAST-MODIFIED, SEQUENCE (Minuten seit 2020-01-01, steigt also stündlich um ~60) und Sitemap-`lastmod` hängen alle daran. Gruppen und Beiträge nicht betroffen (kein Feed, keine Sitemap).
+
+**Entscheidungen**
+
+- *Zielgruppe/Größe* (Q1/Q2): Die Ankündigung ist schon passiert; 2.1 ist keine „erste Version für Fremde“. **Kleine Funktionen zügig**, eine je Minor.
+- *Signierte Updates* (Q3): **zurückgestellt**, bis Fremde das Plugin belegbar nutzen (Issue, Forumsantwort). Begründung: Bei 1–5 Installationen kosten Schlüsselverwaltung und Signierschritt mehr, als sie schützen; der Zeitpunkt ist fast egal, weil jede Installation die Prüfung mit dem nächsten Update bekommt. Stattdessen die billige Hälfte: **Admin-Ausnahme im Ruleset für `main` streichen** (Releases laufen seit 2026-11-23 ohnehin über PRs) – erst nach ausdrücklichem OK des Nutzers, weil es außerhalb des Repos wirkt.
+- *Wartung* (Q5): PHPUnit 12 und PHPCS 4 als eigene PRs ohne Release; `plugin-update-checker` 6.0 als eigene Minor, nie zusammen mit anderem am Update-Weg.
+- *Wünsche der Gemeinde* (Q6): keine bekannt.
+- *Schreiben auf der Testinstanz* (Q8): erlaubt für Demo-Daten (Termin mit Anmeldung, Termin mit @-Erwähnung, ggf. Tag), „TEST“ im Titel, hinterher löschen. Reicht das Kalender-Schreibrecht für die Anmeldegruppe nicht, legt der Nutzer sie in der Oberfläche an. Gemeinde-Instanz unberührt.
+- *Forum* (Q9): ein Folgebeitrag im bestehenden Thread, wenn 2.1 erscheint (neuer Name, PHP 8.3/WP 6.6, was 2.1 bringt); Entwurf über `kommunikation`, gepostet nur nach OK.
+- *Ausbau der Anmeldung* (Q17): Der Nutzer will die Anmeldung weiter ausbauen; zum Start reicht der Absprung nach ChurchTools **mit Plätzen**. Ein Anmeldeformular direkt auf der Website nur nach eigener Grillrunde (Personendaten durch WordPress, Schreibrechte, Datenschutzerklärung, Spamschutz).
+
+**2.0.1 – Patch, zuerst**
+
+- [ ] `updated_at` nur bei geändertem Inhalt: im `ON DUPLICATE KEY UPDATE` von `EventRepository::upsert()` als **erste** Zuweisung `updated_at = IF(<alle Spalten> <=> VALUES(...), updated_at, VALUES(updated_at))` (MySQL wertet links nach rechts, die Bedingung muss die alten Werte sehen). Kein Schemawechsel. Vorher Test mit zwei Syncs hintereinander: Bleibt `raw_data` stabil? Wenn nicht, `raw_data` aus dem Vergleich nehmen. Folge: SEQUENCE bleibt auf dem letzten Stand stehen (RFC-konform, wird nicht kleiner). Auch unter SQLite (Testumgebung, Integrationstests) prüfen.
+- [ ] **@-Erwähnungen** (CT 3.137): Testtermin mit Erwähnung einer Person auf der Testinstanz anlegen, Rohantwort und Ausgabe (Liste, Terminseite, `.ics`, strukturierte Daten) ansehen. Rutschen Personennamen oder rohes Markup durch → Fix in 2.0.1; sonst nur ein Test mit der echten Form.
+- Sonst nichts.
+
+**2.1 – Anmeldung am Termin**
+
+- [ ] **Eigene Einheit „Anmeldung“** (Anmeldegruppe, Plätze, Status, Knopf), die Termine ab 2.1 und Gruppen später nutzen – Plätze- und Statuslogik heute in den Gruppen, dorthin nicht doppeln.
+- [ ] *Daten*: Anmeldegruppe je Vorkommnis über `include[]=group` am Terminabruf; Plätze und Öffentlichkeit über `/publicgroups/{id}` im stündlichen Sync (wie Gruppen; bis zu einer Stunde alt, ChurchTools zeigt den echten Stand). Beim Bauen klären, ob die Terminabfrage die Öffentlichkeit schon mitliefert; sonst eine Abfrage je Anmeldegruppe, nicht je Vorkommnis. Vorbehalt wie G3: was die API mit Key meldet, gilt für den API-Benutzer.
+- [ ] *Anzeige*: Knopf „Anmelden“ nur bei **öffentlicher** Anmeldegruppe (`signUpConditions.groupIsPublic`), Link im **selben Fenster** auf `/publicgroup/{id}`. Plätze mit denselben Texten und Grenzen wie bei Gruppen („Noch 3 Plätze frei“, „10+ Plätze frei“, Warteliste, ausgebucht); ausgebucht ohne Warteliste → Knopf ausgegraut, nur Hinweis.
+- [ ] *Wo*: neues Element im Design-Reiter wie `share`/`ics` – **Popup und Terminseite standardmäßig an**, **Liste und Kacheln zuschaltbar, standardmäßig aus**. In Kacheln braucht der Knopf eine eigene Ebene über dem Stretched Link (Klick darf nicht auf die Terminseite gehen). Kein neues Shortcode-Attribut → keine neue Zusage in `docs/COMPATIBILITY.md`; gilt über das Design automatisch für Shortcode, Block und WPBakery. Geänderte Vorlagen → `@version` anheben.
+- [ ] *Strukturierte Daten*: `offers` mit `url` (Anmeldeseite) und `availability` (`InStock`/`LimitedAvailability`/`SoldOut`), **ohne Preis** (ChurchTools kennt keinen; `price: 0` hieße „kostenlos“). `.ics` unverändert.
+- [ ] *Kleinkram*: Gruppenknopf „In {brand} ansehen“ mit `brand` aus `/config` (fehlt er oder ist er „ChurchTools“, bleibt der Text); `imageDescription` aus ChurchTools als Alt-Text, sonst wie heute.
+- [ ] Doku (README, readme.txt, `docs/*.md`, Screenshots), Tests, danach Forumsbeitrag (siehe oben).
+
+**Danach** (je eine Minor): 2.2 Tags am Termin (`include[]=tags`) als Kennzeichen/Filter; 2.3 Beiträge je Gruppe (`/groups/{id}/posts`); Monatskalender als eigenes, größeres Vorhaben; Plätze live und eine Übersicht „Jetzt anmelden“ als Ausbau der Anmeldung. **Verworfen**: Elementor (kein Bedarf, vierter Einbindungsweg), Ablaufplan, Dienste, Personen.
