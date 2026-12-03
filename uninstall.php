@@ -70,6 +70,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     delete_option('ctp_group_image_warning');
     delete_option('ctp_group_last_sync');
     delete_option('ctp_group_homepages_fetched');
+    delete_option('ctp_group_brand');
 
     // Die Beitraege (siehe Posts\PostSync::optionNames(), dieselbe Liste noch
     // einmal). Ihre Bilder stehen in der Zuordnung Bildadresse => Anhang.

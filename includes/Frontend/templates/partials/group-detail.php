@@ -34,7 +34,7 @@ $titleId = $titleId . '-detail';
                         srcset="<?php echo esc_attr($group['image_srcset_full']); ?>"
                         sizes="<?php echo esc_attr(CardImage::detailSizes()); ?>"
                     <?php endif; ?>
-                    alt=""
+                    alt="<?php echo esc_attr((string) ($group['image_alt'] ?? '')); ?>"
                     class="skip-lazy"
                     data-no-lazy="1"
                     loading="eager"

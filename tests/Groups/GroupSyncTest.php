@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Groups;
 
+use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Security\Crypto;
@@ -90,6 +91,7 @@ final class GroupSyncTest extends TestCase
             'name' => 'Seniorenarbeit',
             'note' => 'Treff am Mittwoch',
             'image_url' => 'https://musterkirche.church.tools/images/5123/abc?w=1600&h=1600&fit=max',
+            'image_alt' => '',
             'weekday' => 'Mittwoch',
             'weekday_sort' => 2,
             'meeting_time' => '9:30',
@@ -182,7 +184,7 @@ final class GroupSyncTest extends TestCase
         $group = GroupSync::normalizeGroup($raw, self::BASE);
 
         $this->assertSame(
-            ['id', 'name', 'note', 'image_url', 'weekday', 'weekday_sort', 'meeting_time', 'target_group', 'target_group_key', 'target_group_sort', 'category', 'category_sort', 'max_members', 'free_places', 'waitinglist', 'url'],
+            ['id', 'name', 'note', 'image_url', 'image_alt', 'weekday', 'weekday_sort', 'meeting_time', 'target_group', 'target_group_key', 'target_group_sort', 'category', 'category_sort', 'max_members', 'free_places', 'waitinglist', 'url'],
             array_keys($group)
         );
         $this->assertStringNotContainsString('Erika', (string) wp_json_encode($group));
@@ -298,15 +300,18 @@ final class GroupSyncTest extends TestCase
             $this->listEntry('6', 'Mitarbeit', 'XyZ789'),
         ]);
         ctp_test_queue_http(['id' => 9, 'groups' => [$this->group(514, 'Offener Hauskreis', [], false)]]);
+        ctp_test_queue_http(['sources' => []]);
+        ctp_test_queue_raw_http((string) wp_json_encode(['version' => '3.139.1', 'brand' => 'ChurchTools']));
 
         GroupSync::run();
 
         $calls = ctp_test_http_calls();
         // Liste, die angehakte Homepage, die Umwandlung ihrer Beschreibungen
-        // (Sync\Markdown) - die abgewaehlte Homepage fehlt.
-        $this->assertCount(3, $calls, 'Die abgewaehlte Homepage wird nicht abgefragt.');
+        // (Sync\Markdown), der Name der Instanz - die abgewaehlte Homepage fehlt.
+        $this->assertCount(4, $calls, 'Die abgewaehlte Homepage wird nicht abgefragt.');
         $this->assertSame(self::BASE . '/api/grouphomepages/AbC123', $calls[1]['url']);
         $this->assertSame(self::BASE . '/api/markdown/convert', $calls[2]['url']);
+        $this->assertSame(self::BASE . '/api/config', $calls[3]['url']);
 
         foreach ($calls as $call) {
             $this->assertSame('Login gruppen-token', $call['args']['headers']['Authorization']);
@@ -316,6 +321,34 @@ final class GroupSyncTest extends TestCase
         $this->assertSame('Offener Hauskreis', GroupSync::groupsFor(9)[0]['name']);
         $this->assertNull(GroupSync::getLastError());
         $this->assertSame('2026-09-14 12:00:00', get_option(GroupSync::LAST_SYNC_OPTION));
+    }
+
+    /** Die Bildbeschreibung aus ChurchTools wird Alt-Text, ohne Markup (2.1). */
+    public function testNormalizeGroupTakesTheImageDescription(): void
+    {
+        $group = GroupSync::normalizeGroup([
+            'id' => 7,
+            'name' => 'Hauskreis',
+            'information' => ['imageUrl' => self::BASE . '/images/1/a', 'imageDescription' => ' Gruppe am <b>Lagerfeuer</b> '],
+        ], self::BASE);
+
+        $this->assertSame('Gruppe am Lagerfeuer', $group['image_alt']);
+    }
+
+    /**
+     * Der Knopf heisst wie die Instanz, wenn die Gemeinde ihr einen eigenen
+     * Namen gibt (`brand`, 2.1) - „ChurchTools" selbst bleibt der
+     * uebersetzbare Text.
+     */
+    public function testTheButtonCarriesTheBrandOfTheInstance(): void
+    {
+        $this->assertSame('In ChurchTools ansehen', GroupListRenderer::ctaLabel());
+
+        ctp_test_set_option(GroupSync::BRAND_OPTION, 'ChurchTools');
+        $this->assertSame('In ChurchTools ansehen', GroupListRenderer::ctaLabel());
+
+        ctp_test_set_option(GroupSync::BRAND_OPTION, 'Gemeindenetz');
+        $this->assertSame('In Gemeindenetz ansehen', GroupListRenderer::ctaLabel());
     }
 
     /** Ein ausgefallener Abruf nimmt der Website nicht die Gruppen. */

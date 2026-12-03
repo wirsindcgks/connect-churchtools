@@ -247,10 +247,21 @@ final class GroupListRenderer
         return $groupValue === $value || ($key === 'target' && $groupValue === '');
     }
 
-    /** Die Beschriftung des Absprungs - ein Wort fuer alle Gruppen, siehe plan.md G3. */
+    /**
+     * Die Beschriftung des Absprungs - ein Wort fuer alle Gruppen, siehe
+     * plan.md G3. Mit dem Namen, unter dem die Gemeinde ChurchTools zeigt,
+     * wenn sie einen eigenen hat (seit 2.1, GroupSync::brand()).
+     */
     public static function ctaLabel(): string
     {
-        return __('In ChurchTools ansehen', 'churchtools-plugin');
+        $brand = GroupSync::brand();
+
+        if ($brand === '') {
+            return __('In ChurchTools ansehen', 'churchtools-plugin');
+        }
+
+        /* translators: %s: the name the church uses for its ChurchTools instance */
+        return sprintf(__('In %s ansehen', 'churchtools-plugin'), $brand);
     }
 
     /**
