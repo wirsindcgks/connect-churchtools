@@ -334,7 +334,7 @@ Da Termindaten aus ChurchTools lokal auf dem eigenen WordPress-Server dupliziert
 
 = 2.1.0 =
 
-Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen Knopf „Anmelden“ – automatisch, sobald die Anmeldegruppe öffentlich sichtbar ist. Ausschalten oder auch in Liste und Kacheln zeigen unter „Einstellungen → ChurchTools → Design“. Wer `event-upcoming.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen Knopf „Anmelden“. ChurchTools legt die Anmeldegruppe unveröffentlicht an – erst wenn man sie in ChurchTools öffentlich sichtbar schaltet, erscheint der Knopf. Ausschalten oder auch in Liste und Kacheln zeigen unter „Einstellungen → ChurchTools → Design“. Wer `event-upcoming.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
 
 = 2.0.0 =
 
