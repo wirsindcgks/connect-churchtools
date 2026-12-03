@@ -20,7 +20,7 @@ Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): E
 
 ### Shortcodes
 
-`[ctp_events]` mit den Attributen `calendar`, `layout` (`list`, `grid`, `upcoming`), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
+`[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
 
 `[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`.
 
@@ -30,7 +30,7 @@ Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue Attribute und neue Werte 
 
 ### Blöcke und WPBakery-Elemente
 
-Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Eine gespeicherte Seite rendert nach einem Minor-Update gleich.
+Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Seit 2.3 gehören dazu das Block-Attribut `tagIds` und der WPBakery-Parameter `tags`. Eine gespeicherte Seite rendert nach einem Minor-Update gleich.
 
 Nicht zugesagt sind die Beschriftungen im Editor – mit 2.0 heißen die Blöcke zum Beispiel anders, gespeicherte Seiten betrifft das nicht.
 

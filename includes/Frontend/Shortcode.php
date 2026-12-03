@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\TagList;
 
 final class Shortcode
 {
@@ -106,6 +107,10 @@ final class Shortcode
     {
         $atts = shortcode_atts([
             'calendar' => '',
+            // Seit 2.3: nur Termine mit mindestens einem dieser Tags - Namen
+            // oder IDs, kommagetrennt wie `calendar`. Nur im Reiter „Tags"
+            // angehakte zaehlen (TagList::resolveRefs()).
+            'tags' => '',
             'layout' => 'list',
             // 0 = uncapped: how much is shown is decided by the time window
             // ("months" below), not by a count. Still honored when set, as a
@@ -131,6 +136,7 @@ final class Shortcode
 
         return (new EventListRenderer())->render([
             'calendar_ids' => $calendarIds,
+            'tag_ids' => TagList::resolveRefs(explode(',', (string) $atts['tags'])),
             'layout' => $atts['layout'],
             'limit' => (int) $atts['limit'],
             'columns' => (int) $atts['columns'],

@@ -26,7 +26,7 @@ namespace ChurchToolsPlugin\Frontend;
  */
 final class DetailDesign
 {
-    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
+    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
     public const DEFAULT_ORDER = self::ELEMENT_KEYS;
 
     /**
@@ -63,6 +63,13 @@ final class DetailDesign
      * oeffentlicher Anmeldegruppe.
      */
     public const SIGNUP_KEY = 'signup';
+
+    /**
+     * Die Tags am Termin (seit 2.3, siehe Sync\TagList). Fester Schluessel
+     * mit eigener Einstellung (`detail_tags_enabled`) wie die Knoepfe;
+     * erscheinen tut er nur, wenn der Termin einen angehakten Tag traegt.
+     */
+    public const TAGS_KEY = 'tags';
 
     /** Die Knoepfe, die gemeinsam in einer Zeile stehen (.ctp-events__actions). */
     public const ACTION_KEYS = [self::SIGNUP_KEY, self::SHARE_KEY, self::ICS_KEY, self::SUBSCRIBE_KEY];
@@ -101,6 +108,21 @@ final class DetailDesign
             }
 
             array_splice($order, $firstAction ?? count($order), 0, [self::SIGNUP_KEY]);
+        }
+
+        // Die Tags (2.3) gleich hinter den Untertitel, wie in DEFAULT_ORDER:
+        // Sie beschreiben, was der Termin ist, und gehoeren zu Titel und
+        // Untertitel, nicht zu den Knoepfen am Ende. Fehlt der Untertitel in
+        // der Reihenfolge (kann er nicht, isValidOrder() verlangt ihn - aber
+        // upgradeOrder() laeuft vor jener Pruefung), dann hinter den Titel,
+        // sonst ans Ende.
+        if (!in_array(self::TAGS_KEY, $order, true)) {
+            $anchor = array_search('subtitle', $order, true);
+            if ($anchor === false) {
+                $anchor = array_search('title', $order, true);
+            }
+
+            array_splice($order, $anchor === false ? count($order) : (int) $anchor + 1, 0, [self::TAGS_KEY]);
         }
 
         return $order;

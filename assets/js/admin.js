@@ -159,6 +159,35 @@
 			});
 	});
 
+	// Der Knopf „Tags von ChurchTools laden" (2.3) - wie der fuer die Raeume.
+	document.getElementById('ctp-fetch-tags')?.addEventListener('click', function () {
+		var button = this;
+		var result = document.getElementById('ctp-fetch-tags-result');
+		button.disabled = true;
+		ctpSetStatus(result, 'busy', labels.loading);
+
+		fetch(ajaxurl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action: 'ctp_fetch_tags',
+				nonce: nonces.fetchTags,
+			}),
+		})
+			.then(function (response) { return response.json(); })
+			.then(function (data) {
+				if (data.success) {
+					window.location.reload();
+					return;
+				}
+				button.disabled = false;
+				ctpSetStatus(result, 'error', (data.data && data.data.message)
+					? data.data.message
+					: labels.loadFailed);
+			});
+	});
+
 	/*
 	 * Der Tab „Raeume": uebernimmt nach dem Speichern von selbst. Eigener
 	 * Handler statt des Knopfs unten, weil der bei Erfolg die Seite neu

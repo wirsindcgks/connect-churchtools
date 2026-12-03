@@ -64,6 +64,7 @@ final class EventUnchangedSinceTest extends TestCase
             'location_data' => '{"city":"Musterstadt"}',
             'image_url' => 'https://example.test/bild.jpg',
             'signup_group_id' => 88,
+            'tag_ids' => ',4,',
             'raw_data' => ['base' => ['id' => 123, 'title' => 'anders']],
         ];
 

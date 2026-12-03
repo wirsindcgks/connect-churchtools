@@ -12,7 +12,7 @@
  * from there (closest('li, .ctp-events__hero')), so a template placed next to the unit
  * rather than inside it leaves the click with nothing to open.
  *
- * @version 2.1.0
+ * @version 2.3.0
  *
  * @var array $events
  * @var array $args
@@ -125,6 +125,16 @@ $heroHasMedia = $hero !== null
                     <?php if (!in_array('subtitle', $args['hidden_elements'], true) && $hero['subtitle'] !== '') : ?>
                         <p class="ctp-events__subtitle"><?php echo EventFormatter::safeText($hero['subtitle']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_html() plus antispambot(), see EventFormatter::safeText(). ?></p>
                     <?php endif; ?>
+                    <?php
+                    // Die Tags (2.3), wie in Liste und Kacheln - siehe
+                    // partials/event-tags.php. Im grossen Termin ein <div>, er
+                    // steht in einem <div>-Rumpf.
+                    if (!empty($args['card_tags'])) {
+                        $event = $hero;
+                        $ctpTagsTag = 'div';
+                        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-tags.php';
+                    }
+                    ?>
                     <?php if (!in_array('date', $args['hidden_elements'], true)) : ?>
                         <span class="ctp-events__meta-item ctp-events__meta-item--date">
                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons:: returns fixed, hard-coded SVG markup with no request input (see Icons.php docblock). ?>
@@ -219,6 +229,15 @@ $heroHasMedia = $hero !== null
                                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- siehe oben. ?>
                                 <?php echo LiveBadge::render($event, $args['live_label'] ?? ''); ?>
                             </span>
+                            <?php
+                            // Die Tags (2.3) hinter dem Titel - die kleine
+                            // Liste zeigt keinen Untertitel, an den sie sich
+                            // sonst haengen.
+                            if (!empty($args['card_tags'])) {
+                                $ctpTagsTag = 'span';
+                                require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-tags.php';
+                            }
+                            ?>
                             <?php if (!in_array('date', $args['hidden_elements'], true)) : ?>
                                 <span class="ctp-events__meta-item ctp-events__meta-item--date">
                                     <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons:: returns fixed, hard-coded SVG markup with no request input (see Icons.php docblock). ?>

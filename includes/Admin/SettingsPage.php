@@ -21,6 +21,7 @@ use ChurchToolsPlugin\Sync\CalendarList;
 use ChurchToolsPlugin\Sync\ResourceList;
 use ChurchToolsPlugin\Sync\RunLock;
 use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\TagList;
 use ChurchToolsPlugin\Update\GitHubUpdateChecker;
 use Throwable;
 
@@ -41,6 +42,7 @@ final class SettingsPage
         add_action('wp_ajax_ctp_test_connection', [$this, 'ajaxTestConnection']);
         add_action('wp_ajax_ctp_fetch_calendars', [$this, 'ajaxFetchCalendars']);
         add_action('wp_ajax_ctp_fetch_resources', [$this, 'ajaxFetchResources']);
+        add_action('wp_ajax_ctp_fetch_tags', [$this, 'ajaxFetchTags']);
         add_action('wp_ajax_ctp_run_sync', [$this, 'ajaxRunSync']);
         add_action('wp_ajax_ctp_check_updates', [$this, 'ajaxCheckUpdates']);
     }
@@ -136,7 +138,7 @@ final class SettingsPage
      */
     private const AREA_TABS = [
         'overview' => ['status'],
-        'events' => ['events', 'calendars', 'rooms', 'sync', 'embed'],
+        'events' => ['events', 'calendars', 'tags', 'rooms', 'sync', 'embed'],
         'groups' => ['group_list', 'groups', 'group_sync', 'group_embed'],
         // Ohne Auswahl-Reiter: Was oeffentlich ist, entscheidet ChurchTools,
         // der Schalter steht unter „Synchronisation" (siehe PostsTab).
@@ -242,6 +244,7 @@ final class SettingsPage
             'status' => __('Übersicht', 'churchtools-plugin'),
             'connection' => __('Verbindung', 'churchtools-plugin'),
             'calendars' => __('Kalender', 'churchtools-plugin'),
+            'tags' => __('Tags', 'churchtools-plugin'),
             'rooms' => __('Räume', 'churchtools-plugin'),
             'group_list' => __('Gruppenliste', 'churchtools-plugin'),
             'groups' => __('Homepages', 'churchtools-plugin'),
@@ -286,6 +289,7 @@ final class SettingsPage
             'status' => 'dashboard',
             'connection' => 'admin-links',
             'calendars' => 'calendar-alt',
+            'tags' => 'tag',
             'rooms' => 'location-alt',
             'group_list' => 'list-view',
             'groups' => 'groups',
@@ -330,6 +334,7 @@ final class SettingsPage
                 'testConnection' => wp_create_nonce('ctp_test_connection'),
                 'fetchCalendars' => wp_create_nonce('ctp_fetch_calendars'),
                 'fetchResources' => wp_create_nonce('ctp_fetch_resources'),
+                'fetchTags' => wp_create_nonce('ctp_fetch_tags'),
                 'runSync' => wp_create_nonce('ctp_run_sync'),
                 'fetchGroupHomepages' => wp_create_nonce('ctp_fetch_group_homepages'),
                 'runGroupSync' => wp_create_nonce('ctp_run_group_sync'),
@@ -602,6 +607,9 @@ final class SettingsPage
                 ? self::sanitizeResources((array) $input['resources'], $existing['resources'] ?? [])
                 : ($existing['resources'] ?? []),
             'rooms_mode' => self::sanitizeRoomsMode($input, $existing),
+            'tags' => array_key_exists('tags', $input)
+                ? TagsTab::sanitize((array) $input['tags'], is_array($existing['tags'] ?? null) ? $existing['tags'] : [])
+                : ($existing['tags'] ?? []),
             'sync_interval' => $syncInterval,
             'sync_days_ahead' => array_key_exists('sync_days_ahead', $input)
                 ? max(1, (int) $input['sync_days_ahead'])
@@ -657,6 +665,12 @@ final class SettingsPage
             'card_signup_enabled' => array_key_exists('card_signup_enabled', $input)
                 ? (bool) $input['card_signup_enabled']
                 : $existing['card_signup_enabled'],
+            'detail_tags_enabled' => array_key_exists('detail_tags_enabled', $input)
+                ? (bool) $input['detail_tags_enabled']
+                : $existing['detail_tags_enabled'],
+            'card_tags_enabled' => array_key_exists('card_tags_enabled', $input)
+                ? (bool) $input['card_tags_enabled']
+                : $existing['card_tags_enabled'],
             'paging_months' => array_key_exists('paging_months', $input)
                 ? EventWindow::sanitizeMonths((int) $input['paging_months'])
                 : $existing['paging_months'],
@@ -1723,6 +1737,8 @@ final class SettingsPage
                 ?>
             <?php elseif ($tab === 'calendars') : ?>
                 <?php CalendarsTab::render(); ?>
+            <?php elseif ($tab === 'tags') : ?>
+                <?php TagsTab::render(); ?>
             <?php elseif ($tab === 'rooms') : ?>
                 <?php RoomsTab::render(); ?>
             <?php elseif ($tab === 'group_list') : ?>
@@ -1814,6 +1830,37 @@ final class SettingsPage
         // Meldung waere dort nicht zu lesen. Die stehengebliebene Liste ist
         // deshalb ein Fehler fuer die Anzeige - sonst haette der Knopf eben
         // „geladen" gemeldet und nichts getan.
+        if ($result['status'] === 'empty') {
+            wp_send_json_error(['message' => $result['message']]);
+        }
+
+        wp_send_json_success(['count' => $result['count']]);
+    }
+
+    /**
+     * Der Knopf „Tags von ChurchTools laden" (seit 2.3) - Zwilling von
+     * ajaxFetchResources().
+     */
+    public function ajaxFetchTags(): void
+    {
+        check_ajax_referer('ctp_fetch_tags', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Keine Berechtigung.', 'churchtools-plugin')], 403);
+        }
+
+        $connection = self::effectiveConnection();
+
+        if ($connection['error'] !== '') {
+            wp_send_json_error(['message' => $connection['error']]);
+        }
+
+        try {
+            $result = TagList::refresh(new Client($connection['base_url'], $connection['api_key']));
+        } catch (Throwable $exception) {
+            wp_send_json_error(['message' => $exception->getMessage()]);
+        }
+
         if ($result['status'] === 'empty') {
             wp_send_json_error(['message' => $result['message']]);
         }

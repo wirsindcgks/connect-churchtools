@@ -45,6 +45,7 @@ if (!defined('ABSPATH')) {
  * Auskunft gibt und ohnehin dasteht.
  */
 $questionId = wp_unique_id('ctp-finder-question-');
+$tagHeadingId = wp_unique_id('ctp-finder-tags-');
 $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
 ?>
 <div class="ctp-events__toolbar ctp-events__eventfinder" data-ctp-toolbar-config="<?php echo esc_attr((string) wp_json_encode($args['toolbar_config'])); ?>">
@@ -98,6 +99,60 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
                 type="button"
                 class="ctp-events__finder-scroll ctp-events__finder-scroll--next"
                 aria-label="<?php esc_attr_e('Weitere Themen anzeigen', 'churchtools-plugin'); ?>"
+                hidden
+            >
+                <span aria-hidden="true">&rsaquo;</span>
+            </button>
+            </div>
+        </div>
+    <?php endif; ?>
+    <?php
+    /*
+     * Die Tags (2.3) als eigene Reihe zwischen Themen und Zeitraum, mit
+     * eigener Ueberschrift wie der Zeitraum: Ohne sie saehen die Tags aus wie
+     * weitere Themen, und eine Auswahl dort hebt die andere nicht auf - beide
+     * Fragen gelten zusammen. Welche Tags hier stehen, entscheidet
+     * EventListRenderer::filterTags().
+     */
+    ?>
+    <?php if (($args['filter_tags'] ?? []) !== []) : ?>
+        <div class="ctp-events__finder-row ctp-events__finder-row--tags">
+            <span class="ctp-events__finder-row-label" id="<?php echo esc_attr($tagHeadingId); ?>">
+                <?php esc_html_e('Tags', 'churchtools-plugin'); ?>
+            </span>
+            <div class="ctp-events__finder-strip">
+            <div
+                class="ctp-events__finder-group"
+                role="group"
+                aria-labelledby="<?php echo esc_attr($tagHeadingId); ?>"
+            >
+                <button
+                    type="button"
+                    class="ctp-events__finder-btn ctp-events__finder-btn--active"
+                    data-ctp-finder-tag=""
+                    aria-pressed="true"
+                ><?php esc_html_e('Alle', 'churchtools-plugin'); ?></button>
+                <?php foreach ($args['filter_tags'] as $filterTag) : ?>
+                    <button
+                        type="button"
+                        class="ctp-events__finder-btn ctp-events__finder-btn--tag ctp-events__tag--<?php echo esc_attr((string) $filterTag['color']); ?>"
+                        data-ctp-finder-tag="<?php echo esc_attr((string) $filterTag['id']); ?>"
+                        aria-pressed="false"
+                    ><?php echo esc_html($filterTag['name']); ?></button>
+                <?php endforeach; ?>
+            </div>
+            <button
+                type="button"
+                class="ctp-events__finder-scroll ctp-events__finder-scroll--prev"
+                aria-label="<?php esc_attr_e('Vorherige Tags anzeigen', 'churchtools-plugin'); ?>"
+                hidden
+            >
+                <span aria-hidden="true">&lsaquo;</span>
+            </button>
+            <button
+                type="button"
+                class="ctp-events__finder-scroll ctp-events__finder-scroll--next"
+                aria-label="<?php esc_attr_e('Weitere Tags anzeigen', 'churchtools-plugin'); ?>"
                 hidden
             >
                 <span aria-hidden="true">&rsaquo;</span>

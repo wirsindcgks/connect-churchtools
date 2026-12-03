@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\TagList;
 
 /**
  * Public, read-only AJAX endpoint behind the "Weitere Termine laden" button:
@@ -71,6 +72,8 @@ final class EventsEndpoint
         $lastMonth = isset($_GET['last_month']) ? sanitize_text_field(wp_unslash($_GET['last_month'])) : '';
         $search = isset($_GET['search']) ? sanitize_text_field(wp_unslash($_GET['search'])) : '';
         $calendar = isset($_GET['calendar']) ? absint($_GET['calendar']) : 0;
+        $rawTags = isset($_GET['tags']) ? sanitize_text_field(wp_unslash($_GET['tags'])) : '';
+        $tag = isset($_GET['tag']) ? absint($_GET['tag']) : 0;
         $timeframe = isset($_GET['timeframe']) ? sanitize_key(wp_unslash($_GET['timeframe'])) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -88,6 +91,7 @@ final class EventsEndpoint
         // that configuration to what is actually enabled, so this only has to
         // choose from within it.
         $calendarIds = $this->narrowToCalendar($this->sanitizeCalendarIds($rawCalendars), $calendar);
+        $tagIds = $this->requestedTagIds($rawTags, $tag);
 
         if ($search !== '' && mb_strlen($search) < self::MIN_SEARCH_LENGTH) {
             wp_send_json_error(['message' => 'search too short'], 400);
@@ -105,6 +109,7 @@ final class EventsEndpoint
         if ($search !== '' || $timeframe !== '') {
             $result = (new EventListRenderer())->renderMatches([
                 'calendar_ids' => $calendarIds,
+                'tag_ids' => $tagIds,
                 'layout' => $layout,
                 'columns' => $columns,
                 'click' => in_array($click, self::CLICK_BEHAVIORS, true) ? $click : 'none',
@@ -117,6 +122,7 @@ final class EventsEndpoint
 
         $result = (new EventListRenderer())->renderItems([
             'calendar_ids' => $calendarIds,
+            'tag_ids' => $tagIds,
             'layout' => $layout,
             'columns' => $columns,
             // Already resolved server-side when the first page was rendered, so
@@ -156,6 +162,46 @@ final class EventsEndpoint
         $allowed = $calendarIds === [] ? Settings::getEnabledCalendarIds() : $calendarIds;
 
         return in_array($calendar, array_map('intval', $allowed), true) ? [$calendar] : [0];
+    }
+
+    /**
+     * Dasselbe wie bei den Kalendern fuer die Tags (2.3): `tags` ist die
+     * Einschraenkung der Liste (Attribut), `tag` die Wahl des Besuchers darin.
+     * Eine leere Angabe heisst „nicht eingeschraenkt"; eine Liste, von der
+     * nichts angehakt ist (auch die [0] einer Liste, deren Attribut nichts
+     * traf), bleibt „nichts trifft" - siehe TagList::enabledOnly(). Beides
+     * kommt aus dem Netz und wird deshalb gegen die Haken geschnitten.
+     *
+     * @return int[]
+     */
+    private function requestedTagIds(string $rawTags, int $tag): array
+    {
+        $rawTags = trim($rawTags);
+
+        return $this->narrowToTag(
+            $rawTags === '' ? [] : TagList::enabledOnly(array_map('absint', explode(',', $rawTags))),
+            $tag
+        );
+    }
+
+    /**
+     * Zwilling von narrowToCalendar() fuer die Tags: 0 heisst „Alle" und
+     * laesst die Liste stehen. Ein Tag ausserhalb der Einschraenkung (oder
+     * nicht angehakt) ergibt [0], nicht die breitere Liste.
+     *
+     * @param int[] $tagIds Bereits durch TagList::enabledOnly(); leer heisst „alle".
+     *
+     * @return int[]
+     */
+    private function narrowToTag(array $tagIds, int $tag): array
+    {
+        if ($tag <= 0) {
+            return $tagIds;
+        }
+
+        $allowed = $tagIds === [] ? TagList::enabledIds() : $tagIds;
+
+        return in_array($tag, $allowed, true) ? [$tag] : [0];
     }
 
     /**

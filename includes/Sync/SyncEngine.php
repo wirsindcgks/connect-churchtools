@@ -104,6 +104,7 @@ final class SyncEngine
         try {
             self::refreshCalendarList();
             self::refreshResourceList();
+            self::refreshTagList();
         } catch (UnavailableException $exception) {
             self::rememberError($exception);
 
@@ -235,6 +236,25 @@ final class SyncEngine
             // Fehlschlag hat also Folgen - wie bei lookUpRooms().
             if (ResourceList::enabledIds() !== []) {
                 Log::warning(Log::AREA_EVENTS, 'Raumliste konnte nicht abgeglichen werden: ' . $exception->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Haelt die Liste des Reiters „Tags" aktuell (seit 2.3) - wie die
+     * Raumliste eine Zutat, keine Grundlage: Ein Fehlschlag haelt den Sync
+     * nicht auf und kommt nur ins Protokoll, wenn ueberhaupt ein Tag angehakt
+     * ist. Die Termine selbst tragen ihre Tag-IDs ohnehin mit.
+     */
+    private static function refreshTagList(): void
+    {
+        try {
+            TagList::refresh(new Client(Settings::getBaseUrl(), ApiKey::current()));
+        } catch (UnavailableException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            if (TagList::enabledIds() !== []) {
+                Log::warning(Log::AREA_EVENTS, 'Liste der Termin-Tags konnte nicht abgeglichen werden: ' . $exception->getMessage());
             }
         }
     }
@@ -714,7 +734,8 @@ final class SyncEngine
             'location_data' => self::locationData(is_array($base['address'] ?? null) ? $base['address'] : null),
             'image_url' => $imageUrl,
             'signup_group_id' => self::signupGroupId($envelope),
-            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated(self::withoutSignupGroup($envelope)))),
+            'tag_ids' => self::tagIds($envelope),
+            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated(self::withoutSignupGroup(self::withoutTags($envelope))))),
         ];
     }
 
@@ -740,6 +761,42 @@ final class SyncEngine
         $id = $group['domainIdentifier'] ?? '';
 
         return is_numeric($id) && (int) $id > 0 ? (int) $id : 0;
+    }
+
+    /**
+     * Die IDs der Tags am Vorkommnis (`include[]=tags`, siehe
+     * Client::getEvents()) in der Form der Spalte `tag_ids` - alle, nicht nur
+     * die angehakten, damit ein Haken im Reiter „Tags" ohne neuen Abgleich
+     * wirkt (siehe TagList).
+     */
+    private static function tagIds(array $envelope): string
+    {
+        $tags = $envelope['tags'] ?? null;
+
+        if (!is_array($tags)) {
+            return '';
+        }
+
+        $ids = [];
+        foreach ($tags as $tag) {
+            if (is_array($tag) && is_numeric($tag['id'] ?? null)) {
+                $ids[] = (int) $tag['id'];
+            }
+        }
+
+        return TagList::encodeIds($ids);
+    }
+
+    /**
+     * Die Huelle ohne die Tags: Sie haben ihre eigene Spalte, und ohne das
+     * Entfernen bekaeme jede Zeile ein neues `"tags": []` und gaelte beim
+     * ersten Lauf nach dem Update als geaendert (wie bei withoutSignupGroup()).
+     */
+    private static function withoutTags(array $envelope): array
+    {
+        unset($envelope['tags']);
+
+        return $envelope;
     }
 
     /**

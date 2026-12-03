@@ -113,8 +113,8 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
-     * Die Reihe eines Bereichs ist fuer hoechstens fuenf Knoepfe gemessen
-     * (siehe .ctp-tabs in admin.css). Ein sechster laeuft nicht ueber, bricht
+     * Die Reihe eines Bereichs ist fuer hoechstens sechs Knoepfe gemessen
+     * (siehe .ctp-tabs in admin.css; seit 2.3 mit „Tags" sechs). Ein sechster laeuft nicht ueber, bricht
      * aber schon bei mittlerer Breite in zwei Reihen um - dann die Schwelle
      * neu messen und diese Grenze mit anheben.
      */
@@ -123,7 +123,7 @@ final class SettingsPageTest extends TestCase
         $areaTabs = (new \ReflectionClass(SettingsPage::class))->getConstant('AREA_TABS');
 
         foreach ($areaTabs as $area => $tabs) {
-            $this->assertLessThanOrEqual(5, count($tabs), sprintf('Der Bereich „%s" hat mehr Reiter, als die Reiterreihe traegt.', $area));
+            $this->assertLessThanOrEqual(6, count($tabs), sprintf('Der Bereich „%s" hat mehr Reiter, als die Reiterreihe traegt.', $area));
         }
     }
 
@@ -138,7 +138,8 @@ final class SettingsPageTest extends TestCase
         $areaTabs = (new \ReflectionClass(SettingsPage::class))->getConstant('AREA_TABS');
         $labels = $this->invokePrivate('tabs');
 
-        $events = array_values(array_diff($areaTabs['events'], ['rooms']));
+        // Raeume und Tags (2.3) gibt es nur bei den Terminen.
+        $events = array_values(array_diff($areaTabs['events'], ['rooms', 'tags']));
         $this->assertSame(['events', 'calendars', 'sync', 'embed'], $events);
         $this->assertSame(['group_list', 'groups', 'group_sync', 'group_embed'], $areaTabs['groups']);
         $this->assertSame($labels['sync'], $labels['group_sync']);
@@ -956,6 +957,55 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
+     * Der Reiter „Tags" (2.3) schickt nur Haken. Name und Farbe kommen nie
+     * aus dem Formular, unbekannte IDs fallen heraus, und ein Tag, der erst
+     * nach dem Laden der Seite dazukam, behaelt seinen gespeicherten Haken.
+     */
+    public function testTagsTakeOnlyTheCheckmarkFromTheForm(): void
+    {
+        ctp_test_set_option('ctp_settings', ['tags' => [
+            4 => ['name' => 'Freizeit', 'color' => 'green', 'enabled' => false],
+            9 => ['name' => 'Familie', 'color' => 'blue', 'enabled' => true],
+        ]]);
+
+        $sanitized = SettingsPage::sanitizeSettings(['tags' => [
+            4 => ['enabled' => '1', 'name' => '<script>', 'color' => 'evil'],
+            77 => ['enabled' => '1', 'name' => 'erfunden'],
+        ]]);
+
+        $this->assertSame([
+            4 => ['name' => 'Freizeit', 'color' => 'green', 'enabled' => true],
+            9 => ['name' => 'Familie', 'color' => 'blue', 'enabled' => true],
+        ], $sanitized['tags']);
+    }
+
+    public function testTagsStayWhenAnotherTabIsSaved(): void
+    {
+        ctp_test_set_option('ctp_settings', ['tags' => [4 => ['name' => 'Freizeit', 'color' => 'green', 'enabled' => true]]]);
+
+        $this->assertSame(
+            [4 => ['name' => 'Freizeit', 'color' => 'green', 'enabled' => true]],
+            SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['tags']
+        );
+    }
+
+    /**
+     * Die beiden Schalter im Design-Reiter: standardmaessig an, abschaltbar,
+     * und sie ueberleben das Speichern eines anderen Reiters.
+     */
+    public function testTagSwitchesAreOnByDefaultAndCanBeSwitchedOff(): void
+    {
+        $this->assertTrue(Settings::defaults()['detail_tags_enabled']);
+        $this->assertTrue(Settings::defaults()['card_tags_enabled']);
+
+        $sanitized = SettingsPage::sanitizeSettings(['detail_tags_enabled' => '0', 'card_tags_enabled' => '0']);
+        $this->assertFalse($sanitized['detail_tags_enabled']);
+        $this->assertFalse($sanitized['card_tags_enabled']);
+
+        $this->assertTrue(SettingsPage::sanitizeSettings([])['card_tags_enabled']);
+    }
+
+    /**
      * Seit 2.0.0 verbreitert get() nur noch um spaeter dazugekommene Elemente
      * der Detailansicht; „meta" schreibt einmalig der Installer um
      * (siehe InstallerSplitMetaKeyTest).
@@ -967,7 +1017,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'],
+            ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'],
             Settings::get()['detail_element_order']
         );
     }
@@ -999,7 +1049,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'signup', 'share', 'ics', 'subscribe'],
+            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'tags', 'signup', 'share', 'ics', 'subscribe'],
             $sanitized['detail_element_order']
         );
     }

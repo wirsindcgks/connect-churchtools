@@ -55,6 +55,11 @@ final class Client
      * nachgesehen). Die Huelle traegt dabei die Gruppenbeschreibung mit -
      * samt Erwaehnungen mit Personen-ID -, SyncEngine::mapOccurrence() nimmt
      * daraus nur die ID.
+     *
+     * `include[]=tags` haengt die Tags des Termins ebenso oben an die Huelle
+     * (`tags`, eine Liste `{id, name, description, color, count}`, ohne Tags
+     * `[]`; an der Testinstanz am 2026-12-03 nachgesehen). Gespeichert werden
+     * davon nur die IDs, Name und Farbe kommen aus getAppointmentTags().
      */
     public function getEvents(array $calendarIds, DateTimeInterface $from, DateTimeInterface $to): array
     {
@@ -62,8 +67,19 @@ final class Client
             'calendar_ids' => $calendarIds,
             'from' => $from->format('Y-m-d'),
             'to' => $to->format('Y-m-d'),
-            'include' => ['group'],
+            'include' => ['group', 'tags'],
         ]);
+    }
+
+    /**
+     * Alle Termin-Tags der Instanz, auch ungenutzte, nach Namen sortiert -
+     * die Liste fuer die Auswahl im Reiter „Tags" (Sync\TagList).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAppointmentTags(): array
+    {
+        return $this->request('GET', '/api/tags/appointment');
     }
 
     /**

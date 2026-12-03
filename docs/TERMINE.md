@@ -62,13 +62,20 @@ Die Entscheidung, ob ein Termin gerade läuft, fällt im Browser des Besuchers u
 [ctp_events calendar="Gottesdienste,Jugend" layout="list" filter="1" search="1"]
 ```
 
-Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Termine → Kalender*. Unter *Termine → Einbinden* stehen dieselben Beispiele noch einmal – dort mit einem echten Kalender aus der eigenen Instanz, fertig zum Kopieren, samt Tabelle aller Optionen.
+**Nur Termine mit dem Tag „Familie“, quer über alle Kalender**
+
+```
+[ctp_events layout="grid" tags="Familie"]
+```
+
+Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Termine → Kalender*, welche Tags es gibt, *Termine → Tags*. Unter *Termine → Einbinden* stehen dieselben Beispiele noch einmal – dort mit einem echten Kalender aus der eigenen Instanz, fertig zum Kopieren, samt Tabelle aller Optionen.
 
 ## Die wichtigsten Optionen
 
 | Option | Wirkung |
 | --- | --- |
 | `calendar` | Kalender-IDs und/oder -Namen, kommagetrennt. Leer = alle aktiven |
+| `tags` | Nur Termine mit einem dieser Tags (Namen und/oder IDs, kommagetrennt). Leer = keine Einschränkung |
 | `layout` | `list` (Standard), `grid` oder `upcoming` |
 | `columns` | Spalten bei `grid`, 2–6 (Standard 3) – höchstens so viele, wie in den Inhaltsbereich passen, je Kachel mindestens 240px |
 | `limit` | Obergrenze; bei `upcoming` die Gesamtzahl inklusive der großen Kachel |
@@ -86,6 +93,16 @@ Die vollständige Referenz mit allen Standardwerten steht in der [readme.txt](..
 **Es wird nicht alles auf einmal geladen.** Liste und Grid zeigen zunächst den laufenden und den nächsten Monat; „Weitere Termine laden“ hängt die folgenden an, ohne die Seite neu zu laden. Das hält die Seite schnell, auch bei vielen wöchentlichen Serien. Abschaltbar mit `paging="0"`.
 
 **Filter und Suche laufen im Browser** und funktionieren deshalb auch hinter einem Caching-Plugin. Was jenseits des geladenen Zeitraums liegt, holt das Plugin bei Bedarf nach.
+
+## Tags
+
+ChurchTools kann Termine mit **Tags** versehen. Seit 2.3 zeigt das Plugin sie als farbige Kennzeichen am Termin – in Liste, Kacheln, „Nächster Termin“, Popup und auf der Terminseite – und bietet sie zum Filtern an.
+
+- **Welche Tags erscheinen,** bestimmt der Reiter *Termine → Tags*: Angehakte Tags sind auf der Website zu sehen, alle anderen nicht. Nach dem Update ist keiner angehakt – Tags sind in ChurchTools oft interne Markierungen. Die Liste gleicht jede Synchronisation ab; „Tags von ChurchTools laden“ holt sie sofort. Ein Haken wirkt ohne neuen Abgleich.
+- **Die Farbe** kommt aus ChurchTools. Tags ohne eigene Farbe erscheinen in der Farbe des Kalenders.
+- **Filtern:** Kalenderfilter (`filter="1"`) und Eventfinder (`finder="1"`) bekommen eine Auswahl „Tags“, sobald unter den kommenden Terminen mindestens ein angehakter Tag vorkommt. Wie die Suche fragt sie den ganzen synchronisierten Zeitraum ab, nicht nur die gerade geladenen Monate.
+- **Fest einschränken:** `tags="Familie,Draußen"` im Shortcode, die Auswahl „Tags“ im Block oder im WPBakery-Element. Ein Termin muss einen der Tags tragen, nicht alle. Mit `calendar` zusammen gilt beides.
+- **Ein- und ausschalten:** *Einstellungen → Design → Detailansicht*, Feld „Tags“ – für Popup und Terminseite, mit einem zweiten Häkchen für Liste und Kacheln. Beides ist standardmäßig an; zu sehen ist trotzdem nichts, solange kein Tag angehakt ist.
 
 ## Termindetails
 

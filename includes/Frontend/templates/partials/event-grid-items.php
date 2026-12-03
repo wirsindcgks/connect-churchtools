@@ -37,6 +37,7 @@ if (!defined('ABSPATH')) {
         class="ctp-events__cell"
         role="listitem"
         data-ctp-calendar="<?php echo esc_attr($event['ct_calendar_id']); ?>"
+        data-ctp-tags="<?php echo esc_attr(implode(' ', array_column($event['tags'] ?? [], 'id'))); ?>"
         data-ctp-search="<?php echo EventFormatter::safeAttr(mb_strtolower($event['title'] . ' ' . $event['subtitle'] . ' ' . $event['location'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr() plus antispambot(), see EventFormatter::safeAttr(). ?>"
         data-ctp-start="<?php echo esc_attr(EventFormatter::dateKey($event['start_date'])); ?>"
     >
@@ -95,6 +96,15 @@ if (!defined('ABSPATH')) {
                 <?php if (!in_array('subtitle', $args['hidden_elements'], true) && $event['subtitle'] !== '') : ?>
                     <span class="ctp-events__subtitle"><?php echo EventFormatter::safeText($event['subtitle']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_html() plus antispambot(), see EventFormatter::safeText(). ?></span>
                 <?php endif; ?>
+                <?php
+                // Die Tags (2.3), nur die im Reiter „Tags" angehakten - siehe
+                // partials/event-tags.php. Direkt hinter dem Untertitel, mit dessen
+                // Ordnungszahl (frontend.css): Sie ziehen mit, wohin er gezogen wird.
+                if (!empty($args['card_tags'])) {
+                    $ctpTagsTag = 'span';
+                    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-tags.php';
+                }
+                ?>
                 <?php if (!in_array('date', $args['hidden_elements'], true)) : ?>
                     <span class="ctp-events__meta-item ctp-events__meta-item--date">
                         <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons:: returns fixed, hard-coded SVG markup with no request input (see Icons.php docblock). ?>

@@ -52,6 +52,7 @@ Termine lassen sich per Shortcode, Gutenberg-Block oder WPBakery-Element einbind
 `[ctp_events calendar="1,Gottesdienste" layout="list" columns="3"]`
 
 * `calendar` – Kommagetrennte Liste von Kalender-IDs und/oder -Namen. Leer = alle aktiven Kalender.
+* `tags` – Nur Termine mit einem dieser Tags (seit 2.3): kommagetrennte Tag-Namen und/oder -IDs, z. B. `tags="Familie,Draußen"`. Ein Termin muss einen der Tags tragen, nicht alle. Es zählen nur Tags, die unter „Termine → Tags“ angehakt sind; trifft keiner, bleibt die Liste leer. Leer = keine Einschränkung.
 * `layout` – Ansicht: `list` (Standard), `grid` oder `upcoming`.
 * `limit` – Obergrenze für die Anzahl der Termine (Standard: `0` = unbegrenzt). Bei `layout="list"`/`"grid"` bestimmt der Zeitraum (`months`), wie viel angezeigt wird; `limit` wirkt dort nur als Deckel pro Nachlade-Schritt. Bei `layout="upcoming"` die Gesamtzahl inklusive Hero-Kachel (`0` = 10).
 * `columns` – Nur bei `layout="grid"` relevant: höchstens so viele Spalten, 2–6 (Standard: 3). Das ist eine Obergrenze: Jede Kachel ist mindestens 240px breit, und es stehen nur so viele nebeneinander, wie in den Inhaltsbereich passen – gemessen wird die Breite, die das Raster tatsächlich hat, nicht der Bildschirm. Drei Kacheln brauchen rund 790px; viele Block-Themes geben dem Inhalt nur um 650px, dann werden es zwei. Abhilfe steht unter „Gutenberg-Block“.

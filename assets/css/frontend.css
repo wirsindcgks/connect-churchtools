@@ -168,7 +168,8 @@
     appearance: none;
 }
 
-.ctp-events__filter {
+.ctp-events__filter,
+.ctp-events__filter-tag {
     padding: 0.55rem 2.1rem 0.55rem 0.95rem;
     border: 1px solid var(--ctp-color-border);
     border-radius: calc(var(--ctp-radius) * 0.6);
@@ -179,6 +180,7 @@
 }
 
 .ctp-events__filter:focus-visible,
+.ctp-events__filter-tag:focus-visible,
 .ctp-events__search-input:focus-visible {
     outline: 2px solid var(--ctp-accent);
     outline-offset: 1px;
@@ -273,6 +275,7 @@
  * Eventfinder als eine Leiste statt als zwei gestapelte Kaesten.
  */
 .ctp-events__finder-row--timeframe,
+.ctp-events__finder-row--tags,
 .ctp-groups__finder-row--weekday,
 .ctp-groups__finder-row--target {
     padding-block-start: 0.35rem;
@@ -3166,4 +3169,156 @@
     .ctp-events .ctp-groups__feature .ctp-groups__feature-content {
         align-self: center;
     }
+}
+
+/* ---------- Tags am Termin (2.3, partials/event-tags.php) ---------- */
+
+/*
+ * Die Farbe eines Tags kommt aus ChurchTools als Name (Sync\TagList::COLORS)
+ * und wird hier zu einem Farbwert. Die Toene sind die dunkle Stufe der
+ * jeweiligen Farbe, damit Schrift in dieser Farbe auf der leicht getoenten
+ * Pille lesbar bleibt (mindestens 4.5:1 gegen Weiss). Die semantischen Namen
+ * von ChurchTools (success, warning, …) fallen auf die naheliegende Farbe.
+ *
+ * „basic" (keine eigene Farbe in ChurchTools) und „accent" nehmen
+ * --ctp-accent - am Termin ist das die Kalenderfarbe, wie bei „Ganztaegig".
+ */
+.ctp-events__tag--basic,
+.ctp-events__tag--accent {
+    --ctp-tag-color: var(--ctp-accent);
+}
+
+.ctp-events__tag--amber,
+.ctp-events__tag--warning {
+    --ctp-tag-color: #b45309;
+}
+
+.ctp-events__tag--blue,
+.ctp-events__tag--info {
+    --ctp-tag-color: #1d4ed8;
+}
+
+.ctp-events__tag--cyan {
+    --ctp-tag-color: #0e7490;
+}
+
+.ctp-events__tag--emerald {
+    --ctp-tag-color: #047857;
+}
+
+.ctp-events__tag--fuchsia {
+    --ctp-tag-color: #a21caf;
+}
+
+.ctp-events__tag--gray {
+    --ctp-tag-color: #4b5563;
+}
+
+.ctp-events__tag--green,
+.ctp-events__tag--constructive,
+.ctp-events__tag--success {
+    --ctp-tag-color: #15803d;
+}
+
+.ctp-events__tag--indigo {
+    --ctp-tag-color: #4338ca;
+}
+
+.ctp-events__tag--lime {
+    --ctp-tag-color: #4d7c0f;
+}
+
+.ctp-events__tag--orange {
+    --ctp-tag-color: #c2410c;
+}
+
+.ctp-events__tag--pink {
+    --ctp-tag-color: #be185d;
+}
+
+.ctp-events__tag--purple,
+.ctp-events__tag--magic {
+    --ctp-tag-color: #7e22ce;
+}
+
+.ctp-events__tag--red,
+.ctp-events__tag--critical,
+.ctp-events__tag--destructive,
+.ctp-events__tag--error {
+    --ctp-tag-color: #b91c1c;
+}
+
+.ctp-events__tag--rose {
+    --ctp-tag-color: #be123c;
+}
+
+.ctp-events__tag--sky {
+    --ctp-tag-color: #0369a1;
+}
+
+.ctp-events__tag--teal {
+    --ctp-tag-color: #0f766e;
+}
+
+.ctp-events__tag--violet {
+    --ctp-tag-color: #6d28d9;
+}
+
+.ctp-events__tag--yellow {
+    --ctp-tag-color: #a16207;
+}
+
+/*
+ * Die Reihe der Kennzeichen. In Kachel und Zeile mit der Ordnungszahl des
+ * Untertitels, hinter dem sie im Markup steht: Sie ziehen mit ihm mit, wohin
+ * er im Design-Tab gezogen wird (gleiche Zahl, Reihenfolge des Markups).
+ */
+.ctp-events__tags {
+    order: var(--ctp-order-subtitle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.2rem 0 0.15rem;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * Eine Pille wie „Ganztaegig" (.ctp-events__badge), aber in normaler
+ * Schreibung: Ein Tag ist ein Name, den die Gemeinde so geschrieben hat, und
+ * in Versalien liesse sich „Kids" nicht mehr von „KIDS" unterscheiden.
+ */
+.ctp-events__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12em 0.6em;
+    border: 1px solid color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 35%, transparent);
+    border-radius: var(--ctp-radius-pill);
+    background: color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 10%, transparent);
+    color: var(--ctp-tag-color, var(--ctp-accent));
+    font-size: var(--ctp-font-xs);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/*
+ * Die Tag-Knoepfe im Eventfinder in der Farbe ihres Tags - wie die
+ * Themen-Knoepfe in der Farbe ihres Kalenders, und aus demselben Grund: Man
+ * findet das Gewaehlte an den Terminen darunter wieder. Die Farbklasse
+ * (.ctp-events__tag--…) setzt nur --ctp-tag-color, nicht die Form.
+ */
+.ctp-events__finder-btn--tag {
+    border-color: color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 55%, transparent);
+    color: var(--ctp-tag-color, var(--ctp-accent));
+}
+
+.ctp-events__finder-btn--tag:hover {
+    border-color: var(--ctp-tag-color, var(--ctp-accent));
+    background-color: color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 10%, var(--ctp-color-button));
+}
+
+.ctp-events__finder-btn--tag.ctp-events__finder-btn--active {
+    border-color: var(--ctp-tag-color, var(--ctp-accent));
+    background-color: var(--ctp-tag-color, var(--ctp-accent));
+    color: var(--ctp-color-surface);
 }

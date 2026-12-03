@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Frontend;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Signup\Signup;
 use ChurchToolsPlugin\Signup\SignupStore;
+use ChurchToolsPlugin\Sync\TagList;
 
 final class EventListRenderer
 {
@@ -49,11 +50,11 @@ final class EventListRenderer
 
         if ($args['layout'] === 'upcoming') {
             $limit = $args['limit'] > 0 ? $args['limit'] : self::UPCOMING_FALLBACK_LIMIT;
-            $events = EventQueryCache::findUpcoming($args['calendar_ids'], $limit);
+            $events = EventQueryCache::findUpcoming($args['calendar_ids'], $limit, $args['tag_ids']);
             $args['next_page'] = null;
             $args['next_offset'] = 0;
         } else {
-            $page = EventPager::load($args['calendar_ids'], 0, $args['months'], $args['limit']);
+            $page = EventPager::load($args['calendar_ids'], 0, $args['months'], $args['limit'], 0, $args['tag_ids']);
             $events = $page['events'];
             $args['next_page'] = $page['next_page'];
             $args['next_offset'] = $page['next_offset'];
@@ -89,7 +90,13 @@ final class EventListRenderer
         $filterCalendars = $isFilterable && ($args['filter'] || $args['eventfinder'])
             ? $this->filterCalendars($args)
             : [];
-        $args['show_toolbar'] = $args['eventfinder'] || $args['search'] || $filterCalendars !== [];
+        // In $args statt als eigene Variable wie $filterCalendars: Die Vorlagen
+        // im Theme bekommen eine zugesagte Liste von Variablen
+        // (docs/COMPATIBILITY.md), $args darf neue Schluessel bekommen.
+        $args['filter_tags'] = $isFilterable && ($args['filter'] || $args['eventfinder'])
+            ? $this->filterTags($args)
+            : [];
+        $args['show_toolbar'] = $args['eventfinder'] || $args['search'] || $filterCalendars !== [] || $args['filter_tags'] !== [];
         // Carried on the toolbar itself rather than on the load-more button:
         // every control in it has to be able to ask the server (see
         // resultsConfig()), including on an instance with paging="0" or one
@@ -132,7 +139,7 @@ final class EventListRenderer
         }
 
         $designSettings = Settings::get();
-        $result = EventPager::load($args['calendar_ids'], $page, $args['months'], $args['limit'], $offset);
+        $result = EventPager::load($args['calendar_ids'], $page, $args['months'], $args['limit'], $offset, $args['tag_ids']);
         $events = $this->withCalendarMeta(
             $result['events'],
             $args['click_behavior'],
@@ -197,7 +204,8 @@ final class EventListRenderer
             $search,
             $bounds['from'] ?? null,
             $bounds['before'] ?? null,
-            self::MATCH_LIMIT
+            self::MATCH_LIMIT,
+            $args['tag_ids']
         );
 
         /*
@@ -225,7 +233,8 @@ final class EventListRenderer
                 $search,
                 $bounds['before'],
                 null,
-                self::OUTLOOK_LIMIT
+                self::OUTLOOK_LIMIT,
+                $args['tag_ids']
             )
             : [];
         // Ist auch danach nichts mehr da, gibt es nichts anzukündigen: Dann ist
@@ -339,6 +348,9 @@ final class EventListRenderer
     {
         $args = wp_parse_args($args, [
             'calendar_ids' => [],
+            // Tag-IDs (seit 2.3): nur Termine mit mindestens einem davon.
+            // Leer heisst „nicht einschraenken", [0] „nichts trifft".
+            'tag_ids' => [],
             'layout' => 'list',
             // 0 = no cap: the month window decides how much is shown. An explicit
             // limit still works and then acts as a safety cap per page.
@@ -366,6 +378,9 @@ final class EventListRenderer
         // Hintertuer sein. [0] statt [] als "nichts gefunden"-Sentinel, weil ein
         // leeres Array wieder "alle" bedeuten wuerde.
         $args['calendar_ids'] = self::enabledOnly((array) $args['calendar_ids']);
+        // Dieselbe Regel fuer die Tags: nur angehakte, und ein abgewaehlter
+        // Tag ist keine Hintertuer.
+        $args['tag_ids'] = TagList::enabledOnly((array) $args['tag_ids']);
 
         $args['layout'] = in_array($args['layout'], self::LAYOUTS, true) ? $args['layout'] : 'list';
         $args['columns'] = min(self::MAX_COLUMNS, max(self::MIN_COLUMNS, (int) $args['columns']));
@@ -389,6 +404,10 @@ final class EventListRenderer
         // aus). Ob ein Termin ueberhaupt eine Anmeldung hat, steht an ihm selbst
         // (signupFor()).
         $args['card_signup'] = !empty($designSettings['card_signup_enabled']);
+
+        // Die Tags in Liste und Kacheln (2.3, standardmaessig an). Welche ein
+        // Termin traegt, steht an ihm selbst (withCalendarMeta()).
+        $args['card_tags'] = !empty($designSettings['card_tags_enabled']);
 
         // "default" (the shortcode/block attribute's own default) defers to the
         // Design tab's global setting; an explicit none/popup/page always wins,
@@ -423,6 +442,7 @@ final class EventListRenderer
             'page' => $args['next_page'],
             'offset' => $args['next_offset'],
             'calendars' => array_map('intval', $args['calendar_ids']),
+            'tags' => array_map('intval', $args['tag_ids']),
             'layout' => $args['layout'],
             'columns' => $args['columns'],
             'click' => $args['click_behavior'],
@@ -453,6 +473,7 @@ final class EventListRenderer
             'endpoint' => EventsEndpoint::url(),
             'action' => EventsEndpoint::ACTION,
             'calendars' => array_map('intval', $args['calendar_ids']),
+            'tags' => array_map('intval', $args['tag_ids']),
             'layout' => $args['layout'],
             'columns' => $args['columns'],
             'click' => $args['click_behavior'],
@@ -544,6 +565,7 @@ final class EventListRenderer
         $icsEnabled = (bool) $designSettings['detail_ics_enabled'];
         $subscribeEnabled = (bool) $designSettings['detail_subscribe_enabled'];
         $signupEnabled = (bool) $designSettings['detail_signup_enabled'];
+        $tagsEnabled = (bool) $designSettings['detail_tags_enabled'];
         // Auf demselben Weg wie die drei darueber: Diese Ansicht bekommt kein
         // $args (sie zeigt genau einen Termin), das Wort muss also als eigene
         // Variable bis ins Partial.
@@ -588,6 +610,8 @@ final class EventListRenderer
         $icsEnabled = (bool) $settings['detail_ics_enabled'];
         $subscribeEnabled = (bool) $settings['detail_subscribe_enabled'];
         $signupEnabled = (bool) $settings['detail_signup_enabled'];
+        $tagsEnabled = (bool) $settings['detail_tags_enabled'];
+        $enabledTags = TagList::enabled();
         $liveLabel = LiveBadge::sanitizeLabel((string) ($settings['live_label'] ?? ''));
         $order = DetailDesign::isValidOrder($detailOrder) ? $detailOrder : DetailDesign::DEFAULT_ORDER;
         self::primeAttachmentCache($events, $calendars);
@@ -635,8 +659,13 @@ final class EventListRenderer
 
             $event['signup'] = self::signupFor($event);
 
+            // Die angehakten Tags des Termins, nach Namen (Sync\TagList).
+            // Nicht angehakte bleiben unsichtbar, auch wenn ChurchTools sie
+            // am Termin fuehrt.
+            $event['tags'] = TagList::forEvent((string) ($event['tag_ids'] ?? ''), $enabledTags);
+
             if ($clickBehavior === 'popup') {
-                $event['detail_html'] = $this->renderDetailPartial($event, $order, $shareEnabled, $icsEnabled, $subscribeEnabled, $liveLabel, $signupEnabled);
+                $event['detail_html'] = $this->renderDetailPartial($event, $order, $shareEnabled, $icsEnabled, $subscribeEnabled, $liveLabel, $signupEnabled, $tagsEnabled);
             }
         }
         unset($event);
@@ -731,7 +760,8 @@ final class EventListRenderer
         bool $icsEnabled = false,
         bool $subscribeEnabled = false,
         string $liveLabel = '',
-        bool $signupEnabled = false
+        bool $signupEnabled = false,
+        bool $tagsEnabled = false
     ): string {
         $detailContext = 'popup';
 
@@ -764,7 +794,7 @@ final class EventListRenderer
      */
     private function filterCalendars(array $args): array
     {
-        $withEvents = EventQueryCache::calendarIdsWithUpcoming($args['calendar_ids']);
+        $withEvents = EventQueryCache::calendarIdsWithUpcoming($args['calendar_ids'], $args['tag_ids']);
         $calendars = array_values(array_filter(
             $this->configuredCalendars($args['calendar_ids']),
             static fn (array $calendar): bool => in_array($calendar['id'], $withEvents, true)
@@ -777,6 +807,41 @@ final class EventListRenderer
         usort($calendars, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 
         return $calendars;
+    }
+
+    /**
+     * Die Tags, die Filter und Eventfinder anbieten (seit 2.3): angehakt, an
+     * mindestens einem anstehenden Termin dieser Liste, und - wenn die Liste
+     * per Attribut `tags` eingeschraenkt ist - nur aus dieser Auswahl.
+     *
+     * Anders als bei den Kalendern reicht schon *ein* Tag: Kalender teilen die
+     * Termine auf, ein Tag waehlt einige aus („nur Freizeiten"), und diese
+     * Frage ist auch mit einem einzigen Tag eine. Keinen Sinn hat sie nur, wenn
+     * die Liste ohnehin schon genau auf diesen einen Tag beschraenkt ist.
+     *
+     * @return array<int, array{id: int, name: string, color: string}>
+     */
+    private function filterTags(array $args): array
+    {
+        $enabled = TagList::enabled();
+
+        if ($enabled === []) {
+            return [];
+        }
+
+        $withEvents = array_flip(EventQueryCache::tagIdsWithUpcoming($args['calendar_ids'], $args['tag_ids']));
+        $scope = $args['tag_ids'] !== [] ? array_flip($args['tag_ids']) : null;
+
+        $tags = array_values(array_filter(
+            $enabled,
+            static fn (array $tag): bool => isset($withEvents[$tag['id']]) && ($scope === null || isset($scope[$tag['id']]))
+        ));
+
+        if ($scope !== null && count($tags) < 2) {
+            return [];
+        }
+
+        return $tags;
     }
 
     /**
