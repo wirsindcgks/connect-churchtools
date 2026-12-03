@@ -91,6 +91,14 @@ Die vollständige Referenz mit allen Standardwerten steht in der [readme.txt](..
 
 Ein Klick auf einen Termin öffnet seine Details – als **Popup** auf derselben Seite oder als **eigene Terminseite**. Umgestellt wird das unter *Einstellungen → Design → Detailansicht* oder je Einbindung mit `click`.
 
+### Anmelden
+
+Hat ein Termin in ChurchTools eine **Anmeldung**, zeigen Popup und eigene Terminseite einen „Anmelden“-Button. Er führt im selben Fenster auf die öffentliche Anmeldeseite der Anmeldegruppe in ChurchTools; angemeldet wird dort, die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze mit denselben Texten wie bei den Gruppen („Noch 3 Plätze frei“, „10+ Plätze frei“, „Ausgebucht – Warteliste“). Ist der Termin ausgebucht und gibt es keine Warteliste, bleibt der Button ausgegraut stehen und „Ausgebucht“ daneben.
+
+Damit der Button erscheint, muss die **Anmeldegruppe in ChurchTools sichtbar geschaltet** sein. ChurchTools legt sie beim Speichern eines Termins mit Anmeldung selbst an, aber unveröffentlicht – solange sie das bleibt, meldet ChurchTools dem Plugin gar keine Anmeldung. Ist die Anmeldung geschlossen (Gruppe inaktiv, nicht offen für Anmeldungen oder abgelaufen), erscheint nichts.
+
+Die Plätze sind so alt wie der letzte Abgleich; die Anmeldeseite in ChurchTools zeigt immer den echten Stand.
+
 ### Teilen
 
 Der „Teilen“-Button steht unter dem Termin, im Popup rechts unter der Beschreibung. Auf dem Telefon öffnet er das Teilen-Menü des Geräts, am Rechner legt er die Adresse des Termins in die Zwischenablage und meldet „Link kopiert“.
@@ -117,7 +125,10 @@ Die Datei ist eine Momentaufnahme: Ändert sich der Termin später, erfährt der
 
 ### Knöpfe ein- und ausschalten
 
-Alle drei Knöpfe sind standardmäßig aus. Eingeschaltet werden sie unter *Einstellungen → Design → Detailansicht* unter *Aufbau der Detailansicht*, wo sie sich wie jedes andere Feld frei platzieren lassen. Jeder ist einzeln schaltbar; zwei passen gut nebeneinander, bei dreien wird es im Popup eng.
+Alle Knöpfe stehen unter *Einstellungen → Design → Detailansicht* unter *Aufbau der Detailansicht*, wo sie sich wie jedes andere Feld frei platzieren lassen; jeder ist einzeln schaltbar.
+
+- **Anmelden** ist in Popup und Terminseite standardmäßig an – er erscheint ohnehin nur bei Terminen mit öffentlicher Anmeldung. Mit dem zweiten Häkchen „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile; das ist standardmäßig aus.
+- **Teilen, Importieren und Abonnieren** sind standardmäßig aus. Zwei passen gut neben „Anmelden“, bei mehr wird es im Popup eng.
 
 Keiner der Knöpfe lädt ein Skript von Drittanbietern oder ein Zählpixel.
 
@@ -127,7 +138,7 @@ Jeder Termin hat eine eigene Adresse aus **Titel und Datum** (`gottesdienst-06-0
 
 ## Suchmaschinen und Bilder
 
-- **Strukturierte Daten:** Jeder Termin trägt schema.org/Event-Daten, hat einen Eintrag in einer eigenen Sitemap und passende Angaben für die Vorschau beim Teilen – verträglich mit Yoast SEO und Rank Math.
+- **Strukturierte Daten:** Jeder Termin trägt schema.org/Event-Daten (mit Anmeldung auch ein Angebot mit Anmeldeseite und Verfügbarkeit, ohne Preis), hat einen Eintrag in einer eigenen Sitemap und passende Angaben für die Vorschau beim Teilen – verträglich mit Yoast SEO und Rank Math.
 - **Vollständiger Ort:** Der Ort steht als Anschrift mit Koordinaten, wo ChurchTools eine kennt – bei einem gebuchten Raum die Anschrift der Gemeinde, bei einem auswärtigen Termin dessen eigene.
 - **Passende Bildgrößen:** eigene Bildbreiten plus `srcset`, WebP beim Import, ein Bild je Terminserie statt je Termin.
 - **Keine Abrufe bei ChurchTools:** Bilder werden importiert statt nachgeladen; Besucher laden nichts von der ChurchTools-Domain.
