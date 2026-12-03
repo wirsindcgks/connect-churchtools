@@ -169,6 +169,7 @@ final class PostsTab
     {
         $settings = PostSettings::get();
         $fieldName = PostSettings::OPTION_KEY . '[enabled]';
+        $popupFieldName = PostSettings::OPTION_KEY . '[group_popup]';
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
             <div class="ctp-panel">
@@ -202,6 +203,19 @@ final class PostsTab
                             </label>
                             <p class="description">
                                 <?php esc_html_e('Ausgeschaltet fragt das Plugin ChurchTools nicht nach Beiträgen. Wer ausschaltet, entfernt mit dem nächsten Lauf die übernommenen Beiträge samt Bildern.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Gruppen-Popup', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <input type="hidden" name="<?php echo esc_attr($popupFieldName); ?>" value="0">
+                            <label for="ctp-post-group-popup">
+                                <input type="checkbox" id="ctp-post-group-popup" name="<?php echo esc_attr($popupFieldName); ?>" value="1" <?php checked($settings['group_popup']); ?>>
+                                <?php esc_html_e('Neueste Beiträge im Gruppen-Popup zeigen', 'churchtools-plugin'); ?>
+                            </label>
+                            <p class="description">
+                                <?php esc_html_e('Das Popup einer Gruppe zeigt unter der Beschreibung bis zu drei Beiträge dieser Gruppe zum Aufklappen.', 'churchtools-plugin'); ?>
                             </p>
                         </td>
                     </tr>

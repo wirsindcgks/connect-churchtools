@@ -1243,6 +1243,73 @@
     border-radius: var(--ctp-radius, 0);
 }
 
+/*
+ * Neuigkeiten im Gruppen-Popup: je Beitrag eine native Aufklappliste. Die
+ * Titelzeile traegt das Datum gedaempft rechts daneben; geoeffnet steht
+ * darunter der Text mit den Bildern.
+ */
+.ctp-groups__posts {
+    margin-top: 1.5rem;
+}
+
+.ctp-groups__posts-title {
+    margin: 0 0 0.5rem;
+    font-size: var(--ctp-font-md);
+}
+
+.ctp-groups__post {
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--ctp-color-border);
+}
+
+.ctp-groups__post > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+/*
+ * Als Flexbox verliert die summary in Chrome und Safari ihr Dreieck - ohne
+ * Pfeil sieht niemand, dass sich der Eintrag aufklappen laesst. Ein eigener,
+ * der beim Oeffnen nach unten zeigt.
+ */
+.ctp-groups__post > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ctp-groups__post-title {
+    font-weight: 600;
+}
+
+.ctp-groups__post-title::before {
+    content: "";
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: 0.6em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.15em) rotate(-45deg);
+    transition: transform 0.15s ease;
+}
+
+.ctp-groups__post[open] .ctp-groups__post-title::before {
+    transform: translateY(-0.25em) rotate(45deg);
+}
+
+.ctp-groups__post-date {
+    font-size: var(--ctp-font-sm);
+    color: var(--ctp-color-muted);
+}
+
+.ctp-groups__post[open] > summary {
+    margin-bottom: 0.4rem;
+}
+
 @media (max-width: 480px) {
     .ctp-events__item {
         align-items: flex-start;

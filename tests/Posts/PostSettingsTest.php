@@ -19,7 +19,7 @@ final class PostSettingsTest extends TestCase
     public function testSwitchedOffByDefault(): void
     {
         $this->assertFalse(PostSettings::isEnabled());
-        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly'], PostSettings::get());
+        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly', 'group_popup' => false], PostSettings::get());
     }
 
     /** Das versteckte Feld vor dem Kaestchen: „0" allein heisst aus, „0" und „1" heisst an. */
@@ -36,15 +36,39 @@ final class PostSettingsTest extends TestCase
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'sync_interval' => 'daily']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily'], PostSettings::sanitize([]));
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily'], PostSettings::sanitize(['sync_interval' => 'minutely']));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false], PostSettings::sanitize([]));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false], PostSettings::sanitize(['sync_interval' => 'minutely']));
     }
 
     public function testAnUnknownStoredIntervalFallsBackToTheDefault(): void
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => '1', 'sync_interval' => 'yearly', 'fremd' => 'x']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly'], PostSettings::get());
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly', 'group_popup' => false], PostSettings::get());
+    }
+
+    /**
+     * Beitraege im Gruppen-Popup sind ab Werk aus, auch bei Bestandsinstallationen
+     * ohne den Schluessel - ein Update aendert keine bestehende Seite
+     * (Nutzerentscheidung 2026-12-03).
+     */
+    public function testTheGroupPopupIsOffByDefault(): void
+    {
+        $this->assertFalse(PostSettings::showInGroupPopup());
+
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'sync_interval' => 'daily']);
+        $this->assertFalse(PostSettings::get()['group_popup']);
+    }
+
+    /** Wie der Sync-Schalter: „0" allein heisst aus, ein fehlender Schluessel heisst „nicht abgeschickt". */
+    public function testTheGroupPopupSwitchAndItsHiddenTwin(): void
+    {
+        $this->assertFalse(PostSettings::sanitize(['group_popup' => '0'])['group_popup']);
+        $this->assertTrue(PostSettings::sanitize(['group_popup' => '1'])['group_popup']);
+
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'group_popup' => false]);
+        $this->assertFalse(PostSettings::showInGroupPopup());
+        $this->assertFalse(PostSettings::sanitize(['enabled' => '1'])['group_popup'], 'Ohne Schluessel bleibt der gespeicherte Wert.');
     }
 
     /** Ein- und Ausschalten plant neu und laeuft sofort - beim Ausschalten raeumt der Lauf ab. */
