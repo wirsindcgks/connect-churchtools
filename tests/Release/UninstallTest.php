@@ -41,7 +41,7 @@ final class UninstallTest extends TestCase
 
     public function testRemovingDataLeavesNoOptionOfThisPluginBehind(): void
     {
-        foreach (['ctp_settings', 'ctp_church_address', 'ctp_resources_fetched', 'ctp_lock_events', 'ctp_lock_groups', 'ctp_lock_posts', 'ctp_groups', 'ctp_group_settings', 'ctp_posts', 'ctp_post_settings', 'ctp_post_sync_error', 'ctp_post_image_warning', 'ctp_post_last_sync'] as $option) {
+        foreach (['ctp_settings', 'ctp_church_address', 'ctp_resources_fetched', 'ctp_signups', 'ctp_lock_events', 'ctp_lock_groups', 'ctp_lock_posts', 'ctp_groups', 'ctp_group_settings', 'ctp_posts', 'ctp_post_settings', 'ctp_post_sync_error', 'ctp_post_image_warning', 'ctp_post_last_sync'] as $option) {
             ctp_test_set_option($option, ['x']);
         }
 

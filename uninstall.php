@@ -52,6 +52,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     delete_option('ctp_rewrite_version');
     delete_option('ctp_church_address');
     delete_option('ctp_resources_fetched');
+    delete_option('ctp_signups');
 
     // Die Gruppen (siehe Groups\GroupSync::optionNames() - die Klasse ist hier
     // nicht geladen, also dieselbe Liste noch einmal). Ihre Bilder stehen in

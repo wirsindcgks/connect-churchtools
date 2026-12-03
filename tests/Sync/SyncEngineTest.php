@@ -474,6 +474,69 @@ final class SyncEngineTest extends TestCase
         $this->assertSame('Ansprechpartner: Erika Mustermann', $row['raw_data']['appointment']['base']['description']);
     }
 
+    /**
+     * Die Anmeldegruppe kommt ueber `include[]=group` oben in der Huelle mit
+     * (Form an der Testinstanz am 2026-12-03 gelesen). Uebernommen wird nur
+     * die ID; die Huelle in `raw_data` verliert `group` ganz - darin steht die
+     * Gruppenbeschreibung samt Erwaehnung mit Personen-ID.
+     */
+    public function testTakesOnlyTheIdOfAPublicSignupGroup(): void
+    {
+        $envelope = $this->envelope() + ['group' => $this->signupGroup()];
+
+        $row = $this->mapOccurrence($envelope);
+
+        $this->assertSame(88, $row['signup_group_id']);
+        $this->assertArrayNotHasKey('group', $row['raw_data']);
+        $this->assertStringNotContainsString('PersonView', (string) wp_json_encode($row['raw_data']));
+    }
+
+    public function testNoSignupGroupMeansZero(): void
+    {
+        $this->assertSame(0, $this->mapOccurrence($this->envelope())['signup_group_id']);
+        $this->assertSame(0, $this->mapOccurrence($this->envelope() + ['group' => null])['signup_group_id']);
+    }
+
+    /**
+     * ChurchTools meldet eine nicht sichtbare Anmeldegruppe heute als `null`;
+     * kaeme sie doch einmal mit, bekommt sie trotzdem keinen Knopf.
+     */
+    public function testANonPublicSignupGroupIsIgnored(): void
+    {
+        $group = $this->signupGroup();
+        $group['domainAttributes']['visibility'] = 'intern';
+
+        $this->assertSame(0, $this->mapOccurrence($this->envelope() + ['group' => $group])['signup_group_id']);
+    }
+
+    /**
+     * Ohne Anmeldung muss `raw_data` genau so aussehen wie vor 2.1 - sonst
+     * gaelte jede Zeile beim ersten Lauf nach dem Update als geaendert.
+     */
+    public function testANullGroupLeavesRawDataAsBefore(): void
+    {
+        $this->assertSame(
+            $this->mapOccurrence($this->envelope())['raw_data'],
+            $this->mapOccurrence($this->envelope() + ['group' => null])['raw_data']
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function signupGroup(): array
+    {
+        return [
+            'title' => 'Jugendabend – 04.12.2026, 19:00',
+            'domainType' => 'group',
+            'domainIdentifier' => '88',
+            'apiUrl' => 'https://musterkirche.church.tools/api/groups/88',
+            'frontendUrl' => 'https://musterkirche.church.tools/groups/88',
+            'domainAttributes' => [
+                'note' => 'Hallo [Max](https://musterkirche.church.tools/?q=churchdb\\&ctmd_layout=mention#PersonView/searchEntry:%2316/)',
+                'visibility' => 'public',
+            ],
+        ];
+    }
+
     private function envelope(array $overrides = []): array
     {
         $base = [

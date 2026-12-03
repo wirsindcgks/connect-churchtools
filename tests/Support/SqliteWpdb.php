@@ -82,6 +82,7 @@ final class SqliteWpdb
                 location_at_church INTEGER NOT NULL DEFAULT 0,
                 location_data TEXT NULL,
                 image_url TEXT NULL,
+                signup_group_id INTEGER NOT NULL DEFAULT 0,
                 raw_data TEXT NULL,
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'

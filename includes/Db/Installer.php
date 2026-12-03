@@ -14,7 +14,7 @@ use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.10.0';
+    public const DB_VERSION = '1.11.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -533,6 +533,12 @@ final class Installer
         // back to the end_date index plus a filesort. Kept as a PHP comment rather
         // than an SQL one — dbDelta() parses the CREATE TABLE body line by line and
         // chokes on "--" comments between column definitions.
+        //
+        // signup_group_id (DB 1.11.0, 2.1): die Anmeldegruppe des Vorkommnisses,
+        // 0 ohne Anmeldung. NOT NULL DEFAULT 0 statt NULL, damit bestehende
+        // Zeilen beim Hinzufuegen genau den Wert bekommen, den der Abgleich fuer
+        // Termine ohne Anmeldung schreibt - sonst galten sie beim ersten Lauf
+        // als geaendert (EventRepository::unchangedSince()).
         $sql = "CREATE TABLE {$tableName} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             ct_event_id BIGINT UNSIGNED NOT NULL,
@@ -547,6 +553,7 @@ final class Installer
             location_at_church TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
             location_data TEXT NULL,
             image_url VARCHAR(1000) NULL,
+            signup_group_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             attachment_id BIGINT UNSIGNED NULL,
             raw_data LONGTEXT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
