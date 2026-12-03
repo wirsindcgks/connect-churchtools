@@ -368,6 +368,42 @@ final class EventSchemaTest extends TestCase
         $this->assertSame('Kaffee & Kuchen "satt" Tassen', $data['description']);
     }
 
+    /**
+     * Die Anmeldung (2.1) als Angebot - ohne Preis: ChurchTools kennt keinen,
+     * und `price: 0` hiesse „kostenlos".
+     */
+    public function testAnOpenSignupBecomesAnOfferWithoutPrice(): void
+    {
+        $data = EventSchema::forEvent($this->event(['signup' => [
+            'url' => 'https://musterkirche.church.tools/publicgroup/88',
+            'open' => true, 'full' => false, 'waitinglist' => false, 'max_members' => 20, 'free_places' => 3,
+        ]]));
+
+        $this->assertSame([
+            '@type' => 'Offer',
+            'url' => 'https://musterkirche.church.tools/publicgroup/88',
+            'availability' => 'https://schema.org/LimitedAvailability',
+        ], $data['offers']);
+    }
+
+    public function testAFullSignupIsSoldOut(): void
+    {
+        $data = EventSchema::forEvent($this->event(['signup' => [
+            'url' => 'https://musterkirche.church.tools/publicgroup/88',
+            'open' => true, 'full' => true, 'waitinglist' => false, 'max_members' => 20, 'free_places' => 0,
+        ]]));
+
+        $this->assertSame('https://schema.org/SoldOut', $data['offers']['availability']);
+    }
+
+    public function testWithoutSignupThereIsNoOffer(): void
+    {
+        $this->assertArrayNotHasKey('offers', EventSchema::forEvent($this->event()));
+        $this->assertArrayNotHasKey('offers', EventSchema::forEvent($this->event(['signup' => [
+            'url' => 'https://musterkirche.church.tools/publicgroup/88', 'open' => false,
+        ]])));
+    }
+
     private function event(array $overrides = []): array
     {
         return array_merge([
