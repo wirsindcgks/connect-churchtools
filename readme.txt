@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -584,6 +584,14 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.3.0 =
+
+* Neu: Tags am Termin – im Reiter „Termine → Tags“ angehakte Tags aus ChurchTools erscheinen als farbiges Kennzeichen in Liste, Kacheln, Popup und Terminseite (Standard: keiner angehakt).
+* Neu: Kalenderfilter und Eventfinder bieten die angehakten Tags zur Auswahl an.
+* Neu: Attribut `tags` im Shortcode und Auswahl „Tags“ in Block und WPBakery-Element beschränken eine Liste fest auf Tags.
+* Neu: Schalter für die Kennzeichen unter „Einstellungen → Design → Detailansicht“.
+* Geändert: Vorlage `event-upcoming.php` auf `@version 2.3.0`.
 
 = 2.2.0 =
 

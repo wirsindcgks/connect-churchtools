@@ -5,6 +5,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.3.0] - 2026-12-03
+
+### Added
+
+- **Tags am Termin.** Termin-Tags aus ChurchTools kommen mit dem Abgleich an. Im neuen Reiter „Termine → Tags“ wird angehakt, welche auf der Website erscheinen – nach dem Update keiner, denn Tags sind in ChurchTools oft interne Markierungen. Angehakte Tags stehen als farbiges Kennzeichen in Liste, Kacheln, „Nächster Termin“, Popup und auf der Terminseite; die Farbe kommt aus ChurchTools, Tags ohne eigene Farbe nehmen die Kalenderfarbe.
+- **Nach Tags filtern:** Kalenderfilter und Eventfinder bieten die angehakten Tags zur Auswahl an – über den ganzen Zeitraum, mit Nachladen und Suche.
+- **Liste fest auf Tags beschränken:** Attribut `tags` im Shortcode (`tags="Familie,Draußen"`, Namen oder IDs), Auswahl „Tags“ im Block und im WPBakery-Element.
+- **Schalter für die Kennzeichen** unter „Einstellungen → Design → Detailansicht“, Feld „Tags“: für Popup und Terminseite sowie für Liste und Kacheln (beide Standard an).
+
+### Changed
+
+- Vorlage `event-upcoming.php` auf `@version 2.3.0` – wer sie im Theme überschreibt, gleicht die Kopie ab, sonst fehlen dort die Kennzeichen.
+- Datenbank-Schema 1.12.0 (neue Spalte für die Tags eines Termins); bestehende Termine gelten danach nicht als geändert.
+
 ## [2.2.0] - 2026-12-03
 
 Nur eine Änderung, und zwar am Update-Weg selbst – deshalb als eigene Version ohne neue Funktionen.
