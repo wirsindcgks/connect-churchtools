@@ -5,6 +5,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.2.0] - 2026-12-03
+
+Nur eine Änderung, und zwar am Update-Weg selbst – deshalb als eigene Version ohne neue Funktionen.
+
+### Changed
+
+- **Die Update-Prüfung nutzt plugin-update-checker 6.0** statt 5.7. Sichtbar ändert sich nichts: Updates kommen weiter im Reiter „Updates“ an. Neu in der Bibliothek sind unter anderem eine aktuellere Markdown-Umwandlung für die Update-Details (Sicherheitsvorsorge) und sauber maskierte Links.
+
 ## [2.1.0] - 2026-12-03
 
 ### Added
