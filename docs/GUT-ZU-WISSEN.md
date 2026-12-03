@@ -18,6 +18,10 @@ Abhilfe: den Block „Termine (ChurchTools)“ bzw. „Gruppen (ChurchTools)“ 
 
 Samt importierter Bilder, nach der unter *Termine → Synchronisation* eingestellten Frist.
 
+## Formatierung aus ChurchTools
+
+Fett, kursiv, Überschriften, Listen, Zitate und Links aus den Beschreibungen von Terminen und Gruppen und aus Beiträgen erscheinen wie in ChurchTools; das Plugin lässt sie beim Abgleich von ChurchTools selbst umwandeln. Erwähnungen (@Person, @Gruppe, @Lied) stehen nur als Name da, Tabellen als eine Zeile je Tabellenzeile. Details im FAQ-Teil der [readme.txt](../readme.txt).
+
 ## Grenzen
 
 - eine ChurchTools-Instanz pro WordPress-Installation

@@ -9,6 +9,7 @@ use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
+use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
 use ChurchToolsPlugin\Sync\SyncEngine;
 use DateTimeImmutable;
@@ -141,13 +142,24 @@ final class PostSync
         $now = current_time('mysql');
 
         try {
-            $posts = self::fetchPosts(new Client($baseUrl, ApiKey::current()), $baseUrl, current_datetime()->getTimestamp());
+            $client = new Client($baseUrl, ApiKey::current());
+            $posts = self::fetchPosts($client, $baseUrl, current_datetime()->getTimestamp());
         } catch (Throwable $exception) {
             // Der Bestand bleibt, bis ein Abruf gelingt.
             update_option(self::ERROR_OPTION, ['time' => $now, 'message' => $exception->getMessage()]);
             Log::error(Log::AREA_POSTS, 'Synchronisation der Beiträge fehlgeschlagen: ' . $exception->getMessage());
 
             return;
+        }
+
+        // Inhalt als HTML (Markdown aus dem Editor von ChurchTools, siehe
+        // Sync\Markdown); scheitert die Umwandlung, bleibt der Text.
+        $html = (new Markdown($client))->toHtml(
+            array_map(static fn (array $post): string => (string) $post['content'], $posts),
+            Log::AREA_POSTS
+        );
+        foreach ($posts as $index => $post) {
+            $posts[$index]['content'] = $html[$index] ?? (string) $post['content'];
         }
 
         $data = self::nextData(self::storedData(), $posts, $now);

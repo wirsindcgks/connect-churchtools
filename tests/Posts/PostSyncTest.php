@@ -208,7 +208,9 @@ final class PostSyncTest extends TestCase
         PostSync::run();
 
         $calls = ctp_test_http_calls();
-        $this->assertCount(3, $calls);
+        // Drei Seiten, dann die Umwandlung der Inhalte (Sync\Markdown).
+        $this->assertCount(4, $calls);
+        $this->assertSame(self::BASE . '/api/markdown/convert', $calls[3]['url']);
         $this->assertStringContainsString('before=2026-09-20T10%3A00%3A00Z', $calls[1]['url']);
         $this->assertStringContainsString('last_post_identifier=GUID-8', $calls[1]['url']);
         $this->assertSame(['Erste Seite', 'Zweite Seite'], array_column(PostSync::visiblePosts(self::NOW), 'title'));

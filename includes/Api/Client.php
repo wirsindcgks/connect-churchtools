@@ -204,6 +204,22 @@ final class Client
     }
 
     /**
+     * Wandelt Markdown aus dem Editor von ChurchTools um - mit dessen eigenem
+     * Konverter, damit die Website zeigt, was ChurchTools zeigt (siehe
+     * Sync\Markdown). Der Aufruf speichert nichts.
+     *
+     * @param array<int, array<string, mixed>> $sources wie in der Spec: je
+     *        Eintrag `shortName`, `inputScope`, `markdown`, `outputFormats`,
+     *        `outputScopes`
+     *
+     * @return array<string, mixed> shortName => Scope => Format => Text
+     */
+    public function convertMarkdown(array $sources): array
+    {
+        return $this->request('POST', '/api/markdown/convert', [], ['sources' => $sources]);
+    }
+
+    /**
      * Die Hashes an der echten Instanz sind 32 Zeichen aus Buchstaben und
      * Ziffern. Geprueft wird nur die Zeichenmenge, nicht die Laenge - eine
      * andere Instanz oder Version darf laengere oder kuerzere vergeben.
@@ -213,9 +229,9 @@ final class Client
         return preg_match('/^[A-Za-z0-9]+$/', $hash) === 1;
     }
 
-    private function request(string $method, string $path, array $query = []): array
+    private function request(string $method, string $path, array $query = [], ?array $json = null): array
     {
-        $rawBody = $this->send($method, $path, $query);
+        $rawBody = $this->send($method, $path, $query, $json);
         $body = json_decode($rawBody, true);
 
         // Jede Antwort dieser API steckt in einem "data"-Feld (verifiziert gegen
@@ -253,7 +269,7 @@ final class Client
      * auf einen anderen, der zweite bekam den Token). Die API leitet regulaer
      * nicht um; tut sie es doch, ist das ein Fehler, den jemand sehen soll.
      */
-    private function send(string $method, string $path, array $query = []): string
+    private function send(string $method, string $path, array $query = [], ?array $json = null): string
     {
         if ($this->apiKey === '') {
             throw new RuntimeException(__('Kein API-Key hinterlegt – bitte unter „Einstellungen → Verbindung“ eintragen.', 'churchtools-plugin'));
@@ -265,7 +281,7 @@ final class Client
             $url .= '?' . $this->buildQuery($query);
         }
 
-        $response = wp_remote_request($url, [
+        $args = [
             'method' => $method,
             'headers' => [
                 'Accept' => 'application/json',
@@ -273,7 +289,14 @@ final class Client
             ],
             'timeout' => 15,
             'redirection' => 0,
-        ]);
+        ];
+
+        if ($json !== null) {
+            $args['headers']['Content-Type'] = 'application/json';
+            $args['body'] = (string) wp_json_encode($json);
+        }
+
+        $response = wp_remote_request($url, $args);
 
         if (is_wp_error($response)) {
             throw new UnavailableException($response->get_error_message());
