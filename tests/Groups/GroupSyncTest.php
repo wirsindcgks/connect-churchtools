@@ -351,6 +351,28 @@ final class GroupSyncTest extends TestCase
         $this->assertSame('In Gemeindenetz ansehen', GroupListRenderer::ctaLabel());
     }
 
+    /** Der Name kommt ohne Markup an; faellt /api/config aus, bleibt der letzte. */
+    public function testRunStoresTheBrandAndKeepsItWhenConfigFails(): void
+    {
+        $this->configure([9 => ['name' => 'Kleingruppen', 'hash' => 'AbC123', 'enabled' => true]]);
+        ctp_test_queue_http([$this->listEntry('9', 'Kleingruppen', 'AbC123')]);
+        ctp_test_queue_http(['id' => 9, 'groups' => []]);
+        ctp_test_queue_raw_http((string) wp_json_encode(['version' => '3.139.1', 'brand' => ' <b>Gemeindenetz</b> ']));
+
+        GroupSync::run();
+
+        $this->assertSame('Gemeindenetz', get_option(GroupSync::BRAND_OPTION));
+
+        ctp_test_reset_http();
+        ctp_test_queue_http([$this->listEntry('9', 'Kleingruppen', 'AbC123')]);
+        ctp_test_queue_http(['id' => 9, 'groups' => []]);
+        ctp_test_queue_raw_http('Fehler', 500);
+
+        GroupSync::run();
+
+        $this->assertSame('Gemeindenetz', get_option(GroupSync::BRAND_OPTION));
+    }
+
     /** Ein ausgefallener Abruf nimmt der Website nicht die Gruppen. */
     public function testAFailedHomepageKeepsItsStoredGroupsAndRecordsTheError(): void
     {

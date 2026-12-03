@@ -736,10 +736,10 @@ final class GroupSync
             return;
         }
 
-        $brand = is_string($brand) ? trim(wp_strip_all_tags($brand)) : '';
+        $brand = is_string($brand) ? mb_substr(trim(wp_strip_all_tags($brand)), 0, 60) : '';
 
         if ($brand !== (string) get_option(self::BRAND_OPTION, '')) {
-            update_option(self::BRAND_OPTION, mb_substr($brand, 0, 60));
+            update_option(self::BRAND_OPTION, $brand);
         }
     }
 

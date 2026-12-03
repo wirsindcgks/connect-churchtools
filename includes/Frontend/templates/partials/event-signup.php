@@ -4,7 +4,7 @@
  * Der Knopf „Anmelden" eines Termins mit Anmeldegruppe (2.1) - in der
  * Detailansicht und, wenn eingeschaltet, in Liste und Kacheln.
  *
- * Was hier ankommt, hat EventListRenderer::withSignup() schon entschieden:
+ * Was hier ankommt, hat EventListRenderer::signupFor() schon entschieden:
  * `$event['signup']` steht nur, wenn ChurchTools die Anmeldegruppe oeffentlich
  * fuehrt und sie offen ist; geschlossene Anmeldungen zeigen gar nichts.
  *

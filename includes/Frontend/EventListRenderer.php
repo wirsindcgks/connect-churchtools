@@ -387,7 +387,7 @@ final class EventListRenderer
 
         // Der Knopf „Anmelden" in Liste und Kacheln (Design-Tab, standardmaessig
         // aus). Ob ein Termin ueberhaupt eine Anmeldung hat, steht an ihm selbst
-        // (withSignup()).
+        // (signupFor()).
         $args['card_signup'] = !empty($designSettings['card_signup_enabled']);
 
         // "default" (the shortcode/block attribute's own default) defers to the
