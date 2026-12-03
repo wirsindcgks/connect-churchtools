@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Update;
 
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+use YahnisElsts\PluginUpdateChecker\v6\PucFactory;
 
 /**
  * The plugin isn't on WordPress.org (see plan.md's "Infrastruktur" ToDo — GitHub is
@@ -50,7 +50,7 @@ final class GitHubUpdateChecker
      * fragen kann (siehe checkNow()).
      *
      * Bewusst ohne Typ: Die Klasse liegt in einem versionierten Namensraum der
-     * Bibliothek (v5p7 heute, morgen eine andere), und das Alias v5 gibt es
+     * Bibliothek (v6p0 heute, morgen eine andere), und das Alias v6 gibt es
      * nur fuer die Fabrik.
      */
     private static ?object $checker = null;
@@ -61,7 +61,7 @@ final class GitHubUpdateChecker
         // committed, see class docblock) — degrades to "no update checking" instead
         // of fataling every request, since this runs unconditionally on
         // plugins_loaded rather than only within the admin's own settings screen.
-        if (!class_exists(PucFactory::class)) {
+        if (!self::libraryLoaded()) {
             return;
         }
 
@@ -75,6 +75,22 @@ final class GitHubUpdateChecker
         // Nachbesserung muss danach laufen.
         add_filter('site_transient_update_plugins', [self::class, 'normalizeTested'], 20);
         add_filter('plugins_api', [self::class, 'normalizeTestedInInfo'], 20);
+    }
+
+    /**
+     * Ob die Fabrik der Bibliothek unter dem Namen da ist, den diese Klasse
+     * importiert.
+     *
+     * Der Namensraum traegt die Hauptversion der Bibliothek (`v5`, `v6`), und
+     * eine neue Hauptversion bringt den alten nicht mehr mit. Ohne Pruefung
+     * faellt das nirgends auf: register() kehrt still zurueck, die Tests
+     * laufen weiter, und jede Installation mit dieser Version findet nie
+     * wieder ein Update - an 6.0 so beinahe passiert (Dependabot-PR #33).
+     * tests/Update/UpdateLibraryTest.php haelt beides zusammen.
+     */
+    public static function libraryLoaded(): bool
+    {
+        return class_exists(PucFactory::class);
     }
 
     /**
