@@ -95,6 +95,12 @@ Ein Klick auf einen Termin öffnet seine Details – als **Popup** auf derselben
 
 Hat ein Termin in ChurchTools eine **Anmeldung**, zeigen Popup und eigene Terminseite einen „Anmelden“-Button. Er führt im selben Fenster auf die öffentliche Anmeldeseite der Anmeldegruppe in ChurchTools; angemeldet wird dort, die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze mit denselben Texten wie bei den Gruppen („Noch 3 Plätze frei“, „10+ Plätze frei“, „Ausgebucht – Warteliste“). Ist der Termin ausgebucht und gibt es keine Warteliste, bleibt der Button ausgegraut stehen und „Ausgebucht“ daneben.
 
+<img src="screenshots/anmelden-popup.png" width="440" alt="Popup eines Termins mit Anmelden-Button, daneben Noch 3 Plätze frei, rechts der Teilen-Button">
+
+In Liste und Kacheln steht er, wenn „Auch in Liste und Kacheln anzeigen“ eingeschaltet ist – hier mit vielen freien Plätzen, ausgebucht und knapp:
+
+<img src="screenshots/anmelden-kacheln.png" width="600" alt="Drei Terminkacheln mit Anmelden-Button: 10+ Plätze frei, ausgegraut mit Ausgebucht, Noch 3 Plätze frei">
+
 Damit der Button erscheint, muss die **Anmeldegruppe in ChurchTools sichtbar geschaltet** sein. ChurchTools legt sie beim Speichern eines Termins mit Anmeldung selbst an, aber unveröffentlicht – solange sie das bleibt, meldet ChurchTools dem Plugin gar keine Anmeldung. Ist die Anmeldung geschlossen (Gruppe inaktiv, nicht offen für Anmeldungen oder abgelaufen), erscheint nichts.
 
 Die Plätze sind so alt wie der letzte Abgleich; die Anmeldeseite in ChurchTools zeigt immer den echten Stand.
