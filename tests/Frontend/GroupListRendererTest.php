@@ -7,6 +7,8 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSettings;
+use ChurchToolsPlugin\Posts\PostSync;
 use PHPUnit\Framework\TestCase;
 
 final class GroupListRendererTest extends TestCase
@@ -15,6 +17,8 @@ final class GroupListRendererTest extends TestCase
     {
         ctp_test_reset_options();
         ctp_test_reset_attachments();
+        ctp_test_set_current_time('2026-10-07 12:00:00');
+        ctp_test_set_option('date_format', 'd.m.Y');
     }
 
     public function testPlacesLabel(): void
@@ -336,6 +340,93 @@ final class GroupListRendererTest extends TestCase
         $this->homepageWith([$this->group(269, '')]);
 
         $this->assertStringContainsString('ctp-events--grid', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'layout' => 'carousel']));
+    }
+
+    public function testAttachPostsAssignsByGroupLimitsToThreeAndKeepsTheOrder(): void
+    {
+        $groups = GroupListRenderer::attachPosts(
+            [$this->group(44, ''), $this->group(45, '')],
+            [
+                $this->post(5, 'Fuenf', 44), $this->post(4, 'Vier', 31), $this->post(3, 'Drei', 44),
+                $this->post(2, 'Zwei', 44), $this->post(1, 'Eins', 44),
+            ],
+            []
+        );
+
+        $this->assertSame(['Fuenf', 'Drei', 'Zwei'], array_column($groups[0]['posts'], 'title'));
+        $this->assertSame([], $groups[1]['posts'], 'Gruppe ohne Beitraege.');
+    }
+
+    public function testAttachPostsAppliesHiddenImageAndDate(): void
+    {
+        ctp_test_set_attachment_url(301, 'https://example.org/uploads/a.webp');
+        $post = array_merge($this->post(1, 'Flyer', 44), ['images' => ['https://example.test/a']]);
+
+        $shown = GroupListRenderer::attachPosts([$this->group(44, '')], [$post], ['https://example.test/a' => 301])[0]['posts'][0];
+        $hidden = GroupListRenderer::attachPosts([$this->group(44, '')], [$post], ['https://example.test/a' => 301], ['media', 'date'])[0]['posts'][0];
+
+        $this->assertSame('https://example.org/uploads/a.webp', $shown['image_src']);
+        $this->assertNotSame('', $shown['date_label']);
+        $this->assertSame('', $hidden['image_src']);
+        $this->assertSame('', $hidden['date_label']);
+    }
+
+    public function testThePopupListsPostsAsDetailsAndEscapesThem(): void
+    {
+        $this->homepageWith([$this->group(44, '')]);
+        $this->storePosts([array_merge($this->post(1, 'Kuchen <b>&</b>', 44), ['content' => "Text\n<script>alert(1)</script>"])]);
+
+        $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']);
+        preg_match('#<template class="ctp-events__detail-template">(.*?)</template>#s', $html, $popup);
+
+        $this->assertStringContainsString('<section class="ctp-groups__posts">', $popup[1]);
+        $this->assertStringContainsString('Neuigkeiten', $popup[1]);
+        $this->assertStringContainsString('<details class="ctp-groups__post">', $popup[1]);
+        $this->assertStringContainsString('Kuchen &lt;b&gt;&amp;&lt;/b&gt;', $popup[1]);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringContainsString('Text', $popup[1]);
+        $this->assertStringNotContainsString('</script', $html);
+    }
+
+    public function testThePopupHasNoPostsSectionWithoutPostsOrWhileSwitchedOff(): void
+    {
+        $this->homepageWith([$this->group(44, '')]);
+
+        $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+
+        $this->storePosts([$this->post(1, 'Eins', 44), $this->post(2, 'Fremd', 31)]);
+        $this->assertStringContainsString('ctp-groups__posts', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+        $this->assertStringNotContainsString('Fremd', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'group_popup' => false]);
+        $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+
+        // Ab Werk aus: Sync an, Schalter nie gesetzt.
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true]);
+        $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => false, 'group_popup' => true]);
+        $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+    }
+
+    private function storePosts(array $posts): void
+    {
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'group_popup' => true]);
+        ctp_test_set_option(PostSync::DATA_OPTION, ['fetched' => '2026-10-07 11:00:00', 'empty_runs' => 0, 'posts' => $posts]);
+    }
+
+    private function post(int $id, string $title, int $groupId): array
+    {
+        return [
+            'id' => $id,
+            'title' => $title,
+            'content' => 'Wir treffen uns am Mittwoch.',
+            'published' => '2026-10-01 10:00:00',
+            'expires' => null,
+            'group_id' => $groupId,
+            'group_name' => 'Gruppe ' . $groupId,
+            'images' => [],
+        ];
     }
 
     private function homepageWith(array $groups): void

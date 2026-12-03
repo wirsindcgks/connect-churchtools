@@ -70,6 +70,47 @@ $titleId = $titleId . '-detail';
             <?php echo $group['description_html']; ?>
         </div>
     <?php endif; ?>
+    <?php if (!empty($group['posts'])) : ?>
+        <section class="ctp-groups__posts">
+            <h3 class="ctp-groups__posts-title"><?php esc_html_e('Neuigkeiten', 'churchtools-plugin'); ?></h3>
+            <?php foreach ($group['posts'] as $ctpGroupPost) : ?>
+                <details class="ctp-groups__post">
+                    <summary>
+                        <span class="ctp-groups__post-title"><?php echo esc_html($ctpGroupPost['title']); ?></span>
+                        <?php if ($ctpGroupPost['date_label'] !== '') : ?>
+                            <span class="ctp-groups__post-date"><?php echo esc_html($ctpGroupPost['date_label']); ?></span>
+                        <?php endif; ?>
+                    </summary>
+                    <?php if ($ctpGroupPost['description_html'] !== '') : ?>
+                        <div class="ctp-events__detail-description">
+                            <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EventFormatter::descriptionHtml() runs the raw value through wp_kses() with its own allowlist before adding any markup of its own (see its docblock). ?>
+                            <?php echo $ctpGroupPost['description_html']; ?>
+                        </div>
+                    <?php endif; ?>
+                    <?php
+                    $ctpGroupPostImages = $ctpGroupPost['image_src'] !== ''
+                        ? array_merge([['src' => $ctpGroupPost['image_src'], 'srcset' => $ctpGroupPost['image_srcset_full']]], $ctpGroupPost['gallery'])
+                        : [];
+                    ?>
+                    <?php if ($ctpGroupPostImages !== []) : ?>
+                        <div class="ctp-posts__gallery">
+                            <?php foreach ($ctpGroupPostImages as $image) : ?>
+                                <img
+                                    src="<?php echo esc_url($image['src']); ?>"
+                                    <?php if ($image['srcset'] !== '') : ?>
+                                        srcset="<?php echo esc_attr($image['srcset']); ?>"
+                                        sizes="<?php echo esc_attr(CardImage::detailSizes()); ?>"
+                                    <?php endif; ?>
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </details>
+            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
     <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-cta.php'; ?>
 </div>
 <?php

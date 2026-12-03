@@ -6,6 +6,8 @@ namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSettings;
+use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Signup\Signup;
 
@@ -110,6 +112,12 @@ final class GroupListRenderer
             $args['hidden_elements'],
             $args['layout'] === 'featured'
         );
+
+        // Die Beitraege je Gruppe fuer das Popup: aus dem gespeicherten
+        // Bestand, ein Abruf je Seitenaufbau (Nutzerentscheidung 2026-12-03).
+        $groups = PostSettings::showInGroupPopup()
+            ? self::attachPosts($groups, PostSync::visiblePosts(), PostSync::imageMap(), $args['hidden_elements'])
+            : array_map(static fn (array $group): array => array_merge($group, ['posts' => []]), $groups);
 
         // Nur im Raster: Die hervorgehobene Ansicht ist fuer wenige Gruppen
         // gedacht, dort gibt es nichts zu suchen.
@@ -359,6 +367,36 @@ final class GroupListRenderer
         unset($group);
 
         return $prepared;
+    }
+
+    /**
+     * Haengt jeder Gruppe ihre neuesten Beitraege an (`posts`), fuer den
+     * Abschnitt „Neuigkeiten" im Popup. Aufbereitet wie die Beitragskacheln,
+     * also wirken „Bild" und „Datum" aus dem Design-Tab auch hier. Die
+     * Reihenfolge ist die des Bestands (neueste zuerst, wie ChurchTools sie
+     * liefert).
+     *
+     * @param list<array>        $groups aus prepareGroups()
+     * @param list<array>        $posts  aus PostSync::visiblePosts()
+     * @param array<string, int> $imageMap Bildadresse => Attachment-ID
+     *
+     * @return list<array>
+     */
+    public static function attachPosts(array $groups, array $posts, array $imageMap, array $hiddenElements = [], int $limit = 3): array
+    {
+        $byGroup = [];
+
+        foreach ($posts as $post) {
+            $byGroup[(int) ($post['group_id'] ?? 0)][] = $post;
+        }
+
+        foreach ($groups as &$group) {
+            $own = array_slice($byGroup[(int) ($group['id'] ?? 0)] ?? [], 0, max(0, $limit));
+            $group['posts'] = $own === [] ? [] : PostListRenderer::preparePosts($own, $imageMap, $hiddenElements);
+        }
+        unset($group);
+
+        return $groups;
     }
 
     /**

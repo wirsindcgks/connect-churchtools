@@ -8,7 +8,7 @@ use ChurchToolsPlugin\Db\Installer;
 
 /**
  * Die Einstellungen des Bereichs „Beiträge": ob Beitraege uebernommen werden
- * und wie oft.
+ * und wie oft - und ob das Gruppen-Popup sie zeigt.
  *
  * Eine eigene Option wie bei den Gruppen (siehe GroupSettings fuer die
  * Gruende). Der Schalter steht bewusst vor allem anderen: Ohne ihn fragt das
@@ -39,6 +39,7 @@ final class PostSettings
         return [
             'enabled' => false,
             'sync_interval' => self::DEFAULT_INTERVAL,
+            'group_popup' => false,
         ];
     }
 
@@ -48,6 +49,7 @@ final class PostSettings
         $settings = wp_parse_args(is_array($stored) ? $stored : [], self::defaults());
 
         $settings['enabled'] = !empty($settings['enabled']);
+        $settings['group_popup'] = !empty($settings['group_popup']);
 
         if (!in_array($settings['sync_interval'], self::INTERVALS, true)) {
             $settings['sync_interval'] = self::DEFAULT_INTERVAL;
@@ -56,6 +58,7 @@ final class PostSettings
         return [
             'enabled' => $settings['enabled'],
             'sync_interval' => $settings['sync_interval'],
+            'group_popup' => $settings['group_popup'],
         ];
     }
 
@@ -64,6 +67,18 @@ final class PostSettings
         $settings ??= self::get();
 
         return !empty($settings['enabled']);
+    }
+
+    /**
+     * Ob das Gruppen-Popup die neuesten Beitraege der Gruppe zeigt (seit 2.4).
+     * Ein Wert ohne Beitraege-Sync zeigt ohnehin nichts: visiblePosts() ist
+     * dann leer.
+     */
+    public static function showInGroupPopup(?array $settings = null): bool
+    {
+        $settings ??= self::get();
+
+        return !empty($settings['group_popup']);
     }
 
     /**
@@ -85,6 +100,7 @@ final class PostSettings
         return [
             'enabled' => array_key_exists('enabled', $input) ? !empty($input['enabled']) : $existing['enabled'],
             'sync_interval' => $interval,
+            'group_popup' => array_key_exists('group_popup', $input) ? !empty($input['group_popup']) : $existing['group_popup'],
         ];
     }
 }

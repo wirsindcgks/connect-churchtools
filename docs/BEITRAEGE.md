@@ -47,6 +47,7 @@ Fertige Beispiele mit den Gruppen der eigenen Instanz stehen unter *Beiträge �
 ## Gut zu wissen
 
 - **Aussehen wie Gruppen und Termine:** Vorlage, Farben, Ecken, Bildformat und Reihenfolge aus *Einstellungen → Design* gelten auch hier. Das Datum steht mit Kalendersymbol, die Gruppe darunter. Wer unter *Kachel* das Datum ausblendet, blendet das Veröffentlichungsdatum aus. Wer den Kalendernamen ausblendet, blendet die Gruppe aus.
+- **Im Gruppen-Popup:** Das Popup einer Gruppe zeigt unter der Beschreibung ihre bis zu drei neuesten Beiträge als Aufklappliste (Titel und Datum, aufgeklappt Text und Bilder). Das gilt für Shortcode, Block und WPBakery-Element gleichermaßen und ist ab Werk aus; einschalten unter *Beiträge → Synchronisation*, „Neueste Beiträge im Gruppen-Popup zeigen“. „Bild“ und „Datum“ aus *Einstellungen → Design* wirken auch dort.
 - **Kein Button nach ChurchTools:** Ein Beitrag hat in ChurchTools keine öffentliche Seite, die Beitragsansicht dort verlangt eine Anmeldung. Ohne JavaScript führt die Kachel zur öffentlichen Seite der Gruppe.
 - **Neue Beiträge** erscheinen spätestens nach dem eingestellten Intervall. *Jetzt synchronisieren* holt sie sofort.
 - **Die Bilder sind Kopien** in der Mediathek, wie bei Terminen und Gruppen. Besucher laden nichts von ChurchTools.
