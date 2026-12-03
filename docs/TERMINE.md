@@ -133,7 +133,7 @@ Die Datei ist eine Momentaufnahme: Ändert sich der Termin später, erfährt der
 
 Alle Knöpfe stehen unter *Einstellungen → Design → Detailansicht* unter *Aufbau der Detailansicht*, wo sie sich wie jedes andere Feld frei platzieren lassen; jeder ist einzeln schaltbar.
 
-- **Anmelden** ist in Popup und Terminseite standardmäßig an – er erscheint ohnehin nur bei Terminen mit öffentlicher Anmeldung. Mit dem zweiten Häkchen „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile; das ist standardmäßig aus.
+- **Anmelden** ist in Popup und Terminseite standardmäßig an – er erscheint ohnehin nur bei Terminen mit öffentlicher Anmeldung. Mit dem zweiten Häkchen „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile, auch in der Ansicht „Nächster Termin“; das ist standardmäßig aus.
 - **Teilen, Importieren und Abonnieren** sind standardmäßig aus. Zwei passen gut neben „Anmelden“, bei mehr wird es im Popup eng.
 
 Keiner der Knöpfe lädt ein Skript von Drittanbietern oder ein Zählpixel.

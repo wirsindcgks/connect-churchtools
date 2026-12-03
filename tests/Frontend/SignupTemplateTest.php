@@ -88,10 +88,14 @@ final class SignupTemplateTest extends TestCase
         $this->assertStringContainsString('Warteliste', $this->signupRows($xpath)->item(0)->textContent);
     }
 
-    /** In Liste und Kacheln nur, wenn eingeschaltet - und dann je Kachel einmal. */
+    /**
+     * In Liste, Kacheln und „Nächster Termin" nur, wenn eingeschaltet - und
+     * dann je Termin mit Anmeldung einmal. Bei „upcoming" ist der erste Termin
+     * der grosse oben.
+     */
     public function testCardsShowSignupOnlyWhenEnabled(): void
     {
-        foreach (['list', 'grid'] as $layout) {
+        foreach (['list', 'grid', 'upcoming'] as $layout) {
             $this->assertCount(0, $this->signupRows($this->cards($layout, false)), $layout . ' aus');
 
             ReturnAnchor::reset();

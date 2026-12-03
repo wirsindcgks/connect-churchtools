@@ -163,7 +163,7 @@ Die ausgewählte Seite bleibt ganz normal erreichbar und behält ihren eigenen I
 
 Hat ein Termin in ChurchTools eine Anmeldung, zeigen Popup und eigene Terminseite einen „Anmelden“-Button. Er führt im selben Fenster auf die öffentliche Anmeldeseite der Anmeldegruppe in ChurchTools – angemeldet wird dort, die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze wie bei den Gruppen („Noch 3 Plätze frei“, „Ausgebucht – Warteliste“); ausgebucht ohne Warteliste bleibt der Button ausgegraut. Die Plätze sind so alt wie der letzte Abgleich.
 
-Der Button ist standardmäßig an und lässt sich unter „Einstellungen → Design“ im Bereich „Detailansicht“ unter „Aufbau der Detailansicht“ abschalten und platzieren. Mit „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile (standardmäßig aus).
+Der Button ist standardmäßig an und lässt sich unter „Einstellungen → Design“ im Bereich „Detailansicht“ unter „Aufbau der Detailansicht“ abschalten und platzieren. Mit „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile, auch in „Nächster Termin“ (standardmäßig aus).
 
 Voraussetzung: Die **Anmeldegruppe muss in ChurchTools sichtbar geschaltet sein**. ChurchTools legt sie beim Speichern eines Termins mit Anmeldung an, aber unveröffentlicht – bis sie sichtbar ist, meldet ChurchTools dem Plugin keine Anmeldung. Ist die Anmeldung geschlossen (inaktiv, nicht offen für Anmeldungen, abgelaufen), erscheint nichts.
 

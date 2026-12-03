@@ -3020,7 +3020,8 @@
  * dieselbe Regel wie bei der Gruppenkachel.
  */
 .ctp-events__card .ctp-events__signup,
-.ctp-events__item .ctp-events__signup {
+.ctp-events__item .ctp-events__signup,
+.ctp-events__hero .ctp-events__signup {
     position: relative;
     z-index: 1;
 }

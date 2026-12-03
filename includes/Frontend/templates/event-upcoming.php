@@ -12,7 +12,7 @@
  * from there (closest('li, .ctp-events__hero')), so a template placed next to the unit
  * rather than inside it leaves the click with nothing to open.
  *
- * @version 1.39.0
+ * @version 2.1.0
  *
  * @var array $events
  * @var array $args
@@ -158,6 +158,16 @@ $heroHasMedia = $hero !== null
                     <?php endif; ?>
                     <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CardDesign::renderSeparators() builds its own escaped markup, same trust boundary as $args['design_style'] above. ?>
                     <?php echo $args['design_separators']; ?>
+                    <?php
+                    // „Anmelden" (2.1), wie in Liste und Kacheln nur mit der
+                    // Einstellung „Auch in Liste und Kacheln anzeigen" - siehe
+                    // partials/event-signup.php.
+                    if (!empty($args['card_signup'])) {
+                        $event = $hero;
+                        $ctpSignupTag = 'span';
+                        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';
+                    }
+                    ?>
                 </div>
             </div>
             <?php if ($args['click_behavior'] === 'popup') : ?>
@@ -237,6 +247,12 @@ $heroHasMedia = $hero !== null
                             <?php endif; ?>
                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CardDesign::renderSeparators() builds its own escaped markup, same trust boundary as $args['design_style'] above. ?>
                             <?php echo $args['design_separators']; ?>
+                            <?php
+                            if (!empty($args['card_signup'])) {
+                                $ctpSignupTag = 'span';
+                                require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';
+                            }
+                            ?>
                             <?php // Am Ende und nicht vor dem Titel, siehe partials/event-list-items.php. ?>
                             <?php if (!in_array('calendar', $args['hidden_elements'], true) && $event['calendar_name'] !== '') : ?>
                                 <span class="ctp-events__eyebrow">
