@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.0.1
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -332,6 +332,10 @@ Da Termindaten aus ChurchTools lokal auf dem eigenen WordPress-Server dupliziert
 
 == Upgrade Notice ==
 
+= 2.1.0 =
+
+Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen Knopf „Anmelden“ – automatisch, sobald die Anmeldegruppe öffentlich sichtbar ist. Ausschalten oder auch in Liste und Kacheln zeigen unter „Einstellungen → ChurchTools → Design“. Wer `event-upcoming.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+
 = 2.0.0 =
 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
@@ -579,6 +583,14 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.1.0 =
+
+* Neu: Anmeldung am Termin – Termine mit öffentlicher Anmeldegruppe in ChurchTools zeigen einen Knopf „Anmelden“ zur Anmeldeseite, mit freien Plätzen; ausgebucht ohne Warteliste gesperrt.
+* Neu: Schalter für den Knopf in der Detailansicht (Standard an) und in Liste, Kacheln und „Nächster Termin“ (Standard aus) unter „Design“.
+* Neu: Termine mit Anmeldung tragen in den strukturierten Daten ein Angebot (`offers`) ohne Preis.
+* Geändert: Der Gruppenknopf nennt den Namen der ChurchTools-Instanz; Gruppenbilder tragen die Bildbeschreibung als Alternativtext.
+* Geändert: Vorlagen `event-upcoming.php`, `group-grid.php` und `group-featured.php` auf `@version 2.1.0`.
 
 = 2.0.1 =
 
