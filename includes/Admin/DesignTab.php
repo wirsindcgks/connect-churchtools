@@ -116,6 +116,7 @@ final class DesignTab
         // Vor der Reihenfolge, aus demselben Grund wie das Klickverhalten
         // darüber: „Gibt es den Knopf überhaupt?" ist die Frage vor „wo steht
         // er?". In der Liste darunter lässt er sich danach frei verschieben.
+        add_settings_field('detail_signup_enabled', __('Anmelde-Button', 'churchtools-plugin'), [self::class, 'renderDetailSignupField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_share_enabled', __('Teilen-Button', 'churchtools-plugin'), [self::class, 'renderDetailShareField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_ics_enabled', __('Kalender-Button', 'churchtools-plugin'), [self::class, 'renderDetailIcsField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_subscribe_enabled', __('Abo-Button', 'churchtools-plugin'), [self::class, 'renderDetailSubscribeField'], $designDetailPage, 'ctp_design_detail_order');
@@ -721,6 +722,34 @@ final class DesignTab
     }
 
     /**
+     * Die Anmeldung am Termin (2.1): ein Häkchen für die Detailansicht
+     * (standardmäßig an) und eins für Liste und Kacheln (aus). Beide in einem
+     * Feld, weil sie denselben Knopf an zwei Orte stellen.
+     */
+    public static function renderDetailSignupField(): void
+    {
+        $settings = Settings::get();
+
+        printf('<input type="hidden" name="%1$s[detail_signup_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-detail-signup" name="%1$s[detail_signup_enabled]" value="1" %2$s /> %3$s</label><br />',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty($settings['detail_signup_enabled']), true, false),
+            esc_html__('„Anmelden“-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
+        );
+        printf('<input type="hidden" name="%1$s[card_signup_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-card-signup" name="%1$s[card_signup_enabled]" value="1" %2$s /> %3$s</label>',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty($settings['card_signup_enabled']), true, false),
+            esc_html__('Auch in Liste und Kacheln anzeigen', 'churchtools-plugin')
+        );
+        echo '<p class="description">'
+            . esc_html__('Nur bei Terminen mit öffentlicher Anmeldegruppe in ChurchTools; führt auf deren Anmeldeseite. Freie Plätze stehen daneben.', 'churchtools-plugin')
+            . '</p>';
+    }
+
+    /**
      * Das Häkchen, an dem der „Teilen"-Knopf hängt. Seine Stelle in der
      * Detailansicht bestimmt dagegen die Reihenfolge-Liste darunter — der
      * Schlüssel „share" steht dort immer, ob das Häkchen gesetzt ist oder
@@ -810,6 +839,7 @@ final class DesignTab
             'time' => __('Uhrzeit', 'churchtools-plugin'),
             'location' => __('Ort', 'churchtools-plugin'),
             'description' => __('Beschreibung', 'churchtools-plugin'),
+            'signup' => __('Anmelde-Button', 'churchtools-plugin'),
             'share' => __('Teilen-Button', 'churchtools-plugin'),
             'ics' => __('Kalender-Button', 'churchtools-plugin'),
             'subscribe' => __('Abo-Button', 'churchtools-plugin'),
@@ -979,6 +1009,9 @@ final class DesignTab
             // partials/event-detail-element.php), damit die Vorschau denselben
             // Regeln folgt statt einer nachgebauten Annäherung — ohne die
             // data-Attribute, denn hier wird nichts geteilt.
+            'signup' => '<div class="ctp-events__cta-row ctp-events__signup"><span class="ctp-events__cta ctp-button">'
+                . esc_html__('Anmelden', 'churchtools-plugin') . ' ' . Icons::external() . '</span>'
+                . '<span class="ctp-events__badge ctp-events__signup-places">' . esc_html__('Noch 3 Plätze frei', 'churchtools-plugin') . '</span></div>',
             'share' => '<div class="ctp-events__share"><button type="button" class="ctp-events__share-btn ctp-button ctp-button--quiet">'
                 . Icons::share() . esc_html__('Teilen', 'churchtools-plugin') . '</button></div>',
             'ics' => '<div class="ctp-events__share"><span class="ctp-events__share-btn ctp-button ctp-button--quiet">'
@@ -991,6 +1024,7 @@ final class DesignTab
         $shareEnabled = !empty($settings['detail_share_enabled']);
         $icsEnabled = !empty($settings['detail_ics_enabled']);
         $subscribeEnabled = !empty($settings['detail_subscribe_enabled']);
+        $signupEnabled = !empty($settings['detail_signup_enabled']);
         /*
          * Die Rahmung des Termins - und der einzige sichtbare Unterschied
          * zwischen den beiden Klickverhalten: Im Popup steht oben rechts das
@@ -1031,7 +1065,7 @@ final class DesignTab
                         <?php echo $clickBehavior === 'page' ? '' : 'hidden'; ?>
                     >&larr; <?php esc_html_e('Zurück', 'churchtools-plugin'); ?></span>
                     <?php foreach ($order as $key) : ?>
-                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled) ? 'hidden' : ''; ?>>
+                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled, $signupEnabled) ? 'hidden' : ''; ?>>
                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $blocks entries are built above from esc_html()/esc_html__()-wrapped strings plus Icons::, same trust boundary as the rest of this admin-only preview markup. ?>
                             <?php echo $blocks[$key] ?? ''; ?>
                         </div>
@@ -1051,9 +1085,11 @@ final class DesignTab
         string $key,
         bool $shareEnabled,
         bool $icsEnabled,
-        bool $subscribeEnabled
+        bool $subscribeEnabled,
+        bool $signupEnabled = true
     ): bool {
-        return ($key === DetailDesign::SHARE_KEY && !$shareEnabled)
+        return ($key === DetailDesign::SIGNUP_KEY && !$signupEnabled)
+            || ($key === DetailDesign::SHARE_KEY && !$shareEnabled)
             || ($key === DetailDesign::ICS_KEY && !$icsEnabled)
             || ($key === DetailDesign::SUBSCRIBE_KEY && !$subscribeEnabled);
     }

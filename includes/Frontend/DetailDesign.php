@@ -26,7 +26,7 @@ namespace ChurchToolsPlugin\Frontend;
  */
 final class DetailDesign
 {
-    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'share', 'ics', 'subscribe'];
+    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
     public const DEFAULT_ORDER = self::ELEMENT_KEYS;
 
     /**
@@ -57,6 +57,17 @@ final class DetailDesign
     public const SUBSCRIBE_KEY = 'subscribe';
 
     /**
+     * Der Knopf „Anmelden" (seit 2.1, siehe Signup\Signup). Wie die drei
+     * anderen ein fester Schluessel mit eigener Einstellung
+     * (`detail_signup_enabled`); erscheinen tut er nur bei einem Termin mit
+     * oeffentlicher Anmeldegruppe.
+     */
+    public const SIGNUP_KEY = 'signup';
+
+    /** Die Knoepfe, die gemeinsam in einer Zeile stehen (.ctp-events__actions). */
+    public const ACTION_KEYS = [self::SIGNUP_KEY, self::SHARE_KEY, self::ICS_KEY, self::SUBSCRIBE_KEY];
+
+    /**
      * Verbreitert eine gespeicherte Reihenfolge um Elemente, die nach ihr
      * dazukamen: Jede vor 1.17.0 gespeicherte Reihenfolge kennt "share" nicht, und isValidOrder() prüft
      * auf eine *vollständige* Permutation — ohne das Anhängen fiele damit jede
@@ -75,6 +86,21 @@ final class DetailDesign
             if (!in_array($spaeterDazu, $order, true)) {
                 $order[] = $spaeterDazu;
             }
+        }
+
+        // „Anmelden" (2.1) nicht ans Ende, sondern vor den ersten der anderen
+        // Knoepfe: Er ist die Hauptsache der Zeile und steht vorn, wie in
+        // DEFAULT_ORDER.
+        if (!in_array(self::SIGNUP_KEY, $order, true)) {
+            $firstAction = null;
+            foreach ($order as $index => $key) {
+                if (in_array($key, self::ACTION_KEYS, true)) {
+                    $firstAction = $index;
+                    break;
+                }
+            }
+
+            array_splice($order, $firstAction ?? count($order), 0, [self::SIGNUP_KEY]);
         }
 
         return $order;

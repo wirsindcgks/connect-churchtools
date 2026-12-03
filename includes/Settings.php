@@ -129,6 +129,15 @@ final class Settings
              * Betreiber ausdruecklich oder gar nicht.
              */
             'detail_subscribe_enabled' => false,
+            /*
+             * „Anmelden" (2.1) als einziger Knopf standardmaessig an: Er
+             * erscheint nur, wo die Gemeinde in ChurchTools eine Anmeldung
+             * eingerichtet und oeffentlich geschaltet hat - das Bestellen ist
+             * dort schon passiert. In Liste und Kacheln dagegen aus: Dort waere
+             * er ein neues Bedienelement mitten in einer bestehenden Seite.
+             */
+            'detail_signup_enabled' => true,
+            'card_signup_enabled' => false,
             'paging_months' => EventWindow::DEFAULT_MONTHS,
         ];
     }

@@ -3002,6 +3002,48 @@
 }
 
 /*
+ * „Anmelden" am Termin (2.1, partials/event-signup.php) - derselbe Knopf wie
+ * „In ChurchTools ansehen" an der Gruppe, daneben die Plaetze als Badge wie
+ * auf der Gruppenkachel.
+ */
+.ctp-events__signup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+}
+
+/*
+ * In Kachel und Zeile liegt der Titel-Ausloeser mit seinem ::after ueber der
+ * ganzen Flaeche (siehe .ctp-events__card-trigger::after). Der Knopf muss
+ * darueber, sonst oeffnete der Klick die Terminseite statt der Anmeldung -
+ * dieselbe Regel wie bei der Gruppenkachel.
+ */
+.ctp-events__card .ctp-events__signup,
+.ctp-events__item .ctp-events__signup {
+    position: relative;
+    z-index: 1;
+}
+
+/*
+ * In der Knopfzeile der Detailansicht (.ctp-events__actions) gilt die
+ * Kachel-Logik von .ctp-events__cta-row nicht: kein `order: 99` (er steht vorn,
+ * wie in der Reihenfolge), kein Abstand nach oben. `margin-inline-end: auto`
+ * stellt ihn links und schiebt Teilen und Kalender nach rechts.
+ */
+.ctp-events__actions > .ctp-events__signup {
+    order: 0;
+    margin: 0 auto 0 0;
+    padding: 0;
+}
+
+/* Ausgebucht ohne Warteliste: sichtbar, aber ohne Ziel - der Badge sagt warum. */
+.ctp-events .ctp-events__cta--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/*
  * layout="featured": eine Kachel je Gruppe untereinander, Bild neben dem
  * Text. Die Aufteilung haengt an der Breite, die der Block *hier* bekommt,
  * nicht am Fenster - wie bei der eigenen Terminseite (@container ctp-detail),

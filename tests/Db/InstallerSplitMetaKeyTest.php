@@ -33,7 +33,8 @@ final class InstallerSplitMetaKeyTest extends TestCase
             ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'share', 'ics', 'subscribe'],
             $widened['detail_element_order']
         );
-        $this->assertTrue(DetailDesign::isValidOrder($widened['detail_element_order']));
+        // „signup" kommt erst beim Lesen dazu (DetailDesign::upgradeOrder()).
+        $this->assertTrue(DetailDesign::isValidOrder(DetailDesign::upgradeOrder($widened['detail_element_order'])));
     }
 
     public function testSeparatorsStayWhereTheyAre(): void

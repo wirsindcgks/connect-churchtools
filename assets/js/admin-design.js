@@ -83,8 +83,10 @@
 	 * native `hidden`-Attribut, nicht style.display.
 	 */
 	var eigeneHaekchen = [
+		['ctp-design-detail-signup', 'signup'],
 		['ctp-design-detail-share', 'share'],
-		['ctp-design-detail-ics', 'ics']
+		['ctp-design-detail-ics', 'ics'],
+		['ctp-design-detail-subscribe', 'subscribe']
 	];
 
 	function updateEigeneBloecke() {
