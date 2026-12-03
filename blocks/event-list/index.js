@@ -17,11 +17,15 @@ import metadata from './block.json';
 // fetched into the plugin settings — the editor has no ChurchTools access of its
 // own. Empty when nothing's been fetched yet (see the fallback hint below).
 const knownCalendars = window.ctpBlockCalendars || [];
+// Die im Reiter „Tags" angehakten Tags (2.3), von
+// EventListBlock::localizeCalendars() mitgegeben.
+const knownTags = window.ctpBlockTags || [];
 
 registerBlockType(metadata.name, {
 	edit: ({ attributes, setAttributes }) => {
 		const {
 			calendarIds,
+			tagIds,
 			layout,
 			limit,
 			columns,
@@ -43,6 +47,20 @@ registerBlockType(metadata.name, {
 			.filter((id) => !knownIds.includes(id))
 			.map((id) => ({ id, name: sprintf(__('#%d (unbekannt)', 'churchtools-plugin'), id) }));
 		const calendarOptions = [...knownCalendars, ...unknownCalendars];
+
+		// Wie bei den Kalendern: Ein gespeicherter Tag, der nicht mehr
+		// angehakt ist, bleibt sichtbar, damit er sich abwaehlen laesst.
+		const knownTagIds = knownTags.map((tag) => tag.id);
+		const unknownTags = tagIds
+			.filter((id) => !knownTagIds.includes(id))
+			.map((id) => ({ id, name: sprintf(__('#%d (nicht freigegeben)', 'churchtools-plugin'), id) }));
+		const tagOptions = [...knownTags, ...unknownTags];
+
+		const toggleTag = (id, checked) => {
+			setAttributes({
+				tagIds: checked ? [...tagIds, id] : tagIds.filter((existingId) => existingId !== id),
+			});
+		};
 
 		const toggleCalendar = (id, checked) => {
 			setAttributes({
@@ -71,6 +89,19 @@ registerBlockType(metadata.name, {
 									onChange={(checked) => toggleCalendar(calendar.id, checked)}
 								/>
 							))
+						)}
+						{tagOptions.length > 0 && (
+							<Fragment>
+								<p>{__('Tags (leer = alle Termine; sonst nur Termine mit einem dieser Tags)', 'churchtools-plugin')}</p>
+								{tagOptions.map((tag) => (
+									<CheckboxControl
+										key={tag.id}
+										label={tag.name}
+										checked={tagIds.includes(tag.id)}
+										onChange={(checked) => toggleTag(tag.id, checked)}
+									/>
+								))}
+							</Fragment>
 						)}
 					</PanelBody>
 					<PanelBody title={__('Darstellung', 'churchtools-plugin')}>

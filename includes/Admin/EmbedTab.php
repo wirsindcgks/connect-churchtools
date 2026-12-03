@@ -124,6 +124,11 @@ final class EmbedTab
                         <td>&ndash;</td>
                     </tr>
                     <tr>
+                        <td><code>tags</code></td>
+                        <td><?php esc_html_e('Nur Termine mit einem dieser Tags: kommagetrennte Tag-Namen und/oder -IDs. Es zählen nur Tags, die im Reiter „Tags“ angehakt sind. Leer = keine Einschränkung.', 'churchtools-plugin'); ?></td>
+                        <td>&ndash;</td>
+                    </tr>
+                    <tr>
                         <td><code>layout</code></td>
                         <td><code>list</code> &middot; <code>grid</code> &middot; <code>upcoming</code></td>
                         <td><code>list</code></td>

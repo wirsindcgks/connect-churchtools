@@ -35,6 +35,30 @@
 	}
 
 	/**
+	 * Der gewaehlte Tag (seit 2.3), gleich aus welcher Leiste: die Auswahl
+	 * neben dem Kalenderfilter (partials/toolbar.php) oder ein Knopf der
+	 * Tag-Reihe im Eventfinder. '' heisst „Alle".
+	 */
+	function activeTagId(container) {
+		var select = container.querySelector('.ctp-events__filter-tag');
+		if (select) {
+			return select.value;
+		}
+
+		var activeButton = container.querySelector('[data-ctp-finder-tag].ctp-events__finder-btn--active');
+
+		return activeButton ? activeButton.getAttribute('data-ctp-finder-tag') : '';
+	}
+
+	/**
+	 * Ob ein Termin den Tag traegt - `data-ctp-tags` ist eine Liste von IDs,
+	 * mit Leerzeichen getrennt (partials/event-list-items.php).
+	 */
+	function hasTag(item, tagId) {
+		return (' ' + (item.getAttribute('data-ctp-tags') || '') + ' ').indexOf(' ' + tagId + ' ') !== -1;
+	}
+
+	/**
 	 * Reads the active eventfinder timeframe button ("week"/"weekend"/"month"),
 	 * or '' for "Jederzeit"/no eventfinder at all.
 	 */
@@ -126,6 +150,7 @@
 	function applyToolbarState(container) {
 		var searchInput = container.querySelector('.ctp-events__search-input');
 		var calendarId = activeCalendarId(container);
+		var tagId = activeTagId(container);
 		var timeframe = activeTimeframe(container);
 		var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 		// Once the server has answered (see refreshFromServer()), the list *is*
@@ -141,9 +166,10 @@
 
 		items.forEach(function (item) {
 			var matchesCalendar = calendarId === '' || item.getAttribute('data-ctp-calendar') === calendarId;
+			var matchesTag = tagId === '' || hasTag(item, tagId);
 			var matchesSearch = query === '' || (item.getAttribute('data-ctp-search') || '').indexOf(query) !== -1;
 			var matchesRange = matchesTimeframe(item.getAttribute('data-ctp-start'), timeframe);
-			var visible = serverAnswered || (matchesCalendar && matchesSearch && matchesRange);
+			var visible = serverAnswered || (matchesCalendar && matchesTag && matchesSearch && matchesRange);
 
 			item.hidden = !visible;
 			if (visible) {
@@ -263,7 +289,7 @@
 	document.addEventListener('change', function (event) {
 		var select = event.target;
 
-		if (!select.classList || !select.classList.contains('ctp-events__filter')) {
+		if (!select.classList || !(select.classList.contains('ctp-events__filter') || select.classList.contains('ctp-events__filter-tag'))) {
 			return;
 		}
 
@@ -373,12 +399,13 @@
 		var searchInput = container.querySelector('.ctp-events__search-input');
 		var query = searchInput ? searchInput.value.trim() : '';
 		var calendarId = activeCalendarId(container);
+		var tagId = activeTagId(container);
 		var timeframe = activeTimeframe(container);
 		// Below the minimum length the term is not sent at all (the endpoint
 		// rejects it), but a calendar or timeframe next to it still is.
 		var search = query.length >= (config.min || 2) ? query : '';
 
-		if (search === '' && calendarId === '' && timeframe === '') {
+		if (search === '' && calendarId === '' && tagId === '' && timeframe === '') {
 			restoreStashedList(container, list);
 
 			return;
@@ -395,6 +422,7 @@
 			action: config.action,
 			search: search,
 			calendar: calendarId || '',
+			tag: tagId || '',
 			timeframe: timeframe,
 			layout: config.layout,
 			columns: config.columns,
@@ -407,6 +435,9 @@
 			months: config.months || 0,
 			limit: config.limit || 0,
 			calendars: (config.calendars || []).join(','),
+			// Die Einschraenkung der Liste per Attribut `tags` (2.3) - fehlt
+			// in einer Konfiguration von vor 2.3 und heisst dann „keine".
+			tags: (config.tags || []).join(','),
 		});
 
 		var token = (requestTokens.get(container) || 0) + 1;
@@ -448,6 +479,7 @@
 					page: payload.data.next_page,
 					offset: payload.data.next_offset || 0,
 					calendar: calendarId || '',
+					tag: tagId || '',
 				});
 				applyToolbarState(container);
 			})
@@ -542,6 +574,7 @@
 				page: config.page,
 				offset: config.offset || 0,
 				calendar: config.calendar || '',
+				tag: config.tag || '',
 				hidden: !!(button.parentElement && button.parentElement.hidden),
 			}
 			: null;
@@ -573,6 +606,7 @@
 		config.page = state.page;
 		config.offset = state.offset || 0;
 		config.calendar = state.calendar || '';
+		config.tag = state.tag || '';
 		button.setAttribute('data-ctp-paging', JSON.stringify(config));
 		button.disabled = false;
 		button.removeAttribute('aria-busy');
@@ -744,6 +778,9 @@
 			// filter is active: without it the next page would come back
 			// unfiltered and append events the visitor has filtered away.
 			calendar: config.calendar || '',
+			// Ebenso der gewaehlte Tag (2.3) und die Einschraenkung der Liste.
+			tag: config.tag || '',
+			tags: (config.tags || []).join(','),
 			last_month: lastMonth || '',
 		});
 
@@ -776,6 +813,7 @@
 					page: payload.data.next_page,
 					offset: payload.data.next_offset || 0,
 					calendar: config.calendar || '',
+					tag: config.tag || '',
 				});
 
 				// An active filter or search must apply to the freshly

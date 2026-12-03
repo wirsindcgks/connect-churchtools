@@ -117,6 +117,7 @@ final class DesignTab
         // darüber: „Gibt es den Knopf überhaupt?" ist die Frage vor „wo steht
         // er?". In der Liste darunter lässt er sich danach frei verschieben.
         add_settings_field('detail_signup_enabled', __('Anmelde-Button', 'churchtools-plugin'), [self::class, 'renderDetailSignupField'], $designDetailPage, 'ctp_design_detail_order');
+        add_settings_field('detail_tags_enabled', __('Tags', 'churchtools-plugin'), [self::class, 'renderDetailTagsField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_share_enabled', __('Teilen-Button', 'churchtools-plugin'), [self::class, 'renderDetailShareField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_ics_enabled', __('Kalender-Button', 'churchtools-plugin'), [self::class, 'renderDetailIcsField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_subscribe_enabled', __('Abo-Button', 'churchtools-plugin'), [self::class, 'renderDetailSubscribeField'], $designDetailPage, 'ctp_design_detail_order');
@@ -750,6 +751,39 @@ final class DesignTab
     }
 
     /**
+     * Die Tags am Termin (2.3): ein Häkchen für die Detailansicht und eins für
+     * Liste und Kacheln, beide standardmäßig an - es erscheinen ohnehin nur
+     * die im Reiter „Tags" angehakten.
+     */
+    public static function renderDetailTagsField(): void
+    {
+        $settings = Settings::get();
+
+        printf('<input type="hidden" name="%1$s[detail_tags_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-detail-tags" name="%1$s[detail_tags_enabled]" value="1" %2$s /> %3$s</label><br />',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty($settings['detail_tags_enabled']), true, false),
+            esc_html__('Tags in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
+        );
+        printf('<input type="hidden" name="%1$s[card_tags_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-card-tags" name="%1$s[card_tags_enabled]" value="1" %2$s /> %3$s</label>',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty($settings['card_tags_enabled']), true, false),
+            esc_html__('Auch in Liste und Kacheln anzeigen (unter dem Untertitel)', 'churchtools-plugin')
+        );
+        printf(
+            '<p class="description">%s</p>',
+            sprintf(
+                /* translators: %s: link to the "Tags" tab */
+                esc_html__('Es erscheinen nur die unter %s freigegebenen Tags.', 'churchtools-plugin'),
+                '<a href="' . esc_url(SettingsPage::tabUrl('tags')) . '">' . esc_html__('Termine → Tags', 'churchtools-plugin') . '</a>'
+            )
+        );
+    }
+
+    /**
      * Das Häkchen, an dem der „Teilen"-Knopf hängt. Seine Stelle in der
      * Detailansicht bestimmt dagegen die Reihenfolge-Liste darunter — der
      * Schlüssel „share" steht dort immer, ob das Häkchen gesetzt ist oder
@@ -835,6 +869,7 @@ final class DesignTab
             'calendar' => __('Kalendername', 'churchtools-plugin'),
             'title' => __('Titel', 'churchtools-plugin'),
             'subtitle' => __('Untertitel', 'churchtools-plugin'),
+            'tags' => __('Tags', 'churchtools-plugin'),
             'date' => __('Datum', 'churchtools-plugin'),
             'time' => __('Uhrzeit', 'churchtools-plugin'),
             'location' => __('Ort', 'churchtools-plugin'),
@@ -997,6 +1032,9 @@ final class DesignTab
                 . esc_html__('Beispiel-Kalender', 'churchtools-plugin') . '</span>',
             'title' => '<h2 class="ctp-events__detail-title">' . esc_html__('Beispiel-Termin', 'churchtools-plugin') . '</h2>',
             'subtitle' => '<p class="ctp-events__subtitle">' . esc_html__('Untertitel-Beispiel', 'churchtools-plugin') . '</p>',
+            'tags' => '<div class="ctp-events__tags"><span class="ctp-events__tag ctp-events__tag--basic">'
+                . esc_html__('Familie', 'churchtools-plugin') . '</span><span class="ctp-events__tag ctp-events__tag--green">'
+                . esc_html__('Draußen', 'churchtools-plugin') . '</span></div>',
             'date' => '<p class="ctp-events__meta-item ctp-events__meta-item--date">'
                 . Icons::calendar() . ' 24.12.2026</p>',
             'time' => '<p class="ctp-events__meta-item ctp-events__meta-item--time">'
@@ -1025,6 +1063,7 @@ final class DesignTab
         $icsEnabled = !empty($settings['detail_ics_enabled']);
         $subscribeEnabled = !empty($settings['detail_subscribe_enabled']);
         $signupEnabled = !empty($settings['detail_signup_enabled']);
+        $tagsEnabled = !empty($settings['detail_tags_enabled']);
         /*
          * Die Rahmung des Termins - und der einzige sichtbare Unterschied
          * zwischen den beiden Klickverhalten: Im Popup steht oben rechts das
@@ -1065,7 +1104,7 @@ final class DesignTab
                         <?php echo $clickBehavior === 'page' ? '' : 'hidden'; ?>
                     >&larr; <?php esc_html_e('Zurück', 'churchtools-plugin'); ?></span>
                     <?php foreach ($order as $key) : ?>
-                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled, $signupEnabled) ? 'hidden' : ''; ?>>
+                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled, $signupEnabled, $tagsEnabled) ? 'hidden' : ''; ?>>
                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $blocks entries are built above from esc_html()/esc_html__()-wrapped strings plus Icons::, same trust boundary as the rest of this admin-only preview markup. ?>
                             <?php echo $blocks[$key] ?? ''; ?>
                         </div>
@@ -1086,9 +1125,11 @@ final class DesignTab
         bool $shareEnabled,
         bool $icsEnabled,
         bool $subscribeEnabled,
-        bool $signupEnabled = true
+        bool $signupEnabled = true,
+        bool $tagsEnabled = true
     ): bool {
         return ($key === DetailDesign::SIGNUP_KEY && !$signupEnabled)
+            || ($key === DetailDesign::TAGS_KEY && !$tagsEnabled)
             || ($key === DetailDesign::SHARE_KEY && !$shareEnabled)
             || ($key === DetailDesign::ICS_KEY && !$icsEnabled)
             || ($key === DetailDesign::SUBSCRIBE_KEY && !$subscribeEnabled);

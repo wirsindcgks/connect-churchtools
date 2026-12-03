@@ -14,7 +14,7 @@ use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.11.0';
+    public const DB_VERSION = '1.12.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -539,6 +539,10 @@ final class Installer
         // Zeilen beim Hinzufuegen genau den Wert bekommen, den der Abgleich fuer
         // Termine ohne Anmeldung schreibt - sonst galten sie beim ersten Lauf
         // als geaendert (EventRepository::unchangedSince()).
+        //
+        // tag_ids (DB 1.12.0, 2.3): die IDs aller Tags des Termins in der Form
+        // ",4,7," (Sync\TagList::encodeIds()), leer ohne Tags - aus demselben
+        // Grund NOT NULL DEFAULT ''.
         $sql = "CREATE TABLE {$tableName} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             ct_event_id BIGINT UNSIGNED NOT NULL,
@@ -554,6 +558,7 @@ final class Installer
             location_data TEXT NULL,
             image_url VARCHAR(1000) NULL,
             signup_group_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            tag_ids VARCHAR(255) NOT NULL DEFAULT '',
             attachment_id BIGINT UNSIGNED NULL,
             raw_data LONGTEXT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

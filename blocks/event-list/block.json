@@ -9,6 +9,7 @@
     "textdomain": "churchtools-plugin",
     "attributes": {
         "calendarIds": { "type": "array", "default": [] },
+        "tagIds": { "type": "array", "default": [] },
         "layout": { "type": "string", "default": "list" },
         "limit": { "type": "number", "default": 0 },
         "columns": { "type": "number", "default": 3 },

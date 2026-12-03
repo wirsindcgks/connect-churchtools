@@ -84,6 +84,7 @@
 	 */
 	var eigeneHaekchen = [
 		['ctp-design-detail-signup', 'signup'],
+		['ctp-design-detail-tags', 'tags'],
 		['ctp-design-detail-share', 'share'],
 		['ctp-design-detail-ics', 'ics'],
 		['ctp-design-detail-subscribe', 'subscribe']

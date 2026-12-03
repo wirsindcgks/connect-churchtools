@@ -16,7 +16,7 @@ final class DetailDesignTest extends TestCase
 
     public function testIsValidOrderAcceptsAnyPermutation(): void
     {
-        $order = ['description', 'media', 'share', 'signup', 'ics', 'subscribe', 'title', 'calendar', 'location', 'time', 'date', 'subtitle'];
+        $order = ['description', 'media', 'share', 'signup', 'ics', 'subscribe', 'title', 'tags', 'calendar', 'location', 'time', 'date', 'subtitle'];
 
         $this->assertTrue(DetailDesign::isValidOrder($order));
     }
@@ -57,7 +57,7 @@ final class DetailDesignTest extends TestCase
 
         $upgraded = DetailDesign::upgradeOrder($stored);
 
-        $this->assertSame(array_merge($stored, ['signup', 'share', 'ics', 'subscribe']), $upgraded);
+        $this->assertSame(array_merge($stored, ['tags', 'signup', 'share', 'ics', 'subscribe']), $upgraded);
         $this->assertTrue(DetailDesign::isValidOrder($upgraded));
     }
 
@@ -69,7 +69,7 @@ final class DetailDesignTest extends TestCase
      */
     public function testUpgradeOrderLeavesAnExistingShareKeyWhereItIs(): void
     {
-        $order = ['media', 'calendar', 'title', 'share', 'ics', 'signup', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description'];
+        $order = ['media', 'calendar', 'title', 'share', 'ics', 'signup', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description', 'tags'];
 
         $this->assertSame($order, DetailDesign::upgradeOrder($order));
         $this->assertSame($order, DetailDesign::upgradeOrder(DetailDesign::upgradeOrder($order)));
@@ -86,8 +86,34 @@ final class DetailDesignTest extends TestCase
 
         $upgraded = DetailDesign::upgradeOrder($stored);
 
-        $this->assertSame(['media', 'calendar', 'title', 'signup', 'ics', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description', 'share'], $upgraded);
+        $this->assertSame(['media', 'calendar', 'title', 'signup', 'ics', 'subscribe', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'share'], $upgraded);
         $this->assertTrue(DetailDesign::isValidOrder($upgraded));
         $this->assertSame($upgraded, DetailDesign::upgradeOrder($upgraded));
+    }
+
+    /**
+     * Die Tags (2.3) kommen in eine bestehende Reihenfolge direkt hinter den
+     * Untertitel - wohin der auch gezogen ist -, nicht ans Ende zu den
+     * Knoepfen.
+     */
+    public function testUpgradeOrderPutsTagsRightAfterTheSubtitle(): void
+    {
+        $stored = ['subtitle', 'media', 'calendar', 'title', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
+
+        $upgraded = DetailDesign::upgradeOrder($stored);
+
+        $this->assertSame(['subtitle', 'tags', 'media', 'calendar', 'title', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'], $upgraded);
+        $this->assertTrue(DetailDesign::isValidOrder($upgraded));
+        $this->assertSame($upgraded, DetailDesign::upgradeOrder($upgraded));
+    }
+
+    /**
+     * Eine bereits verschobene Position der Tags bleibt, wo sie ist.
+     */
+    public function testUpgradeOrderLeavesExistingTagsWhereTheyAre(): void
+    {
+        $order = ['tags', 'media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
+
+        $this->assertSame($order, DetailDesign::upgradeOrder($order));
     }
 }

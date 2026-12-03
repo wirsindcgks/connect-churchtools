@@ -2,7 +2,7 @@
 
 /**
  * Shared toolbar markup for the list/grid layouts — search input and/or
- * calendar filter select, both opt-in (shortcode/block/WPBakery attributes
+ * calendar filter select (plus, since 2.3, a tag select), all opt-in (shortcode/block/WPBakery attributes
  * "search"/"filter", see EventListRenderer::render()). Not part of the
  * theme-override contract (only event-{layout}.php files are looked up via
  * locate_template()); a theme wanting a different toolbar overrides the
@@ -37,6 +37,20 @@ if (!defined('ABSPATH')) {
             <?php foreach ($filterCalendars as $filterCalendar) : ?>
                 <option value="<?php echo esc_attr($filterCalendar['id']); ?>">
                     <?php echo esc_html($filterCalendar['name']); ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    <?php endif; ?>
+    <?php
+    // Die Tags (2.3) als zweite Auswahl neben den Kalendern - siehe
+    // EventListRenderer::filterTags(), welche hier stehen.
+    ?>
+    <?php if (($args['filter_tags'] ?? []) !== []) : ?>
+        <select class="ctp-events__filter-tag" aria-label="<?php esc_attr_e('Nach Tag filtern', 'churchtools-plugin'); ?>">
+            <option value=""><?php esc_html_e('Alle Tags', 'churchtools-plugin'); ?></option>
+            <?php foreach ($args['filter_tags'] as $filterTag) : ?>
+                <option value="<?php echo esc_attr((string) $filterTag['id']); ?>">
+                    <?php echo esc_html($filterTag['name']); ?>
                 </option>
             <?php endforeach; ?>
         </select>

@@ -60,6 +60,16 @@ final class Settings
              * sonst auf jeder Website einmal grundlos einen Abgleich aus.
              */
             'rooms_mode' => '',
+            /**
+             * Keyed by ChurchTools tag ID (Termin-Tags, seit 2.3):
+             * [ 'name' => string, 'color' => string (ChurchTools-Farbname, siehe
+             *   Sync\TagList::COLORS), 'enabled' => bool ]
+             *
+             * Wie bei den Raeumen ist leer der Normalzustand: Tags sind in
+             * ChurchTools oft interne Markierungen, auf der Website erscheint
+             * nur, was hier angehakt ist.
+             */
+            'tags' => [],
             'sync_interval' => 'hourly',
             // Ein volles Jahr, nicht ein halbes: Der Gemeindekalender ist ein
             // Jahreszyklus (Weihnachten, Ostern, Konfirmation, Freizeiten), und
@@ -138,6 +148,13 @@ final class Settings
              */
             'detail_signup_enabled' => true,
             'card_signup_enabled' => false,
+            /*
+             * Die Tags am Termin (2.3) ueberall an: Sie erscheinen ohnehin erst,
+             * wenn im Reiter „Tags" einer angehakt ist - das Bestellen passiert
+             * dort.
+             */
+            'detail_tags_enabled' => true,
+            'card_tags_enabled' => true,
             'paging_months' => EventWindow::DEFAULT_MONTHS,
         ];
     }

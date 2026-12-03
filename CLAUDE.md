@@ -3,6 +3,21 @@
 Das Arbeits- und Kontextdokument dieses Repositorys ist [`plan.md`](plan.md) – dort stehen Stand, Konventionen und
 Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Abläufe braucht.
 
+## Planen und Umsetzen
+
+*Seit 2026-12-03, nach dem Vorbild des Infoscreen Designers.*
+
+- **Geplant und entschieden wird mit Opus, umgesetzt mit Sonnet** – über den Projekt-Agenten `umsetzer`
+  (`.claude/agents/umsetzer.md`) oder von Hand mit `/model`.
+- **Vor der Umsetzung steht der Plan fest,** in `plan.md` oder im Auftrag selbst: welche Dateien, welche Entscheidungen,
+  welche Tests, woran „fertig" zu erkennen ist. Der Umsetzer kennt das Gespräch nicht – was nicht dasteht, weiß er nicht.
+- **Bei Opus bleibt,** was Urteil braucht: Messungen an der ChurchTools-API, Schemaänderungen (`DB_VERSION`), Rechte und
+  Sicherheit, alles, was die Testinstanz oder die lokale Testumgebung berührt, und die Durchsicht des Ergebnisses.
+- **Wer beim Umsetzen auf eine offene Frage stößt, gibt sie zurück,** statt zu raten.
+- **Danach prüft der `pruefer`** wie bisher vor jedem PR mit Code; seine Befunde prüft Opus nach, bevor etwas geändert
+  wird.
+- **Berichte des Umsetzers höchstens 25 Zeilen:** was gebaut, was vom Auftrag abweicht, was rot ist, offene Fragen.
+
 ## Release
 
 *Für den persönlichen Skill `/release` (seit 2026-11-23). Hintergrund in `plan.md`, „Konventionen“ → „Changelog“ und

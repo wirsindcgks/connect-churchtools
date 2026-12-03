@@ -83,6 +83,7 @@ final class SqliteWpdb
                 location_data TEXT NULL,
                 image_url TEXT NULL,
                 signup_group_id INTEGER NOT NULL DEFAULT 0,
+                tag_ids TEXT NOT NULL DEFAULT \'\',
                 raw_data TEXT NULL,
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'
@@ -143,8 +144,8 @@ final class SqliteWpdb
     ): void {
         $statement = $this->pdo->prepare(
             'INSERT INTO `wp_ctp_events`
-                (ct_event_id, ct_calendar_id, start_date, end_date, attachment_id, title, subtitle, location, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                (ct_event_id, ct_calendar_id, start_date, end_date, attachment_id, title, subtitle, location, updated_at, tag_ids)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
 
         $statement->execute([
@@ -159,6 +160,8 @@ final class SqliteWpdb
             // Wann der Abgleich die Zeile zuletzt angefasst hat - die Angabe,
             // die als <lastmod> in der Termin-Sitemap steht (EventSitemap).
             $text['updated_at'] ?? '',
+            // Die Tags in der Form der Spalte (Sync\TagList::encodeIds()).
+            $text['tag_ids'] ?? '',
         ]);
     }
 

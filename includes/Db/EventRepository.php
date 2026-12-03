@@ -41,8 +41,8 @@ class EventRepository
 
         $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
-                (ct_event_id, ct_calendar_id, title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, raw_data, updated_at)
-             VALUES (%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s)
+                (ct_event_id, ct_calendar_id, title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, raw_data, updated_at)
+             VALUES (%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s, %s)
              ON DUPLICATE KEY UPDATE
                 ct_calendar_id = VALUES(ct_calendar_id),
                 title = VALUES(title),
@@ -55,6 +55,7 @@ class EventRepository
                 location_data = VALUES(location_data),
                 image_url = VALUES(image_url),
                 signup_group_id = VALUES(signup_group_id),
+                tag_ids = VALUES(tag_ids),
                 raw_data = VALUES(raw_data),
                 updated_at = VALUES(updated_at)',
             $this->table,
@@ -71,6 +72,7 @@ class EventRepository
             $content['location_data'],
             $content['image_url'],
             $content['signup_group_id'],
+            $content['tag_ids'],
             $content['raw_data'],
             is_string($event['updated_at'] ?? null) && $event['updated_at'] !== ''
                 ? $event['updated_at']
@@ -177,6 +179,7 @@ class EventRepository
             'location_data' => (string) ($event['location_data'] ?? ''),
             'image_url' => (string) ($event['image_url'] ?? ''),
             'signup_group_id' => max(0, (int) ($event['signup_group_id'] ?? 0)),
+            'tag_ids' => (string) ($event['tag_ids'] ?? ''),
             'raw_data' => (string) wp_json_encode($event['raw_data'] ?? []),
         ];
     }
@@ -395,6 +398,9 @@ class EventRepository
      * and the eventfinder both need it, and the finder needs it *together with*
      * a date range, which is why it lives here rather than in a second query
      * that would have to grow its own copy of the window handling.
+     *
+     * $tagIds (seit 2.3) laesst nur Termine durch, die mindestens einen dieser
+     * Tags tragen - siehe tagCondition().
      */
     public function findInWindow(
         array $calendarIds = [],
@@ -402,7 +408,8 @@ class EventRepository
         ?string $startBefore = null,
         int $limit = 0,
         int $offset = 0,
-        string $search = ''
+        string $search = '',
+        array $tagIds = []
     ): array {
         global $wpdb;
 
@@ -431,6 +438,10 @@ class EventRepository
             $sql .= ' AND (title LIKE %s OR subtitle LIKE %s OR location LIKE %s)';
             array_push($params, $like, $like, $like);
         }
+
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
 
         $sql .= ' ORDER BY start_date ASC';
 
@@ -506,7 +517,7 @@ class EventRepository
      *
      * @return int[]
      */
-    public function calendarIdsWithUpcoming(array $calendarIds = []): array
+    public function calendarIdsWithUpcoming(array $calendarIds = [], array $tagIds = []): array
     {
         global $wpdb;
 
@@ -519,10 +530,91 @@ class EventRepository
             array_push($params, ...$calendarIds);
         }
 
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
+
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above.
         $rows = $wpdb->get_results($wpdb->prepare($sql, ...$params), ARRAY_A);
 
         return array_map(static fn (array $row): int => (int) $row['ct_calendar_id'], (array) $rows);
+    }
+
+    /**
+     * Welche Tags an anstehenden Terminen haengen - die Tags, die Filter und
+     * Eventfinder anbieten duerfen, aus demselben Grund wie
+     * calendarIdsWithUpcoming(): Ein Knopf, hinter dem nichts kommt, sieht
+     * aus wie ein kaputter Filter.
+     *
+     * Die Spalte haelt eine Liste je Zeile, deshalb werden die verschiedenen
+     * Listen geholt und in PHP zerlegt - es sind so viele, wie es
+     * verschiedene Tag-Kombinationen gibt, nicht so viele wie Termine.
+     *
+     * @param int[] $calendarIds Leer heisst „jeder Kalender in der Tabelle".
+     * @param int[] $tagIds      Leer heisst „nicht einschraenken".
+     *
+     * @return int[]
+     */
+    public function tagIdsWithUpcoming(array $calendarIds = [], array $tagIds = []): array
+    {
+        global $wpdb;
+
+        $sql = "SELECT DISTINCT tag_ids FROM %i WHERE end_date >= %s AND tag_ids <> ''";
+        $params = [$this->table, current_time('mysql')];
+
+        if ($calendarIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($calendarIds), '%d'));
+            $sql .= " AND ct_calendar_id IN ({$placeholders})";
+            array_push($params, ...$calendarIds);
+        }
+
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above.
+        $rows = $wpdb->get_col($wpdb->prepare($sql, ...$params));
+
+        $ids = [];
+        foreach ((array) $rows as $encoded) {
+            foreach (explode(',', (string) $encoded) as $id) {
+                if ((int) $id > 0) {
+                    $ids[(int) $id] = true;
+                }
+            }
+        }
+
+        return array_keys($ids);
+    }
+
+    /**
+     * Die Bedingung „traegt mindestens einen dieser Tags" fuer die Spalte
+     * `tag_ids` („,4,7,", siehe Sync\TagList::encodeIds()). Das Komma auf
+     * beiden Seiten macht den Vergleich exakt: '%,4,%' trifft die 4, nicht
+     * die 14. Ein LIKE mit fuehrendem Platzhalter nutzt keinen Index - die
+     * Abfragen schraenken vorher ueber `start_date`/`end_date` ein, und die
+     * Tabelle haelt ein Jahr Termine einer Gemeinde.
+     *
+     * @param int[] $tagIds Leer heisst „nicht einschraenken"; [0] trifft nichts.
+     *
+     * @return array{0: string, 1: array<int, string>}
+     */
+    private static function tagCondition(array $tagIds): array
+    {
+        $tagIds = array_values(array_unique(array_map('intval', $tagIds)));
+
+        if ($tagIds === []) {
+            return ['', []];
+        }
+
+        $clauses = [];
+        $params = [];
+        foreach ($tagIds as $tagId) {
+            $clauses[] = 'tag_ids LIKE %s';
+            $params[] = '%,' . $tagId . ',%';
+        }
+
+        return [' AND (' . implode(' OR ', $clauses) . ')', $params];
     }
 
     /**
@@ -531,7 +623,7 @@ class EventRepository
      * SELECT 1 ... LIMIT 1 rather than a COUNT(*): the caller only needs the
      * yes/no, and counting would scan every remaining row of the sync horizon.
      */
-    public function hasEventsFrom(array $calendarIds, string $startFrom): bool
+    public function hasEventsFrom(array $calendarIds, string $startFrom, array $tagIds = []): bool
     {
         global $wpdb;
 
@@ -543,6 +635,10 @@ class EventRepository
             $sql .= " AND ct_calendar_id IN ({$placeholders})";
             array_push($params, ...$calendarIds);
         }
+
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
 
         $sql .= ' LIMIT 1';
 

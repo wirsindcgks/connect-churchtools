@@ -44,6 +44,7 @@
  * @var bool   $shareEnabled  Einstellung `detail_share_enabled`, siehe unten.
  * @var bool   $icsEnabled    Einstellung `detail_ics_enabled`, ebenso.
  * @var bool   $signupEnabled Einstellung `detail_signup_enabled`, ebenso.
+ * @var bool   $tagsEnabled   Einstellung `detail_tags_enabled`, ebenso.
  * @var bool   $subscribeEnabled Einstellung `detail_subscribe_enabled`, ebenso.
  * @var string $liveLabel     Einstellung `live_label` (Wort fuer laufende Termine), ebenso.
  */
@@ -97,6 +98,11 @@ if (empty($subscribeEnabled)) {
 // Wer dieses Partial ohne die Variable einbindet, bekommt ihn wie vorher nicht.
 if (empty($signupEnabled) || empty($event['signup'])) {
     $ctpAus[] = DetailDesign::SIGNUP_KEY;
+}
+// Die Tags (2.3) ebenso: standardmaessig an, aber ohne angehakten Tag am
+// Termin kein leeres Element. Ohne die Variable wie vorher keine.
+if (empty($tagsEnabled) || empty($event['tags'])) {
+    $ctpAus[] = DetailDesign::TAGS_KEY;
 }
 
 $ctpOrder = $ctpAus === []

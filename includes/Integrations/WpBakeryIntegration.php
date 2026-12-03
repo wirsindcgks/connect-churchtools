@@ -10,6 +10,7 @@ use ChurchToolsPlugin\Frontend\PostListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\TagList;
 
 final class WpBakeryIntegration
 {
@@ -317,6 +318,17 @@ final class WpBakeryIntegration
                     'ctp_choices' => self::calendarOptions(),
                 ],
                 [
+                    // Seit 2.3. WPBakerys Checkbox-Feld mit mehreren Werten
+                    // speichert sie kommagetrennt - dieselbe Form, die das
+                    // Attribut `tags` liest. Nur angehakte Tags stehen zur Wahl.
+                    'type' => 'checkbox',
+                    'heading' => __('Tags', 'churchtools-plugin'),
+                    'description' => __('Leer = alle Termine; sonst nur Termine mit mindestens einem dieser Tags. Zur Wahl stehen die unter „Termine → Tags“ freigegebenen.', 'churchtools-plugin'),
+                    'param_name' => 'tags',
+                    'admin_label' => true,
+                    'value' => self::tagOptions(),
+                ],
+                [
                     'type' => 'dropdown',
                     'heading' => __('Ansicht', 'churchtools-plugin'),
                     'param_name' => 'layout',
@@ -592,6 +604,30 @@ final class WpBakeryIntegration
      *
      * @return array<string, string>
      */
+    /**
+     * Die angehakten Tags als Auswahl fuer das Feld „Tags", Name => ID. Ein
+     * doppelter Name bekommt die ID dazu, sonst ueberschriebe der zweite den
+     * ersten.
+     *
+     * @return array<string, string>
+     */
+    private static function tagOptions(): array
+    {
+        $options = [];
+
+        foreach (TagList::enabled() as $tag) {
+            $label = $tag['name'];
+
+            if (isset($options[$label])) {
+                $label .= sprintf(' #%d', $tag['id']);
+            }
+
+            $options[$label] = (string) $tag['id'];
+        }
+
+        return $options;
+    }
+
     private static function calendarOptions(): array
     {
         $options = [];

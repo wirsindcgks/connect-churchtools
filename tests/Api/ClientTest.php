@@ -242,4 +242,20 @@ final class ClientTest extends TestCase
 
         return $method->invoke(new Client('https://example.church.tools', 'token'), $rawBody, $decoded);
     }
+
+    /**
+     * Die Termine kommen mit Anmeldegruppe und Tags (2.3) - beide haengen
+     * oben an der Huelle, SyncEngine::mapOccurrence() nimmt daraus nur IDs.
+     */
+    public function testGetEventsAsksForGroupAndTags(): void
+    {
+        ctp_test_reset_http();
+        ctp_test_queue_http([]);
+
+        (new Client('https://example.church.tools', 'token'))->getEvents([1], new \DateTimeImmutable('2026-12-01'), new \DateTimeImmutable('2026-12-31'));
+
+        $url = rawurldecode(ctp_test_http_calls()[0]['url']);
+        $this->assertStringContainsString('include[]=group', $url);
+        $this->assertStringContainsString('include[]=tags', $url);
+    }
 }

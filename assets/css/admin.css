@@ -147,11 +147,13 @@
  * fuenf Breitenstufen, die bei jedem neuen Reiter neu gemessen werden mussten
  * (von sieben auf neun lief sie bis 1.21.0 zwischen 960 und 1400px ueber den
  * Rand). Seit die Bereiche links im WordPress-Menue stehen, traegt die Reihe
- * hoechstens fuenf Knoepfe, und zwei Stufen genuegen. Gemessen am
+ * hoechstens sechs Knoepfe, und zwei Stufen genuegen. Gemessen am
  * breitesten Bereich, „Events" (WordPress 7.1, klassische Buttons, mit
  * Symbolen, gemessen am 2026-09-14): zusammen 607px, der breiteste Knopf
  * („Synchronisation") 156px:
- *   ab 660px   eine Reihe (braucht 623px mit den vier Abstaenden)
+ *   ab 740px   eine Reihe (braucht 623px mit den vier Abstaenden; seit
+ *              2.3 mit „Tags" als sechstem Reiter 721px, gemessen am
+ *              2026-12-03 mit WordPress 7.1)
  *   ab 320px   zwei Spalten, darunter eine
  * SettingsPageTest haelt fest, dass kein Bereich mehr Reiter bekommt, als
  * diese Rechnung traegt. */
@@ -167,7 +169,7 @@
     }
 }
 
-@container (min-width: 660px) {
+@container (min-width: 740px) {
     .ctp-admin .ctp-tabs {
         grid-template-columns: repeat(var(--ctp-tab-count), minmax(max-content, 1fr));
     }
@@ -1671,3 +1673,43 @@ ul.ctp-hint-list li::before {
     width: 16px;
     height: 16px;
 }
+
+/*
+ * Reiter „Tags" (2.3): ein Farbpunkt je Tag in der Farbe, die ChurchTools ihm
+ * gibt - dieselben Werte wie .ctp-events__tag--… in frontend.css. Ohne eigene
+ * Farbe (basic/accent) ein grauer Ring: Auf der Website nimmt der Tag dann die
+ * Kalenderfarbe, und die steht hier nicht fest.
+ */
+.ctp-tags-table__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.ctp-tags-table__swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    background: var(--ctp-tag-swatch, transparent);
+    box-shadow: inset 0 0 0 2px var(--ctp-tag-swatch, #8c8f94);
+}
+
+.ctp-tags-table__swatch--amber, .ctp-tags-table__swatch--warning { --ctp-tag-swatch: #b45309; }
+.ctp-tags-table__swatch--blue, .ctp-tags-table__swatch--info { --ctp-tag-swatch: #1d4ed8; }
+.ctp-tags-table__swatch--cyan { --ctp-tag-swatch: #0e7490; }
+.ctp-tags-table__swatch--emerald { --ctp-tag-swatch: #047857; }
+.ctp-tags-table__swatch--fuchsia { --ctp-tag-swatch: #a21caf; }
+.ctp-tags-table__swatch--gray { --ctp-tag-swatch: #4b5563; }
+.ctp-tags-table__swatch--green, .ctp-tags-table__swatch--constructive, .ctp-tags-table__swatch--success { --ctp-tag-swatch: #15803d; }
+.ctp-tags-table__swatch--indigo { --ctp-tag-swatch: #4338ca; }
+.ctp-tags-table__swatch--lime { --ctp-tag-swatch: #4d7c0f; }
+.ctp-tags-table__swatch--orange { --ctp-tag-swatch: #c2410c; }
+.ctp-tags-table__swatch--pink { --ctp-tag-swatch: #be185d; }
+.ctp-tags-table__swatch--purple, .ctp-tags-table__swatch--magic { --ctp-tag-swatch: #7e22ce; }
+.ctp-tags-table__swatch--red, .ctp-tags-table__swatch--critical, .ctp-tags-table__swatch--destructive, .ctp-tags-table__swatch--error { --ctp-tag-swatch: #b91c1c; }
+.ctp-tags-table__swatch--rose { --ctp-tag-swatch: #be123c; }
+.ctp-tags-table__swatch--sky { --ctp-tag-swatch: #0369a1; }
+.ctp-tags-table__swatch--teal { --ctp-tag-swatch: #0f766e; }
+.ctp-tags-table__swatch--violet { --ctp-tag-swatch: #6d28d9; }
+.ctp-tags-table__swatch--yellow { --ctp-tag-swatch: #a16207; }

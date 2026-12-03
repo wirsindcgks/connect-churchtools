@@ -186,4 +186,23 @@ final class EventQueryCacheTest extends TestCase
 
         return $method->invoke(null, $calendarIds, 100, $startFrom, $startBefore, 'events_search', 0, $extra);
     }
+
+    /**
+     * Seit 2.3 gehoeren die Tags zum Schluessel - eine auf Tags beschraenkte
+     * Liste darf nicht die Antwort der unbeschraenkten bekommen. Ohne Tags
+     * bleibt der Schluessel, wie er war (sonst leerte ein Update den ganzen
+     * Zwischenspeicher).
+     */
+    public function testCacheKeyDiffersByTagsAndKeepsItsFormWithoutThem(): void
+    {
+        $method = new ReflectionMethod(EventQueryCache::class, 'cacheKey');
+        $withoutTags = $method->invoke(null, [1], 0, null, null, 'events', 0, '');
+
+        $this->assertSame($withoutTags, $method->invoke(null, [1], 0, null, null, 'events', 0, '', []));
+        $this->assertNotSame($withoutTags, $method->invoke(null, [1], 0, null, null, 'events', 0, '', [4]));
+        $this->assertSame(
+            $method->invoke(null, [1], 0, null, null, 'events', 0, '', [4, 9]),
+            $method->invoke(null, [1], 0, null, null, 'events', 0, '', [9, 4])
+        );
+    }
 }

@@ -6,6 +6,7 @@ namespace ChurchToolsPlugin\Blocks;
 
 use ChurchToolsPlugin\Frontend\EventListRenderer;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\TagList;
 
 final class EventListBlock
 {
@@ -52,6 +53,14 @@ final class EventListBlock
 
         // Siehe GroupListBlock::localizeHomepages() fuer wp_add_inline_script().
         wp_add_inline_script(self::EDITOR_SCRIPT_HANDLE, 'window.ctpBlockCalendars = ' . wp_json_encode($calendars) . ';', 'before');
+
+        // Die angehakten Tags (2.3) fuer die Auswahl „Tags" - nur diese
+        // wirken, siehe TagList::resolveRefs().
+        $tags = array_values(array_map(
+            static fn (array $tag): array => ['id' => $tag['id'], 'name' => $tag['name']],
+            TagList::enabled()
+        ));
+        wp_add_inline_script(self::EDITOR_SCRIPT_HANDLE, 'window.ctpBlockTags = ' . wp_json_encode($tags) . ';', 'before');
     }
 
     /**
@@ -70,6 +79,7 @@ final class EventListBlock
     {
         return self::wrap((new EventListRenderer())->render([
             'calendar_ids' => Settings::resolveCalendarIds($attributes['calendarIds'] ?? []),
+            'tag_ids' => TagList::resolveRefs(array_map('strval', (array) ($attributes['tagIds'] ?? []))),
             'layout' => $attributes['layout'] ?? 'list',
             'limit' => (int) ($attributes['limit'] ?? 0),
             'columns' => (int) ($attributes['columns'] ?? 3),

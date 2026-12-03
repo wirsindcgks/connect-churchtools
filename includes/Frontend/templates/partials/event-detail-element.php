@@ -182,6 +182,11 @@ if (!defined('ABSPATH')) {
         <?php
         break;
 
+    case 'tags':
+        $ctpTagsTag = 'div';
+        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-tags.php';
+        break;
+
     case 'signup':
         $ctpSignupTag = 'div';
         require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';

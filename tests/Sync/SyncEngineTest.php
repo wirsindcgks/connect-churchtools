@@ -491,6 +491,36 @@ final class SyncEngineTest extends TestCase
         $this->assertStringNotContainsString('PersonView', (string) wp_json_encode($row['raw_data']));
     }
 
+    /**
+     * Die Tags kommen ueber `include[]=tags` oben in der Huelle (Form an der
+     * Testinstanz am 2026-12-03 gelesen). Gespeichert werden alle IDs in der
+     * Spaltenform, `raw_data` verliert `tags` - sonst gaelte jede Zeile nach
+     * dem Update als geaendert.
+     */
+    public function testTakesTheIdsOfAllTags(): void
+    {
+        $envelope = $this->envelope() + ['tags' => [
+            ['id' => 14, 'name' => 'Kinder', 'description' => null, 'color' => 'blue', 'count' => 1],
+            ['id' => 4, 'name' => 'Freizeit', 'description' => null, 'color' => 'basic', 'count' => 1],
+            ['name' => 'ohne ID'],
+        ]];
+
+        $row = $this->mapOccurrence($envelope);
+
+        $this->assertSame(',4,14,', $row['tag_ids']);
+        $this->assertArrayNotHasKey('tags', $row['raw_data']);
+    }
+
+    public function testNoTagsMeanAnEmptyColumn(): void
+    {
+        $this->assertSame('', $this->mapOccurrence($this->envelope())['tag_ids']);
+        $this->assertSame('', $this->mapOccurrence($this->envelope() + ['tags' => []])['tag_ids']);
+        $this->assertSame(
+            $this->mapOccurrence($this->envelope())['raw_data'],
+            $this->mapOccurrence($this->envelope() + ['tags' => []])['raw_data']
+        );
+    }
+
     public function testNoSignupGroupMeansZero(): void
     {
         $this->assertSame(0, $this->mapOccurrence($this->envelope())['signup_group_id']);
