@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -584,6 +584,10 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.4.0 =
+
+* Neu: Beiträge im Gruppen-Popup – das Popup einer Gruppe zeigt unter der Beschreibung ihre bis zu drei neuesten Beiträge zum Aufklappen (Titel und Datum, aufgeklappt Text und Bilder). Ab Werk aus; einschalten unter „Beiträge → Synchronisation“, „Neueste Beiträge im Gruppen-Popup zeigen“.
 
 = 2.3.0 =
 
