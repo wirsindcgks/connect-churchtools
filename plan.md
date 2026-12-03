@@ -1007,7 +1007,7 @@ Grundgedanke: **Alles, was kein Bruch ist, kommt vorher in eine letzte 1.x-Versi
 - *Wartung* (Q5): PHPUnit 12 und PHPCS 4 als eigene PRs ohne Release; `plugin-update-checker` 6.0 als eigene Minor, nie zusammen mit anderem am Update-Weg.
 - *Wünsche der Gemeinde* (Q6): keine bekannt.
 - *Schreiben auf der Testinstanz* (Q8): erlaubt für Demo-Daten (Termin mit Anmeldung, Termin mit @-Erwähnung, ggf. Tag), „TEST“ im Titel, hinterher löschen. Reicht das Kalender-Schreibrecht für die Anmeldegruppe nicht, legt der Nutzer sie in der Oberfläche an. Gemeinde-Instanz unberührt.
-- *Forum* (Q9): ein Folgebeitrag im bestehenden Thread, wenn 2.1 erscheint (neuer Name, PHP 8.3/WP 6.6, was 2.1 bringt); Entwurf über `kommunikation`, gepostet nur nach OK.
+- *Forum* (Q9): ein Folgebeitrag im bestehenden Thread, wenn 2.1 erscheint (neuer Name, PHP 8.3/WP 6.6, was 2.1 bringt); Entwurf über `kommunikation`, gepostet nur nach OK. *Erledigt 2026-12-03 mit 2.1.0.*
 - *Ausbau der Anmeldung* (Q17): Der Nutzer will die Anmeldung weiter ausbauen; zum Start reicht der Absprung nach ChurchTools **mit Plätzen**. Ein Anmeldeformular direkt auf der Website nur nach eigener Grillrunde (Personendaten durch WordPress, Schreibrechte, Datenschutzerklärung, Spamschutz).
 
 **2.0.1 – Patch, zuerst** – *veröffentlicht als 2.0.1 am 2026-12-03*
@@ -1027,6 +1027,6 @@ Grundgedanke: **Alles, was kein Bruch ist, kommt vorher in eine letzte 1.x-Versi
 - [x] *Wo*: neues Element im Design-Reiter wie `share`/`ics` – **Popup und Terminseite standardmäßig an**, **Liste und Kacheln zuschaltbar, standardmäßig aus**. In Kacheln braucht der Knopf eine eigene Ebene über dem Stretched Link (Klick darf nicht auf die Terminseite gehen). Kein neues Shortcode-Attribut → keine neue Zusage in `docs/COMPATIBILITY.md`; gilt über das Design automatisch für Shortcode, Block und WPBakery. Geänderte Vorlagen → `@version` anheben.
 - [x] *Strukturierte Daten*: `offers` mit `url` (Anmeldeseite) und `availability` (`InStock`/`LimitedAvailability`/`SoldOut`), **ohne Preis** (ChurchTools kennt keinen; `price: 0` hieße „kostenlos“). `.ics` unverändert.
 - [x] *Kleinkram*: Gruppenknopf „In {brand} ansehen“ mit `brand` aus `/config` (fehlt er oder ist er „ChurchTools“, bleibt der Text); `imageDescription` aus ChurchTools als Alt-Text, sonst wie heute.
-- [ ] Doku (README, readme.txt, `docs/*.md`, Screenshots), Tests, danach Forumsbeitrag (siehe oben). *Text, Tests und Screenshots (`anmelden-popup.png`, `anmelden-kacheln.png`) erledigt, Forum offen.*
+- [x] Doku (README, readme.txt, `docs/*.md`, Screenshots), Tests, danach Forumsbeitrag (siehe oben). *Text, Tests und Screenshots (`anmelden-popup.png`, `anmelden-kacheln.png`) erledigt; Forumsbeitrag 2026-12-03 über `kommunikation` entworfen und vom Nutzer freigegeben – kurz gehalten: neuer Name, Anmeldung am Termin, Voraussetzung veröffentlichte Anmeldegruppe, Update-Weg, Link auf `docs/TERMINE.md`; 2.0.x und strukturierte Daten bewusst weggelassen.*
 
 **Danach** (je eine Minor): 2.2 Tags am Termin (`include[]=tags`) als Kennzeichen/Filter; 2.3 Beiträge je Gruppe (`/groups/{id}/posts`); Monatskalender als eigenes, größeres Vorhaben; Plätze live und eine Übersicht „Jetzt anmelden“ als Ausbau der Anmeldung. **Verworfen**: Elementor (kein Bedarf, vierter Einbindungsweg), Ablaufplan, Dienste, Personen.
