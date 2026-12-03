@@ -194,7 +194,8 @@ final class EventSitemap
     }
 
     /**
-     * Wann die Zeile zuletzt vom Abgleich angefasst wurde — nicht, wann der
+     * Wann der Abgleich den Inhalt der Zeile zuletzt geändert hat (seit 2.0.1
+     * nicht mehr bei jedem Lauf, siehe EventRepository::unchangedSince()) — nicht, wann der
      * Termin stattfindet. Genau das fragt <lastmod>: Hat sich seit dem letzten
      * Besuch etwas geändert? Fehlt oder verrutscht der Wert, bleibt die Angabe
      * lieber weg, als ein falsches Datum zu behaupten.

@@ -440,14 +440,23 @@ final class SyncEngine
             (string) (ChurchAddress::get()['name'] ?? '')
         );
 
+        $rows = [];
+
         foreach ($appointmentEnvelopes as $envelope) {
             $row = self::mapOccurrence($envelope);
 
-            if ($row === null) {
-                continue;
+            if ($row !== null) {
+                $rows[] = self::withRoom($row, $rooms, $roomIdsAtChurch);
             }
+        }
 
-            $row = self::withRoom($row, $rooms, $roomIdsAtChurch);
+        // Unveraenderte Zeilen behalten ihren Zeitstempel - an ihm haengen
+        // LAST-MODIFIED/SEQUENCE im Abo und `lastmod` in der Sitemap (siehe
+        // EventRepository::unchangedSince()).
+        $unchangedSince = $repository->unchangedSince($rows);
+
+        foreach ($rows as $row) {
+            $row['updated_at'] = $unchangedSince[$row['ct_event_id'] . ':' . $row['start_date']] ?? null;
 
             $ctEventId = $row['ct_event_id'];
             $seriesImageUrls[$ctEventId] = $row['image_url'];
