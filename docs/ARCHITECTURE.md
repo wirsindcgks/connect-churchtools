@@ -116,7 +116,7 @@ Für lokale Tests: Plugin-Ordner nach `wp-content/plugins/churchtools-plugin` ve
 ## Screenshots fürs README
 
 ```bash
-php bin/demo-screenshots.php   # baut docs/.demo/demo.html, demo-popup.html und die zwei Teilen-Seiten
+php bin/demo-screenshots.php   # baut docs/.demo/demo.html, demo-popup.html, die zwei Teilen-Seiten und das Anmelde-Popup
 node bin/demo-screenshots.js   # macht daraus die PNGs in docs/screenshots/
 ```
 

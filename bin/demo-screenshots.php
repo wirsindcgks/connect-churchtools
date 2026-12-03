@@ -262,6 +262,40 @@ $abschnitte['beitraege'] = (static function (array $posts): string {
     return str_replace('loading="lazy"', 'loading="eager"', (string) ob_get_clean());
 })($beitraege);
 
+/*
+ * Die Anmeldung am Termin (2.1): drei Kacheln mit eingeschaltetem
+ * „Anmelden" in Liste und Kacheln, je ein Zustand - Plaetze frei, knapp,
+ * ausgebucht. Den Stand baut ctp_demo_signup() so, wie ihn
+ * EventListRenderer::signupFor() an die Vorlagen reicht.
+ */
+function ctp_demo_signup(?int $max, ?int $free, bool $full = false, bool $waitinglist = false): array
+{
+    $signup = [
+        'id' => 1,
+        'open' => true,
+        'full' => $full,
+        'waitinglist' => $waitinglist,
+        'max_members' => $max,
+        'free_places' => $free,
+        'url' => '#',
+    ];
+
+    return $signup + [
+        'status' => \ChurchToolsPlugin\Signup\Signup::status($signup),
+        'places_label' => \ChurchToolsPlugin\Signup\Signup::placesLabel($signup),
+    ];
+}
+
+$anmeldeTermine = [$termine[3], $termine[4], $termine[5]];
+$anmeldeTermine[0]['signup'] = ctp_demo_signup(80, 52);
+$anmeldeTermine[1]['signup'] = ctp_demo_signup(12, 0, true);
+$anmeldeTermine[2]['signup'] = ctp_demo_signup(40, 3);
+$abschnitte['anmelden-kacheln'] = ctp_demo_render(
+    'grid',
+    ctp_demo_args(['layout' => 'grid', 'columns' => 3, 'card_signup' => true]),
+    $anmeldeTermine
+);
+
 $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/frontend.css');
 $rahmen = 'body{margin:0;padding:40px;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1f2933;}'
     . 'section{max-width:1100px;margin:0 auto 64px;background:#fff;padding:32px;border-radius:14px;}';
@@ -356,5 +390,32 @@ file_put_contents(
     . '</div></section></body></html>'
 );
 
-echo "Demo-Seiten geschrieben: docs/.demo/demo.html, demo-popup.html, demo-teilen-popup.html, demo-teilen-seite.html\n";
+/*
+ * „Anmelden" im Popup, wie es nach dem Update aussieht: standardmaessig an,
+ * daneben „Teilen". Ein eigener Termin mit Anmeldung, damit popup.png den
+ * Termin ohne Anmeldung weiter zeigt.
+ */
+$event = $termine[5];
+$event['signup'] = ctp_demo_signup(40, 3);
+$order = ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
+$signupEnabled = true;
+$shareEnabled = true;
+$icsEnabled = false;
+$subscribeEnabled = false;
+$detailContext = 'popup';
+ob_start();
+require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-detail-content.php';
+$signupPopupHtml = (string) ob_get_clean();
+
+file_put_contents(
+    $build . '/demo-anmelden-popup.html',
+    '<!doctype html><html lang="de"><head><meta charset="utf-8"><style>' . $css . '</style>'
+    . $popupRahmen
+    . '</head><body><div class="ctp-events"><dialog class="ctp-events__modal" open>'
+    . '<button type="button" class="ctp-events__modal-close" aria-label="Schliessen">&times;</button>'
+    . '<div class="ctp-events__modal-body">' . $signupPopupHtml . '</div>'
+    . '</dialog></div></body></html>'
+);
+
+echo "Demo-Seiten geschrieben: docs/.demo/demo.html, demo-popup.html, demo-teilen-popup.html, demo-teilen-seite.html, demo-anmelden-popup.html\n";
 echo "Weiter mit: node bin/demo-screenshots.js\n";

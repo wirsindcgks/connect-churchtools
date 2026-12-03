@@ -46,7 +46,7 @@ Auf einer Seite den Block „Termine (ChurchTools)“ einfügen – oder das WPB
 | --- | --- |
 | **Stil** | eine von vier Vorlagen als Grundlage (Standard, Ruhig, Warm, Strukturiert), Eckenstil, Akzent- und Buttonfarbe, das Wort für laufende Termine |
 | **Kachel** | Reihenfolge und Sichtbarkeit der Angaben, Bild-Seitenverhältnis |
-| **Detailansicht** | Klickverhalten, Adresse, Teilen- und Importieren-Button, Reihenfolge |
+| **Detailansicht** | Klickverhalten, Adresse, Anmelde-, Teilen-, Importieren- und Abo-Button, Reihenfolge |
 | **Listen** | Zeitraum pro Seite |
 
 Stil, Kachel und Detailansicht haben ihre Vorschau daneben. Einzeleinstellungen gelten über der Vorlage: Wer „Eckig“ wählt, bekommt eckige Ecken auch in einer Vorlage mit runden.

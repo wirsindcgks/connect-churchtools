@@ -125,6 +125,16 @@ if (!defined('ABSPATH')) {
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CardDesign::renderSeparators() builds its own escaped markup, same trust boundary as $args['design_style'] above. ?>
             <?php echo $args['design_separators']; ?>
             <?php
+            // „Anmelden" (2.1), nur wenn im Design-Tab fuer Liste und Kacheln
+            // eingeschaltet und der Termin eine offene Anmeldung hat - siehe
+            // partials/event-signup.php. Ueber dem Stretched Link der Kachel, damit
+            // der Klick nach ChurchTools geht und nicht auf die Terminseite.
+            if (!empty($args['card_signup'])) {
+                $ctpSignupTag = 'span';
+                require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';
+            }
+            ?>
+            <?php
             /*
              * Der Kalendername steht in den Zeilen nicht an seiner Position aus dem
              * Design-Tab, sondern rechts neben dem Text (auf schmalen Zeilen unter

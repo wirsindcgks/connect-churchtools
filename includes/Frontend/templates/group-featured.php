@@ -17,7 +17,7 @@
  * ChurchTools fuehrt der Button (partials/group-cta.php). Die Zelle um die
  * Kachel ist die Einheit, in der frontend.js das <template> sucht.
  *
- * @version 1.39.0
+ * @version 2.1.0
  *
  * @var array $groups
  * @var array $args
@@ -49,7 +49,7 @@ if (!defined('ABSPATH')) {
                                     srcset="<?php echo esc_attr($group['image_srcset']); ?>"
                                     sizes="(min-width: 46rem) 40vw, 100vw"
                                 <?php endif; ?>
-                                alt=""
+                                alt="<?php echo esc_attr((string) ($group['image_alt'] ?? '')); ?>"
                                 loading="lazy"
                             />
                         </div>

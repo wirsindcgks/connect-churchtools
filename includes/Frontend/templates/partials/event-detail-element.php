@@ -182,6 +182,11 @@ if (!defined('ABSPATH')) {
         <?php
         break;
 
+    case 'signup':
+        $ctpSignupTag = 'div';
+        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';
+        break;
+
     case 'share':
         ?>
         <?php

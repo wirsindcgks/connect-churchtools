@@ -41,8 +41,8 @@ class EventRepository
 
         $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
-                (ct_event_id, ct_calendar_id, title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, raw_data, updated_at)
-             VALUES (%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %s, %s)
+                (ct_event_id, ct_calendar_id, title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, raw_data, updated_at)
+             VALUES (%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s)
              ON DUPLICATE KEY UPDATE
                 ct_calendar_id = VALUES(ct_calendar_id),
                 title = VALUES(title),
@@ -54,6 +54,7 @@ class EventRepository
                 location_at_church = VALUES(location_at_church),
                 location_data = VALUES(location_data),
                 image_url = VALUES(image_url),
+                signup_group_id = VALUES(signup_group_id),
                 raw_data = VALUES(raw_data),
                 updated_at = VALUES(updated_at)',
             $this->table,
@@ -69,6 +70,7 @@ class EventRepository
             $content['location_at_church'],
             $content['location_data'],
             $content['image_url'],
+            $content['signup_group_id'],
             $content['raw_data'],
             is_string($event['updated_at'] ?? null) && $event['updated_at'] !== ''
                 ? $event['updated_at']
@@ -174,6 +176,7 @@ class EventRepository
             'location_at_church' => !empty($event['location_at_church']) ? 1 : 0,
             'location_data' => (string) ($event['location_data'] ?? ''),
             'image_url' => (string) ($event['image_url'] ?? ''),
+            'signup_group_id' => max(0, (int) ($event['signup_group_id'] ?? 0)),
             'raw_data' => (string) wp_json_encode($event['raw_data'] ?? []),
         ];
     }

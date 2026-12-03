@@ -61,6 +61,12 @@ final class GroupSync
     public const HOMEPAGES_FETCHED_OPTION = 'ctp_group_homepages_fetched';
 
     /**
+     * Der Name, unter dem die Gemeinde ChurchTools zeigt (`brand` aus
+     * `/api/config`, seit 2.1) - fuer den Knopf „In … ansehen".
+     */
+    public const BRAND_OPTION = 'ctp_group_brand';
+
+    /**
      * Eigener Merker statt '_ctp_source_image_url' - warum, steht an
      * SyncEngine::importImage().
      */
@@ -198,6 +204,8 @@ final class GroupSync
                 }
             }
         }
+
+        self::refreshBrand($client);
 
         // Nicht mehr angehakte Homepages fallen hier weg, weil $data nur die
         // angehakten traegt - samt ihren Bildern, sofern keine andere Homepage
@@ -350,6 +358,10 @@ final class GroupSync
             'name' => $name,
             'note' => trim((string) ($information['note'] ?? '')),
             'image_url' => is_string($information['imageUrl'] ?? null) ? SyncEngine::sizedImageUrl($information['imageUrl']) : '',
+            // Die Bildbeschreibung, die ChurchTools seit 3.13x am Bild fuehrt
+            // (2.1): Alt-Text auf Kachel und im Popup. Ohne sie bleibt das Bild
+            // wie bisher ohne Beschreibung - der Name steht daneben.
+            'image_alt' => is_string($information['imageDescription'] ?? null) ? trim(wp_strip_all_tags($information['imageDescription'])) : '',
             'weekday' => is_array($information['weekday'] ?? null)
                 ? trim((string) ($information['weekday']['nameTranslated'] ?? ''))
                 : '',
@@ -705,7 +717,41 @@ final class GroupSync
             self::IMAGE_WARNING_OPTION,
             self::LAST_SYNC_OPTION,
             self::HOMEPAGES_FETCHED_OPTION,
+            self::BRAND_OPTION,
         ];
+    }
+
+    /**
+     * Holt `brand` aus `/api/config`. Ein Fehlschlag laesst den letzten Wert
+     * stehen und haelt den Lauf nicht an - es geht um die Beschriftung eines
+     * Knopfs, nicht um die Gruppen.
+     */
+    private static function refreshBrand(Client $client): void
+    {
+        try {
+            $brand = $client->getConfig()['brand'] ?? '';
+        } catch (Throwable $exception) {
+            Log::warning(Log::AREA_GROUPS, 'Name der ChurchTools-Instanz konnte nicht abgeglichen werden: ' . $exception->getMessage());
+
+            return;
+        }
+
+        $brand = is_string($brand) ? mb_substr(trim(wp_strip_all_tags($brand)), 0, 60) : '';
+
+        if ($brand !== (string) get_option(self::BRAND_OPTION, '')) {
+            update_option(self::BRAND_OPTION, $brand);
+        }
+    }
+
+    /**
+     * Der gespeicherte Name, oder '' - auch, wenn er schlicht „ChurchTools"
+     * lautet: Dann bleibt der uebersetzbare Text.
+     */
+    public static function brand(): string
+    {
+        $brand = trim((string) get_option(self::BRAND_OPTION, ''));
+
+        return strcasecmp($brand, 'ChurchTools') === 0 ? '' : $brand;
     }
 
     /**

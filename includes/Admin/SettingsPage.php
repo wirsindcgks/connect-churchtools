@@ -651,6 +651,12 @@ final class SettingsPage
             'detail_subscribe_enabled' => array_key_exists('detail_subscribe_enabled', $input)
                 ? (bool) $input['detail_subscribe_enabled']
                 : $existing['detail_subscribe_enabled'],
+            'detail_signup_enabled' => array_key_exists('detail_signup_enabled', $input)
+                ? (bool) $input['detail_signup_enabled']
+                : $existing['detail_signup_enabled'],
+            'card_signup_enabled' => array_key_exists('card_signup_enabled', $input)
+                ? (bool) $input['card_signup_enabled']
+                : $existing['card_signup_enabled'],
             'paging_months' => array_key_exists('paging_months', $input)
                 ? EventWindow::sanitizeMonths((int) $input['paging_months'])
                 : $existing['paging_months'],

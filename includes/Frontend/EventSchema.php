@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Address;
+use ChurchToolsPlugin\Signup\Signup;
 use ChurchToolsPlugin\Sync\ChurchAddress;
 use DateTimeImmutable;
 use Throwable;
@@ -208,6 +209,11 @@ final class EventSchema
             $data['url'] = $detailUrl;
         }
 
+        $offer = self::offer($event);
+        if ($offer !== []) {
+            $data['offers'] = $offer;
+        }
+
         $organizer = trim((string) get_bloginfo('name'));
         if ($organizer !== '') {
             $data['organizer'] = [
@@ -218,6 +224,38 @@ final class EventSchema
         }
 
         return $data;
+    }
+
+    /**
+     * Die Anmeldung als schema.org/Offer (seit 2.1): Adresse der Anmeldeseite
+     * und Verfuegbarkeit, **ohne Preis**. ChurchTools kennt keinen, und
+     * `price: 0` hiesse „kostenlos" - eine Aussage, die das Plugin nicht
+     * treffen kann. Leer ohne offene Anmeldung (EventListRenderer::signupFor()
+     * laesst geschlossene gar nicht erst durch).
+     *
+     * @param array<string, mixed> $event
+     *
+     * @return array<string, mixed>
+     */
+    private static function offer(array $event): array
+    {
+        $signup = $event['signup'] ?? null;
+
+        if (!is_array($signup) || trim((string) ($signup['url'] ?? '')) === '') {
+            return [];
+        }
+
+        $availability = Signup::availability($signup);
+
+        if ($availability === '') {
+            return [];
+        }
+
+        return [
+            '@type' => 'Offer',
+            'url' => (string) $signup['url'],
+            'availability' => $availability,
+        ];
     }
 
     /**

@@ -18,7 +18,7 @@
  * (partials/group-detail.php, partials/modal.php); nach ChurchTools fuehrt der
  * Button darunter (partials/group-cta.php, siehe GroupListRenderer).
  *
- * @version 1.39.0
+ * @version 2.1.0
  *
  * @var array $groups
  * @var array $args
@@ -65,7 +65,7 @@ if (!defined('ABSPATH')) {
                                         srcset="<?php echo esc_attr($group['image_srcset']); ?>"
                                         sizes="<?php echo esc_attr(CardImage::gridSizes((int) $args['columns'])); ?>"
                                     <?php endif; ?>
-                                    alt=""
+                                    alt="<?php echo esc_attr((string) ($group['image_alt'] ?? '')); ?>"
                                     loading="lazy"
                                 />
                                 <?php endif; ?>

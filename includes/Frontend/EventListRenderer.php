@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Signup\Signup;
+use ChurchToolsPlugin\Signup\SignupStore;
 
 final class EventListRenderer
 {
@@ -383,6 +385,11 @@ final class EventListRenderer
         // nichts, was „gerade laufen" koennte.
         $args['live_label'] = LiveBadge::sanitizeLabel((string) ($designSettings['live_label'] ?? ''));
 
+        // Der Knopf „Anmelden" in Liste und Kacheln (Design-Tab, standardmaessig
+        // aus). Ob ein Termin ueberhaupt eine Anmeldung hat, steht an ihm selbst
+        // (signupFor()).
+        $args['card_signup'] = !empty($designSettings['card_signup_enabled']);
+
         // "default" (the shortcode/block attribute's own default) defers to the
         // Design tab's global setting; an explicit none/popup/page always wins,
         // even over a global "popup" default — same override relationship "columns"
@@ -536,6 +543,7 @@ final class EventListRenderer
         $shareEnabled = (bool) $designSettings['detail_share_enabled'];
         $icsEnabled = (bool) $designSettings['detail_ics_enabled'];
         $subscribeEnabled = (bool) $designSettings['detail_subscribe_enabled'];
+        $signupEnabled = (bool) $designSettings['detail_signup_enabled'];
         // Auf demselben Weg wie die drei darueber: Diese Ansicht bekommt kein
         // $args (sie zeigt genau einen Termin), das Wort muss also als eigene
         // Variable bis ins Partial.
@@ -579,6 +587,7 @@ final class EventListRenderer
         $shareEnabled = (bool) $settings['detail_share_enabled'];
         $icsEnabled = (bool) $settings['detail_ics_enabled'];
         $subscribeEnabled = (bool) $settings['detail_subscribe_enabled'];
+        $signupEnabled = (bool) $settings['detail_signup_enabled'];
         $liveLabel = LiveBadge::sanitizeLabel((string) ($settings['live_label'] ?? ''));
         $order = DetailDesign::isValidOrder($detailOrder) ? $detailOrder : DetailDesign::DEFAULT_ORDER;
         self::primeAttachmentCache($events, $calendars);
@@ -624,8 +633,10 @@ final class EventListRenderer
              */
             $event['series_count'] = $seriesCounts[(int) $event['ct_event_id']] ?? 1;
 
+            $event['signup'] = self::signupFor($event);
+
             if ($clickBehavior === 'popup') {
-                $event['detail_html'] = $this->renderDetailPartial($event, $order, $shareEnabled, $icsEnabled, $subscribeEnabled, $liveLabel);
+                $event['detail_html'] = $this->renderDetailPartial($event, $order, $shareEnabled, $icsEnabled, $subscribeEnabled, $liveLabel, $signupEnabled);
             }
         }
         unset($event);
@@ -685,13 +696,42 @@ final class EventListRenderer
         return ['id' => 0, 'url' => '', 'is_fallback' => false];
     }
 
+    /**
+     * Die Anmeldung eines Termins fuer die Vorlagen, oder null: Stand aus dem
+     * letzten Abgleich (Signup\SignupStore), dazu Status und Plaetze-Text.
+     * Eine geschlossene Anmeldung (nicht oeffentlich, abgelaufen, nicht
+     * aktiv) zeigt gar nichts - auch keinen gesperrten Knopf.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function signupFor(array $event): ?array
+    {
+        $signup = SignupStore::get((int) ($event['signup_group_id'] ?? 0));
+
+        if ($signup === null) {
+            return null;
+        }
+
+        $status = Signup::status($signup);
+
+        if ($status === Signup::STATUS_CLOSED) {
+            return null;
+        }
+
+        return $signup + [
+            'status' => $status,
+            'places_label' => Signup::placesLabel($signup),
+        ];
+    }
+
     private function renderDetailPartial(
         array $event,
         array $order,
         bool $shareEnabled = false,
         bool $icsEnabled = false,
         bool $subscribeEnabled = false,
-        string $liveLabel = ''
+        string $liveLabel = '',
+        bool $signupEnabled = false
     ): string {
         $detailContext = 'popup';
 

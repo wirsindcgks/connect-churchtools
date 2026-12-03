@@ -43,6 +43,7 @@
  * @var string $detailContext 'popup' or 'page', set by EventListRenderer.
  * @var bool   $shareEnabled  Einstellung `detail_share_enabled`, siehe unten.
  * @var bool   $icsEnabled    Einstellung `detail_ics_enabled`, ebenso.
+ * @var bool   $signupEnabled Einstellung `detail_signup_enabled`, ebenso.
  * @var bool   $subscribeEnabled Einstellung `detail_subscribe_enabled`, ebenso.
  * @var string $liveLabel     Einstellung `live_label` (Wort fuer laufende Termine), ebenso.
  */
@@ -91,6 +92,12 @@ if (empty($icsEnabled)) {
 if (empty($subscribeEnabled)) {
     $ctpAus[] = DetailDesign::SUBSCRIBE_KEY;
 }
+// „Anmelden" ist anders als die drei standardmaessig an - und faellt auch bei
+// eingeschalteter Einstellung heraus, wenn der Termin keine Anmeldung hat.
+// Wer dieses Partial ohne die Variable einbindet, bekommt ihn wie vorher nicht.
+if (empty($signupEnabled) || empty($event['signup'])) {
+    $ctpAus[] = DetailDesign::SIGNUP_KEY;
+}
 
 $ctpOrder = $ctpAus === []
     ? $order
@@ -114,7 +121,7 @@ $ctpOrder = $ctpAus === []
  */
 $ctpAktionen = array_values(array_filter(
     $ctpOrder,
-    static fn (string $key): bool => in_array($key, [DetailDesign::SHARE_KEY, DetailDesign::ICS_KEY, DetailDesign::SUBSCRIBE_KEY], true)
+    static fn (string $key): bool => in_array($key, DetailDesign::ACTION_KEYS, true)
 ));
 
 $ctpElement = CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-detail-element.php';
@@ -170,7 +177,7 @@ $ctpKeysOutside = static fn (array $group): array => array_values(
     // Die drei, die auf der eigenen Seite nicht in die Textspalte gehoeren:
     // Bild daneben, Beschreibung und Teilen-Knopf darunter. Als eine Liste,
     // damit die beiden Aufrufe unten nicht auseinanderlaufen koennen.
-    $ctpFullWidth = ['media', 'description', DetailDesign::SHARE_KEY, DetailDesign::ICS_KEY];
+    $ctpFullWidth = ['media', 'description', DetailDesign::SIGNUP_KEY, DetailDesign::SHARE_KEY, DetailDesign::ICS_KEY];
     ?>
     <?php if ($detailContext === 'page') : ?>
         <div class="ctp-events__detail-text">

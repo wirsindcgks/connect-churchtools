@@ -45,13 +45,73 @@ final class Client
         return $this->request('GET', '/api/calendars');
     }
 
+    /**
+     * Die Vorkommnisse der Kalender im Zeitraum.
+     *
+     * `include[]=group` haengt an jedes Vorkommnis seine Anmeldegruppe - als
+     * `group` oben in der Huelle neben `appointment`, nicht im Termin selbst;
+     * ohne Anmeldung `null`. ChurchTools meldet sie nur, wenn die Gruppe
+     * sichtbar geschaltet ist, auch mit Key (an der Testinstanz am 2026-12-03
+     * nachgesehen). Die Huelle traegt dabei die Gruppenbeschreibung mit -
+     * samt Erwaehnungen mit Personen-ID -, SyncEngine::mapOccurrence() nimmt
+     * daraus nur die ID.
+     */
     public function getEvents(array $calendarIds, DateTimeInterface $from, DateTimeInterface $to): array
     {
         return $this->request('GET', '/api/calendars/appointments', [
             'calendar_ids' => $calendarIds,
             'from' => $from->format('Y-m-d'),
             'to' => $to->format('Y-m-d'),
+            'include' => ['group'],
         ]);
+    }
+
+    /**
+     * Die oeffentliche Ansicht einer Gruppe - das, was die Anmeldeseite
+     * `/publicgroup/{id}` in ChurchTools zeigt: Plaetze, Warteliste, ob
+     * angemeldet werden kann.
+     *
+     * Mit Key gilt ein Teil davon fuer den *API-Benutzer*: `signUpPersons`
+     * nennt ihn selbst (samt Familie), `canSignUp` und die
+     * personenbezogenen `signUpConditions` beziehen sich auf ihn. Uebernommen
+     * wird davon nichts - Signup\Signup::normalize() nimmt nur benannte,
+     * gruppenbezogene Felder.
+     *
+     * @return array<string, mixed>
+     */
+    public function getPublicGroup(int $groupId): array
+    {
+        if ($groupId <= 0) {
+            throw new RuntimeException(__('Ungültige Gruppen-ID.', 'churchtools-plugin'));
+        }
+
+        return $this->request('GET', '/api/publicgroups/' . $groupId);
+    }
+
+    /**
+     * Die Grundeinstellungen der Instanz. Gebraucht wird davon nur `brand` -
+     * der Name, unter dem die Gemeinde ChurchTools zeigt.
+     *
+     * Die Antwort steht ohne `data`-Huelle oben (am 2026-12-03 an der
+     * Testinstanz gelesen); wie bei getInfo() haelt `version` sie gegen eine
+     * Fehlerseite mit HTTP 200. `/api/info` selbst kennt `brand` nicht.
+     *
+     * @return array<string, mixed>
+     */
+    public function getConfig(): array
+    {
+        $rawBody = $this->send('GET', '/api/config');
+        $body = json_decode($rawBody, true);
+
+        if (!is_array($body) || !isset($body['version'])) {
+            throw new RuntimeException(sprintf(
+                /* translators: %s: shortened beginning of the unexpected response body */
+                __('Unerwartete Antwort von /api/config (kein „version“-Feld): %s', 'churchtools-plugin'),
+                self::excerpt($rawBody)
+            ));
+        }
+
+        return $body;
     }
 
     /**

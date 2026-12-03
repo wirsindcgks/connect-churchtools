@@ -20,6 +20,7 @@ Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf 
 * **Drei Ansichten**: Liste, Raster und „Nächster Termin“. Einbinden per Gutenberg-Block, WPBakery-Element oder Shortcode.
 * **Schnell finden**: Eventfinder mit Themen- und Zeitraum-Knöpfen, Suche und Monatsüberschriften.
 * **Termindetails** als Popup oder als eigene Seite, auf Wunsch zum Teilen, als Kalenderdatei oder als Kalender-Abo.
+* **Anmeldung am Termin**: Hat ein Termin in ChurchTools eine Anmeldung, führt ein Button samt freien Plätzen direkt auf die Anmeldeseite.
 * **Gruppen statt iframe**: die Gruppen einer Gruppen-Homepage in derselben Optik, mit Treffzeit und freien Plätzen, auf Wunsch mit Gruppenfinder.
 * **Beiträge als Neuigkeiten**: die Beiträge öffentlicher Gruppen als Kacheln in der Optik der Gruppen, mit ganzem Text und allen Bildern im Popup. Ausgeschaltet, bis man sie einschaltet.
 * **Gut für Suchmaschinen**: eigene Adresse je Termin, strukturierte Daten und Sitemap, verträglich mit Yoast SEO und Rank Math.
@@ -157,6 +158,14 @@ Wer als Klickverhalten „Eigene Seite“ nutzt, sollte unter „Einstellungen �
 * Der Termin wird zum Inhalt dieser Seite. WordPress liefert damit eine ganz normale Seite aus – mit der Vorlage des Theme, dessen Kopf- und Fußbereich und allem, was sonst dazugehört. Ohne ausgewählte Seite gibt es für den Termin keinen echten WordPress-Beitrag; auf einem Block-Theme (Twenty Twenty-Two und neuer) fehlt der Terminseite dann die Vorlage des Theme.
 
 Die ausgewählte Seite bleibt ganz normal erreichbar und behält ihren eigenen Inhalt – nur wenn ein Termin an ihre Adresse angehängt ist, zeigt sie diesen Termin. Bereits verschickte Links auf die alten Adressen bleiben gültig: Sie werden dauerhaft (301) auf die neuen weitergeleitet. Voraussetzung sind eingeschaltete Permalinks (Einstellungen → Permalinks, alles außer „Einfach“).
+
+= Anmelde-Button =
+
+Hat ein Termin in ChurchTools eine Anmeldung, zeigen Popup und eigene Terminseite einen „Anmelden“-Button. Er führt im selben Fenster auf die öffentliche Anmeldeseite der Anmeldegruppe in ChurchTools – angemeldet wird dort, die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze wie bei den Gruppen („Noch 3 Plätze frei“, „Ausgebucht – Warteliste“); ausgebucht ohne Warteliste bleibt der Button ausgegraut. Die Plätze sind so alt wie der letzte Abgleich.
+
+Der Button ist standardmäßig an und lässt sich unter „Einstellungen → Design“ im Bereich „Detailansicht“ unter „Aufbau der Detailansicht“ abschalten und platzieren. Mit „Auch in Liste und Kacheln anzeigen“ steht er zusätzlich auf jeder Kachel und Listenzeile, auch in „Nächster Termin“ (standardmäßig aus).
+
+Voraussetzung: Die **Anmeldegruppe muss in ChurchTools sichtbar geschaltet sein**. ChurchTools legt sie beim Speichern eines Termins mit Anmeldung an, aber unveröffentlicht – bis sie sichtbar ist, meldet ChurchTools dem Plugin keine Anmeldung. Ist die Anmeldung geschlossen (inaktiv, nicht offen für Anmeldungen, abgelaufen), erscheint nichts.
 
 = Teilen-Button =
 
@@ -303,7 +312,9 @@ Bilder brauchen nichts weiter: Das Bild im Popup trägt bereits `skip-lazy` und 
 
 Das Plugin dupliziert Termindaten der ausgewählten ChurchTools-Kalender lokal in eine eigene Datenbanktabelle auf dem WordPress-Server (Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalenderzugehörigkeit, dazu die übrige Antwort von ChurchTools zum Termin als Rohdaten – ohne Verweise auf Personen wie „angelegt von“) und importiert verknüpfte Bilder in die WordPress-Medienbibliothek, statt sie von ChurchTools aus einzubinden (Hotlinking) – Website-Besucher laden Bilder dadurch ausschließlich vom eigenen Server, nicht von ChurchTools. Vergangene Termine werden nach der eingestellten Aufbewahrungsfrist automatisch wieder gelöscht (siehe Termine → Synchronisation).
 
-Für die Gruppenliste speichert das Plugin je aktiver Gruppen-Homepage Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Höchst- und Mitgliederzahl der dort öffentlich gezeigten Gruppen und importiert deren Bilder in die Medienbibliothek. Namen von Mitgliedern oder Leitern werden nicht übernommen. Wird eine Homepage deaktiviert, entfernt der nächste Abgleich ihre Gruppen und Bilder wieder.
+Für die Gruppenliste speichert das Plugin je aktiver Gruppen-Homepage Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl der dort öffentlich gezeigten Gruppen und importiert deren Bilder in die Medienbibliothek.
+
+Für Termine mit Anmeldung speichert das Plugin je Anmeldegruppe nur, ob angemeldet werden kann, die Zahl der freien Plätze und ob es eine Warteliste gibt – keine Namen und keine Angaben über angemeldete Personen. Die Beschreibung der Anmeldegruppe wird nicht übernommen. Namen von Mitgliedern oder Leitern werden nicht übernommen. Wird eine Homepage deaktiviert, entfernt der nächste Abgleich ihre Gruppen und Bilder wieder.
 
 Ist der Abgleich der Beiträge eingeschaltet, speichert das Plugin die neuesten 30 Beiträge öffentlicher Gruppen: Titel, Text, Veröffentlichungs- und Ablaufdatum, Name der Gruppe und bis zu vier Bilder je Beitrag (in der Medienbibliothek). Verfasser, Kommentare und Reaktionen werden nicht übernommen. Beitragstexte sind Freitext und können Namen enthalten, die jemand hineingeschrieben hat – dasselbe wie bei den Beschreibungen der Termine unten. Die Bilder sind Kopien: Entfernt die Gemeinde ein Gruppenbild in ChurchTools, verschwindet es auf der Website erst mit dem nächsten Gruppen-Abgleich (je nach Intervall bis zu einer Woche) – und aus bereits erstellten Backups der Website nicht.
 

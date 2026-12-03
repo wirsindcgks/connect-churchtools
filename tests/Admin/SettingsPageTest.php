@@ -967,7 +967,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'share', 'ics', 'subscribe'],
+            ['media', 'calendar', 'title', 'subtitle', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'],
             Settings::get()['detail_element_order']
         );
     }
@@ -999,7 +999,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'share', 'ics', 'subscribe'],
+            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'signup', 'share', 'ics', 'subscribe'],
             $sanitized['detail_element_order']
         );
     }

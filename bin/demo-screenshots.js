@@ -21,7 +21,7 @@ const repo = path.resolve(__dirname, '..');
 const build = path.join(repo, 'docs', '.demo');
 const out = path.join(repo, 'docs', 'screenshots');
 
-const abschnitte = ['liste', 'grid', 'naechster-termin', 'eventfinder', 'gruppen', 'gruppenfinder', 'gruppen-hervorgehoben', 'beitraege'];
+const abschnitte = ['liste', 'grid', 'naechster-termin', 'eventfinder', 'gruppen', 'gruppenfinder', 'gruppen-hervorgehoben', 'beitraege', 'anmelden-kacheln'];
 
 /*
  * 1.3 statt 2: Die Bilder liegen im Repo und stehen im README, brauchen dort
@@ -110,6 +110,16 @@ const scale = 1.3;
 	});
 	await sharePage.screenshot({ path: path.join(out, 'teilen-seite.png'), clip: seiteClip, fullPage: true });
 	console.log('teilen-seite.png');
+
+	const signupPage = await browser.newPage({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: scale });
+	await signupPage.goto('file://' + path.join(build, 'demo-anmelden-popup.html'), { waitUntil: 'networkidle' });
+	await signupPage.waitForTimeout(400);
+	const signupBox = await signupPage.evaluate(() => {
+		const rect = document.querySelector('.ctp-events__modal').getBoundingClientRect();
+		return { x: rect.left - 20, y: rect.top - 20, width: rect.width + 40, height: rect.height + 40 };
+	});
+	await signupPage.screenshot({ path: path.join(out, 'anmelden-popup.png'), clip: signupBox });
+	console.log('anmelden-popup.png');
 
 	await browser.close();
 	console.log('\nBilder liegen in docs/screenshots/.');

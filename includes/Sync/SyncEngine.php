@@ -14,6 +14,7 @@ use ChurchToolsPlugin\Frontend\EventQueryCache;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Signup\SignupStore;
 use DateTimeImmutable;
 use DateTimeInterface;
 use RuntimeException;
@@ -467,6 +468,11 @@ final class SyncEngine
             $keepOccurrenceKeys[] = $ctEventId . ':' . $row['start_date'];
         }
 
+        // Plaetze und Status der Anmeldegruppen: eine Abfrage je Gruppe, nicht
+        // je Vorkommnis. Scheitert sie, bleibt der letzte Stand (siehe
+        // SignupStore::refresh()); der Lauf geht weiter.
+        SignupStore::refresh($client, array_column($rows, 'signup_group_id'), Settings::getBaseUrl());
+
         // Ein gescheiterter Import haelt den Lauf nicht an - die Termine sind
         // das Wichtigere -, bleibt aber auch nicht mehr still (siehe
         // ImageImportFailures).
@@ -707,8 +713,47 @@ final class SyncEngine
             'location_at_church' => false,
             'location_data' => self::locationData(is_array($base['address'] ?? null) ? $base['address'] : null),
             'image_url' => $imageUrl,
-            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated($envelope))),
+            'signup_group_id' => self::signupGroupId($envelope),
+            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated(self::withoutSignupGroup($envelope)))),
         ];
+    }
+
+    /**
+     * Die Anmeldegruppe des Vorkommnisses (`include[]=group`, siehe
+     * Client::getEvents()), oder 0. Nur bei sichtbarer Gruppe - ChurchTools
+     * meldet andere ohnehin als `null`, die Pruefung haelt das fest, falls
+     * eine kuenftige Fassung es nicht mehr tut. Ob sie oeffentlich zur
+     * Anmeldung steht, sagt erst `/publicgroups/{id}` (Signup\SignupStore).
+     */
+    private static function signupGroupId(array $envelope): int
+    {
+        $group = $envelope['group'] ?? null;
+
+        if (!is_array($group) || ($group['domainType'] ?? '') !== 'group') {
+            return 0;
+        }
+
+        if (($group['domainAttributes']['visibility'] ?? '') !== 'public') {
+            return 0;
+        }
+
+        $id = $group['domainIdentifier'] ?? '';
+
+        return is_numeric($id) && (int) $id > 0 ? (int) $id : 0;
+    }
+
+    /**
+     * Die Huelle ohne die Anmeldegruppe. Sie traegt deren Beschreibung mit,
+     * und darin stehen Erwaehnungen mit Personen-ID (an der Testinstanz am
+     * 2026-12-03 gesehen) - gebraucht wird nur die ID, und die hat ihre eigene
+     * Spalte. Ohne das Entfernen bekaeme ausserdem jede Zeile ein neues
+     * `"group": null` und gaelte beim ersten Lauf nach dem Update als geaendert.
+     */
+    private static function withoutSignupGroup(array $envelope): array
+    {
+        unset($envelope['group']);
+
+        return $envelope;
     }
 
     /**

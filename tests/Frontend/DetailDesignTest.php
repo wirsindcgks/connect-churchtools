@@ -16,7 +16,7 @@ final class DetailDesignTest extends TestCase
 
     public function testIsValidOrderAcceptsAnyPermutation(): void
     {
-        $order = ['description', 'media', 'share', 'ics', 'subscribe', 'title', 'calendar', 'location', 'time', 'date', 'subtitle'];
+        $order = ['description', 'media', 'share', 'signup', 'ics', 'subscribe', 'title', 'calendar', 'location', 'time', 'date', 'subtitle'];
 
         $this->assertTrue(DetailDesign::isValidOrder($order));
     }
@@ -57,7 +57,7 @@ final class DetailDesignTest extends TestCase
 
         $upgraded = DetailDesign::upgradeOrder($stored);
 
-        $this->assertSame(array_merge($stored, ['share', 'ics', 'subscribe']), $upgraded);
+        $this->assertSame(array_merge($stored, ['signup', 'share', 'ics', 'subscribe']), $upgraded);
         $this->assertTrue(DetailDesign::isValidOrder($upgraded));
     }
 
@@ -69,9 +69,25 @@ final class DetailDesignTest extends TestCase
      */
     public function testUpgradeOrderLeavesAnExistingShareKeyWhereItIs(): void
     {
-        $order = ['media', 'calendar', 'title', 'share', 'ics', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description'];
+        $order = ['media', 'calendar', 'title', 'share', 'ics', 'signup', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description'];
 
         $this->assertSame($order, DetailDesign::upgradeOrder($order));
         $this->assertSame($order, DetailDesign::upgradeOrder(DetailDesign::upgradeOrder($order)));
+    }
+
+    /**
+     * „Anmelden" (2.1) kommt in eine bestehende Reihenfolge vor den ersten der
+     * anderen Knoepfe, nicht ans Ende - auch wenn der Betreiber sie verschoben
+     * hat.
+     */
+    public function testUpgradeOrderPutsSignupBeforeTheFirstButton(): void
+    {
+        $stored = ['media', 'calendar', 'title', 'ics', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description', 'share'];
+
+        $upgraded = DetailDesign::upgradeOrder($stored);
+
+        $this->assertSame(['media', 'calendar', 'title', 'signup', 'ics', 'subscribe', 'subtitle', 'date', 'time', 'location', 'description', 'share'], $upgraded);
+        $this->assertTrue(DetailDesign::isValidOrder($upgraded));
+        $this->assertSame($upgraded, DetailDesign::upgradeOrder($upgraded));
     }
 }
