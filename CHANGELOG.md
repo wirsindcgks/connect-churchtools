@@ -5,6 +5,13 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.4.0] - 2026-12-03
+
+### Added
+
+- **Beiträge im Gruppen-Popup.** Das Popup einer Gruppe – im Raster wie in der hervorgehobenen Ansicht – zeigt unter der Beschreibung die bis zu drei neuesten Beiträge dieser Gruppe als Aufklappliste: zuerst Titel und Datum, aufgeklappt der ganze Text mit allen Bildern. Die Beiträge kommen aus dem bestehenden Abgleich der Beiträge, ChurchTools wird dafür nicht öfter gefragt. Gilt für Shortcode, Block und WPBakery-Element gleichermaßen.
+- **Ab Werk aus:** Nach dem Update ändert sich keine Seite. Einschalten unter „Beiträge → Synchronisation“, „Neueste Beiträge im Gruppen-Popup zeigen“; der Abgleich der Beiträge muss dafür an sein.
+
 ## [2.3.0] - 2026-12-03
 
 ### Added
