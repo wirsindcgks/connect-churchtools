@@ -528,7 +528,12 @@ final class Installer
      * Eine Zeile ist ueber (ct_event_id, start_date) eindeutig. Ein Termin,
      * der vor heute begonnen hat und noch laeuft, kaeme mit neuem Beginn als
      * zweite Zeile an, und die alte bliebe stehen - deleteOrphans() raeumt
-     * erst ab heute. Das Datum bleibt, wie es gespeichert ist.
+     * erst ab heute. Das Datum bleibt, wie es gespeichert ist - richtig fuer
+     * Websites oestlich von UTC. Westlich davon stand bis 2.5.0 der Vortag
+     * (Mitternacht UTC ist dort noch der Abend davor); diese Zeilen behalten
+     * den falschen Tag, kommende ersetzt der naechste Sync, laufende bleiben
+     * bis zu ihrem Ende stehen. Fuer ein Plugin, dessen Websites in Europa
+     * stehen, ein bewusst hingenommener Randfall.
      *
      * Gibt es die Zeile in neuer Form schon (ein Sync lief zwischen Update
      * und Migration), ist die alte ueberzaehlig und geht.
@@ -552,8 +557,17 @@ final class Installer
 
             foreach ($rows as $row) {
                 $lastId = (int) $row['id'];
-                $start = substr((string) $row['start_date'], 0, 10) . ' 00:00:00';
-                $end = substr((string) $row['end_date'], 0, 10) . ' 23:59:59';
+                $startDay = substr((string) $row['start_date'], 0, 10);
+                $endDay = substr((string) $row['end_date'], 0, 10);
+
+                // Ein leeres oder kaputtes Datum bleibt, wie es ist - daraus
+                // laesst sich kein Tag machen, und der Sync ersetzt die Zeile.
+                if (!self::isCalendarDay($startDay) || !self::isCalendarDay($endDay)) {
+                    continue;
+                }
+
+                $start = $startDay . ' 00:00:00';
+                $end = $endDay . ' 23:59:59';
 
                 if ($start === $row['start_date'] && $end === $row['end_date']) {
                     continue;
@@ -584,6 +598,11 @@ final class Installer
         } while (count($rows) === 200);
 
         return $changed;
+    }
+
+    private static function isCalendarDay(string $day): bool
+    {
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) === 1 && $day !== '0000-00-00';
     }
 
     private static function createTables(): void
