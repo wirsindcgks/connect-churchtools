@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.5.2] - 2026-12-04
+
+### Fixed
+
+- **Gelöschte Termine, die schon laufen, verschwinden.** Wurde ein Termin in ChurchTools gelöscht, der bereits begonnen hatte – etwa eine mehrtägige Freizeit am zweiten Tag –, blieb er bis zu seinem Ende auf der Website stehen. Jetzt entfernt ihn der nächste Abgleich. Einstellen muss niemand etwas.
+
 ## [2.5.1] - 2026-12-04
 
 ### Fixed
