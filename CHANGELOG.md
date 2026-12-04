@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.5.1] - 2026-12-04
+
+### Fixed
+
+- **Ganztägige Termine bis zum Ende ihres letzten Tages.** Eine Freizeit vom 3. bis 4. Dezember verschwand bisher am 4. Dezember gegen 1 Uhr nachts aus Liste, Kacheln und „Nächster Termin“. Jetzt bleibt sie bis Mitternacht stehen. Bereits gespeicherte ganztägige Termine passt das Update einmalig an; einstellen muss niemand etwas.
+
 ## [2.5.0] - 2026-12-04
 
 ### Added
