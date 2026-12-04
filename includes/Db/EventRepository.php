@@ -733,7 +733,9 @@ class EventRepository
      * Sync-Horizonts (nach einem verkuerzten Zeitraum) eine berechtigt leere
      * Antwort zur Stoerung machen wuerden; unten zaehlt es mit end_date >= jetzt
      * die heute bereits beendeten Termine nicht mit - die deleteOrphans() aber
-     * sehr wohl loescht, weil dessen Untergrenze start_date ist.
+     * sehr wohl loescht. Unten gilt deshalb dieselbe Grenze wie dort: ab $from
+     * beginnend oder noch laufend (end_date > jetzt), auch wenn der Termin vor
+     * $from begann.
      *
      * @param int[] $calendarIds
      */
@@ -741,8 +743,8 @@ class EventRepository
     {
         global $wpdb;
 
-        $sql = 'SELECT 1 FROM %i WHERE start_date >= %s AND start_date <= %s';
-        $params = [$this->table, $from, $to];
+        $sql = 'SELECT 1 FROM %i WHERE start_date <= %s AND (start_date >= %s OR end_date > %s)';
+        $params = [$this->table, $to, $from, current_time('mysql')];
 
         if ($calendarIds !== []) {
             $placeholders = implode(',', array_fill(0, count($calendarIds), '%d'));
@@ -1068,9 +1070,9 @@ class EventRepository
     }
 
     /**
-     * Removes every row from $from onwards that did not come back from ChurchTools
-     * in this run — a cancelled occurrence of a recurring series, a shortened
-     * recurrence rule, or an appointment deleted outright. $keepOccurrenceKeys uses
+     * Removes every row from $from onwards, or still running, that did not come
+     * back from ChurchTools in this run — a cancelled occurrence of a recurring
+     * series, a shortened recurrence rule, or an appointment deleted outright. $keepOccurrenceKeys uses
      * the same "{ct_event_id}:{start_date}" format the sync builds while upserting,
      * so a row survives exactly when its series+occurrence pair was present.
      *
@@ -1081,8 +1083,18 @@ class EventRepository
      * no upper bound either) and no longer tracking ChurchTools. Found live at 31
      * such rows, among them a wedding 12 months out that no sync had touched since.
      *
-     * The lower bound stays: past occurrences are the retention job's business
+     * The lower bound stays, but reaches back to what is still running: a row
+     * counts when it starts at or after $from or ends after now. An appointment
+     * that began before today and runs on comes back from ChurchTools with its
+     * real start (measured against ChurchTools for timed and all-day appointments), so it is on the keep list as long
+     * as it exists - and gone with ChurchTools when it does not. Occurrences that
+     * began before today and are already over stay the retention job's business
      * (deleteOlderThan()), not this one's.
+     *
+     * Accepted edge case: if the website lies east of the ChurchTools instance's
+     * time zone, the instance's "today" begins later, and an appointment that is
+     * still running in the early hours but ends before the instance's day starts
+     * does not come back - it is removed earlier than the retention would.
      */
     public function deleteOrphans(
         array $calendarIds,
@@ -1096,8 +1108,8 @@ class EventRepository
         }
 
         $calendarPlaceholders = implode(',', array_fill(0, count($calendarIds), '%d'));
-        $whereSql = 'ct_calendar_id IN (' . $calendarPlaceholders . ') AND start_date >= %s';
-        $whereParams = [...$calendarIds, $from->format('Y-m-d H:i:s')];
+        $whereSql = 'ct_calendar_id IN (' . $calendarPlaceholders . ') AND (start_date >= %s OR end_date > %s)';
+        $whereParams = [...$calendarIds, $from->format('Y-m-d H:i:s'), current_time('mysql')];
 
         if ($keepOccurrenceKeys !== []) {
             $keyPlaceholders = implode(',', array_fill(0, count($keepOccurrenceKeys), '%s'));

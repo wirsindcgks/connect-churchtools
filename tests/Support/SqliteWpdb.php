@@ -22,8 +22,11 @@ use PDO;
  * "Y-m-d H:i:s"-Zeichenketten (dort lexikografisch = chronologisch, wie in
  * MySQL auf DATETIME), eine IN-Liste und LIMIT verwenden. Kein Ersatz fuer
  * echte Integrationstests und bewusst nicht dazu ausgebaut: Was hier fehlt
- * (CONCAT, ON DUPLICATE KEY UPDATE, Zeitzonen), gehoert in eine echte
+ * (ON DUPLICATE KEY UPDATE, Zeitzonen), gehoert in eine echte
  * WordPress-Testumgebung, nicht in eine Nachbildung davon.
+ *
+ * CONCAT kennen aeltere SQLite-Versionen nicht (deleteOrphans() baut damit
+ * seinen Schluessel); es ist deshalb im Konstruktor als Funktion registriert.
  */
 final class SqliteWpdb
 {
@@ -50,7 +53,17 @@ final class SqliteWpdb
 
     public function __construct()
     {
-        $this->pdo = new PDO('sqlite::memory:');
+        $concat = static fn (...$parts): string => implode('', array_map('strval', $parts));
+
+        // Ab PHP 8.4 ist sqliteCreateFunction() veraltet; dort liefert Pdo\Sqlite createFunction().
+        if (class_exists(\Pdo\Sqlite::class)) {
+            $this->pdo = \Pdo\Sqlite::connect('sqlite::memory:');
+            $this->pdo->createFunction('CONCAT', $concat);
+        } else {
+            $this->pdo = new PDO('sqlite::memory:');
+            $this->pdo->sqliteCreateFunction('CONCAT', $concat);
+        }
+
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         // Nur die Spalten, welche die hier geprueften Abfragen lesen - die
