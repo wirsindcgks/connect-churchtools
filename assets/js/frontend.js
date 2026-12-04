@@ -294,7 +294,9 @@
 		}
 
 		var container = select.closest('.ctp-events');
-		if (container) {
+		if (container && isMonthView(container)) {
+			reloadMonth(container);
+		} else if (container) {
 			applyToolbarState(container);
 			refreshFromServer(container);
 		}
@@ -652,9 +654,306 @@
 			return;
 		}
 
+		if (isMonthView(container)) {
+			reloadMonth(container);
+
+			return;
+		}
+
 		applyToolbarState(container);
 		refreshFromServer(container);
 	});
+
+	/*
+	 * Monatsansicht (2.5, partials/event-month-grid.php). Die Hülle trägt ihre
+	 * Konfiguration selbst (data-ctp-month-config), auch ohne Werkzeugleiste.
+	 * Blättern und Filtern fragen den Endpunkt nach dem ganzen Raster - kein
+	 * Vorfiltern im Browser, kein Stash: Der Monat ist klein genug, und eine
+	 * zweite Wahrheit im Browser hätte nur Abweichungen gebracht.
+	 */
+	var MONTH_NARROW = 600;
+	var monthTokens = new WeakMap();
+
+	function isMonthView(container) {
+		return container.classList.contains('ctp-events--month');
+	}
+
+	function monthHost(container) {
+		return container.querySelector('[data-ctp-month-host]');
+	}
+
+	function monthConfig(host) {
+		try {
+			var config = JSON.parse(host.getAttribute('data-ctp-month-config') || '');
+
+			return config && typeof config === 'object' ? config : null;
+		} catch (error) {
+			return null;
+		}
+	}
+
+	function currentMonth(host, config) {
+		return host.getAttribute('data-ctp-month-current') || config.month || '';
+	}
+
+	/**
+	 * Heute und Vergangen nach der Uhr des Browsers: Eine zwischengespeicherte
+	 * Seite kennt nur den Tag, an dem sie gebaut wurde.
+	 */
+	function markMonthDays(host) {
+		var now = new Date();
+		var pad = function (number) {
+			return (number < 10 ? '0' : '') + number;
+		};
+		var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+		host.querySelectorAll('td[data-ctp-date]').forEach(function (cell) {
+			var date = cell.getAttribute('data-ctp-date');
+
+			cell.classList.toggle('ctp-events__month-cell--today', date === today);
+			cell.classList.toggle('ctp-events__month-cell--past', date < today);
+		});
+	}
+
+	/**
+	 * Die Antwort des Endpunkts enthält die admin-ajax-Adresse - die Verweise
+	 * zeigen wieder auf diese Seite, mit allen übrigen Parametern.
+	 */
+	function monthUrl(monthKey) {
+		var url = new URL(window.location.href);
+		url.searchParams.set('ctp_month', monthKey);
+
+		return url;
+	}
+
+	function fixMonthNavLinks(host) {
+		host.querySelectorAll('.ctp-events__month-nav a[data-ctp-month]').forEach(function (link) {
+			link.setAttribute('href', monthUrl(link.getAttribute('data-ctp-month')).toString());
+		});
+	}
+
+	function closeMonthDay(host) {
+		var panel = host.querySelector('.ctp-events__month-day-panel');
+		var selected = host.querySelector('.ctp-events__month-cell--selected');
+
+		if (selected) {
+			selected.classList.remove('ctp-events__month-cell--selected');
+			var pressed = selected.querySelector('button.ctp-events__month-day');
+			if (pressed) {
+				pressed.setAttribute('aria-pressed', 'false');
+			}
+		}
+
+		if (panel) {
+			panel.textContent = '';
+			panel.hidden = true;
+		}
+	}
+
+	/**
+	 * Füllt den Tagesbereich mit der vollen Darstellung der Einträge der Zelle.
+	 * Nur Klone und textContent - nichts aus Attributen wird als HTML gelesen.
+	 */
+	function openMonthDay(host, cell) {
+		var panel = host.querySelector('.ctp-events__month-day-panel');
+		var button = cell.querySelector('button.ctp-events__month-day');
+		if (!panel || !button) {
+			return;
+		}
+
+		closeMonthDay(host);
+
+		var title = document.createElement('h4');
+		title.className = 'ctp-events__month-day-panel-title';
+		title.textContent = button.getAttribute('data-ctp-day-label') || '';
+		panel.appendChild(title);
+
+		var entries = cell.querySelectorAll('li.ctp-events__month-entry');
+		if (entries.length > 0) {
+			var list = document.createElement('ul');
+			list.className = 'ctp-events__month-entries';
+			entries.forEach(function (entry) {
+				list.appendChild(entry.cloneNode(true));
+			});
+			panel.appendChild(list);
+		} else {
+			var empty = document.createElement('p');
+			empty.textContent = panel.getAttribute('data-ctp-empty') || '';
+			panel.appendChild(empty);
+		}
+
+		panel.hidden = false;
+		cell.classList.add('ctp-events__month-cell--selected');
+		button.setAttribute('aria-pressed', 'true');
+	}
+
+	/**
+	 * Auf schmaler Hülle sind die Einträge nur Punkte - der Tagesbereich trägt
+	 * den Inhalt, also steht immer ein Tag offen: heute, sonst der erste mit
+	 * Einträgen.
+	 */
+	function preselectMonthDay(host) {
+		if (host.clientWidth >= MONTH_NARROW || host.querySelector('.ctp-events__month-cell--selected')) {
+			return;
+		}
+
+		var cell = host.querySelector('td.ctp-events__month-cell--today:not(.ctp-events__month-cell--outside)')
+			|| host.querySelector('td:not(.ctp-events__month-cell--outside) li.ctp-events__month-entry');
+
+		if (cell && cell.tagName !== 'TD') {
+			cell = cell.closest('td');
+		}
+
+		if (cell) {
+			openMonthDay(host, cell);
+		}
+	}
+
+	function setupMonthView(container) {
+		var host = monthHost(container);
+
+		container.classList.add('ctp-events--js');
+
+		if (host) {
+			markMonthDays(host);
+			preselectMonthDay(host);
+		}
+	}
+
+	/**
+	 * Holt den Monat samt Raster vom Endpunkt. Schlägt das fehl, geht es mit
+	 * dem Verweis (fallbackHref) auf der Seite weiter, sonst bleibt der Stand.
+	 */
+	function loadMonth(container, monthKey, moveFocus, fallbackHref) {
+		var host = monthHost(container);
+		var config = host ? monthConfig(host) : null;
+		if (!host || !config || !config.endpoint) {
+			if (fallbackHref) {
+				window.location.href = fallbackHref;
+			}
+
+			return;
+		}
+
+		var params = new URLSearchParams({
+			action: config.action,
+			layout: 'month',
+			month: monthKey,
+			click: config.click,
+			calendars: (config.calendars || []).join(','),
+			tags: (config.tags || []).join(','),
+			calendar: activeCalendarId(container) || '',
+			tag: activeTagId(container) || '',
+		});
+
+		var token = (monthTokens.get(container) || 0) + 1;
+		monthTokens.set(container, token);
+		host.setAttribute('aria-busy', 'true');
+
+		var fail = function () {
+			if (monthTokens.get(container) !== token) {
+				return;
+			}
+
+			host.removeAttribute('aria-busy');
+			if (fallbackHref) {
+				window.location.href = fallbackHref;
+			}
+		};
+
+		fetch(config.endpoint + '?' + params.toString(), { credentials: 'same-origin' })
+			.then(function (response) {
+				if (!response.ok) {
+					throw new Error('http');
+				}
+
+				return response.json();
+			})
+			.then(function (payload) {
+				// Eine veraltete Antwort darf einen neueren Stand nicht überschreiben.
+				if (monthTokens.get(container) !== token) {
+					return;
+				}
+
+				if (!payload || !payload.success || !payload.data) {
+					fail();
+
+					return;
+				}
+
+				host.innerHTML = payload.data.html;
+				host.setAttribute('data-ctp-month-current', payload.data.month);
+				host.removeAttribute('aria-busy');
+				fixMonthNavLinks(host);
+				markMonthDays(host);
+				updateLiveBadges();
+				preselectMonthDay(host);
+
+				if (fallbackHref) {
+					// Nur ein Klick auf die Navigation schreibt die Adresse fort.
+					window.history.replaceState(window.history.state, '', monthUrl(payload.data.month).toString());
+				}
+
+				if (moveFocus) {
+					var title = host.querySelector('.ctp-events__month-title');
+					if (title) {
+						title.focus();
+					}
+				}
+			})
+			.catch(fail);
+	}
+
+	function reloadMonth(container) {
+		var host = monthHost(container);
+		var config = host ? monthConfig(host) : null;
+
+		if (host && config) {
+			loadMonth(container, currentMonth(host, config), false);
+		}
+	}
+
+	document.addEventListener('click', function (event) {
+		var link = event.target.closest('.ctp-events__month-nav a[data-ctp-month]');
+
+		if (link) {
+			var linkContainer = link.closest('.ctp-events--month');
+			if (!linkContainer) {
+				return;
+			}
+
+			// Wie beim Popup-Auslöser: „in neuem Tab" bleibt dem Browser.
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+				return;
+			}
+
+			event.preventDefault();
+			loadMonth(linkContainer, link.getAttribute('data-ctp-month'), true, link.href);
+
+			return;
+		}
+
+		var control = event.target.closest('button.ctp-events__month-day, .ctp-events__month-more');
+		var cell = control ? control.closest('td[data-ctp-date]') : null;
+		var host = cell ? cell.closest('[data-ctp-month-host]') : null;
+		if (!cell || !host) {
+			return;
+		}
+
+		if (cell.classList.contains('ctp-events__month-cell--selected')) {
+			closeMonthDay(host);
+		} else {
+			openMonthDay(host, cell);
+		}
+	});
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', function () {
+			document.querySelectorAll('.ctp-events--month').forEach(setupMonthView);
+		});
+	} else {
+		document.querySelectorAll('.ctp-events--month').forEach(setupMonthView);
+	}
 
 	/**
 	 * The remaining click targets inside a .ctp-events container:
@@ -860,7 +1159,7 @@
 	}
 
 	function openDetailModal(trigger) {
-		var unit = trigger.closest('.ctp-events__item, .ctp-events__cell, .ctp-events__hero');
+		var unit = trigger.closest('.ctp-events__item, .ctp-events__cell, .ctp-events__hero, .ctp-events__month-entry');
 		var container = trigger.closest('.ctp-events');
 		if (!unit || !container) {
 			return;

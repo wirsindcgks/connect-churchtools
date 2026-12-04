@@ -62,17 +62,18 @@ foreach ($ctpMonth['weeks'][0] ?? [] as $ctpFirstWeekDay) {
                     <td class="<?php echo esc_attr($ctpCellClass); ?>" data-ctp-date="<?php echo esc_attr($ctpDay['date']); ?>">
                         <?php if ($ctpDay['in_month']) : ?>
                             <?php
+                            $ctpDayName = date_i18n('l, j. F', (int) mysql2date('U', $ctpDay['date'] . ' 00:00:00'));
                             $ctpDayLabel = sprintf(
                                 /* translators: 1: weekday and date, e.g. "Sonntag, 6. Dezember", 2: number of events, e.g. "2 Termine" */
                                 __('%1$s, %2$s', 'churchtools-plugin'),
-                                date_i18n('l, j. F', (int) mysql2date('U', $ctpDay['date'] . ' 00:00:00')),
+                                $ctpDayName,
                                 $ctpCount === 0
                                     ? __('keine Termine', 'churchtools-plugin')
                                     /* translators: %d: number of events on this day */
                                     : sprintf(_n('%d Termin', '%d Termine', $ctpCount, 'churchtools-plugin'), $ctpCount)
                             );
                             ?>
-                            <button type="button" class="ctp-events__month-day" aria-label="<?php echo esc_attr($ctpDayLabel); ?>"><?php echo esc_html((string) $ctpDay['day']); ?></button>
+                            <button type="button" class="ctp-events__month-day" aria-label="<?php echo esc_attr($ctpDayLabel); ?>" aria-pressed="false" data-ctp-day-label="<?php echo esc_attr($ctpDayName); ?>"><?php echo esc_html((string) $ctpDay['day']); ?></button>
                         <?php else : ?>
                             <span class="ctp-events__month-day"><?php echo esc_html((string) $ctpDay['day']); ?></span>
                         <?php endif; ?>
@@ -81,7 +82,7 @@ foreach ($ctpMonth['weeks'][0] ?? [] as $ctpFirstWeekDay) {
                                 <?php foreach ($ctpDay['events'] as $ctpEntry) : ?>
                                     <?php $ctpEvent = $ctpEntry['event']; ?>
                                     <li
-                                        class="ctp-events__month-entry<?php echo $ctpEntry['continued'] ? ' ctp-events__month-entry--continued' : ''; ?>"
+                                        class="ctp-events__month-entry<?php echo $ctpEntry['continued'] ? ' ctp-events__month-entry--continued' : (!empty($ctpEvent['all_day']) ? ' ctp-events__month-entry--all-day' : ''); ?>"
                                         data-ctp-calendar="<?php echo esc_attr($ctpEvent['ct_calendar_id']); ?>"
                                         data-ctp-tags="<?php echo esc_attr(implode(' ', array_column($ctpEvent['tags'] ?? [], 'id'))); ?>"
                                         <?php if (($ctpEvent['calendar_color'] ?? '') !== '') : ?>
@@ -102,10 +103,7 @@ foreach ($ctpMonth['weeks'][0] ?? [] as $ctpFirstWeekDay) {
                                             ?>
                                         </span>
                                         <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped attributes internally (esc_url()/esc_attr()), same trust boundary as in event-list-items.php. ?>
-                                        <?php echo ClickTrigger::open($ctpEvent, $args['click_behavior']); ?>
-                                        <?php echo esc_html($ctpEvent['title']); ?>
-                                        <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
-                                        <?php echo ClickTrigger::close($args['click_behavior']); ?>
+                                        <span class="ctp-events__month-name"><?php echo ClickTrigger::open($ctpEvent, $args['click_behavior']); ?><?php echo esc_html($ctpEvent['title']); ?><?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?><?php echo ClickTrigger::close($args['click_behavior']); ?></span>
                                         <?php if ($args['click_behavior'] === 'popup') : ?>
                                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- detail_html is this same event's fields already individually escaped by partials/event-detail-content.php, just pre-rendered server-side (see EventListRenderer::withCalendarMeta()). ?>
                                             <template class="ctp-events__detail-template"><?php echo $ctpEvent['detail_html']; ?></template>
@@ -130,4 +128,4 @@ foreach ($ctpMonth['weeks'][0] ?? [] as $ctpFirstWeekDay) {
 <?php if (!$ctpMonth['has_events']) : ?>
     <p class="ctp-events__empty"><?php esc_html_e('Keine Termine in diesem Monat.', 'churchtools-plugin'); ?></p>
 <?php endif; ?>
-<div class="ctp-events__month-day-panel" hidden></div>
+<div class="ctp-events__month-day-panel" hidden data-ctp-empty="<?php esc_attr_e('Keine Termine an diesem Tag.', 'churchtools-plugin'); ?>"></div>

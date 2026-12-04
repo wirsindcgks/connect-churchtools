@@ -123,6 +123,9 @@ final class EventListRenderer
         // "search": a filter dropdown without a search box needs it just as
         // much.
         $args['toolbar_config'] = $args['show_toolbar'] ? $this->resultsConfig($args) : [];
+        // Die Monatsansicht traegt ihre Konfiguration immer an der Huelle (nicht
+        // nur mit Werkzeugleiste): Das Skript blaettert damit.
+        $args['month_config'] = $isMonth ? $this->resultsConfig($args) : [];
 
         $templateName = "churchtools-plugin/event-{$args['layout']}.php";
         $template = locate_template($templateName);

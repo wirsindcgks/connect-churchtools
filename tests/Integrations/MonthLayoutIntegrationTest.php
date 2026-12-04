@@ -63,6 +63,8 @@ namespace ChurchToolsPlugin\Tests\Integrations {
 
             $this->assertStringContainsString('ctp-events--month', $html);
             $this->assertStringContainsString('ctp-events__month-grid', $html);
+            $this->assertStringContainsString('ctp-events__month-view', $html);
+            $this->assertStringContainsString('data-ctp-month-config=', $html);
         }
 
         public function testTheBlockRendersTheMonthLayout(): void

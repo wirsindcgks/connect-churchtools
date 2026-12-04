@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
     <?php elseif ($args['show_toolbar']) : ?>
         <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/toolbar.php'; ?>
     <?php endif; ?>
-    <div class="ctp-events__month" data-ctp-month-host>
+    <div class="ctp-events__month-view" data-ctp-month-host data-ctp-month-config="<?php echo esc_attr((string) wp_json_encode($args['month_config'])); ?>">
         <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-month-grid.php'; ?>
     </div>
     <?php if ($args['click_behavior'] === 'popup') : ?>

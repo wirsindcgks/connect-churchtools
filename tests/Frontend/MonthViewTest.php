@@ -90,6 +90,9 @@ final class MonthViewTest extends TestCase
         $this->assertSame(1, $this->nodes($xpath, $this->cls('ctp-events--month')));
         $this->assertSame(1, $this->nodes($xpath, $this->cls('ctp-events__month-grid')));
         $this->assertSame(1, $this->nodes($xpath, '//*[@data-ctp-month-host]'));
+        $this->assertSame(1, $this->nodes($xpath, $this->cls('ctp-events__month-view')));
+        // Die alte Huellenklasse ist das Monatskuerzel im Datumsabzeichen.
+        $this->assertSame(0, $this->nodes($xpath, $this->cls('ctp-events__month')));
         // Dezember 2026, Wochenbeginn Montag: 30.11. bis 3.1. sind fuenf Wochen.
         $this->assertSame(5, $this->nodes($xpath, '//tbody/tr'));
         $this->assertSame(35, $this->nodes($xpath, '//tbody/tr/td'));
@@ -220,12 +223,15 @@ final class MonthViewTest extends TestCase
         $first = $xpath->query("//td[@data-ctp-date='2026-12-27']//li")->item(0);
         $this->assertStringContainsString('Ganztägig', $first->textContent);
         $this->assertStringNotContainsString('Fortsetzung', $first->textContent);
+        // Die Klasse blendet „Ganztägig" im Raster nur optisch aus.
+        $this->assertStringContainsString('ctp-events__month-entry--all-day', $first->getAttribute('class'));
 
         foreach (['2026-12-28', '2026-12-29'] as $date) {
             $later = $xpath->query("//td[@data-ctp-date='{$date}']//li")->item(0);
             $this->assertStringContainsString('Fortsetzung', $later->textContent, $date);
             $this->assertStringNotContainsString('Ganztägig', $later->textContent, $date);
             $this->assertStringContainsString('ctp-events__month-entry--continued', $later->getAttribute('class'), $date);
+            $this->assertStringNotContainsString('ctp-events__month-entry--all-day', $later->getAttribute('class'), $date);
         }
     }
 
@@ -259,6 +265,41 @@ final class MonthViewTest extends TestCase
         $this->assertSame(7, $this->nodes($popup, '//a[@data-ctp-modal]'));
         $this->assertSame(1, $this->nodes($popup, '//dialog'));
         $this->assertSame(0, $this->nodes($this->xpath($this->render(['click' => 'none'])), '//dialog'));
+    }
+
+    public function testTheHostCarriesTheConfigEvenWithoutAToolbar(): void
+    {
+        $xpath = $this->xpath($this->render(['calendar' => '1']));
+
+        $this->assertSame(0, $this->nodes($xpath, '//*[@data-ctp-toolbar-config]'));
+        $host = $xpath->query('//*[@data-ctp-month-host]')->item(0);
+        $config = json_decode($host->getAttribute('data-ctp-month-config'), true);
+        $this->assertIsArray($config);
+        $this->assertSame('month', $config['layout']);
+        $this->assertSame('2026-12', $config['month']);
+        $this->assertSame('none', $config['click']);
+        foreach (['endpoint', 'action', 'calendars', 'tags'] as $key) {
+            $this->assertArrayHasKey($key, $config);
+        }
+    }
+
+    public function testListAndGridCarryNoMonthConfig(): void
+    {
+        foreach (['list', 'grid'] as $layout) {
+            $this->assertSame(0, $this->nodes($this->xpath($this->render(['layout' => $layout])), '//*[@data-ctp-month-config]'), $layout);
+        }
+    }
+
+    public function testDayButtonAndPanelCarryTheTextsForTheScript(): void
+    {
+        $xpath = $this->xpath($this->render());
+
+        $busy = $xpath->query("//td[@data-ctp-date='2026-12-10']//button[contains(@class, 'ctp-events__month-day')]")->item(0);
+        $this->assertSame('Thursday, 10. December', $busy->getAttribute('data-ctp-day-label'));
+        $this->assertSame('false', $busy->getAttribute('aria-pressed'));
+        $panel = $xpath->query($this->cls('ctp-events__month-day-panel'))->item(0);
+        $this->assertSame('Keine Termine an diesem Tag.', $panel->getAttribute('data-ctp-empty'));
+        $this->assertTrue($panel->hasAttribute('hidden'));
     }
 
     public function testAnEmptyMonthSaysSoAndKeepsTheGrid(): void
