@@ -159,7 +159,8 @@ function wp_parse_args($args, $defaults = [])
  */
 function wp_timezone(): DateTimeZone
 {
-    return new DateTimeZone('Europe/Berlin');
+    // Ein Test darf die Zone fuer sich umstellen (und raeumt sie wieder ab).
+    return new DateTimeZone($GLOBALS['ctp_test_timezone'] ?? 'Europe/Berlin');
 }
 
 // WP-Kernkonstanten, die hier zur Klassenladezeit gebraucht werden:

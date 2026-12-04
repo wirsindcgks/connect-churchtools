@@ -716,6 +716,7 @@ final class SyncEngine
             ? self::sizedImageUrl($image['imageUrl'])
             : '';
         $location = self::formatAddress(is_array($base['address'] ?? null) ? $base['address'] : null);
+        $allDay = !empty($base['allDay']);
 
         return [
             'ct_event_id' => $eventId,
@@ -723,9 +724,13 @@ final class SyncEngine
             'title' => (string) ($base['title'] ?? ''),
             'subtitle' => (string) ($base['subtitle'] ?? ''),
             'description' => (string) ($base['description'] ?? ''),
-            'start_date' => self::toMysqlDate((string) $calculated['startDate']),
-            'end_date' => self::toMysqlDate((string) $calculated['endDate']),
-            'all_day' => !empty($base['allDay']),
+            'start_date' => $allDay
+                ? self::calendarDate((string) $calculated['startDate']) . ' 00:00:00'
+                : self::toMysqlDate((string) $calculated['startDate']),
+            'end_date' => $allDay
+                ? self::calendarDate((string) $calculated['endDate']) . ' 23:59:59'
+                : self::toMysqlDate((string) $calculated['endDate']),
+            'all_day' => $allDay,
             'location' => $location,
             // Steht die Adresse vom Termin, ist sie die Auskunft - wo sie
             // liegt, sagt sie selbst. Der Merker gilt nur fuer Zeilen, die
@@ -1205,6 +1210,32 @@ final class SyncEngine
     private static function toMysqlDate(string $isoZuluDate): string
     {
         return (new DateTimeImmutable($isoZuluDate))->setTimezone(wp_timezone())->format('Y-m-d H:i:s');
+    }
+
+    /**
+     * Der Kalendertag eines ganztaegigen Termins (seit 2.5.1).
+     *
+     * ChurchTools liefert ihn als reines Datum mit eingeschlossenem Endtag
+     * (`startDate 2026-10-16`, `endDate 2026-10-18`, gemessen an CT 3.139.1).
+     * Bis 2.5.0 lief das durch toMysqlDate() und wurde als Mitternacht UTC
+     * gelesen: gespeichert 01:00/02:00 des letzten Tages. Jede Abfrage mit
+     * `end_date >= jetzt` liess den Termin damit schon in der Nacht seines
+     * letzten Tages fallen, und westlich von UTC rutschte das Datum auf den
+     * Vortag. Gespeichert wird deshalb der Tag, wie er gemeint ist: 00:00:00
+     * bis 23:59:59 des letzten Tages - die Leser (Ics, MonthGrid, LiveBadge,
+     * EventSchema) nehmen bei ganztaegigen Terminen ohnehin nur das Datum.
+     *
+     * Kommt doch ein Zeitstempel, gilt der alte Weg fuer das Datum.
+     */
+    private static function calendarDate(string $value): string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+            return $value;
+        }
+
+        return substr(self::toMysqlDate($value), 0, 10);
     }
 
     /**
