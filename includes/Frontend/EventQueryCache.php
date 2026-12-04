@@ -45,6 +45,27 @@ final class EventQueryCache
         return $events;
     }
 
+    /**
+     * Ein Monat (oder jeder andere Bereich) der Monatsansicht, siehe
+     * EventRepository::findInRange(). Eigener Praefix `month`, damit der
+     * Schluessel nie mit dem eines Listenfensters mit denselben Grenzen
+     * zusammenfaellt.
+     */
+    public static function findInRange(array $calendarIds, string $from, string $before, array $tagIds = []): array
+    {
+        $key = self::cacheKey($calendarIds, 0, $from, $before, 'month', 0, '', $tagIds);
+        $cached = get_transient($key);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $events = (new EventRepository())->findInRange($calendarIds, $from, $before, $tagIds);
+        set_transient($key, $events, self::TTL);
+
+        return $events;
+    }
+
     public static function findUpcoming(array $calendarIds, int $limit, array $tagIds = []): array
     {
         return self::findInWindow($calendarIds, null, null, $limit, 0, $tagIds);

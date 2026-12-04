@@ -112,6 +112,7 @@ registerBlockType(metadata.name, {
 								{ label: __('Liste', 'churchtools-plugin'), value: 'list' },
 								{ label: __('Raster', 'churchtools-plugin'), value: 'grid' },
 								{ label: __('Nächster Termin', 'churchtools-plugin'), value: 'upcoming' },
+								{ label: __('Monat', 'churchtools-plugin'), value: 'month' },
 							]}
 							onChange={(value) => setAttributes({ layout: value })}
 						/>
@@ -128,21 +129,23 @@ registerBlockType(metadata.name, {
 								max={6}
 							/>
 						)}
-						<TextControl
-							type="number"
-							min={0}
-							label={__('Maximale Anzahl Termine (0 = unbegrenzt)', 'churchtools-plugin')}
-							help={
-								layout === 'upcoming'
-									? __('Anzahl der Termine inklusive Hero-Kachel.', 'churchtools-plugin')
-									: __(
-											'Nur als Obergrenze pro Nachlade-Schritt. Wie viel angezeigt wird, bestimmt der Zeitraum.',
-											'churchtools-plugin'
-										)
-							}
-							value={limit}
-							onChange={(value) => setAttributes({ limit: Math.max(0, parseInt(value, 10) || 0) })}
-						/>
+						{layout !== 'month' && (
+							<TextControl
+								type="number"
+								min={0}
+								label={__('Maximale Anzahl Termine (0 = unbegrenzt)', 'churchtools-plugin')}
+								help={
+									layout === 'upcoming'
+										? __('Anzahl der Termine inklusive Hero-Kachel.', 'churchtools-plugin')
+										: __(
+												'Nur als Obergrenze pro Nachlade-Schritt. Wie viel angezeigt wird, bestimmt der Zeitraum.',
+												'churchtools-plugin'
+											)
+								}
+								value={limit}
+								onChange={(value) => setAttributes({ limit: Math.max(0, parseInt(value, 10) || 0) })}
+							/>
+						)}
 						<SelectControl
 							label={__('Klickverhalten', 'churchtools-plugin')}
 							value={click}
@@ -172,41 +175,45 @@ registerBlockType(metadata.name, {
 										onChange={(value) => setAttributes({ filter: value })}
 									/>
 								)}
-								{/* Die Suche ist ein eigener Schalter, auch mit Eventfinder - dort steht
-								    das Suchfeld in dessen Leiste (siehe EventListRenderer::render()). */}
-								<ToggleControl
-									label={__('Suchleiste anzeigen', 'churchtools-plugin')}
-									checked={search}
-									onChange={(value) => setAttributes({ search: value })}
-								/>
-								<ToggleControl
-									label={__('Termine nach Monat gruppieren', 'churchtools-plugin')}
-									checked={monthDividers}
-									onChange={(value) => setAttributes({ monthDividers: value })}
-								/>
-								<ToggleControl
-									label={__('Nachladen-Button anzeigen', 'churchtools-plugin')}
-									help={__(
-										'Lädt jeweils den nächsten Zeitraum nach, ohne die Seite neu zu laden.',
-										'churchtools-plugin'
-									)}
-									checked={paging}
-									onChange={(value) => setAttributes({ paging: value })}
-								/>
-								<TextControl
-									type="number"
-									min={0}
-									max={24}
-									label={__('Zeitraum pro Seite in Monaten (0 = Standard)', 'churchtools-plugin')}
-									help={__(
-										'Überschreibt die globale Einstellung unter „Einstellungen → Design“ nur für diesen Block.',
-										'churchtools-plugin'
-									)}
-									value={months}
-									onChange={(value) =>
-										setAttributes({ months: Math.min(24, Math.max(0, parseInt(value, 10) || 0)) })
-									}
-								/>
+								{layout !== 'month' && (
+									<Fragment>
+										{/* Die Suche ist ein eigener Schalter, auch mit Eventfinder - dort steht
+										    das Suchfeld in dessen Leiste (siehe EventListRenderer::render()). */}
+										<ToggleControl
+											label={__('Suchleiste anzeigen', 'churchtools-plugin')}
+											checked={search}
+											onChange={(value) => setAttributes({ search: value })}
+										/>
+										<ToggleControl
+											label={__('Termine nach Monat gruppieren', 'churchtools-plugin')}
+											checked={monthDividers}
+											onChange={(value) => setAttributes({ monthDividers: value })}
+										/>
+										<ToggleControl
+											label={__('Nachladen-Button anzeigen', 'churchtools-plugin')}
+											help={__(
+												'Lädt jeweils den nächsten Zeitraum nach, ohne die Seite neu zu laden.',
+												'churchtools-plugin'
+											)}
+											checked={paging}
+											onChange={(value) => setAttributes({ paging: value })}
+										/>
+										<TextControl
+											type="number"
+											min={0}
+											max={24}
+											label={__('Zeitraum pro Seite in Monaten (0 = Standard)', 'churchtools-plugin')}
+											help={__(
+												'Überschreibt die globale Einstellung unter „Einstellungen → Design“ nur für diesen Block.',
+												'churchtools-plugin'
+											)}
+											value={months}
+											onChange={(value) =>
+												setAttributes({ months: Math.min(24, Math.max(0, parseInt(value, 10) || 0)) })
+											}
+										/>
+									</Fragment>
+								)}
 							</Fragment>
 						)}
 					</PanelBody>

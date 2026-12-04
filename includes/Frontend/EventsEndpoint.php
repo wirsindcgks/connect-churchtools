@@ -24,7 +24,7 @@ final class EventsEndpoint
 {
     public const ACTION = 'ctp_events_page';
 
-    private const LAYOUTS = ['list', 'grid'];
+    private const LAYOUTS = ['list', 'grid', 'month'];
     private const CLICK_BEHAVIORS = ['none', 'popup', 'page'];
     private const MAX_LIMIT = 500;
 
@@ -74,6 +74,7 @@ final class EventsEndpoint
         $calendar = isset($_GET['calendar']) ? absint($_GET['calendar']) : 0;
         $rawTags = isset($_GET['tags']) ? sanitize_text_field(wp_unslash($_GET['tags'])) : '';
         $tag = isset($_GET['tag']) ? absint($_GET['tag']) : 0;
+        $month = isset($_GET['month']) ? sanitize_text_field(wp_unslash($_GET['month'])) : '';
         $timeframe = isset($_GET['timeframe']) ? sanitize_key(wp_unslash($_GET['timeframe'])) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
@@ -92,6 +93,17 @@ final class EventsEndpoint
         // choose from within it.
         $calendarIds = $this->narrowToCalendar($this->sanitizeCalendarIds($rawCalendars), $calendar);
         $tagIds = $this->requestedTagIds($rawTags, $tag);
+
+        // Die Monatsansicht fragt nach einem Monat und sonst nichts: Suche und
+        // Zeitraum gelten bei ihr nicht (die Werkzeugleiste zeigt sie gar
+        // nicht erst), und ein Wert dafuer aendert die Antwort nicht.
+        if ($layout === 'month') {
+            wp_send_json_success((new EventListRenderer())->renderMonth([
+                'calendar_ids' => $calendarIds,
+                'tag_ids' => $tagIds,
+                'click' => in_array($click, self::CLICK_BEHAVIORS, true) ? $click : 'none',
+            ], MonthGrid::clampMonthKey($month, current_time('mysql'))));
+        }
 
         if ($search !== '' && mb_strlen($search) < self::MIN_SEARCH_LENGTH) {
             wp_send_json_error(['message' => 'search too short'], 400);

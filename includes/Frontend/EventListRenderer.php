@@ -8,10 +8,11 @@ use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Signup\Signup;
 use ChurchToolsPlugin\Signup\SignupStore;
 use ChurchToolsPlugin\Sync\TagList;
+use DateTimeImmutable;
 
 final class EventListRenderer
 {
-    private const LAYOUTS = ['list', 'grid', 'upcoming'];
+    private const LAYOUTS = ['list', 'grid', 'upcoming', 'month'];
     private const DEFAULT_COLUMNS = 3;
     private const MIN_COLUMNS = 2;
     private const MAX_COLUMNS = 6;
@@ -48,7 +49,18 @@ final class EventListRenderer
         $args = $this->prepareArgs($args);
         $designSettings = Settings::get();
 
-        if ($args['layout'] === 'upcoming') {
+        $isMonth = $args['layout'] === 'month';
+
+        if ($isMonth) {
+            // Der Monat kommt aus der Adresse, damit Blaettern auch ohne
+            // JavaScript und in einer zwischengespeicherten Seite traegt. Nur
+            // lesend und geklemmt (MonthGrid::clampMonthKey()).
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, clamped to a month key below.
+            $rawMonth = isset($_GET['ctp_month']) ? sanitize_text_field(wp_unslash($_GET['ctp_month'])) : null;
+            $events = $this->prepareMonth($args, MonthGrid::clampMonthKey($rawMonth, current_time('mysql')));
+            $args['next_page'] = null;
+            $args['next_offset'] = 0;
+        } elseif ($args['layout'] === 'upcoming') {
             $limit = $args['limit'] > 0 ? $args['limit'] : self::UPCOMING_FALLBACK_LIMIT;
             $events = EventQueryCache::findUpcoming($args['calendar_ids'], $limit, $args['tag_ids']);
             $args['next_page'] = null;
@@ -60,7 +72,9 @@ final class EventListRenderer
             $args['next_offset'] = $page['next_offset'];
         }
 
-        $events = $this->withCalendarMeta($events, $args['click_behavior'], $designSettings['detail_element_order']);
+        if (!$isMonth) {
+            $events = $this->withCalendarMeta($events, $args['click_behavior'], $designSettings['detail_element_order']);
+        }
 
         // "upcoming" has a single hero item plus a compact list, not a set of peer
         // items — filtering/searching it client-side would either leave an empty
@@ -80,9 +94,13 @@ final class EventListRenderer
         // und der Eventfinder angelassen war, stand sie damit trotzdem da -
         // ein Schalter ohne Wirkung. Beide Werkzeugleisten fragen jetzt
         // denselben Schalter (siehe partials/eventfinder.php).
-        $args['search'] = $isFilterable && (bool) $args['search'];
-        $args['month_dividers'] = $isFilterable && (bool) $args['month_dividers'];
-        $args['paging'] = $isFilterable && $args['paging'] && $args['next_page'] !== null;
+        // Die Monatsansicht hat weder Suche noch Trenner noch Nachladen (der
+        // Monat ist die Seite) und im Eventfinder keine Zeitraeume - Kalender
+        // und Tags bleiben.
+        $args['search'] = $isFilterable && !$isMonth && (bool) $args['search'];
+        $args['month_dividers'] = $isFilterable && !$isMonth && (bool) $args['month_dividers'];
+        $args['paging'] = $isFilterable && !$isMonth && $args['paging'] && $args['next_page'] !== null;
+        $args['finder_timeframes'] = !$isMonth;
         $args['paging_config'] = $args['paging'] ? $this->pagingConfig($args) : [];
 
         // After $args['eventfinder'], which decides whether there is a toolbar
@@ -118,7 +136,95 @@ final class EventListRenderer
         // Die strukturierten Daten hängen hier und nicht im Template: Ein
         // Theme darf jedes dieser Templates überschreiben, und eine solche
         // Kopie hätte sie sonst still verloren (siehe EventSchema).
+        if ($isMonth) {
+            // Nur, was noch nicht vorbei ist: Die Monatsansicht zeigt auch
+            // Vergangenes, die strukturierten Daten kuendigen es nicht an.
+            $now = current_time('mysql');
+            $events = array_values(array_filter(
+                $events,
+                static fn (array $event): bool => (string) ($event['end_date'] ?? '') >= $now
+            ));
+        }
+
         return (string) ob_get_clean() . EventSchema::listScript($events, $args['click_behavior']);
+    }
+
+    /**
+     * Renders only the month grid (partials/event-month-grid.php) for the
+     * month navigation and the toolbar's filters — the counterpart of
+     * renderItems() for layout="month". Called from EventsEndpoint, which has
+     * already clamped the month key and validated the rest of $args.
+     *
+     * @return array{html: string, month: string}
+     */
+    public function renderMonth(array $args, string $monthKey): array
+    {
+        $args['layout'] = 'month';
+        $args = $this->prepareArgs($args);
+        $this->prepareMonth($args, $monthKey);
+
+        ob_start();
+        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-month-grid.php';
+
+        return [
+            'html' => (string) ob_get_clean(),
+            'month' => $args['month_view']['key'],
+        ];
+    }
+
+    /**
+     * Holt die Termine eines Monats und baut das Raster samt Navigation in
+     * `$args['month_view']` (siehe partials/event-month-grid.php). Gibt die
+     * Termine mit Kalenderdaten zurueck.
+     *
+     * `next` gibt es nur, wenn danach noch etwas kommt und der Monat nicht
+     * jenseits von MonthGrid::MAX_MONTHS_AHEAD liegt, `prev` nie vor dem
+     * laufenden Monat - ein Knopf ohne Ziel entfaellt, statt tot zu sein.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function prepareMonth(array &$args, string $monthKey): array
+    {
+        $now = current_time('mysql');
+        $designSettings = Settings::get();
+        $range = MonthGrid::rangeFor($monthKey);
+
+        $events = $this->withCalendarMeta(
+            EventQueryCache::findInRange($args['calendar_ids'], $range['from'], $range['before'], $args['tag_ids']),
+            $args['click_behavior'],
+            $designSettings['detail_element_order']
+        );
+
+        $grid = MonthGrid::build($monthKey, $events, (int) get_option('start_of_week', 1), $now);
+
+        $current = substr($now, 0, 7);
+        $last = MonthGrid::clampMonthKey('9999-12', $now);
+        $nextKey = substr($range['before'], 0, 7);
+        $hasEvents = false;
+        foreach ($grid['weeks'] as $week) {
+            foreach ($week as $day) {
+                if ($day['events'] !== []) {
+                    $hasEvents = true;
+                    break 2;
+                }
+            }
+        }
+
+        $args['month_view'] = [
+            'key' => $grid['key'],
+            'label' => EventFormatter::monthLabel($grid['key'] . '-01 00:00:00'),
+            'weeks' => $grid['weeks'],
+            'prev' => $grid['key'] === $current
+                ? null
+                : (new DateTimeImmutable($grid['key'] . '-01'))->modify('-1 month')->format('Y-m'),
+            'next' => $nextKey <= $last && EventQueryCache::hasEventsFrom($args['calendar_ids'], $range['before'], $args['tag_ids'])
+                ? $nextKey
+                : null,
+            'today' => $grid['key'] === $current ? null : $current,
+            'has_events' => $hasEvents,
+        ];
+
+        return $events;
     }
 
     /**
@@ -134,7 +240,7 @@ final class EventListRenderer
     {
         $args = $this->prepareArgs($args);
 
-        if ($args['layout'] === 'upcoming') {
+        if (in_array($args['layout'], ['upcoming', 'month'], true)) {
             return ['html' => '', 'next_page' => null, 'next_offset' => 0];
         }
 
@@ -193,7 +299,7 @@ final class EventListRenderer
         $args = $this->prepareArgs($args);
         $empty = ['html' => '', 'count' => 0, 'next_page' => null, 'next_offset' => 0];
 
-        if ($args['layout'] === 'upcoming') {
+        if (in_array($args['layout'], ['upcoming', 'month'], true)) {
             return $empty;
         }
 
@@ -469,7 +575,7 @@ final class EventListRenderer
      */
     private function resultsConfig(array $args): array
     {
-        return [
+        $config = [
             'endpoint' => EventsEndpoint::url(),
             'action' => EventsEndpoint::ACTION,
             'calendars' => array_map('intval', $args['calendar_ids']),
@@ -482,6 +588,13 @@ final class EventListRenderer
             'limit' => $args['limit'],
             'min' => 2,
         ];
+
+        // Der angezeigte Monat; das Skript schreibt ihn beim Blaettern fort.
+        if ($args['layout'] === 'month') {
+            $config['month'] = $args['month_view']['key'] ?? '';
+        }
+
+        return $config;
     }
 
     /**

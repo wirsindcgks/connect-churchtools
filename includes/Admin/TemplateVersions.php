@@ -25,6 +25,7 @@ final class TemplateVersions
         'event-list.php',
         'event-grid.php',
         'event-upcoming.php',
+        'event-month.php',
         'event-detail.php',
         'group-grid.php',
         'group-featured.php',

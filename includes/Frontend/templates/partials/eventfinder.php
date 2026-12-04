@@ -160,6 +160,7 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
             </div>
         </div>
     <?php endif; ?>
+    <?php if ($args['finder_timeframes'] ?? true) : ?>
     <div class="ctp-events__finder-row ctp-events__finder-row--timeframe">
         <?php
         /*
@@ -242,6 +243,7 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
         </button>
         </div>
     </div>
+    <?php endif; ?>
     <?php if ($args['search']) : ?>
         <div class="ctp-events__search">
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons:: returns fixed, hard-coded SVG markup with no request input (see Icons.php docblock). ?>

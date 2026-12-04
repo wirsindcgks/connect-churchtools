@@ -458,6 +458,45 @@ class EventRepository
     }
 
     /**
+     * Alle Termine, die den halboffenen Bereich [$from, $before) ueberschneiden
+     * (seit 2.5, Monatsansicht): Ein Termin zaehlt, sobald er vor dem Ende des
+     * Bereichs beginnt und nicht vor dessen Anfang endet - auch einer, der im
+     * Vormonat begonnen hat und hineinlaeuft.
+     *
+     * Bewusst ohne `end_date >= jetzt`: Die Monatsansicht zeigt auch die
+     * vergangenen Tage des laufenden Monats mit dem, was noch gespeichert ist
+     * (retention_days), waehrend Liste und Kacheln nur Kommendes brauchen.
+     * Kalender- und Tag-Bedingung wie in findInWindow().
+     *
+     * @param int[] $calendarIds Leer heisst „nicht einschraenken".
+     * @param int[] $tagIds      Leer heisst „nicht einschraenken"; [0] trifft nichts.
+     */
+    public function findInRange(array $calendarIds, string $from, string $before, array $tagIds = []): array
+    {
+        global $wpdb;
+
+        $sql = 'SELECT * FROM %i WHERE start_date < %s AND end_date >= %s';
+        $params = [$this->table, $before, $from];
+
+        if ($calendarIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($calendarIds), '%d'));
+            $sql .= " AND ct_calendar_id IN ({$placeholders})";
+            array_push($params, ...$calendarIds);
+        }
+
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
+
+        $sql .= ' ORDER BY start_date ASC';
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above: string literals plus a generated "%d,%d,..." list, prepared with matching positional params.
+        $results = $wpdb->get_results($wpdb->prepare($sql, ...$params), ARRAY_A);
+
+        return $results ?: [];
+    }
+
+    /**
      * Alle Termine eines Kalendertages, aufsteigend — die Auflösung der
      * sprechenden Adresse (siehe Frontend\EventSlug). Der Titel-Teil des Slugs
      * wird danach in PHP verglichen, nicht in SQL: Aus `sanitize_title()` führt
