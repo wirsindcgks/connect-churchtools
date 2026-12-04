@@ -129,4 +129,24 @@ final class EventWindowQueryTest extends TestCase
         $this->assertFalse($this->repository->hasEventsBetween([1], self::FROM, self::TO));
         $this->assertTrue($this->repository->hasEventsFrom([1], self::FROM));
     }
+
+    /**
+     * Dritter Unterschied, unteres Ende: Ein Termin, der vor $from begann und
+     * noch laeuft, zaehlt mit - deleteOrphans() loescht ihn, also muss er den
+     * Leer-Antwort-Schutz ausloesen koennen. Einer, der vor $from begann und
+     * schon zu Ende ist, ist dagegen Sache der Aufbewahrung.
+     */
+    public function testCountsARunningEventThatBeganBeforeTheWindow(): void
+    {
+        $this->wpdb->seedEvent(1, '2026-08-17 20:00:00', '2026-08-19 10:00:00');
+
+        $this->assertTrue($this->repository->hasEventsBetween([1], self::FROM, self::TO));
+    }
+
+    public function testIgnoresAnEventThatBeganBeforeTheWindowAndIsOver(): void
+    {
+        $this->wpdb->seedEvent(1, '2026-08-17 20:00:00', '2026-08-18 04:00:00');
+
+        $this->assertFalse($this->repository->hasEventsBetween([1], self::FROM, self::TO));
+    }
 }

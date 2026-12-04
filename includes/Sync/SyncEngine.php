@@ -406,8 +406,9 @@ final class SyncEngine
         // Das Fenster der Rueckfrage ist genau das der API-Abfrage: oben bis
         // $to, damit Zeilen jenseits des Horizonts (nach einem verkuerzten
         // Zeitraum) keine berechtigt leere Antwort zur Stoerung machen; unten ab
-        // $from ohne "laeuft noch", weil deleteOrphans() ab da loescht. Gefragt
-        // wird nur bei leerer Antwort - sonst entscheidet sie nichts.
+        // $from plus die noch laufenden, weil deleteOrphans() genau die
+        // loescht. Gefragt wird nur bei leerer Antwort - sonst entscheidet sie
+        // nichts.
         $hasStoredInWindow = $appointmentEnvelopes === [] && $repository->hasEventsBetween(
             $calendarIds,
             $from->format('Y-m-d H:i:s'),

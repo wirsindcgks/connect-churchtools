@@ -527,13 +527,14 @@ final class Installer
      * Noetig, obwohl der naechste Sync kommende Termine ohnehin neu schreibt:
      * Eine Zeile ist ueber (ct_event_id, start_date) eindeutig. Ein Termin,
      * der vor heute begonnen hat und noch laeuft, kaeme mit neuem Beginn als
-     * zweite Zeile an, und die alte bliebe stehen - deleteOrphans() raeumt
-     * erst ab heute. Das Datum bleibt, wie es gespeichert ist - richtig fuer
-     * Websites oestlich von UTC. Westlich davon stand bis 2.5.0 der Vortag
-     * (Mitternacht UTC ist dort noch der Abend davor); diese Zeilen behalten
-     * den falschen Tag, kommende ersetzt der naechste Sync, laufende bleiben
-     * bis zu ihrem Ende stehen. Fuer ein Plugin, dessen Websites in Europa
-     * stehen, ein bewusst hingenommener Randfall.
+     * zweite Zeile an; bis 2.5.1 blieb die alte stehen, weil deleteOrphans()
+     * erst ab heute raeumte. Das Datum bleibt, wie es gespeichert ist -
+     * richtig fuer Websites oestlich von UTC. Westlich davon stand bis 2.5.0
+     * der Vortag (Mitternacht UTC ist dort noch der Abend davor); diese Zeilen
+     * behalten den falschen Tag, und der naechste Sync ersetzt sie - seit
+     * 2.5.2 auch laufende, weil deleteOrphans() sie als nicht zurueckgekehrt
+     * entfernt. Fuer ein Plugin, dessen Websites in Europa stehen, ein bewusst
+     * hingenommener Randfall.
      *
      * Gibt es die Zeile in neuer Form schon (ein Sync lief zwischen Update
      * und Migration), ist die alte ueberzaehlig und geht.
