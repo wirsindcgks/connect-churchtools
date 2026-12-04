@@ -5,6 +5,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.5.0] - 2026-12-04
+
+### Added
+
+- **Monatsansicht.** Neue Ansicht `[ctp_events layout="month"]`, im Block und im WPBakery-Element als „Monat“: der laufende Monat als Kalenderraster. Mit ‹ › und „Heute“ geht es in die kommenden Monate, solange noch Termine folgen – auch ohne JavaScript. Vergangene Tage des laufenden Monats sind ausgegraut, mehrtägige Termine stehen an jedem ihrer Tage, ab dem zweiten als Fortsetzung markiert.
+- **Breit und auf dem Handy:** Breit zeigt jeder Tag Uhrzeit und Titel, höchstens drei Einträge, dann „+N weitere“; ein Klick darauf oder auf die Tageszahl öffnet die Termine des Tages unter dem Raster. Auf schmalen Bildschirmen stehen farbige Punkte je Termin, darunter die Termine des gewählten Tages.
+- **Was gilt:** Kalender, Tags, Klickverhalten (auch Popup), Kalender- und Tag-Auswahl sowie Eventfinder – dieser nur mit den Knöpfen für Kalender und Tags. Suche, Zeitraum, Monatsüberschriften und Nachladen entfallen hier. Neue Vorlage `event-month.php` für eigene Layouts im Theme.
+
 ## [2.4.0] - 2026-12-03
 
 ### Added

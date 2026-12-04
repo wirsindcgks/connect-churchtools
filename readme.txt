@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -588,6 +588,10 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.5.0 =
+
+* Neu: Monatsansicht – `[ctp_events layout="month"]`, im Block und im WPBakery-Element als „Monat“: der laufende Monat als Kalenderraster zum Blättern, vergangene Tage ausgegraut, mehrtägige Termine an jedem ihrer Tage. Auf dem Handy Punkte je Termin und die Termine des gewählten Tages darunter. Kalender- und Tag-Auswahl sowie Eventfinder gelten auch hier.
 
 = 2.4.0 =
 
