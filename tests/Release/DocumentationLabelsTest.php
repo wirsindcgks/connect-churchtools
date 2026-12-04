@@ -40,6 +40,8 @@ final class DocumentationLabelsTest extends TestCase
     private const FREMDE_BEGRIFFE = [
         // WordPress selbst
         'Einfach',
+        // Einstellung von WordPress, nach der sich der Wochenbeginn der Monatsansicht richtet
+        'Einstellungen → Allgemein → Woche beginnt am',
         // Reiter unter Einstellungen → Datenschutz, dort sammelt WordPress die
         // Textvorschlaege (Admin\PrivacyPolicy)
         'Richtlinien-Leitfaden',

@@ -71,7 +71,7 @@ Shortcode, Gutenberg-Block und WPBakery-Element rufen alle `EventListRenderer::r
 
 ## Theme-Overrides
 
-`yourtheme/churchtools-plugin/event-{list|grid|upcoming|detail}.php`, für die Gruppen `group-grid.php` und `group-featured.php` (der Button nach ChurchTools liegt in `partials/group-cta.php`), für die Beiträge `post-grid.php` und `post-featured.php` (das Popup in `partials/post-detail.php`). Die Zeile `@version` im Kopf jeder Vorlage sagt, mit welcher Plugin-Version sie zuletzt nachgezogen werden musste (siehe `Admin\TemplateVersions`). Die einzelnen Zeilen/Karten liegen in `partials/` und werden vom Nachlade-Endpunkt separat gerendert – ein eigenes Layout-Template sollte diese Partials weiterhin einbinden oder `paging="0"` setzen.
+`yourtheme/churchtools-plugin/event-{list|grid|upcoming|month|detail}.php`, für die Gruppen `group-grid.php` und `group-featured.php` (der Button nach ChurchTools liegt in `partials/group-cta.php`), für die Beiträge `post-grid.php` und `post-featured.php` (das Popup in `partials/post-detail.php`). Die Zeile `@version` im Kopf jeder Vorlage sagt, mit welcher Plugin-Version sie zuletzt nachgezogen werden musste (siehe `Admin\TemplateVersions`). Die einzelnen Zeilen/Karten liegen in `partials/` und werden vom Nachlade-Endpunkt separat gerendert – ein eigenes Layout-Template sollte diese Partials weiterhin einbinden oder `paging="0"` setzen. Für die Monatsansicht gilt dasselbe mit `partials/event-month-grid.php`, das der Endpunkt beim Blättern und Filtern neu ausliefert.
 
 ## Auffindbarkeit
 

@@ -458,6 +458,43 @@ class EventRepository
     }
 
     /**
+     * Ob ein Termin nach $after endet (seit 2.5, Monatsansicht) - die Frage
+     * hinter „›": Gibt es ab dem naechsten Monatsersten noch etwas zu sehen?
+     *
+     * Nicht hasEventsFrom(): Das fragt nach dem Beginn und uebersaehe eine
+     * Freizeit vom 30.12. bis 2.1., die der Januar als Fortsetzung zeigt.
+     * Echt groesser statt groesser-gleich, weil ein Termin, der genau um
+     * Mitternacht endet, den Folgetag nicht belegt (MonthGrid). Ganztaegige
+     * enden gespeichert um 01:00/02:00 ihres letzten Tages und zaehlen mit.
+     * Kalender- und Tag-Bedingung wie in findInRange().
+     *
+     * @param int[] $calendarIds Leer heisst „nicht einschraenken".
+     * @param int[] $tagIds      Leer heisst „nicht einschraenken"; [0] trifft nichts.
+     */
+    public function hasEventsEndingAfter(array $calendarIds, string $after, array $tagIds = []): bool
+    {
+        global $wpdb;
+
+        $sql = 'SELECT 1 FROM %i WHERE end_date > %s';
+        $params = [$this->table, $after];
+
+        if ($calendarIds !== []) {
+            $placeholders = implode(',', array_fill(0, count($calendarIds), '%d'));
+            $sql .= " AND ct_calendar_id IN ({$placeholders})";
+            array_push($params, ...$calendarIds);
+        }
+
+        [$tagSql, $tagParams] = self::tagCondition($tagIds);
+        $sql .= $tagSql;
+        array_push($params, ...$tagParams);
+
+        $sql .= ' LIMIT 1';
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above.
+        return $wpdb->get_var($wpdb->prepare($sql, ...$params)) !== null;
+    }
+
+    /**
      * Alle Termine, die den halboffenen Bereich [$from, $before) ueberschneiden
      * (seit 2.5, Monatsansicht): Ein Termin zaehlt, sobald er vor dem Ende des
      * Bereichs beginnt und nicht vor dessen Anfang endet - auch einer, der im

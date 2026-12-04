@@ -80,6 +80,10 @@ final class EmbedTab
                 'label' => __('Nächster Termin', 'churchtools-plugin'),
                 'code' => '[ctp_events layout="upcoming" limit="4"]',
             ],
+            [
+                'label' => __('Monatskalender', 'churchtools-plugin'),
+                'code' => '[ctp_events layout="month" click="popup" filter="1"]',
+            ],
         ];
         ?>
         <?php // Beispiele zuerst: Wer hier landet, will meistens etwas kopieren
@@ -130,13 +134,13 @@ final class EmbedTab
                     </tr>
                     <tr>
                         <td><code>layout</code></td>
-                        <td><code>list</code> &middot; <code>grid</code> &middot; <code>upcoming</code></td>
+                        <td><code>list</code> &middot; <code>grid</code> &middot; <code>upcoming</code> &middot; <code>month</code></td>
                         <td><code>list</code></td>
                     </tr>
                     <tr>
                         <td><code>limit</code></td>
                         <td>
-                            <?php esc_html_e('Obergrenze für die Anzahl Termine. 0 = unbegrenzt; bei list/grid entscheidet der Zeitraum, wie viel angezeigt wird, und limit wirkt nur als Deckel pro Nachlade-Schritt. Bei upcoming die Gesamtzahl inkl. Hero-Kachel (0 = 10).', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Obergrenze für die Anzahl Termine. 0 = unbegrenzt; bei list/grid entscheidet der Zeitraum, wie viel angezeigt wird, und limit wirkt nur als Deckel pro Nachlade-Schritt. Bei upcoming die Gesamtzahl inkl. Hero-Kachel (0 = 10); bei month ohne Wirkung.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
@@ -174,13 +178,13 @@ final class EmbedTab
                     <tr>
                         <td><code>filter</code></td>
                         <td>
-                            <?php esc_html_e('Kalenderfilter-Dropdown anzeigen (nur list/grid, nur bei ≥2 Kalendern im Ergebnis)', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Kalenderfilter-Dropdown anzeigen (nur list/grid/month, nur bei ≥2 Kalendern im Ergebnis)', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>search</code></td>
-                        <td><?php esc_html_e('Freitext-Suchleiste anzeigen (nur list/grid, filtert Titel/Untertitel/Ort)', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Freitext-Suchleiste anzeigen (nur list/grid, filtert Titel/Untertitel/Ort; bei month ohne Wirkung)', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
@@ -191,7 +195,7 @@ final class EmbedTab
                     <tr>
                         <td><code>finder</code></td>
                         <td>
-                            <?php esc_html_e('Eventfinder: Knöpfe für Kalender und Zeitraum (nur list/grid); ersetzt filter. Mit search steht das Suchfeld im Eventfinder. Früher eventfinder – der Name gilt weiter.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Eventfinder: Knöpfe für Kalender und Zeitraum (nur list/grid/month); bei month nur mit Kalender- und Tag-Knöpfen, ohne Zeitraum und Suche; ersetzt filter. Mit search steht das Suchfeld im Eventfinder. Früher eventfinder – der Name gilt weiter.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>

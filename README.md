@@ -16,7 +16,7 @@ Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf 
 ## Was es kann
 
 - **Termine automatisch übernehmen:** Serien kommen als einzelne Termine an, abgesagte verschwinden wieder.
-- **Drei Ansichten:** Liste, Raster und „Nächster Termin“. Einbinden per Gutenberg-Block, WPBakery-Element oder Shortcode.
+- **Vier Ansichten:** Liste, Raster, „Nächster Termin“ und Monat (Kalenderraster zum Blättern). Einbinden per Gutenberg-Block, WPBakery-Element oder Shortcode.
 - **Schnell finden:** Eventfinder mit Themen- und Zeitraum-Knöpfen, Suche und Monatsüberschriften.
 - **Termindetails** als Popup oder als eigene Seite, auf Wunsch zum Teilen, als Kalenderdatei oder als Kalender-Abo.
 - **Anmeldung am Termin:** Hat ein Termin in ChurchTools eine Anmeldung, führt ein Button samt freien Plätzen direkt auf die Anmeldeseite.
@@ -59,6 +59,16 @@ Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf 
     <td width="50%" valign="top">
       <b>Termindetails</b>: als Popup oder eigene Seite<br>
       <img src="docs/screenshots/popup.png" width="100%" alt="Popup mit Bild, Datum, Titel, Zeit, Ort und Beschreibung">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Monat</b>: Kalenderraster zum Blättern<br>
+      <img src="docs/screenshots/monat.png" width="100%" alt="Monatsansicht mit Kalenderraster und den Terminen in ihren Tagen">
+    </td>
+    <td width="50%" valign="top">
+      <b>Monat auf dem Handy</b>: Punkte im Raster, Termine des Tages darunter<br>
+      <img src="docs/screenshots/monat-handy.png" width="60%" alt="Monatsansicht auf dem Handy mit farbigen Punkten und den Terminen des gewählten Tages">
     </td>
   </tr>
 </table>

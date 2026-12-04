@@ -17,7 +17,7 @@ Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung
 Das Plugin gleicht ausgewählte ChurchTools-Kalender, Gruppen-Homepages und auf Wunsch die Beiträge öffentlicher Gruppen regelmäßig ab und zeigt sie in fertig gestalteten Ansichten an. Farben, Ecken und Aufbau stellt man im Backend mit Live-Vorschau ein, ganz ohne CSS.
 
 * **Termine automatisch übernehmen**: Serien kommen als einzelne Termine an, abgesagte verschwinden wieder. Vergangene Termine räumen sich samt Bildern selbst weg.
-* **Drei Ansichten**: Liste, Raster und „Nächster Termin“. Einbinden per Gutenberg-Block, WPBakery-Element oder Shortcode.
+* **Vier Ansichten**: Liste, Raster, „Nächster Termin“ und Monat (Kalenderraster zum Blättern, seit 2.5). Einbinden per Gutenberg-Block, WPBakery-Element oder Shortcode.
 * **Schnell finden**: Eventfinder mit Themen- und Zeitraum-Knöpfen, Suche und Monatsüberschriften.
 * **Termindetails** als Popup oder als eigene Seite, auf Wunsch zum Teilen, als Kalenderdatei oder als Kalender-Abo.
 * **Anmeldung am Termin**: Hat ein Termin in ChurchTools eine Anmeldung, führt ein Button samt freien Plätzen direkt auf die Anmeldeseite.
@@ -53,18 +53,18 @@ Termine lassen sich per Shortcode, Gutenberg-Block oder WPBakery-Element einbind
 
 * `calendar` – Kommagetrennte Liste von Kalender-IDs und/oder -Namen. Leer = alle aktiven Kalender.
 * `tags` – Nur Termine mit einem dieser Tags (seit 2.3): kommagetrennte Tag-Namen und/oder -IDs, z. B. `tags="Familie,Draußen"`. Ein Termin muss einen der Tags tragen, nicht alle. Es zählen nur Tags, die unter „Termine → Tags“ angehakt sind; trifft keiner, bleibt die Liste leer. Leer = keine Einschränkung.
-* `layout` – Ansicht: `list` (Standard), `grid` oder `upcoming`.
-* `limit` – Obergrenze für die Anzahl der Termine (Standard: `0` = unbegrenzt). Bei `layout="list"`/`"grid"` bestimmt der Zeitraum (`months`), wie viel angezeigt wird; `limit` wirkt dort nur als Deckel pro Nachlade-Schritt. Bei `layout="upcoming"` die Gesamtzahl inklusive Hero-Kachel (`0` = 10).
+* `layout` – Ansicht: `list` (Standard), `grid`, `upcoming` oder `month` (seit 2.5).
+* `limit` – Obergrenze für die Anzahl der Termine (Standard: `0` = unbegrenzt). Bei `layout="list"`/`"grid"` bestimmt der Zeitraum (`months`), wie viel angezeigt wird; `limit` wirkt dort nur als Deckel pro Nachlade-Schritt. Bei `layout="upcoming"` die Gesamtzahl inklusive Hero-Kachel (`0` = 10). Bei `layout="month"` ohne Wirkung.
 * `columns` – Nur bei `layout="grid"` relevant: höchstens so viele Spalten, 2–6 (Standard: 3). Das ist eine Obergrenze: Jede Kachel ist mindestens 240px breit, und es stehen nur so viele nebeneinander, wie in den Inhaltsbereich passen – gemessen wird die Breite, die das Raster tatsächlich hat, nicht der Bildschirm. Drei Kacheln brauchen rund 790px; viele Block-Themes geben dem Inhalt nur um 650px, dann werden es zwei. Abhilfe steht unter „Gutenberg-Block“.
 * `click` – Klickverhalten pro Kachel: `default` (Standard, folgt der Einstellung unter „Einstellungen → Design“), `none`, `popup` oder `page`.
-* `filter` – Kalenderfilter-Dropdown anzeigen: `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`, erscheint nur, wenn das Ergebnis mindestens zwei verschiedene Kalender enthält.
-* `search` – Freitext-Suchleiste anzeigen (Titel/Untertitel/Ort): `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`. Die Suche durchsucht den gesamten synchronisierten Zeitraum, nicht nur die gerade angezeigten Monate.
+* `filter` – Kalenderfilter-Dropdown anzeigen: `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`/`"month"`, erscheint nur, wenn das Ergebnis mindestens zwei verschiedene Kalender enthält.
+* `search` – Freitext-Suchleiste anzeigen (Titel/Untertitel/Ort): `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`; bei `month` ohne Wirkung. Die Suche durchsucht den gesamten synchronisierten Zeitraum, nicht nur die gerade angezeigten Monate.
 * `month_dividers` – Termine nach Monat gruppiert darstellen: `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`.
-* `finder` – Eventfinder anzeigen, eine geführte Werkzeugleiste mit Kalender- und Zeitraum-Knöpfen: `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`; ersetzt `filter`. Mit `search="1"` steht das Suchfeld im Eventfinder. Der frühere Name `eventfinder` gilt weiter. Dieselben Schalter `finder` und `search` hat `[ctp_groups]`.
+* `finder` – Eventfinder anzeigen, eine geführte Werkzeugleiste mit Kalender- und Zeitraum-Knöpfen: `1` oder `0` (Standard). Nur bei `layout="list"`/`"grid"`/`"month"` (bei `month` nur mit Kalender- und Tag-Knöpfen, ohne Zeitraum-Knöpfe und Suche); ersetzt `filter`. Mit `search="1"` steht das Suchfeld im Eventfinder. Der frühere Name `eventfinder` gilt weiter. Dieselben Schalter `finder` und `search` hat `[ctp_groups]`.
 * `months` – Angezeigter Zeitraum pro Seite in Monaten, 1–24 (Standard: `0` = globale Einstellung unter „Einstellungen → Design“ im Bereich „Listen“, dort standardmäßig 2). Nur bei `layout="list"`/`"grid"`.
 * `paging` – Button „Weitere Termine laden“ anzeigen: `1` (Standard) oder `0`. Nur bei `layout="list"`/`"grid"`.
 
-= Die drei Ansichten =
+= Die vier Ansichten =
 
 **Liste** – kompakte Zeilen mit Datums-Chip, Titel, Untertitel sowie Uhrzeit und Ort (mit Icons); der Kalendername steht rechts auf Höhe des Datums-Chips, auf schmalen Bildschirmen unter dem Text.
 
@@ -78,7 +78,11 @@ Termine lassen sich per Shortcode, Gutenberg-Block oder WPBakery-Element einbind
 
 `[ctp_events calendar="Gottesdienste" layout="upcoming" limit="4"]`
 
-**Liste** und **Grid** können zusätzlich eine Werkzeugleiste mit Kalenderfilter (`filter="1"`) und/oder Freitext-Suche (`search="1"`) anzeigen sowie Termine nach Monat gruppieren (`month_dividers="1"`) – alle drei standardmäßig aus, per Attribut (Shortcode), Umschalter (Gutenberg-Block) oder Checkbox (WPBakery) einzeln aktivierbar. Filter und Suche laufen komplett clientseitig (kein Neuladen der Seite, funktioniert unter Full-Page-Caching); der Kalenderfilter erscheint dabei nur, wenn das tatsächliche Ergebnis mindestens zwei verschiedene Kalender enthält. Die „Nächster Termin“-Ansicht unterstützt keines der drei, da sie nur einen einzelnen Hero-Termin zeigt.
+**Monat** (seit 2.5) – der laufende Monat als Kalenderraster, der Wochenbeginn folgt „Einstellungen → Allgemein → Woche beginnt am“. Blättern mit ‹ ›, „Heute“ springt zurück; nicht vor den laufenden Monat, nach vorn nur, solange spätere Termine da sind, höchstens 24 Monate – auch ohne JavaScript (Adresse `?ctp_month=JJJJ-MM`). Vergangene Tage des laufenden Monats sind ausgegraut und zeigen, was die Aufbewahrungsfrist (Termine → Synchronisation) noch gespeichert hält. Mehrtägige Termine stehen an jedem ihrer Tage, ab dem zweiten gestrichelt als „Fortsetzung“. Breit zeigt jeder Tag Uhrzeit und Titel, höchstens drei Einträge, dann „+N weitere“; das und ein Klick auf die Tageszahl öffnen den Tagesbereich unter dem Raster. Auf schmalen Kalendern (unter 600px, z. B. Handy) stehen farbige Punkte je Termin, der Tagesbereich darunter zeigt die Termine des gewählten Tages (vorgewählt: heute). Es gelten `calendar`, `tags`, `click`, `filter` und `finder`; `limit`, `columns`, `month_dividers`, `months`, `paging` und `search` bleiben ohne Wirkung und sind in Block und WPBakery-Element ausgeblendet.
+
+`[ctp_events layout="month"]`
+
+**Liste** und **Grid** können zusätzlich eine Werkzeugleiste mit Kalenderfilter (`filter="1"`) und/oder Freitext-Suche (`search="1"`) anzeigen sowie Termine nach Monat gruppieren (`month_dividers="1"`) – alle drei standardmäßig aus, per Attribut (Shortcode), Umschalter (Gutenberg-Block) oder Checkbox (WPBakery) einzeln aktivierbar. Filter und Suche laufen komplett clientseitig (kein Neuladen der Seite, funktioniert unter Full-Page-Caching); der Kalenderfilter erscheint dabei nur, wenn das tatsächliche Ergebnis mindestens zwei verschiedene Kalender enthält. Die „Nächster Termin“-Ansicht unterstützt keines der drei, da sie nur einen einzelnen Hero-Termin zeigt; die Monatsansicht kennt Kalender- und Tag-Auswahl, aber weder Suche noch Monatsüberschriften.
 
 = Laufende Termine =
 
@@ -92,13 +96,13 @@ Das Wort stellt man unter „Einstellungen → Design“ im Bereich „Stil“ b
 
 Die Zeitraumlänge ist global unter „Einstellungen → Design“ im Bereich „Listen“ einstellbar (Standard: 2 Monate) und pro Shortcode/Block/Element per `months` überschreibbar; der Nachladen-Button lässt sich mit `paging="0"` abschalten (z. B. für eine kurze Teaser-Liste mit `limit="3"`). Die Grenzen liegen immer auf Monatsanfängen, passen also exakt zu den Monatstrennern (`month_dividers="1"`). Enthält ein Zeitraum überhaupt keine Termine, springt die Ansicht automatisch weiter bis zum nächsten Monat mit Terminen, statt eine leere Liste zu zeigen.
 
-Der Button erscheint nur, wenn hinter dem aktuellen Zeitraum tatsächlich noch Termine liegen, und verschwindet am Ende des synchronisierten Zeitraums (siehe „Sync-Zeitraum“ unter Termine → Synchronisation) von selbst. Kalenderfilter, Suche und Eventfinder greifen auch auf nachgeladene Termine. Die „Nächster Termin“-Ansicht kennt kein Nachladen – sie zeigt weiterhin eine feste Anzahl Termine über `limit`.
+Der Button erscheint nur, wenn hinter dem aktuellen Zeitraum tatsächlich noch Termine liegen, und verschwindet am Ende des synchronisierten Zeitraums (siehe „Sync-Zeitraum“ unter Termine → Synchronisation) von selbst. Kalenderfilter, Suche und Eventfinder greifen auch auf nachgeladene Termine. Die „Nächster Termin“-Ansicht kennt kein Nachladen – sie zeigt weiterhin eine feste Anzahl Termine über `limit`. Die Monatsansicht blättert stattdessen monatsweise.
 
 Alternativ zum Kalenderfilter steht der **Eventfinder** (`finder="1"`) zur Verfügung: eine geführte Werkzeugleiste unter der Frage „Welche Angebote sprechen dich an?“, mit Buttons pro Kalender sowie für die Zeiträume „Diese Woche“, „Dieses Wochenende“ und „Diesen Monat“, mit `search="1"` samt Suchfeld – gedacht für Besucher, die nicht wissen, wonach sie in einem Dropdown suchen sollen. Ist `finder` aktiv, wird `filter` ignoriert und das Suchfeld steht im Eventfinder (keine doppelte Werkzeugleiste); `month_dividers` lässt sich weiterhin unabhängig dazu aktivieren. Findet ein Zeitraum keine Termine mehr – „Diesen Monat" am Monatsende etwa –, bleibt die Liste nicht leer: Darunter stehen bis zu drei der Termine, die *danach* kommen, mit einem Satz davor, der den Grund nennt. Der Zeitraum selbst wird dabei nicht erweitert, und Kalenderauswahl wie Suchbegriff gelten für den Ausblick weiter.
 
 = Gutenberg-Block =
 
-Block „Termine (ChurchTools)“ einfügen und in der Seitenleiste unter „Auswahl“ die Kalender (Checkbox-Liste der unter Termine → Kalender geladenen Kalender), unter „Darstellung“ Ansicht, Spaltenzahl (nur bei Raster), maximale Anzahl der Termine, Klickverhalten sowie (außer bei „Nächster Termin“) Eventfinder, Kalenderfilter, Suchleiste, Monatsgruppierung, Nachladen-Button und Zeitraum pro Seite festlegen.
+Block „Termine (ChurchTools)“ einfügen und in der Seitenleiste unter „Auswahl“ die Kalender (Checkbox-Liste der unter Termine → Kalender geladenen Kalender), unter „Darstellung“ Ansicht, Spaltenzahl (nur bei Raster), maximale Anzahl der Termine, Klickverhalten sowie (außer bei „Nächster Termin“; bei „Monat“ nur Eventfinder und Kalenderfilter) Eventfinder, Kalenderfilter, Suchleiste, Monatsgruppierung, Nachladen-Button und Zeitraum pro Seite festlegen.
 
 Die Blöcke „Termine (ChurchTools)“, „Gruppen (ChurchTools)“ und „Beiträge (ChurchTools)“ lassen sich in der Werkzeugleiste auf „Weite Breite“ oder „Volle Breite“ stellen, sofern das Theme das anbietet. Das ist der Weg zu mehr Spalten, wenn der Inhaltsbereich des Themes schmal ist. Ein Shortcode im Shortcode-Block bekommt dieselbe Breite, wenn er in einem Gruppe-Block mit weiter Breite steht.
 
@@ -190,7 +194,7 @@ Geteilt wird die eigene Adresse des Termins. Seit 1.16.0 bringt sie einen eigene
 
 = Eigenes Design =
 
-Jede Ansicht liegt als eigenständige Template-Datei vor (`event-list.php`, `event-grid.php`, `event-upcoming.php`, für die Gruppen `group-grid.php`). Zum Anpassen die gewünschte Datei aus `wp-content/plugins/churchtools-plugin/includes/Frontend/templates/` nach `wp-content/themes/euer-theme/churchtools-plugin/` kopieren und dort bearbeiten – das Original bleibt unangetastet und übersteht Plugin-Updates. Die einzelnen Termin-Zeilen bzw. -Karten liegen in `partials/event-list-items.php` und `partials/event-grid-items.php`; ein eigenes Layout-Template sollte diese weiterhin einbinden, weil das Nachladen (`paging="1"`) genau dieses Markup nachliefert – andernfalls `paging="0"` setzen, damit nachgeladene Termine nicht anders aussehen als die bereits sichtbaren. Das mitgelieferte Stylesheet orientiert sich zusätzlich automatisch an den Globalen Stilen des aktiven Theme (Akzentfarbe, Eckenradius, Flächenfarbe), sofern das Theme diese über `theme.json` bereitstellt.
+Jede Ansicht liegt als eigenständige Template-Datei vor (`event-list.php`, `event-grid.php`, `event-upcoming.php`, `event-month.php`, für die Gruppen `group-grid.php`). Zum Anpassen die gewünschte Datei aus `wp-content/plugins/churchtools-plugin/includes/Frontend/templates/` nach `wp-content/themes/euer-theme/churchtools-plugin/` kopieren und dort bearbeiten – das Original bleibt unangetastet und übersteht Plugin-Updates. Die einzelnen Termin-Zeilen bzw. -Karten liegen in `partials/event-list-items.php` und `partials/event-grid-items.php`; ein eigenes Layout-Template sollte diese weiterhin einbinden, weil das Nachladen (`paging="1"`) genau dieses Markup nachliefert – andernfalls `paging="0"` setzen, damit nachgeladene Termine nicht anders aussehen als die bereits sichtbaren. Eine eigene `event-month.php` bindet `partials/event-month-grid.php` ein, sonst bekommt sie nach dem Blättern das Standard-Markup. Das mitgelieferte Stylesheet orientiert sich zusätzlich automatisch an den Globalen Stilen des aktiven Theme (Akzentfarbe, Eckenradius, Flächenfarbe), sofern das Theme diese über `theme.json` bereitstellt.
 
 == Frequently Asked Questions ==
 

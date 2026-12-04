@@ -94,6 +94,25 @@ final class EventQueryCache
     }
 
     /**
+     * Zwischengespeichertes EventRepository::hasEventsEndingAfter() fuer den
+     * Knopf „›" der Monatsansicht; als int gespeichert wie hasEventsFrom().
+     */
+    public static function hasEventsEndingAfter(array $calendarIds, string $after, array $tagIds = []): bool
+    {
+        $key = self::cacheKey($calendarIds, 0, $after, null, 'month_more', 0, '', $tagIds);
+        $cached = get_transient($key);
+
+        if (is_numeric($cached)) {
+            return (int) $cached === 1;
+        }
+
+        $hasMore = (new EventRepository())->hasEventsEndingAfter($calendarIds, $after, $tagIds);
+        set_transient($key, $hasMore ? 1 : 0, self::TTL);
+
+        return $hasMore;
+    }
+
+    /**
      * Cached counterpart of EventRepository::calendarIdsWithUpcoming() — the
      * toolbar asks it on every rendered list, exactly like the "is there
      * another page?" check above, so it gets the same treatment.

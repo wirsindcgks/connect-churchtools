@@ -134,6 +134,18 @@ final class MonthViewTest extends TestCase
         $this->assertStringContainsString('Im Januar', $xpath->document->textContent);
     }
 
+    /** Eine Freizeit ueber den Jahreswechsel: Der Januar zeigt sie, also fuehrt „›" dorthin. */
+    public function testAnEventRunningIntoTheNextMonthKeepsTheNextLink(): void
+    {
+        $wpdb = ctp_test_install_wpdb();
+        $wpdb->seedEvent(1, '2026-12-30 01:00:00', '2027-01-02 01:00:00', null, null, ['title' => 'Freizeit']);
+        $wpdb->query("UPDATE `wp_ctp_events` SET all_day = 1, description = ''");
+
+        $xpath = $this->xpath($this->render());
+
+        $this->assertSame('2027-01', $xpath->query($this->cls('ctp-events__month-next'))->item(0)?->getAttribute('data-ctp-month'));
+    }
+
     public function testThereIsNoNextLinkBeyondTheLastMonthAhead(): void
     {
         $wpdb = ctp_test_install_wpdb();

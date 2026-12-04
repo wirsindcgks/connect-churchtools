@@ -180,7 +180,8 @@ final class EventListRenderer
      * `$args['month_view']` (siehe partials/event-month-grid.php). Gibt die
      * Termine mit Kalenderdaten zurueck.
      *
-     * `next` gibt es nur, wenn danach noch etwas kommt und der Monat nicht
+     * `next` gibt es nur, wenn danach noch etwas kommt (auch ein Termin, der
+     * nur hineinlaeuft) und der Monat nicht
      * jenseits von MonthGrid::MAX_MONTHS_AHEAD liegt, `prev` nie vor dem
      * laufenden Monat - ein Knopf ohne Ziel entfaellt, statt tot zu sein.
      *
@@ -220,7 +221,7 @@ final class EventListRenderer
             'prev' => $grid['key'] === $current
                 ? null
                 : (new DateTimeImmutable($grid['key'] . '-01'))->modify('-1 month')->format('Y-m'),
-            'next' => $nextKey <= $last && EventQueryCache::hasEventsFrom($args['calendar_ids'], $range['before'], $args['tag_ids'])
+            'next' => $nextKey <= $last && EventQueryCache::hasEventsEndingAfter($args['calendar_ids'], $range['before'], $args['tag_ids'])
                 ? $nextKey
                 : null,
             'today' => $grid['key'] === $current ? null : $current,
