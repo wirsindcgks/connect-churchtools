@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Db;
 
+use ChurchToolsPlugin\Frontend\EventQueryCache;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Log;
@@ -14,7 +15,7 @@ use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.12.0';
+    public const DB_VERSION = '1.13.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -377,6 +378,7 @@ final class Installer
         // braucht niemand mehr.
         delete_metadata('user', 0, 'ctp_dismissed_major_notice', '', true);
         self::stripPersonReferencesFromRawData();
+        $allDayNormalized = self::normalizeAllDayDates();
         update_option('ctp_db_version', self::DB_VERSION);
 
         // Erst ab hier: wp_ctp_log existiert erst nach createTables() oben,
@@ -392,6 +394,11 @@ final class Installer
 
         if ($designWidened) {
             Log::info(Log::AREA_MIGRATION, 'Design: das alte Element „meta“ in Datum, Uhrzeit und Ort aufgeteilt.');
+        }
+
+        if ($allDayNormalized > 0) {
+            EventQueryCache::flush();
+            Log::info(Log::AREA_MIGRATION, sprintf('Ganztägige Termine: %d bis zum Ende ihres letzten Tages gespeichert.', $allDayNormalized));
         }
     }
 
@@ -508,6 +515,75 @@ final class Installer
                 }
             }
         } while (count($rows) === 200);
+    }
+
+    /**
+     * Einmalig mit 2.5.1 (DB 1.13.0): ganztaegige Termine von 00:00:00 ihres
+     * ersten bis 23:59:59 ihres letzten Tages, wie SyncEngine::calendarDate()
+     * sie seitdem schreibt. Bis 2.5.0 standen sie als Mitternacht UTC da
+     * (01:00/02:00 in Berliner Zeit) und fielen nachts an ihrem letzten Tag
+     * aus Liste und Kacheln.
+     *
+     * Noetig, obwohl der naechste Sync kommende Termine ohnehin neu schreibt:
+     * Eine Zeile ist ueber (ct_event_id, start_date) eindeutig. Ein Termin,
+     * der vor heute begonnen hat und noch laeuft, kaeme mit neuem Beginn als
+     * zweite Zeile an, und die alte bliebe stehen - deleteOrphans() raeumt
+     * erst ab heute. Das Datum bleibt, wie es gespeichert ist.
+     *
+     * Gibt es die Zeile in neuer Form schon (ein Sync lief zwischen Update
+     * und Migration), ist die alte ueberzaehlig und geht.
+     *
+     * @return int wie viele Zeilen umgeschrieben oder entfernt wurden
+     */
+    public static function normalizeAllDayDates(): int
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'ctp_events';
+        $lastId = 0;
+        $changed = 0;
+
+        do {
+            $rows = $wpdb->get_results($wpdb->prepare(
+                'SELECT id, ct_event_id, start_date, end_date FROM %i WHERE all_day = 1 AND id > %d ORDER BY id LIMIT 200',
+                $table,
+                $lastId
+            ), ARRAY_A);
+
+            foreach ($rows as $row) {
+                $lastId = (int) $row['id'];
+                $start = substr((string) $row['start_date'], 0, 10) . ' 00:00:00';
+                $end = substr((string) $row['end_date'], 0, 10) . ' 23:59:59';
+
+                if ($start === $row['start_date'] && $end === $row['end_date']) {
+                    continue;
+                }
+
+                $twin = $wpdb->get_var($wpdb->prepare(
+                    'SELECT id FROM %i WHERE ct_event_id = %d AND start_date = %s AND id <> %d',
+                    $table,
+                    (int) $row['ct_event_id'],
+                    $start,
+                    $lastId
+                ));
+
+                if ($twin !== null) {
+                    $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id = %d', $table, $lastId));
+                } else {
+                    $wpdb->query($wpdb->prepare(
+                        'UPDATE %i SET start_date = %s, end_date = %s WHERE id = %d',
+                        $table,
+                        $start,
+                        $end,
+                        $lastId
+                    ));
+                }
+
+                $changed++;
+            }
+        } while (count($rows) === 200);
+
+        return $changed;
     }
 
     private static function createTables(): void

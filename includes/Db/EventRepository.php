@@ -465,7 +465,8 @@ class EventRepository
      * Freizeit vom 30.12. bis 2.1., die der Januar als Fortsetzung zeigt.
      * Echt groesser statt groesser-gleich, weil ein Termin, der genau um
      * Mitternacht endet, den Folgetag nicht belegt (MonthGrid). Ganztaegige
-     * enden gespeichert um 01:00/02:00 ihres letzten Tages und zaehlen mit.
+     * enden gespeichert um 23:59:59 ihres letzten Tages (seit 2.5.1) und
+     * zaehlen mit.
      * Kalender- und Tag-Bedingung wie in findInRange().
      *
      * @param int[] $calendarIds Leer heisst „nicht einschraenken".

@@ -192,10 +192,11 @@ final class Ics
          * dazu. Ohne diese Verschiebung erschiene jeder ganztägige Termin im
          * Kalender einen Tag zu kurz — der Klassiker dieses Formats.
          *
-         * Die Uhrzeit der gespeicherten Werte bleibt hier außen vor. Sie ist
-         * bei ganztägigen Terminen ein Umrechnungsartefakt (ChurchTools
-         * liefert UTC-Mitternacht, was in Berliner Zeit 01:00 oder 02:00
-         * ergibt) und meint nichts.
+         * Die Uhrzeit der gespeicherten Werte bleibt hier außen vor. Seit
+         * 2.5.1 steht ein ganztägiger Termin als 00:00:00 bis 23:59:59 da
+         * (SyncEngine::calendarDate()), davor als UTC-Mitternacht in
+         * Berliner Zeit (01:00 oder 02:00) - gemeint ist in beiden Fällen
+         * nur der Tag.
          */
         if ($allDay) {
             $lines[] = self::line('DTSTART', self::dateOnly($start), ['VALUE' => 'DATE']);

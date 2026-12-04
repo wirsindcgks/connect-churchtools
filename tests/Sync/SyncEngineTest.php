@@ -965,6 +965,60 @@ final class SyncEngineTest extends TestCase
         $this->assertSame('2026-08-16 10:00:00', $row['end_date']);
     }
 
+    /**
+     * Ganztaegig bis zum Ende des letzten Tages (2.5.1): ChurchTools liefert
+     * reine Daten mit eingeschlossenem Endtag. Gespeichert wurde bis 2.5.0
+     * 01:00/02:00 des letzten Tages - der Termin fiel nachts aus der Liste.
+     */
+    public function testAnAllDayEventIsStoredFromMidnightToTheEndOfItsLastDay(): void
+    {
+        $row = $this->mapOccurrence($this->envelope(['appointment' => [
+            'base' => ['allDay' => true],
+            'calculated' => ['startDate' => '2026-10-16', 'endDate' => '2026-10-18'],
+        ]]));
+
+        $this->assertSame('2026-10-16 00:00:00', $row['start_date']);
+        $this->assertSame('2026-10-18 23:59:59', $row['end_date']);
+    }
+
+    /** Ohne Umrechnung: Westlich von UTC rutscht der Tag nicht auf den Vortag. */
+    public function testAnAllDayDateIsNotShiftedByTheSiteTimezone(): void
+    {
+        $GLOBALS['ctp_test_timezone'] = 'America/New_York';
+
+        try {
+            $row = $this->mapOccurrence($this->envelope(['appointment' => [
+                'base' => ['allDay' => true],
+                'calculated' => ['startDate' => '2026-10-16', 'endDate' => '2026-10-16'],
+            ]]));
+        } finally {
+            unset($GLOBALS['ctp_test_timezone']);
+        }
+
+        $this->assertSame('2026-10-16 00:00:00', $row['start_date']);
+        $this->assertSame('2026-10-16 23:59:59', $row['end_date']);
+    }
+
+    /** Kommt doch ein Zeitstempel, zaehlt sein Tag in der Zeitzone der Website. */
+    public function testAnAllDayTimestampFallsBackToItsLocalDate(): void
+    {
+        $row = $this->mapOccurrence($this->envelope(['appointment' => [
+            'base' => ['allDay' => true],
+            'calculated' => ['startDate' => '2026-10-16T00:00:00Z', 'endDate' => '2026-10-18T00:00:00Z'],
+        ]]));
+
+        $this->assertSame('2026-10-16 00:00:00', $row['start_date']);
+        $this->assertSame('2026-10-18 23:59:59', $row['end_date']);
+    }
+
+    public function testATimedEventKeepsItsConvertedTimes(): void
+    {
+        $row = $this->mapOccurrence($this->envelope());
+
+        $this->assertSame('2026-08-16 08:30:00', $row['start_date']);
+        $this->assertSame('2026-08-16 10:00:00', $row['end_date']);
+    }
+
     public function testAllDayFlagIsCarriedOver(): void
     {
         $row = $this->mapOccurrence($this->envelope(['appointment' => ['base' => ['allDay' => true]]]));
