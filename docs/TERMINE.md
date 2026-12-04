@@ -17,10 +17,34 @@ Alle drei benutzen denselben Unterbau und können dasselbe:
 | **Liste** | `list` | Kompakte Zeilen mit Datums-Chip, Titel, Zeit und Ort, die Kategorie rechts daneben; mit `month_dividers="1"` nach Monaten gruppiert. |
 | **Raster** | `grid` | Bild, Datums-Badge und ein kurzer Auszug, Spaltenzahl einstellbar. Termine ohne eigenes Bild bekommen eine Fläche in der Farbe ihres Kalenders. |
 | **Nächster Termin** | `upcoming` | Eine große Kachel für den nächsten Termin, darunter die folgenden in Kurzform. |
+| **Monat** | `month` | Der laufende Monat als Kalenderraster, mit Blättern in die kommenden Monate (seit 2.5). |
 
 Dazu kommt der **Eventfinder** (`finder="1"`): ein geführter Einstieg statt Dropdown, mit einem Button je Thema in der Farbe des Kalenders und Knöpfen für den Zeitraum; mit `search="1"` steht das Suchfeld darin. Geht ein Zeitraum leer aus („Diesen Monat“ am Monatsende), stehen die nächsten Termine danach darunter statt einer leeren Liste.
 
 Bilder der Ansichten zeigt die [Übersicht](../README.md#so-sieht-das-aus).
+
+## Monatsansicht
+
+*Seit 2.5.* Die Monatsansicht zeigt den laufenden Monat als Kalenderraster – der Wochenbeginn folgt *Einstellungen → Allgemein → Woche beginnt am* von WordPress.
+
+```
+[ctp_events layout="month" click="popup" filter="1"]
+```
+
+<img src="screenshots/monat.png" width="600" alt="Monatsansicht mit Kalenderraster, Terminen mit Uhrzeit und Titel in den Tagen und dem Tagesbereich darunter">
+
+- **Blättern:** Mit ‹ und › geht es in den Vormonat bzw. Folgemonat, „Heute“ springt zum laufenden Monat zurück. Vor den laufenden Monat führt der Weg nicht zurück, nach vorn nur, solange später noch Termine liegen – höchstens 24 Monate. Das Blättern funktioniert auch ohne JavaScript: Die Knöpfe sind Links auf die Seite mit `?ctp_month=JJJJ-MM`. Stehen mehrere Monatsansichten auf einer Seite, teilen sie sich diesen Wert: Wer die Seite nach dem Blättern neu lädt, sieht alle im zuletzt gewählten Monat.
+- **Vergangene Tage** des laufenden Monats sind ausgegraut und zeigen, was davon noch gespeichert ist (Aufbewahrungsfrist unter *Termine → Synchronisation*, ab Werk 30 Tage).
+- **Mehrtägige Termine** stehen an jedem ihrer Tage; ab dem zweiten Tag sind sie gestrichelt als „Fortsetzung“ markiert. Ganztägige Termine haben einen durchgezogenen Rand.
+- **Breite Darstellung:** Jeder Tag zeigt Uhrzeit und Titel (bis zu zwei Zeilen), höchstens drei Einträge. Weitere fasst „+N weitere“ zusammen; ein Klick darauf öffnet den **Tagesbereich** unter dem Raster, ebenso ein Klick auf die Tageszahl.
+- **Auf dem Handy** (Kalender schmaler als 600px) zeigt jeder Tag farbige Punkte, einen je Termin. Der Tagesbereich darunter listet die Termine des gewählten Tages; vorgewählt ist heute, sonst der erste Tag mit Terminen.
+
+<img src="screenshots/monat-handy.png" width="300" alt="Monatsansicht auf dem Handy: Raster mit farbigen Punkten, darunter die Termine des gewählten Tages">
+
+- **Es gelten** `calendar`, `tags`, `click` (das Popup öffnet aus Raster und Tagesbereich), `filter` (Auswahl nach Kalender und Tag) und `finder` – hier nur mit den Knöpfen für Kalender und Tags, ohne Zeitraum-Knöpfe und Suche.
+- **Ohne Wirkung** sind `limit`, `columns`, `month_dividers`, `months`, `paging` und `search`; Block und WPBakery-Element blenden sie bei „Monat“ aus.
+- **Strukturierte Daten** für Suchmaschinen entstehen nur für Termine, die noch nicht vorbei sind.
+- **Eigene Vorlage:** `event-month.php` lässt sich im Theme überschreiben (siehe [Eigenes Layout](#eigenes-layout)). Sie muss `partials/event-month-grid.php` einbinden – sonst bekommt sie nach dem Blättern das Standard-Markup.
 
 ## Termine, die gerade stattfinden
 
@@ -68,6 +92,12 @@ Die Entscheidung, ob ein Termin gerade läuft, fällt im Browser des Besuchers u
 [ctp_events layout="grid" tags="Familie"]
 ```
 
+**Monatskalender mit Popup und Kalenderauswahl**
+
+```
+[ctp_events layout="month" click="popup" filter="1"]
+```
+
 Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Termine → Kalender*, welche Tags es gibt, *Termine → Tags*. Unter *Termine → Einbinden* stehen dieselben Beispiele noch einmal – dort mit einem echten Kalender aus der eigenen Instanz, fertig zum Kopieren, samt Tabelle aller Optionen.
 
 ## Die wichtigsten Optionen
@@ -76,14 +106,14 @@ Welche Kalender-Namen und -IDs zur Verfügung stehen, zeigt *Termine → Kalende
 | --- | --- |
 | `calendar` | Kalender-IDs und/oder -Namen, kommagetrennt. Leer = alle aktiven |
 | `tags` | Nur Termine mit einem dieser Tags (Namen und/oder IDs, kommagetrennt). Leer = keine Einschränkung |
-| `layout` | `list` (Standard), `grid` oder `upcoming` |
+| `layout` | `list` (Standard), `grid`, `upcoming` oder `month` (seit 2.5) |
 | `columns` | Spalten bei `grid`, 2–6 (Standard 3) – höchstens so viele, wie in den Inhaltsbereich passen, je Kachel mindestens 240px |
 | `limit` | Obergrenze; bei `upcoming` die Gesamtzahl inklusive der großen Kachel |
-| `finder` | Eventfinder: geführte Leiste mit Themen- und Zeitraum-Knöpfen (früher `eventfinder`, gilt weiter) |
-| `filter` | Kalender-Dropdown, die einfache Variante des Eventfinders |
-| `search` | Suchfeld – allein oder im Eventfinder |
-| `month_dividers` | Termine nach Monaten gruppieren |
-| `months` / `paging` | Länge eines Zeitraums bzw. der „Weitere Termine laden“-Button |
+| `finder` | Eventfinder: geführte Leiste mit Themen- und Zeitraum-Knöpfen, bei `month` nur mit Themen-Knöpfen (früher `eventfinder`, gilt weiter) |
+| `filter` | Kalender-Dropdown, die einfache Variante des Eventfinders; gilt auch bei `month` |
+| `search` | Suchfeld – allein oder im Eventfinder (nicht bei `month`) |
+| `month_dividers` | Termine nach Monaten gruppieren (nur `list`/`grid`) |
+| `months` / `paging` | Länge eines Zeitraums bzw. der „Weitere Termine laden“-Button (nur `list`/`grid`) |
 | `click` | Was ein Klick auf eine Kachel tut: `popup`, `page` oder `none` |
 
 Die vollständige Referenz mit allen Standardwerten steht in der [readme.txt](../readme.txt), im Backend unter *Plugins → Connect ChurchTools → Details* im Reiter *Verwendung*.

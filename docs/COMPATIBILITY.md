@@ -20,7 +20,7 @@ Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): E
 
 ### Shortcodes
 
-`[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
+`[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`, `month` – seit 2.5), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
 
 `[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`.
 
@@ -43,6 +43,7 @@ Ein Theme kann diese Dateien unter `wp-content/themes/<theme>/churchtools-plugin
 | `event-list.php` | `$events`, `$args`, `$filterCalendars` | `partials/event-list-items.php` (sonst `paging="0"`) |
 | `event-grid.php` | `$events`, `$args`, `$filterCalendars` | `partials/event-grid-items.php` (sonst `paging="0"`) |
 | `event-upcoming.php` | `$events`, `$args` | – |
+| `event-month.php` (seit 2.5) | `$events`, `$args`, `$filterCalendars` | `partials/event-month-grid.php` (sonst bekommt sie nach dem Blättern das Standard-Markup); für das Popup einmal `partials/modal.php` |
 | `event-detail.php` | `$event`, `$order`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/event-detail-content.php` |
 | `group-grid.php` | `$groups`, `$args` | `partials/group-cta.php` für den Button nach ChurchTools; für das Popup je Kachel `partials/group-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
 | `group-featured.php` | `$groups`, `$args` | `partials/group-cta.php` |
@@ -55,7 +56,7 @@ Die Partials unter `partials/` sind **nicht** einzeln überschreibbar und nicht 
 
 ### CSS
 
-- **Container-Klassen**: `ctp-events`, `ctp-events--list`, `ctp-events--grid`, `ctp-events--upcoming`, `ctp-events--detail`, `ctp-groups`, `ctp-groups--featured`, `ctp-posts`, `ctp-posts--featured`.
+- **Container-Klassen**: `ctp-events`, `ctp-events--list`, `ctp-events--grid`, `ctp-events--upcoming`, `ctp-events--month` (seit 2.5), `ctp-events--detail`, `ctp-groups`, `ctp-groups--featured`, `ctp-posts`, `ctp-posts--featured`.
 - **Klassen in den überschreibbaren Vorlagen** (`ctp-events__…`, `ctp-groups__…`, `ctp-posts__…`) bleiben erhalten; neue können dazukommen.
 - **Buttons**: `ctp-button` (betont: Rand, beim Überfahren gefüllt) und `ctp-button ctp-button--quiet` (zurückhaltend). Farben und Zustände aller Buttons kommen von diesen Klassen, samt Schutz gegen Link-Regeln des Themes; eine Vorlage im Theme, die einen Button mitbringt, gibt ihm diese Klassen. Die Variablen `--ctp-btn-*` darin sind nicht zugesagt.
 - **Custom Properties**, über die ein Theme das Aussehen anpassen kann: `--ctp-accent`, `--ctp-color-surface`, `--ctp-color-text`, `--ctp-color-muted`, `--ctp-color-border`, `--ctp-color-button`, `--ctp-color-button-text`, `--ctp-color-button-border`, `--ctp-color-button-strong`, `--ctp-color-button-strong-text`, `--ctp-radius`, `--ctp-radius-pill`, `--ctp-shadow`, `--ctp-gap`, `--ctp-font-base`, `--ctp-card-min`.

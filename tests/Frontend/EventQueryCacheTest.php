@@ -205,4 +205,30 @@ final class EventQueryCacheTest extends TestCase
             $method->invoke(null, [1], 0, null, null, 'events', 0, '', [9, 4])
         );
     }
+
+    /**
+     * Die Monatsabfrage: Monat, Kalender und Tags gehoeren zum Schluessel, und
+     * er ist nie der eines Listenfensters mit denselben Grenzen.
+     */
+    public function testRangeKeyDiffersByMonthCalendarsAndTagsAndFromTheWindowKey(): void
+    {
+        $method = new ReflectionMethod(EventQueryCache::class, 'cacheKey');
+        $key = static fn (array $calendars, string $from, string $before, string $prefix, array $tags = []): string => $method->invoke(null, $calendars, 0, $from, $before, $prefix, 0, '', $tags);
+
+        $october = $key([1], '2026-10-01 00:00:00', '2026-11-01 00:00:00', 'month');
+
+        $this->assertNotSame($october, $key([1], '2026-11-01 00:00:00', '2026-12-01 00:00:00', 'month'));
+        $this->assertNotSame($october, $key([1, 2], '2026-10-01 00:00:00', '2026-11-01 00:00:00', 'month'));
+        $this->assertNotSame($october, $key([1], '2026-10-01 00:00:00', '2026-11-01 00:00:00', 'month', [4]));
+        $this->assertNotSame($october, $key([1], '2026-10-01 00:00:00', '2026-11-01 00:00:00', 'events'));
+    }
+
+    public function testFindInRangeReturnsTheCachedValueUnderTheMonthKey(): void
+    {
+        $method = new ReflectionMethod(EventQueryCache::class, 'cacheKey');
+        $sentinel = [['id' => 3, 'title' => 'Cached Month']];
+        set_transient($method->invoke(null, [1, 2], 0, '2026-10-01 00:00:00', '2026-11-01 00:00:00', 'month', 0, '', [4]), $sentinel);
+
+        $this->assertSame($sentinel, EventQueryCache::findInRange([2, 1], '2026-10-01 00:00:00', '2026-11-01 00:00:00', [4]));
+    }
 }

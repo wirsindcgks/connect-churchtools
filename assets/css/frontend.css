@@ -3389,3 +3389,369 @@
     background-color: var(--ctp-tag-color, var(--ctp-accent));
     color: var(--ctp-color-surface);
 }
+
+/* ---------- Monatsansicht (2.5, event-month.php und partials/event-month-grid.php) ---------- */
+
+/* Die Huelle misst die Breite, nicht der ganze Container: Popup und Werkzeugleiste bleiben aussen vor. */
+.ctp-events__month-view {
+    container-type: inline-size;
+}
+
+.ctp-events__month-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin: 0 0 .75rem;
+}
+
+.ctp-events__month-title {
+    margin: 0;
+}
+
+/* Das Skript setzt den Fokus nach dem Blaettern hierher (tabindex="-1"),
+   damit Tastatur und Vorleser im neuen Monat weitermachen. Ein Rahmen um
+   eine Ueberschrift, die niemand anklicken kann, waere nur Rauschen. */
+.ctp-events__month-title:focus {
+    outline: none;
+}
+
+.ctp-events__month-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* Farben und Theme-Schutz kommen von .ctp-button, Form und Schrift stehen hier:
+   Tippflaeche 44px (WCAG 2.5.5), border-box statt fester Breite neben
+   Polsterung. */
+.ctp-events__month-nav .ctp-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 1px solid;
+    border-radius: var(--ctp-radius-pill);
+    /* Schrift wie Finder-Knoepfe und „Weitere Termine laden". */
+    font: inherit;
+    font-size: var(--ctp-font-control);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ctp-events__month-nav .ctp-events__month-prev,
+.ctp-events__month-nav .ctp-events__month-next {
+    padding: 0;
+    font-size: 1.4em;
+}
+
+/* Themes stylen table, th und td gern - Rahmen, Abstaende und Hintergruende stehen deshalb ausdruecklich da. */
+.ctp-events__month-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 0;
+    background: none;
+    border: 0;
+}
+
+.ctp-events__month-grid th,
+.ctp-events__month-grid td {
+    border: 1px solid var(--ctp-color-border);
+    background: none;
+    padding: .25rem;
+    vertical-align: top;
+    text-align: left;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.ctp-events__month-grid th {
+    padding: .35rem .25rem;
+    color: var(--ctp-color-muted);
+    font-size: .85em;
+    font-weight: 600;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.ctp-events__month-grid td {
+    height: 6em;
+}
+
+.ctp-events__month-cell--outside .ctp-events__month-day {
+    color: var(--ctp-color-muted);
+    opacity: .6;
+}
+
+.ctp-events__month-cell--past {
+    color: var(--ctp-color-muted);
+}
+
+.ctp-events__month-cell--past .ctp-events__month-entry {
+    opacity: .55;
+}
+
+.ctp-events__month-grid td.ctp-events__month-cell--today {
+    box-shadow: inset 0 0 0 2px var(--ctp-accent);
+    background: color-mix(in srgb, var(--ctp-accent) 8%, transparent);
+}
+
+.ctp-events__month-cell--today .ctp-events__month-day {
+    color: var(--ctp-accent);
+    font-weight: 700;
+}
+
+/* Gewaehlter Tag (vom Skript gesetzt): gefuellter Hintergrund, anders als der Rand von heute. */
+.ctp-events__month-grid td.ctp-events__month-cell--selected {
+    background: color-mix(in srgb, var(--ctp-accent) 20%, transparent);
+}
+
+.ctp-events__month-cell--selected .ctp-events__month-day {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+/* Tageszahl: Theme-Knopfstile neutralisieren. */
+.ctp-events__month-day {
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 .35rem;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    line-height: 2rem;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+button.ctp-events__month-day {
+    cursor: pointer;
+}
+
+button.ctp-events__month-day:hover {
+    background: color-mix(in srgb, var(--ctp-accent) 12%, transparent);
+    color: inherit;
+}
+
+button.ctp-events__month-day:focus-visible,
+.ctp-events__month-more:focus-visible {
+    outline: 2px solid var(--ctp-accent);
+    outline-offset: 2px;
+}
+
+.ctp-events__month-entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ctp-events__month-entry {
+    /* Haelt den gestreckten Ausloeser (.ctp-events__card-trigger::after) im
+       Eintrag - sonst legt sich der letzte Eintrag ueber den ganzen Container
+       und faengt jeden Klick ab, auch den auf die Monatsnavigation. */
+    position: relative;
+    display: block;
+    min-width: 0;
+    margin: 0 0 2px;
+    padding: 0 0 0 .4em;
+    border-left: 3px solid var(--ctp-accent);
+    font-size: .8em;
+    line-height: 1.35;
+    list-style: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ctp-events__month-entry::marker {
+    content: none;
+}
+
+.ctp-events__month-entry--continued {
+    border-left-style: dashed;
+    opacity: .8;
+}
+
+.ctp-events__month-time {
+    color: var(--ctp-color-muted);
+    margin-right: .35em;
+}
+
+/* Im Raster: Uhrzeit als eigene kleine Zeile, der Titel bricht um (mit
+   Silbentrennung) und endet nach zwei Zeilen mit „…" - so bleibt mehr vom
+   Namen als ein Wortanfang, und die Zeilenhoehe bleibt berechenbar. */
+.ctp-events__month-grid .ctp-events__month-entry {
+    white-space: normal;
+}
+
+.ctp-events__month-grid .ctp-events__month-time {
+    display: block;
+    margin: 0;
+    font-size: .9em;
+    white-space: nowrap;
+}
+
+.ctp-events__month-grid .ctp-events__month-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+/* Im Raster ist kein Platz fuer „Ganztägig"/„Fortsetzung" vor dem Titel - der
+   Rand sagt es (durchgezogen bzw. gestrichelt). Nur optisch weg: Vorleser
+   hoeren es, und der Tagesbereich zeigt es ausgeschrieben. */
+.ctp-events__month-grid .ctp-events__month-entry--continued .ctp-events__month-time,
+.ctp-events__month-grid .ctp-events__month-entry--all-day .ctp-events__month-time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ctp-events__month-entry a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ctp-events__month-entry a:hover,
+.ctp-events__month-entry a:focus-visible {
+    text-decoration: underline;
+}
+
+.ctp-events__month-more {
+    display: none;
+    margin: 0;
+    padding: 0 .25rem;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    box-shadow: none;
+    color: var(--ctp-color-muted);
+    font: inherit;
+    font-size: .8em;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+}
+
+.ctp-events__month-more:hover {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.ctp-events--js .ctp-events__month-more {
+    display: inline-block;
+}
+
+/* Breit: mit Skript nur die ersten drei Eintraege, der Rest steht im Tagesbereich. */
+@container (min-width: 600px) {
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-entries li:nth-child(n+4) {
+        display: none;
+    }
+}
+
+/* Schmal ohne Skript: Eintraege bleiben, Uhrzeit weg, Titel gekuerzt. */
+@container (max-width: 599.98px) {
+    .ctp-events__month-grid td {
+        height: auto;
+    }
+
+    .ctp-events__month-grid .ctp-events__month-time {
+        display: none;
+    }
+
+    /* Schmal mit Skript: nur Punkte, der Tagesbereich traegt den Inhalt. */
+    .ctp-events--js .ctp-events__month-grid td {
+        height: 3.5em;
+        text-align: center;
+    }
+
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-day {
+        text-align: center;
+    }
+
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-entries {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 3px;
+    }
+
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-entry {
+        width: .5em;
+        height: .5em;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ctp-accent);
+    }
+
+    /* Nichts Unsichtbares soll fokussierbar bleiben. */
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-entry > * {
+        display: none;
+    }
+
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-entry:nth-child(n+4),
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-more {
+        display: none;
+    }
+}
+
+/* Tagesbereich: immer die volle Darstellung, die Regeln oben treffen ihn nicht. */
+.ctp-events__month-day-panel {
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--ctp-color-border);
+    border-radius: 6px;
+}
+
+.ctp-events__month-day-panel[hidden] {
+    display: none;
+}
+
+.ctp-events__month-day-panel-title {
+    margin: 0 0 .5rem;
+    font-size: 1em;
+}
+
+.ctp-events__month-day-panel .ctp-events__month-entry {
+    margin: 0 0 .5rem;
+    font-size: .95em;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+
+.ctp-events__month-view .ctp-events__empty {
+    margin-top: .75rem;
+}

@@ -1159,3 +1159,49 @@ function human_time_diff(int $from, int $to = 0): string
 {
     return (string) round(abs($to - $from) / DAY_IN_SECONDS) . ' Tage';
 }
+
+/**
+ * Monatsansicht (2.5): Plural, Wochentagsnamen und die JSON-Antwort des
+ * Endpunkts. wp_send_json_success() beendet in WordPress das Skript; hier
+ * wirft es stattdessen, damit der Test die Antwort aufnehmen kann und der Code
+ * dahinter - wie in WordPress - nicht mehr laeuft.
+ */
+function _n(string $single, string $plural, int $number, string $domain = ''): string
+{
+    return $number === 1 ? $single : $plural;
+}
+
+class WP_Locale
+{
+    private const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    public function get_weekday(int $weekdayNumber): string
+    {
+        return self::DAYS[$weekdayNumber];
+    }
+
+    public function get_weekday_abbrev(string $weekdayName): string
+    {
+        return substr($weekdayName, 0, 3);
+    }
+}
+
+$GLOBALS['wp_locale'] = new WP_Locale();
+
+class CtpTestJsonResponse extends RuntimeException
+{
+    public function __construct(public readonly bool $success, public readonly mixed $data, public readonly int $status = 200)
+    {
+        parent::__construct('JSON response');
+    }
+}
+
+function wp_send_json_success($data = null, ?int $statusCode = null): void
+{
+    throw new CtpTestJsonResponse(true, $data, $statusCode ?? 200);
+}
+
+function wp_send_json_error($data = null, ?int $statusCode = null): void
+{
+    throw new CtpTestJsonResponse(false, $data, $statusCode ?? 200);
+}

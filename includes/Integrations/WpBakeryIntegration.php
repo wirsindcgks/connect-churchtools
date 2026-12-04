@@ -337,6 +337,7 @@ final class WpBakeryIntegration
                         __('Liste', 'churchtools-plugin') => 'list',
                         __('Raster', 'churchtools-plugin') => 'grid',
                         __('Nächster Termin', 'churchtools-plugin') => 'upcoming',
+                        __('Monat', 'churchtools-plugin') => 'month',
                     ],
                 ],
                 [
@@ -353,6 +354,7 @@ final class WpBakeryIntegration
                     'description' => __('Bei Liste/Grid nur eine Obergrenze pro Nachlade-Schritt – wie viel angezeigt wird, bestimmt der Zeitraum. Bei „Nächster Termin“ die Gesamtzahl inkl. Hero-Kachel.', 'churchtools-plugin'),
                     'param_name' => 'limit',
                     'value' => '0',
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid', 'upcoming']],
                 ],
                 [
                     'type' => 'dropdown',
@@ -391,7 +393,7 @@ final class WpBakeryIntegration
                     'param_name' => 'search',
                     'admin_label' => true,
                     'value' => [__('Anzeigen', 'churchtools-plugin') => '1'],
-                    'dependency' => ['element' => 'layout', 'value_not_equal_to' => 'upcoming'],
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid']],
                 ],
                 [
                     'type' => 'checkbox',
@@ -399,7 +401,7 @@ final class WpBakeryIntegration
                     'param_name' => 'month_dividers',
                     'admin_label' => true,
                     'value' => [__('Gruppieren', 'churchtools-plugin') => '1'],
-                    'dependency' => ['element' => 'layout', 'value_not_equal_to' => 'upcoming'],
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid']],
                 ],
                 [
                     // A dropdown, not a checkbox like the three opt-ins above:
@@ -416,7 +418,7 @@ final class WpBakeryIntegration
                         __('Nachladen-Button anzeigen', 'churchtools-plugin') => '1',
                         __('Aus (nur der erste Zeitraum)', 'churchtools-plugin') => '0',
                     ],
-                    'dependency' => ['element' => 'layout', 'value_not_equal_to' => 'upcoming'],
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid']],
                 ],
                 [
                     'type' => 'textfield',
@@ -424,7 +426,7 @@ final class WpBakeryIntegration
                     'description' => __('Überschreibt die globale Einstellung unter „Einstellungen → Design“ nur für dieses Element.', 'churchtools-plugin'),
                     'param_name' => 'months',
                     'value' => '0',
-                    'dependency' => ['element' => 'layout', 'value_not_equal_to' => 'upcoming'],
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid']],
                 ],
             ],
         ]);
