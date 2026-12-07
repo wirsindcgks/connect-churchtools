@@ -88,6 +88,7 @@ final class SqliteWpdb
                 end_date TEXT NOT NULL,
                 attachment_id INTEGER NULL,
                 title TEXT NOT NULL DEFAULT \'\',
+                base_title TEXT NOT NULL DEFAULT \'\',
                 subtitle TEXT NOT NULL DEFAULT \'\',
                 location TEXT NOT NULL DEFAULT \'\',
                 description TEXT NULL,

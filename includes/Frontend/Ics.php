@@ -162,7 +162,7 @@ final class Ics
      */
     public static function seriesFilename(array $event): string
     {
-        $slug = sanitize_title((string) ($event['title'] ?? ''));
+        $slug = sanitize_title(EventSlug::baseTitle($event));
 
         return ($slug === '' ? 'termine' : $slug) . '-serie.ics';
     }

@@ -212,6 +212,10 @@ Eine Kopie unter `churchtools-plugin/` im Theme bekommt Änderungen am Original 
 
 Nein. Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH. Fragen und Fehlermeldungen zum Plugin gehören deshalb ins Repository auf GitHub, nicht an den ChurchTools-Support.
 
+= Kann der Termintitel die Dienste enthalten, wie im ChurchTools-Kalender? =
+
+Ja, als Option unter Termine → Synchronisation → „Dienste im Termintitel“ (standardmäßig aus). Das Plugin übernimmt dann die „Ergänzung für Termin-Titel“ zugesagter Dienste aus dem öffentlichen Kalender-Feed von ChurchTools („Gottesdienst mit Max Muster“). Die Namen werden damit auf der Website öffentlich; „Verstecke den Namen der eingetragenen Personen“ in ChurchTools ändert daran nichts – wer keine Namen zeigen will, lässt die Ergänzung am Dienst leer. Die Adresse der Terminseite bleibt dabei gleich.
+
 = Wie weit im Voraus werden Termine synchronisiert? =
 
 Standardmäßig 365 Tage, einstellbar unter Termine → Synchronisation. Der Wert bestimmt zugleich, wie weit „Weitere Termine laden“ im Frontend reicht. Wird er verkleinert, entfernt der nächste Sync die Termine jenseits des neuen Zeitraums wieder aus der Datenbank – sie kommen zurück, sobald der Zeitraum wieder vergrößert wird.

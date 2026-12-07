@@ -28,6 +28,27 @@ final class EventSlugTest extends TestCase
         );
     }
 
+    /**
+     * Mit „Dienste im Termintitel" trägt `title` den Namen des Predigers; die
+     * Adresse darf davon nicht abhängen.
+     */
+    public function testUsesTheBaseTitleWhenThereIsOne(): void
+    {
+        $event = ['title' => 'Gottesdienst mit Max Muster', 'base_title' => 'Gottesdienst', 'start_date' => '2026-09-06 10:30:00'];
+
+        $this->assertSame('gottesdienst-06-09-2026', EventSlug::forEvent($event));
+        $this->assertTrue(EventSlug::matchesTitle($event, 'gottesdienst'));
+        $this->assertFalse(EventSlug::matchesTitle($event, 'gottesdienst-mit-max-muster'));
+    }
+
+    public function testRowsWithoutABaseTitleFallBackToTheTitle(): void
+    {
+        $event = ['title' => 'Gottesdienst', 'base_title' => '', 'start_date' => '2026-09-06 10:30:00'];
+
+        $this->assertSame('gottesdienst-06-09-2026', EventSlug::forEvent($event));
+        $this->assertTrue(EventSlug::matchesTitle($event, 'gottesdienst'));
+    }
+
     public function testDropsPunctuationTheWayWordPressDoes(): void
     {
         $this->assertSame(

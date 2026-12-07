@@ -305,6 +305,19 @@ final class IcsTest extends TestCase
     }
 
     /**
+     * Mit „Dienste im Termintitel" trägt `title` wechselnde Namen; der
+     * Dateiname soll davon nicht abhängen.
+     */
+    public function testTheSeriesFilenameUsesTheBaseTitle(): void
+    {
+        $first = ['title' => 'Gottesdienst mit Max Muster', 'base_title' => 'Gottesdienst'];
+        $second = ['title' => 'Gottesdienst mit Erika Beispiel', 'base_title' => 'Gottesdienst'];
+
+        $this->assertSame(Ics::seriesFilename($first), Ics::seriesFilename($second));
+        $this->assertSame('gottesdienst-serie.ics', Ics::seriesFilename($first));
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     private function series(int $anzahl): array

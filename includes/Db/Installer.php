@@ -15,7 +15,7 @@ use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.13.0';
+    public const DB_VERSION = '1.14.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -81,9 +81,39 @@ final class Installer
             self::ensureSchedules();
         }
 
-        if (self::roomSettingsChanged($oldValue, $newValue)) {
+        $serviceTitlesChanged = self::serviceTitlesChanged($oldValue, $newValue);
+
+        if (self::roomSettingsChanged($oldValue, $newValue) || $serviceTitlesChanged) {
             self::scheduleImmediateSync();
         }
+
+        // Ausgeschaltet: Die Namen sollen nicht bis zum naechsten Lauf im
+        // Titel stehen bleiben.
+        if ($serviceTitlesChanged && !self::serviceTitlesEnabled($newValue)) {
+            (new EventRepository())->resetTitlesToBase();
+            EventQueryCache::flush();
+        }
+    }
+
+    /**
+     * Der Titel steht nach dem Sync als Wert in der Termintabelle (siehe
+     * Sync\ServiceTitles) - eine geaenderte Einstellung braucht deshalb einen
+     * Lauf, wie bei den Raeumen.
+     *
+     * @param mixed $oldValue
+     * @param mixed $newValue
+     */
+    public static function serviceTitlesChanged($oldValue, $newValue): bool
+    {
+        return self::serviceTitlesEnabled($oldValue) !== self::serviceTitlesEnabled($newValue);
+    }
+
+    /**
+     * @param mixed $settings
+     */
+    private static function serviceTitlesEnabled($settings): bool
+    {
+        return is_array($settings) && !empty($settings['title_service_additions']);
     }
 
     /**
@@ -639,11 +669,17 @@ final class Installer
         // tag_ids (DB 1.12.0, 2.3): die IDs aller Tags des Termins in der Form
         // ",4,7," (Sync\TagList::encodeIds()), leer ohne Tags - aus demselben
         // Grund NOT NULL DEFAULT ''.
+        //
+        // base_title (DB 1.14.0, Dienste im Termintitel): der Titel aus der
+        // API, immer ohne die Ergaenzung aus dem Dienstplan; `title` traegt
+        // den angezeigten. Bei Zeilen von vor dem Update leer - dort gilt
+        // `title`, bis der naechste Lauf die Spalte fuellt.
         $sql = "CREATE TABLE {$tableName} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             ct_event_id BIGINT UNSIGNED NOT NULL,
             ct_calendar_id BIGINT UNSIGNED NOT NULL,
             title VARCHAR(255) NOT NULL,
+            base_title VARCHAR(255) NOT NULL DEFAULT '',
             subtitle VARCHAR(255) NULL,
             description LONGTEXT NULL,
             start_date DATETIME NOT NULL,

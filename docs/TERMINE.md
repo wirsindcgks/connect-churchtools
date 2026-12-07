@@ -189,6 +189,15 @@ Keiner der Knöpfe lädt ein Skript von Drittanbietern oder ein Zählpixel.
 
 Jeder Termin hat eine eigene Adresse aus **Titel und Datum** (`gottesdienst-06-09-2026`), nicht aus einer Nummer und nicht aus dem Titel allein: „Gottesdienst“ gibt es jedes Wochenende, ein Titel benennt also eine Serie und nicht einen Termin. Ändert sich der Titel in ChurchTools, ändert sich die Adresse mit. Wird die Elternseite nachträglich gesetzt, leiten die bisherigen Adressen dauerhaft auf die neuen weiter. Wie man die Elternseite setzt: [Einrichtung, Schritt 6](EINRICHTUNG.md#6-eigene-terminseiten-optional).
 
+## Dienste im Termintitel
+
+ChurchTools hängt bei Diensten mit einer „Ergänzung für Termin-Titel“ für jede **zugesagte** Einteilung einen Text an den Termintitel („Gottesdienst mit Max Muster“). Mit **Termine → Synchronisation → „Dienste im Termintitel“** übernimmt das Plugin diese Titel. Die Option ist standardmäßig aus und wirkt ab dem nächsten Abgleich; Ein- und Ausschalten stößt einen Abgleich an, Ausschalten setzt die Titel sofort zurück.
+
+- **Quelle ist der öffentliche Kalender-Feed von ChurchTools,** nicht die Dienstplan-Schnittstelle: Pro Kalender mit Terminen ruft der Abgleich einmal den Feed ab (ohne Anmeldung, der API-Schlüssel geht nicht mit). Das Plugin baut die Regel von ChurchTools nicht nach, es übernimmt den Titel aus dem Feed – und nur, wenn er den Titel aus ChurchTools ergänzt.
+- **Die Namen werden damit öffentlich.** „Verstecke den Namen der eingetragenen Personen“ in ChurchTools ändert daran nichts. Wer keine Namen zeigen will, lässt die Ergänzung am Dienst leer.
+- **Nicht erreichbar?** Dann zeigen die Termine für diesen Lauf ihren normalen Titel, der Abgleich läuft weiter, und das Protokoll nennt den Kalender.
+- **Die Adresse der Terminseite bleibt gleich,** ebenso der Dateiname beim Herunterladen einer Serie: Sie entsteht weiter aus dem Titel ohne Ergänzung.
+
 ## Suchmaschinen und Bilder
 
 - **Strukturierte Daten:** Jeder Termin trägt schema.org/Event-Daten (mit Anmeldung auch ein Angebot mit Anmeldeseite und Verfügbarkeit, ohne Preis), hat einen Eintrag in einer eigenen Sitemap und passende Angaben für die Vorschau beim Teilen – verträglich mit Yoast SEO und Rank Math.

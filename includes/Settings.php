@@ -79,6 +79,10 @@ final class Settings
             // sind es 156 statt 125 Zeilen.
             'sync_days_ahead' => 365,
             'retention_days' => 30,
+            // Aus: Die Namen zugesagter Dienste stehen sonst oeffentlich im
+            // Titel (siehe Sync\ServiceTitles), und das soll niemand ungefragt
+            // bekommen.
+            'title_service_additions' => false,
             'keep_data_on_uninstall' => false,
             'design_preset' => DesignPreset::DEFAULT_PRESET,
             'element_order' => CardDesign::DEFAULT_ORDER,

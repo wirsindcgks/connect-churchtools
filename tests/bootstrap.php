@@ -833,6 +833,32 @@ function wp_remote_request(string $url, array $args = [])
 }
 
 /**
+ * Einzeltermine des Cron, aufgezeichnet statt geplant (Installer::scheduleImmediateSync()).
+ *
+ * @var array<int, array{time: int, hook: string}> $GLOBALS['ctp_test_single_events']
+ */
+$GLOBALS['ctp_test_single_events'] = [];
+
+function wp_schedule_single_event(int $timestamp, string $hook, array $args = [])
+{
+    $GLOBALS['ctp_test_single_events'][] = ['time' => $timestamp, 'hook' => $hook];
+
+    return true;
+}
+
+/** Wie in WordPress: GET ueber wp_remote_request(). */
+function wp_remote_get(string $url, array $args = [])
+{
+    return wp_remote_request($url, ['method' => 'GET'] + $args);
+}
+
+/** Ein Netzfehler (WP_Error) statt einer Antwort. */
+function ctp_test_queue_http_error(string $message): void
+{
+    $GLOBALS['ctp_test_http'][] = new WP_Error('http_request_failed', $message);
+}
+
+/**
  * is_wp_error() unterscheidet daran den Netzfehler von einer Antwort. Mit der
  * Signatur von WordPress (Code, Meldung, Daten), weil der Bild-Import den
  * HTTP-Status aus den Daten liest — download_url() schreibt ihn nicht in die
