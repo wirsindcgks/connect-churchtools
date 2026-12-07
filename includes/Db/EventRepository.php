@@ -41,11 +41,12 @@ class EventRepository
 
         $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
-                (ct_event_id, ct_calendar_id, title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, raw_data, updated_at)
-             VALUES (%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s, %s)
+                (ct_event_id, ct_calendar_id, title, base_title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, raw_data, updated_at)
+             VALUES (%d, %d, %s, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s, %s)
              ON DUPLICATE KEY UPDATE
                 ct_calendar_id = VALUES(ct_calendar_id),
                 title = VALUES(title),
+                base_title = VALUES(base_title),
                 subtitle = VALUES(subtitle),
                 description = VALUES(description),
                 end_date = VALUES(end_date),
@@ -62,6 +63,7 @@ class EventRepository
             $event['ct_event_id'],
             $content['ct_calendar_id'],
             $content['title'],
+            $content['base_title'],
             $content['subtitle'],
             $content['description'],
             $event['start_date'],
@@ -77,6 +79,24 @@ class EventRepository
             is_string($event['updated_at'] ?? null) && $event['updated_at'] !== ''
                 ? $event['updated_at']
                 : current_time('mysql')
+        ));
+    }
+
+    /**
+     * Setzt den angezeigten Titel auf den der API zurueck - der Weg, auf dem
+     * „Dienste im Termintitel" ausgeschaltet wird, ohne den naechsten Lauf
+     * abzuwarten. Zeilen ohne `base_title` (von vor dem Update) hatten nie
+     * eine Ergaenzung und bleiben stehen. `updated_at` zieht mit, weil sich
+     * der Titel im Abo und in der Sitemap geaendert hat.
+     */
+    public function resetTitlesToBase(): void
+    {
+        global $wpdb;
+
+        $wpdb->query($wpdb->prepare(
+            "UPDATE %i SET title = base_title, updated_at = %s WHERE base_title <> '' AND title <> base_title",
+            $this->table,
+            current_time('mysql')
         ));
     }
 
@@ -170,6 +190,7 @@ class EventRepository
         return [
             'ct_calendar_id' => (int) ($event['ct_calendar_id'] ?? 0),
             'title' => (string) ($event['title'] ?? ''),
+            'base_title' => (string) ($event['base_title'] ?? ''),
             'subtitle' => (string) ($event['subtitle'] ?? ''),
             'description' => (string) ($event['description'] ?? ''),
             'end_date' => (string) ($event['end_date'] ?? ''),
@@ -817,15 +838,20 @@ class EventRepository
         [$where, $params] = $this->adminWhere($filters);
         $direction = ($filters['scope'] ?? 'upcoming') === 'past' ? 'DESC' : 'ASC';
 
-        $sql = 'SELECT ct_event_id, ct_calendar_id, title, subtitle,
+        // Nach dem Grundtitel gruppieren (ohne Dienst-Ergaenzung, siehe
+        // Sync\ServiceTitles): sonst waere jede Woche eine eigene Serie. Der
+        // Ausdruck steht im GROUP BY ausgeschrieben, nicht als Alias.
+        $sql = "SELECT ct_event_id, ct_calendar_id,
+                       CASE WHEN base_title <> '' THEN base_title ELSE title END AS title,
+                       subtitle,
                        COUNT(*) AS occurrences,
                        MIN(start_date) AS first_start,
                        MAX(start_date) AS last_start,
                        MAX(attachment_id) AS attachment_id,
                        MIN(id) AS sample_id
-                FROM %i WHERE ' . $where . '
-                GROUP BY ct_event_id, ct_calendar_id, title, subtitle
-                ORDER BY first_start ' . $direction . ' LIMIT %d OFFSET %d';
+                FROM %i WHERE " . $where . "
+                GROUP BY ct_event_id, ct_calendar_id, CASE WHEN base_title <> '' THEN base_title ELSE title END, subtitle
+                ORDER BY first_start " . $direction . ' LIMIT %d OFFSET %d';
         array_push($params, max(1, $limit), max(0, $offset));
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findForAdmin().

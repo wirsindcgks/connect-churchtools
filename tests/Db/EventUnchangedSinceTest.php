@@ -55,6 +55,7 @@ final class EventUnchangedSinceTest extends TestCase
         $changes = [
             'ct_calendar_id' => 8,
             'title' => 'Gottesdienst mit Abendmahl',
+            'base_title' => 'Anderer Basistitel',
             'subtitle' => 'Neu',
             'description' => 'Mit Kinderprogramm',
             'end_date' => '2026-12-06 12:30:00',
@@ -146,6 +147,7 @@ final class EventUnchangedSinceTest extends TestCase
             'ct_event_id' => $event['ct_event_id'],
             'ct_calendar_id' => $event['ct_calendar_id'],
             'title' => $event['title'],
+            'base_title' => $event['base_title'],
             'subtitle' => $event['subtitle'],
             'description' => $event['description'],
             'start_date' => $event['start_date'],
@@ -166,6 +168,7 @@ final class EventUnchangedSinceTest extends TestCase
             'ct_event_id' => 123,
             'ct_calendar_id' => 7,
             'title' => 'Gottesdienst',
+            'base_title' => 'Gottesdienst',
             'subtitle' => '',
             'description' => '<p>Herzlich willkommen</p>',
             'start_date' => '2026-12-06 10:30:00',

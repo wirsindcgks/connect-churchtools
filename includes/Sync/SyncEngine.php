@@ -463,14 +463,20 @@ final class SyncEngine
         );
 
         $rows = [];
+        $feedKeys = [];
 
         foreach ($appointmentEnvelopes as $envelope) {
             $row = self::mapOccurrence($envelope);
 
             if ($row !== null) {
                 $rows[] = self::withRoom($row, $rooms, $roomIdsAtChurch);
+
+                $randomUrl = $envelope['appointment']['base']['calendar']['randomUrl'] ?? '';
+                $feedKeys[$row['ct_calendar_id']] ??= is_string($randomUrl) ? $randomUrl : '';
             }
         }
+
+        $rows = self::withServiceTitles($rows, $feedKeys, !empty($settings['title_service_additions']));
 
         $rows = self::withHtmlDescriptions($rows, new Markdown($client));
 
@@ -723,6 +729,9 @@ final class SyncEngine
             'ct_event_id' => $eventId,
             'ct_calendar_id' => $calendarId,
             'title' => (string) ($base['title'] ?? ''),
+            'base_title' => (string) ($base['title'] ?? ''),
+            // Nur fuer withServiceTitles(), geht nicht in die Datenbank.
+            'ical_uid' => (string) ($calculated['iCalUid'] ?? ''),
             'subtitle' => (string) ($base['subtitle'] ?? ''),
             'description' => (string) ($base['description'] ?? ''),
             'start_date' => $allDay
@@ -743,6 +752,35 @@ final class SyncEngine
             'tag_ids' => self::tagIds($envelope),
             'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated(self::withoutSignupGroup(self::withoutTags($envelope))))),
         ];
+    }
+
+    /**
+     * Haengt die Ergaenzungen aus dem Dienstplan an die Titel (siehe
+     * ServiceTitles) - je Kalender mit Zeilen ein Abruf. Ohne den Schalter
+     * kein Abruf; scheitert einer, bleibt es bei den Titeln aus der API.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @param array<int, string>               $feedKeys Kalender-ID => randomUrl
+     *
+     * @return array<int, array<string, mixed>> die Zeilen ohne `ical_uid`
+     */
+    private static function withServiceTitles(array $rows, array $feedKeys, bool $enabled): array
+    {
+        $summaries = [];
+
+        if ($enabled) {
+            foreach ($feedKeys as $calendarId => $randomUrl) {
+                $summaries[$calendarId] = ServiceTitles::fetch($calendarId, $randomUrl) ?? [];
+            }
+        }
+
+        foreach ($rows as $index => $row) {
+            $summary = $summaries[$row['ct_calendar_id']][$row['ical_uid']] ?? null;
+            $rows[$index]['title'] = ServiceTitles::titleFor($row['base_title'], $summary);
+            unset($rows[$index]['ical_uid']);
+        }
+
+        return $rows;
     }
 
     /**

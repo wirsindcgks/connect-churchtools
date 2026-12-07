@@ -1035,6 +1035,18 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
+     * „Dienste im Termintitel" macht Namen öffentlich und ist deshalb aus,
+     * bis jemand es einschaltet; ein Formular ohne das Feld ändert nichts.
+     */
+    public function testServiceTitlesAreOffUntilTheyAreSwitchedOn(): void
+    {
+        $this->assertFalse(Settings::defaults()['title_service_additions']);
+        $this->assertFalse(SettingsPage::sanitizeSettings([])['title_service_additions']);
+        $this->assertTrue(SettingsPage::sanitizeSettings(['title_service_additions' => '1'])['title_service_additions']);
+        $this->assertFalse(SettingsPage::sanitizeSettings(['title_service_additions' => '0'])['title_service_additions']);
+    }
+
+    /**
      * Ein Formular, das vor der Erweiterung des Schlüsselsatzes gerendert
      * wurde – ein alter Browser-Tab, eine zwischengespeicherte Admin-Seite –,
      * schickt die Reihenfolge ohne „share" ab. Ohne die Verbreiterung im

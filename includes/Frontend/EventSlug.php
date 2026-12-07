@@ -36,7 +36,7 @@ final class EventSlug
 
     public static function forEvent(array $event): string
     {
-        $title = sanitize_title((string) ($event['title'] ?? ''));
+        $title = sanitize_title(self::baseTitle($event));
         if ($title === '') {
             // sanitize_title() liefert für einen Titel ohne lateinische
             // Zeichen (rein kyrillisch, rein Emoji) einen leeren String. Ein
@@ -83,9 +83,22 @@ final class EventSlug
      */
     public static function matchesTitle(array $event, string $titleSlug): bool
     {
-        $slug = sanitize_title((string) ($event['title'] ?? ''));
+        $slug = sanitize_title(self::baseTitle($event));
 
         return ($slug === '' ? 'termin' : $slug) === $titleSlug;
+    }
+
+    /**
+     * Der Titel aus der API, nicht der angezeigte: Mit „Dienste im
+     * Termintitel" trägt `title` den Namen des Predigers, und die Adresse
+     * wechselte damit jede Woche. Zeilen von vor dem Update haben noch keinen
+     * `base_title` und nehmen `title`.
+     */
+    public static function baseTitle(array $event): string
+    {
+        $base = (string) ($event['base_title'] ?? '');
+
+        return $base !== '' ? $base : (string) ($event['title'] ?? '');
     }
 
     private static function formatDate(string $startDate): string

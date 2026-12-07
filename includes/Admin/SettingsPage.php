@@ -412,6 +412,7 @@ final class SettingsPage
         add_settings_field('sync_interval', __('Sync-Intervall', 'churchtools-plugin'), [$this, 'renderSyncIntervalField'], $syncPage, 'ctp_sync');
         add_settings_field('sync_days_ahead', __('Sync-Zeitraum (Tage in die Zukunft)', 'churchtools-plugin'), [$this, 'renderSyncDaysAheadField'], $syncPage, 'ctp_sync');
         add_settings_field('retention_days', __('Aufbewahrung nach Terminende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
+        add_settings_field('title_service_additions', __('Dienste im Termintitel', 'churchtools-plugin'), [$this, 'renderTitleServiceAdditionsField'], $syncPage, 'ctp_sync');
 
         // Gilt fuer Termine *und* Gruppen (siehe uninstall.php) und stand bis
         // 2026-09-15 trotzdem unter „Events → Synchronisation". Jetzt unter
@@ -617,6 +618,10 @@ final class SettingsPage
             'retention_days' => array_key_exists('retention_days', $input)
                 ? max(0, (int) $input['retention_days'])
                 : $existing['retention_days'],
+            // Checkbox mit vorangestelltem Hidden-Feld, wie keep_data_on_uninstall.
+            'title_service_additions' => array_key_exists('title_service_additions', $input)
+                ? (bool) $input['title_service_additions']
+                : $existing['title_service_additions'],
             'keep_data_on_uninstall' => array_key_exists('keep_data_on_uninstall', $input)
                 ? (bool) $input['keep_data_on_uninstall']
                 : $existing['keep_data_on_uninstall'],
@@ -947,6 +952,23 @@ final class SettingsPage
         );
         echo '<p class="description">'
             . esc_html__('Wie lange bereits vergangene Termine noch gespeichert bleiben, bevor der Sync sie entfernt. 0 = sofort nach Ende des Termins löschen.', 'churchtools-plugin')
+            . '</p>';
+    }
+
+    /**
+     * Hidden field before the checkbox, wie bei renderKeepDataOnUninstallField().
+     */
+    public function renderTitleServiceAdditionsField(): void
+    {
+        printf('<input type="hidden" name="%1$s[title_service_additions]" value="0" />', esc_attr(self::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" name="%1$s[title_service_additions]" value="1" %2$s /> %3$s</label>',
+            esc_attr(self::OPTION_KEY),
+            checked(!empty(Settings::get()['title_service_additions']), true, false),
+            esc_html__('Ergänzungen aus dem Dienstplan an den Termintitel hängen, wie im ChurchTools-Kalender', 'churchtools-plugin')
+        );
+        echo '<p class="description">'
+            . esc_html__('Übernimmt die „Ergänzung für Termin-Titel“ zugesagter Dienste aus dem öffentlichen Kalender-Feed von ChurchTools. Die Namen werden damit auf der Website öffentlich. „Verstecke den Namen der eingetragenen Personen“ in ChurchTools ändert daran nichts – wer keine Namen zeigen will, lässt die Ergänzung am Dienst leer. Wirkt ab dem nächsten Abgleich.', 'churchtools-plugin')
             . '</p>';
     }
 
