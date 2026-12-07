@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.6.0] - 2026-12-07
+
+### Added
+
+- **Dienste im Termintitel.** ChurchTools kann an einen Termintitel anhängen, wer einen Dienst übernimmt – über die „Ergänzung für Termin-Titel“ am Dienst, etwa „Gottesdienst mit Max Muster“. Das Plugin zeigt diese Titel jetzt auch, wenn man es unter **Termine → Synchronisation → „Dienste im Termintitel“** einschaltet. Die Option ist standardmäßig aus, denn die Namen werden damit öffentlich. Es erscheinen nur zugesagte Dienste, genau wie im ChurchTools-Kalender, aus dessen öffentlichem Feed das Plugin die Titel übernimmt.
+- **Gut zu wissen:** „Verstecke den Namen der eingetragenen Personen“ am Dienst ändert an der Titel-Ergänzung nichts – auch in ChurchTools selbst nicht. Wer keine Namen auf der Website will, lässt die Ergänzung am Dienst leer. Die Adresse der Terminseiten und der Dateiname beim Herunterladen einer Serie bleiben gleich, auch wenn jede Woche jemand anderes eingeteilt ist.
+
+### Changed
+
+- Der erste Abgleich nach dem Update markiert alle Termine einmal als geändert, weil eine neue Spalte gefüllt wird. Abonnierte Kalender und die Termin-Sitemap sehen dadurch einmalig neue Zeitstempel. Einstellen muss niemand etwas.
+
 ## [2.5.2] - 2026-12-04
 
 ### Fixed

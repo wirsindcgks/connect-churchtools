@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.5.2
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -592,6 +592,10 @@ Behebt mehrere Fehler rund um Antworten der ChurchTools-API, die als „nichts v
 Release-Kandidat vor 1.0.0. Enthält einen Fix, der den Button „Kalender von ChurchTools laden“ wieder funktionsfähig macht, und stellt den WP-Cron-Termin erstmals tatsächlich auf das im Tab „Synchronisation“ gewählte Intervall um. Nach dem Update einmal die Plugin-Seite im Backend aufrufen, damit der Zeitplan korrigiert wird.
 
 == Changelog ==
+
+= 2.6.0 =
+
+* Neu: Dienste im Termintitel – unter Termine → Synchronisation zuschaltbar (standardmäßig aus): Die „Ergänzung für Termin-Titel“ zugesagter Dienste aus ChurchTools erscheint wie im ChurchTools-Kalender im Termintitel, z. B. „Gottesdienst mit Max Muster“. Die Adresse der Terminseiten bleibt gleich.
 
 = 2.5.2 =
 
