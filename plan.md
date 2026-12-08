@@ -1101,11 +1101,11 @@ Grundgedanke: **Alles, was kein Bruch ist, kommt vorher in eine letzte 1.x-Versi
 ### Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
 **Stand: Erlaubnis beim Autor angefragt (2026-12-08), noch nichts übernommen.** Der Fork zweigt bei 1.38.0 ab (2026-10-07) und
-hat bis 2026-11-29 die Releases `1.38.0-kbg.1` bis `.25` (30 Commits, ein Autor, Commits ohne verknüpftes GitHub-Konto;
-Issues und Diskussionen im Fork abgeschaltet). Ihm fehlen unsere 54 Commits ab 1.38.1, er holt Updates aus dem eigenen
+hat bis 2026-11-29 die Releases `1.38.0-kbg.1` bis `.25` (30 Commits, ein Autor: GitHub `@jannes-it`, Commits
+nicht mit dem Konto verknüpft; Issues und Diskussionen im Fork abgeschaltet, Kontakt daher per Issue bei uns). Ihm fehlen unsere 54 Commits ab 1.38.1, er holt Updates aus dem eigenen
 Repository. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus Anstand trotzdem. Cherry-Picks gehen wegen
 2.0 nicht: **neu bauen**, nach „drei Wege, ein Verhalten“ (der Fork ergänzt Block und WPBakery nur teilweise), mit
-`Co-authored-by` (Commit-Adresse des Autors) im umsetzenden Commit.
+`Co-authored-by: jannes-it <87732187+jannes-it@users.noreply.github.com>` im umsetzenden Commit.
 
 **Bei uns schon anders gelöst** – nicht übernehmen:
 - Markdown in Beschreibungen per Regex (kbg.5–13) – bei uns seit 2.0.1 aus der Formatierung von ChurchTools.
