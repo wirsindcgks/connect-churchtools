@@ -3,3 +3,11 @@
 # Datum. Jede Ausnahme ist vorläufig: Sobald die Advisory im Bericht nicht mehr
 # auftaucht, meldet der Lauf das, und die Zeile kommt raus.
 
+
+# glob 7.2.3 über @wordpress/scripts 37 → npm-packlist 3.0.0 (2026-12-08).
+# Behoben erst in glob 14.0.6; für glob 7 und 8 gibt es keinen Fix, und
+# npm-packlist 3 nutzt die API von glob 7 – ein Override wäre ein
+# Hauptversionssprung. Auch @wordpress/scripts 37.3 verlangt npm-packlist ^3.
+# npm-packlist dient nur `wp-scripts plugin-zip`, das dieses Repository nie
+# ausführt (release.yml packt das ZIP selbst).
+GHSA-c6wh-w8c3-cv3g
