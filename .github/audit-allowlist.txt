@@ -11,3 +11,15 @@
 # npm-packlist dient nur `wp-scripts plugin-zip`, das dieses Repository nie
 # ausführt (release.yml packt das ZIP selbst).
 GHSA-c6wh-w8c3-cv3g
+
+# css-what 6.2.2 über @wordpress/scripts 37 → svgo 3.3.5 (aus cssnano →
+# postcss-svgo und aus @svgr/webpack), drei Advisories (2026-12-14).
+# Behoben erst in css-what 8.1.0; svgo 3 und css-select 5 verlangen ^6.1.0,
+# für 6.x gibt es keinen Fix, und ab 7 ist css-what ein reines ES-Modul – ein
+# Override wäre ein Hauptversionssprung. css-what zerlegt hier nur Selektoren
+# aus SVG-Dateien, die der Build verkleinert. Die Blöcke binden weder CSS noch
+# SVG ein: Der Build lädt das Paket, ruft es aber nie auf (nachgemessen). Kommt
+# einmal CSS oder SVG in die Blöcke, sind es eigene Dateien, keine fremden.
+GHSA-4x64-245j-54h4
+GHSA-2xp8-p559-r942
+GHSA-9j36-46c5-8qff
