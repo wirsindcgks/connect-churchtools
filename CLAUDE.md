@@ -38,6 +38,12 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
   `### Changed`, `### Fixed`, Einträge auf Deutsch. **Kein „Unreleased“** – der Reiter „Updates“ im Plugin liest die Datei.
 - **Plan:** In `plan.md`, „Rahmendaten“, die Zeile „Aktueller Stand (…)“ auf Datum und Version.
 - **Prüfen:** `composer test` (enthält die Versionsprüfung); bei Änderungen an Blöcken auch `npm run build`.
+- **ChurchTools-Version prüfen** *(seit 2026-12-16, nach dem Vorbild des Infoscreen Designers)*: `npm run ct:check`
+  (liest nur). Steht die Instanz aus `.env` (`CT_BASE_URL`, `CT_LOGIN_TOKEN`, `CTP_SPEC_DIR`; nicht versioniert) auf einer
+  neuen Version, zieht es deren API-Spezifikation in `CTP_SPEC_DIR` und vergleicht jeden Endpunkt, den `includes/`
+  aufruft, mit der Aufzeichnung davor; Ausgang 2 heißt „etwas geändert“. Dann die gemeldeten Felder im Code nachsehen
+  und das Ergebnis als Satz in `plan.md` festhalten. Den iCal-Feed (`Sync\ServiceTitles`) deckt es nicht ab. Beim allerersten
+  Lauf fehlt die Aufzeichnung davor: Es speichert dann nur und endet mit Ausgang 1.
 - **Tag:** `git tag vX.Y.Z` auf den Merge-Commit, pushen. `release.yml` baut `churchtools-plugin-vX.Y.Z.zip`, prüft, dass
   `update.json` auf diesen Tag zeigt, und hängt das ZIP ans Release.
 - **Zügig taggen:** `update.json` auf `main` zeigt nach dem Merge schon auf das neue ZIP, und installierte Seiten lesen sie

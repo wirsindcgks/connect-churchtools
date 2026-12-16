@@ -5,7 +5,9 @@
         "build": "wp-scripts build blocks/event-list/index.js --output-path=blocks/event-list/build && wp-scripts build blocks/group-list/index.js --output-path=blocks/group-list/build && wp-scripts build blocks/post-list/index.js --output-path=blocks/post-list/build",
         "start": "wp-scripts start blocks/event-list/index.js --output-path=blocks/event-list/build",
         "start:groups": "wp-scripts start blocks/group-list/index.js --output-path=blocks/group-list/build",
-        "start:posts": "wp-scripts start blocks/post-list/index.js --output-path=blocks/post-list/build"
+        "start:posts": "wp-scripts start blocks/post-list/index.js --output-path=blocks/post-list/build",
+        "ct:check": "node bin/ct-check.mjs",
+        "test:node": "node --test \"bin/*.test.mjs\""
     },
     "devDependencies": {
         "@wordpress/scripts": "^37.2.0"

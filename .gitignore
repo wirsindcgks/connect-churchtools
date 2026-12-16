@@ -17,3 +17,8 @@ docs/.demo/
 # Lokale Notiz zur Testumgebung auf diesem Rechner - beschreibt einen Ordner,
 # den es nur hier gibt, und gehoert nicht in das oeffentliche Repo.
 /Testsystem.md
+
+# ChurchTools-Version pruefen (bin/ct-check.mjs): Adresse und Token der Instanz
+# sowie die aufgezeichneten API-Spezifikationen - nie ins oeffentliche Repo.
+/.env
+/fixtures/
