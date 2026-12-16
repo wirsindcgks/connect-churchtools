@@ -202,8 +202,9 @@ export function compare( oldSpec, newSpec, endpoints ) {
 	const newPaths = Object.keys( newSpec.paths ?? {} );
 	for ( const e of endpoints ) {
 		const label = `${ e.method.toUpperCase() } ${ e.route }`;
-		const oldPath = matchPath( e.route, oldPaths );
-		const newPath = matchPath( e.route, newPaths );
+		// Only paths that know the method: a GET-only path must not hide the DELETE of another.
+		const oldPath = matchPath( e.route, oldPaths.filter( ( p ) => oldSpec.paths[ p ][ e.method ] ) );
+		const newPath = matchPath( e.route, newPaths.filter( ( p ) => newSpec.paths[ p ][ e.method ] ) );
 		const oldOp = oldPath && oldSpec.paths[ oldPath ][ e.method ];
 		const newOp = newPath && newSpec.paths[ newPath ][ e.method ];
 		if ( ! oldOp && ! newOp ) {
