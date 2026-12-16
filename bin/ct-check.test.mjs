@@ -77,3 +77,10 @@ test( 'reports deprecated only when it really changes', () => {
 	assert.equal( compare( spec( {} ), spec( { deprecated: false } ), endpoints ).same, 1 );
 	assert.deepEqual( compare( spec( {} ), spec( { deprecated: true } ), endpoints ).changed[ 0 ].lines, [ '~ deprecated: false → true' ] );
 } );
+
+test( 'matches only paths that know the method', () => {
+	const spec = { paths: { '/files/{domainType}': { get: {} }, '/files/{id}': { delete: {} } } };
+	const report = compare( spec, spec, [ { method: 'delete', route: '/files/{}' } ] );
+	assert.equal( report.same, 1 );
+	assert.deepEqual( report.undocumented, [] );
+} );
