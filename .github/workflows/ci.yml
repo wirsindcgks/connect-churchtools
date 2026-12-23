@@ -136,3 +136,48 @@ jobs:
         env:
           CTP_WP_DIR: ${{ runner.temp }}/wordpress
 
+  # Die Ablaeufe von assets/js/frontend.js in Chromium (tests-browser/), gegen
+  # eine Installation wie im Job integration. Ohne Wiederholung bei Fehlern,
+  # sonst fielen wackelige Tests nicht auf.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, sqlite3
+          tools: composer
+
+      - run: composer install --prefer-dist --no-progress
+
+      # Version und Pruefsumme wie im Job integration - beim Anheben beide Stellen.
+      - name: WP-CLI laden
+        env:
+          WP_CLI_VERSION: '2.12.0'
+          WP_CLI_SHA256: ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c
+        run: |
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/wp-cli.phar" \
+            "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          echo "${WP_CLI_SHA256}  ${RUNNER_TEMP}/wp-cli.phar" | sha256sum --check --strict
+
+      - run: bin/integration-setup.sh "${RUNNER_TEMP}/wordpress"
+        env:
+          WP_CLI: php ${{ runner.temp }}/wp-cli.phar
+          CTP_WP_URL: http://127.0.0.1:8897
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:browser
+        env:
+          CTP_WP_DIR: ${{ runner.temp }}/wordpress
