@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.1] - 2026-12-23
+
+### Fixed
+
+- **Aufgeräumter Scrollbalken im Popup.** Bei langen Terminen, Gruppen und Beiträgen stand rechts ein abgesetzter Streifen, und der Schließen-Knopf ragte in den Scrollbalken – sichtbar vor allem unter Windows und am Mac mit Maus. Jetzt ist der Balken schmal und ohne Streifen. Einstellen muss niemand etwas.
+
 ## [2.8.0] - 2026-12-23
 
 ### Added
