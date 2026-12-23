@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.5] - 2026-12-23
+
+### Changed
+
+- **Schnellerer erster Aufruf.** Seiten mit Terminen, Gruppen oder Beiträgen laden beim ersten Besuch nur noch rund 12 statt 59 KB an Skript und Stylesheet des Plugins. Am Aussehen und an den Dateinamen ändert sich nichts, Ausnahmen in Caching-Plugins gelten weiter. Einstellen muss niemand etwas.
+
 ## [2.8.4] - 2026-12-23
 
 ### Fixed
