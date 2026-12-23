@@ -23,6 +23,9 @@
         },
         "micromark-extension-math": {
             "katex": "0.18.11"
+        },
+        "css-select": {
+            "domutils": "4.1.2"
         }
     }
 }
