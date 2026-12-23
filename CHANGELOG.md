@@ -5,6 +5,13 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.4] - 2026-12-23
+
+### Fixed
+
+- **Langsame Bilder halten den Abgleich nicht mehr auf.** Antwortete ChurchTools bei Bildern nicht, konnte ein Abgleich viele Minuten hängen. Jetzt wartet er höchstens 30 Sekunden je Bild und beginnt nach zwei Minuten keinen neuen Download mehr. Was fehlt, holt der nächste Abgleich; bis dahin steht im Backend ein Hinweis. Kommen sehr viele neue Bilder auf einmal, etwa bei der Einrichtung, braucht es deshalb mehrere Abgleiche.
+- **Bild bleibt beim Verschieben.** Wurde ein Termin verschoben und zugleich sein Bild geändert, stand er ganz ohne Bild da, wenn sich das neue nicht laden ließ. Jetzt bleibt so lange das alte.
+
 ## [2.8.3] - 2026-12-23
 
 ### Fixed
