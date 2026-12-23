@@ -569,9 +569,7 @@ final class SyncEngine
         // ImageImportFailures).
         $imageFailures = new ImageImportFailures();
 
-        foreach ($seriesImageUrls as $ctEventId => $imageUrl) {
-            self::syncSeriesImage($repository, $ctEventId, $imageUrl, $imageFailures);
-        }
+        self::syncSeriesImages($repository, $seriesImageUrls, $imageFailures, new ImageImportBudget());
 
         $imageFailures->store(self::OPTION_IMAGE_WARNING, current_time('mysql'));
 
@@ -1049,6 +1047,20 @@ final class SyncEngine
         return true;
     }
 
+    /** @param array<int, string> $imageUrls Termin-ID => Adresse, '' ohne Bild */
+    private static function syncSeriesImages(
+        EventRepository $repository,
+        array $imageUrls,
+        ImageImportFailures $failures,
+        ImageImportBudget $budget
+    ): void {
+        foreach (ImageImportBudget::shuffled($imageUrls) as $ctEventId => $imageUrl) {
+            self::syncSeriesImage($repository, $ctEventId, $imageUrl, $failures, $budget);
+        }
+
+        $budget->logSkipped();
+    }
+
     /**
      * Imports (or clears) the WP attachment for one series. The "did the image
      * change" check compares against the '_ctp_source_image_url' postmeta stored on
@@ -1065,7 +1077,8 @@ final class SyncEngine
         EventRepository $repository,
         int $ctEventId,
         string $newImageUrl,
-        ?ImageImportFailures $failures = null
+        ?ImageImportFailures $failures = null,
+        ?ImageImportBudget $budget = null
     ): void {
         $previousAttachmentId = $repository->getSeriesAttachmentId($ctEventId);
 
@@ -1095,9 +1108,16 @@ final class SyncEngine
             return;
         }
 
-        $newAttachmentId = self::importImage($newImageUrl, '_ctp_source_image_url', 'churchtools-event-', $failures);
+        $newAttachmentId = self::importImage($newImageUrl, '_ctp_source_image_url', 'churchtools-event-', $failures, $budget);
 
         if ($newAttachmentId === null) {
+            // Das alte Bild gilt weiter, auch fuer Zeilen aus diesem Lauf: Bei
+            // einem verschobenen Termin haelt sonst keine Zeile es mehr, und
+            // orphanedAttachmentIds() loescht es.
+            if ($previousAttachmentId !== null) {
+                $repository->setSeriesAttachment($ctEventId, $previousAttachmentId);
+            }
+
             return;
         }
 
@@ -1132,13 +1152,27 @@ final class SyncEngine
      * haelt jedes Bild mit '_ctp_source_image_url', das keine Terminzeile
      * referenziert, fuer verwaist und loescht es. Ein Gruppenbild unter diesem
      * Merker verschwaende also beim naechsten Termin-Sync.
+     *
+     * Ist die Zeit des Laufs um ($budget), wird nichts geladen. Fuer den
+     * Aufrufer ist das dasselbe wie ein Fehlschlag: null, der naechste Lauf
+     * versucht es erneut. Termine und Gruppen behalten so lange ihr bisheriges
+     * Bild; bei Beitraegen ist die Adresse der Schluessel, ein ersetztes Bild
+     * fehlt dort bis zum naechsten Lauf.
      */
     public static function importImage(
         string $url,
         string $sourceMetaKey = '_ctp_source_image_url',
         string $filePrefix = 'churchtools-event-',
-        ?ImageImportFailures $failures = null
+        ?ImageImportFailures $failures = null,
+        ?ImageImportBudget $budget = null
     ): ?int {
+        if ($budget !== null && $budget->exhausted()) {
+            $budget->skip();
+            $failures?->record(__('Zeitlimit für Bilder erreicht', 'churchtools-plugin'), true);
+
+            return null;
+        }
+
         // Nur laden, was noch fehlt - im Admin sind die Dateien schon da, und
         // die Testreihe stellt die Funktionen ohne sie bereit.
         if (!function_exists('media_handle_sideload')) {
@@ -1153,7 +1187,7 @@ final class SyncEngine
             require_once ABSPATH . 'wp-admin/includes/image.php';
         }
 
-        $downloadedFile = download_url($url);
+        $downloadedFile = download_url($url, ImageImportBudget::PER_IMAGE);
 
         if (is_wp_error($downloadedFile)) {
             $reason = ImageImportFailures::reasonFor(

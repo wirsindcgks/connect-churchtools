@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T21:27:02+00:00\n"
+"POT-Creation-Date: 2026-12-23T21:58:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: churchtools-plugin\n"
@@ -1355,8 +1355,8 @@ msgstr ""
 
 #: includes/Admin/GroupsTab.php:697
 #: includes/Cli/Command.php:55
-#: includes/Groups/GroupSync.php:782
-#: includes/Posts/PostSync.php:634
+#: includes/Groups/GroupSync.php:788
+#: includes/Posts/PostSync.php:640
 msgid "Bitte zuerst unter „Einstellungen → Verbindung“ die ChurchTools-Instanz eintragen."
 msgstr ""
 
@@ -2611,7 +2611,7 @@ msgid "Unbekannter Bereich „%s“ – möglich sind termine, gruppen und beitr
 msgstr ""
 
 #: includes/Cli/Command.php:64
-#: includes/Posts/PostSync.php:630
+#: includes/Posts/PostSync.php:636
 msgid "Die Synchronisation der Beiträge ist ausgeschaltet. Bitte zuerst unter „Beiträge → Synchronisation“ einschalten und speichern."
 msgstr ""
 
@@ -2938,7 +2938,7 @@ msgstr ""
 msgid "Zurzeit gibt es keine Beiträge."
 msgstr ""
 
-#: includes/Groups/GroupSync.php:300
+#: includes/Groups/GroupSync.php:301
 msgid "ChurchTools hat keine Gruppen-Homepages zurückgeliefert. Die gespeicherte Auswahl bleibt deshalb unverändert."
 msgstr ""
 
@@ -3250,11 +3250,11 @@ msgstr ""
 msgid "ChurchTools hat keine Kalender geliefert; die gespeicherte Liste bleibt unverändert. Bitte die Rechte des API-Keys prüfen. Gibt es dort wirklich keine Kalender mehr, sie in der Liste abwählen."
 msgstr ""
 
-#: includes/Sync/ImageImportFailures.php:47
+#: includes/Sync/ImageImportFailures.php:48
 msgid "unbekannter Fehler"
 msgstr ""
 
-#: includes/Sync/ImageImportFailures.php:51
+#: includes/Sync/ImageImportFailures.php:52
 msgid "weitere Gründe"
 msgstr ""
 
@@ -3278,24 +3278,28 @@ msgstr ""
 msgid "Die ChurchTools-API hat keine Termine zurückgeliefert, obwohl für diesen Zeitraum welche gespeichert sind (%d. Lauf ohne Ergebnis). Es wurde nichts gelöscht – bitte Verbindung und Kalender-Berechtigungen prüfen. Bleibt die Antwort über mehrere planmäßige Läufe hinweg leer, gilt sie als richtig und die gespeicherten Termine werden entfernt."
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1177
+#: includes/Sync/SyncEngine.php:1171
+msgid "Zeitlimit für Bilder erreicht"
+msgstr ""
+
+#: includes/Sync/SyncEngine.php:1211
 msgid "Die Antwort ist kein Bild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1220
+#: includes/Sync/SyncEngine.php:1254
 msgid "Gruppenbild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1222
+#: includes/Sync/SyncEngine.php:1256
 msgid "Beitragsbild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1224
+#: includes/Sync/SyncEngine.php:1258
 msgid "Terminbild"
 msgstr ""
 
 #. translators: 1: "Terminbild", "Gruppenbild" or "Beitragsbild", 2: the underlying error reason
-#: includes/Sync/SyncEngine.php:1229
+#: includes/Sync/SyncEngine.php:1263
 #, php-format
 msgid "%1$s konnte nicht importiert werden: %2$s"
 msgstr ""

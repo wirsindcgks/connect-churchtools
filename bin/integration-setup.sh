@@ -6,7 +6,12 @@
 #
 #   bin/integration-setup.sh <verzeichnis>
 #
+# Auch die Browsertests (tests-browser/) bauen darauf auf.
+#
 # Umgebung:
+#   CTP_WP_URL          Adresse der Seite (Standard: http://example.test). Wer sie
+#                       setzt, richtet fuer die Browsertests ein: ohne WP-Cron
+#                       und ohne Abrufe nach aussen.
 #   WP_CLI              Aufruf von WP-CLI (Standard: wp), z. B. "php wp-cli.phar"
 #   SQLITE_PLUGIN_SRC   vorhandenes sqlite-database-integration-Verzeichnis statt Download
 set -euo pipefail
@@ -22,6 +27,17 @@ wp() {
     # shellcheck disable=SC2086 # WP_CLI darf aus mehreren Woertern bestehen
     command $WP_CLI --path="$TARGET" "$@"
 }
+
+EXTRA_PHP="define( 'DB_DIR', __DIR__ . '/wp-content/database/' );
+define( 'DB_FILE', 'integration.sqlite' );
+define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_DISPLAY', false );"
+
+if [ -n "${CTP_WP_URL:-}" ]; then
+    EXTRA_PHP="$EXTRA_PHP
+define( 'DISABLE_WP_CRON', true );
+define( 'WP_HTTP_BLOCK_EXTERNAL', true );"
+fi
 
 rm -rf "$TARGET"
 mkdir -p "$TARGET"
@@ -41,14 +57,9 @@ fi
 cp "$TARGET/wp-content/plugins/sqlite-database-integration/db.copy" "$TARGET/wp-content/db.php"
 
 wp config create --dbname=wordpress --dbuser=unused --dbpass=unused --skip-check --force \
-    --extra-php <<'PHP'
-define( 'DB_DIR', __DIR__ . '/wp-content/database/' );
-define( 'DB_FILE', 'integration.sqlite' );
-define( 'WP_DEBUG', true );
-define( 'WP_DEBUG_DISPLAY', false );
-PHP
+    --extra-php <<<"$EXTRA_PHP"
 
-wp core install --url=http://example.test --title=Integration --admin_user=admin \
+wp core install --url="${CTP_WP_URL:-http://example.test}" --title=Integration --admin_user=admin \
     --admin_password="$(php -r 'echo bin2hex(random_bytes(12));')" --admin_email=admin@example.test --skip-email
 
 ln -s "$PLUGIN_DIR" "$TARGET/wp-content/plugins/churchtools-plugin"

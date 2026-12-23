@@ -39,7 +39,8 @@ final class ImageImportFailures
     /** @var array<string, int> Grund => Anzahl */
     private array $reasons = [];
 
-    public function record(string $reason): void
+    /** @param bool $always auch dann einzeln fuehren, wenn MAX_REASONS erreicht ist */
+    public function record(string $reason, bool $always = false): void
     {
         $reason = wp_html_excerpt(trim($reason), self::MAX_REASON_LENGTH, '…');
 
@@ -47,7 +48,7 @@ final class ImageImportFailures
             $reason = __('unbekannter Fehler', 'churchtools-plugin');
         }
 
-        if (!isset($this->reasons[$reason]) && count($this->reasons) >= self::MAX_REASONS) {
+        if (!$always && !isset($this->reasons[$reason]) && count($this->reasons) >= self::MAX_REASONS) {
             $reason = __('weitere Gründe', 'churchtools-plugin');
         }
 

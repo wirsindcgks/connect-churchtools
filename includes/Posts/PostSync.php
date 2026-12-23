@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\ImageImportBudget;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
 use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
@@ -540,12 +541,16 @@ final class PostSync
      *
      * @param list<array> $posts
      */
-    private static function syncImages(array $posts, ?ImageImportFailures $failures = null): void
-    {
+    private static function syncImages(
+        array $posts,
+        ?ImageImportFailures $failures = null,
+        ?ImageImportBudget $budget = null
+    ): void {
+        $budget ??= new ImageImportBudget();
         $map = self::imageMap();
         $next = [];
 
-        foreach (self::wantedImages($posts) as $url) {
+        foreach (ImageImportBudget::shuffled(self::wantedImages($posts)) as $url) {
             $previous = $map[$url] ?? null;
 
             if ($previous !== null && get_post_meta($previous, self::IMAGE_META_KEY, true) === $url) {
@@ -553,7 +558,7 @@ final class PostSync
                 continue;
             }
 
-            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-post-', $failures);
+            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-post-', $failures, $budget);
 
             if ($imported !== null) {
                 $next[$url] = $imported;
@@ -567,6 +572,7 @@ final class PostSync
         }
 
         update_option(self::IMAGES_OPTION, $next, false);
+        $budget->logSkipped();
     }
 
     /**

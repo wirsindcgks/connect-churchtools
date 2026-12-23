@@ -9,6 +9,7 @@ use ChurchToolsPlugin\Api\UnavailableException;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\ImageImportBudget;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
 use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
@@ -659,10 +660,14 @@ final class GroupSync
      * Anhangs selbst erkannt, nicht an der gespeicherten Adresse - ein
      * gescheiterter Download soll beim naechsten Lauf erneut versucht werden.
      */
-    private static function syncImages(array $data, ?ImageImportFailures $failures = null): void
-    {
+    private static function syncImages(
+        array $data,
+        ?ImageImportFailures $failures = null,
+        ?ImageImportBudget $budget = null
+    ): void {
+        $budget ??= new ImageImportBudget();
         $map = self::imageMap();
-        $wanted = self::wantedImages($data);
+        $wanted = ImageImportBudget::shuffled(self::wantedImages($data));
         $next = [];
 
         foreach ($wanted as $groupId => $url) {
@@ -673,7 +678,7 @@ final class GroupSync
                 continue;
             }
 
-            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-group-', $failures);
+            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-group-', $failures, $budget);
 
             if ($imported === null) {
                 // Das alte Bild bleibt stehen, bis ein neues da ist.
@@ -697,6 +702,7 @@ final class GroupSync
         }
 
         update_option(self::IMAGES_OPTION, $next, false);
+        $budget->logSkipped();
     }
 
     /**

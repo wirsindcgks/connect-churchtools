@@ -7,9 +7,11 @@
         "start:groups": "wp-scripts start blocks/group-list/index.js --output-path=blocks/group-list/build",
         "start:posts": "wp-scripts start blocks/post-list/index.js --output-path=blocks/post-list/build",
         "ct:check": "node bin/ct-check.mjs",
-        "test:node": "node --test \"bin/*.test.mjs\""
+        "test:node": "node --test \"bin/*.test.mjs\"",
+        "test:browser": "playwright test -c tests-browser/playwright.config.js"
     },
     "devDependencies": {
+        "@playwright/test": "1.65.2",
         "@wordpress/scripts": "^37.2.0"
     },
     "overrides": {
