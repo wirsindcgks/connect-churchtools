@@ -41,9 +41,13 @@ final class EventUpsertSqlTest extends TestCase
                 return $sql;
             }
 
-            public function query(string $sql): int
+            /** @var int|false */
+            public $result = 1;
+
+            /** @return int|false */
+            public function query(string $sql)
             {
-                return 1;
+                return $this->result;
             }
 
             public function get_charset_collate(): string
@@ -161,5 +165,14 @@ final class EventUpsertSqlTest extends TestCase
             'image_url' => '',
             'raw_data' => [],
         ], $overrides);
+    }
+
+    /** 0 heisst „unveraendert", nur false ist ein Fehler. */
+    public function testOnlyARejectedStatementCountsAsAFailure(): void
+    {
+        foreach ([[0, true], [1, true], [2, true], [false, false]] as [$result, $expected]) {
+            $this->wpdb->result = $result;
+            $this->assertSame($expected, (new EventRepository())->upsert($this->event()));
+        }
     }
 }

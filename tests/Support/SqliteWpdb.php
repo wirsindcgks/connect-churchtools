@@ -49,6 +49,9 @@ final class SqliteWpdb
      */
     public int $num_queries = 0;
 
+    /** Schreibende Anweisungen mit diesem Text schlagen fehl, wie bei voller Datenbank. */
+    public string $rejectContaining = '';
+
     private PDO $pdo;
 
     private int $nextEventId = 0;
@@ -216,6 +219,12 @@ final class SqliteWpdb
             ->execute(array_values($columns));
     }
 
+    /** Der eindeutige Schluessel der echten Tabelle - nur fuer Tests, die einen Abgleich speichern. */
+    public function addOccurrenceKey(): void
+    {
+        $this->pdo->exec('CREATE UNIQUE INDEX ct_event_occurrence ON `wp_ctp_events` (ct_event_id, start_date)');
+    }
+
     public function countRows(): int
     {
         return (int) $this->pdo->query('SELECT COUNT(1) FROM `wp_ctp_events`')->fetchColumn();
@@ -276,9 +285,25 @@ final class SqliteWpdb
         return array_map('strval', $this->pdo->query($query)->fetchAll(PDO::FETCH_COLUMN));
     }
 
-    public function query(string $query): int
+    /**
+     * Wie $wpdb->query(): false, wenn die Datenbank die Anweisung ablehnt.
+     *
+     * @return int|false
+     */
+    public function query(string $query)
     {
         $this->num_queries++;
+
+        if ($this->rejectContaining !== '' && str_contains($query, $this->rejectContaining)) {
+            return false;
+        }
+
+        // Der Upsert des Abgleichs in der Schreibweise von SQLite.
+        if (str_contains($query, 'ON DUPLICATE KEY UPDATE')) {
+            [$insert, $update] = explode('ON DUPLICATE KEY UPDATE', $query, 2);
+            $query = $insert . 'ON CONFLICT (ct_event_id, start_date) DO UPDATE SET'
+                . preg_replace('/= VALUES\((\w+)\)/', '= excluded.$1', $update);
+        }
 
         // MySQL schreibt INSERT IGNORE, SQLite INSERT OR IGNORE - dieselbe Bedeutung.
         $query = (string) preg_replace('/^\s*INSERT IGNORE\b/i', 'INSERT OR IGNORE', $query);

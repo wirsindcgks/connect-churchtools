@@ -41,14 +41,17 @@ class EventRepository
      *
      * `updated_at` schreibt der Aufrufer mit, wenn er ihn kennt (siehe
      * unchangedSince()); sonst gilt die Zeile als jetzt geaendert.
+     *
+     * @return bool false, wenn die Datenbank die Zeile nicht angenommen hat.
+     *              Null geaenderte Zeilen sind kein Fehler.
      */
-    public function upsert(array $event): void
+    public function upsert(array $event): bool
     {
         global $wpdb;
 
         $content = self::contentValues($event);
 
-        $wpdb->query($wpdb->prepare(
+        $result = $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
                 (ct_event_id, ct_calendar_id, title, base_title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, raw_data, updated_at)
              VALUES (%d, %d, %s, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s, %s)
@@ -89,6 +92,8 @@ class EventRepository
                 ? $event['updated_at']
                 : current_time('mysql')
         ));
+
+        return $result !== false;
     }
 
     /**
@@ -1193,11 +1198,20 @@ class EventRepository
      * time zone, the instance's "today" begins later, and an appointment that is
      * still running in the early hours but ends before the instance's day starts
      * does not come back - it is removed earlier than the retention would.
+     *
+     * $keepEventIds: appointments whose new state could not be saved in this run.
+     * All their rows stay, whatever their start - only theirs, so that one row
+     * the database keeps rejecting does not stop deletions altogether.
+     *
+     * @param int[]    $calendarIds
+     * @param string[] $keepOccurrenceKeys
+     * @param int[]    $keepEventIds
      */
     public function deleteOrphans(
         array $calendarIds,
         DateTimeInterface $from,
-        array $keepOccurrenceKeys
+        array $keepOccurrenceKeys,
+        array $keepEventIds = []
     ): int {
         global $wpdb;
 
@@ -1213,6 +1227,11 @@ class EventRepository
             $keyPlaceholders = implode(',', array_fill(0, count($keepOccurrenceKeys), '%s'));
             $whereSql .= " AND CONCAT(ct_event_id, ':', start_date) NOT IN ({$keyPlaceholders})";
             array_push($whereParams, ...$keepOccurrenceKeys);
+        }
+
+        if ($keepEventIds !== []) {
+            $whereSql .= ' AND ct_event_id NOT IN (' . implode(',', array_fill(0, count($keepEventIds), '%d')) . ')';
+            array_push($whereParams, ...$keepEventIds);
         }
 
         $affectedSeries = $this->seriesAttachmentsWhere($whereSql, $whereParams);
