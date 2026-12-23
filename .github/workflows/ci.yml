@@ -83,6 +83,7 @@ jobs:
           package-manager-cache: false
 
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
       - run: npm run test:node
 
@@ -177,6 +178,16 @@ jobs:
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+
+      # Getestet wird, was ausgeliefert wird: die verkleinerten Dateien, wie im
+      # Release aus einer Kopie. Die Installation zeigt danach auf diese Kopie.
+      - name: Verkleinerte Fassung einhaengen
+        run: |
+          rsync -a --exclude-from=.github/release-excludes.txt ./ "${RUNNER_TEMP}/churchtools-plugin/"
+          node bin/minify-assets.mjs "${RUNNER_TEMP}/churchtools-plugin"
+          ln -sfn "${RUNNER_TEMP}/churchtools-plugin" "${RUNNER_TEMP}/wordpress/wp-content/plugins/churchtools-plugin"
+          # Sonst liefen die Tests nach einem Umbau unbemerkt gegen die Quellen.
+          head -n 1 "${RUNNER_TEMP}/wordpress/wp-content/plugins/churchtools-plugin/assets/js/frontend.js" | grep -q '^/\* Connect ChurchTools'
 
       - run: npm run test:browser
         env:
