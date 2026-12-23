@@ -5,6 +5,13 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.3] - 2026-12-23
+
+### Fixed
+
+- **Abgleich meldet Datenbankfehler.** Konnte die Datenbank der Website einen Termin nicht speichern, meldete der Abgleich trotzdem Erfolg. Jetzt steht im Backend, wie viele Termine betroffen sind. Ihr bisheriger Stand bleibt auf der Website, und der nächste Abgleich versucht es erneut.
+- **Kein Absturz bei falschem Download.** Wer auf GitHub „Source code (zip)“ statt der Plugin-Datei herunterlud und installierte, legte damit die ganze Website lahm. Jetzt bleibt nur das Plugin inaktiv, und ein Hinweis im Backend führt zum richtigen Download.
+
 ## [2.8.2] - 2026-12-23
 
 ### Fixed
