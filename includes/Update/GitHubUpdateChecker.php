@@ -57,10 +57,10 @@ final class GitHubUpdateChecker
 
     public static function register(): void
     {
-        // Guards against a raw `git clone` without `composer install` (vendor/ isn't
-        // committed, see class docblock) — degrades to "no update checking" instead
-        // of fataling every request, since this runs unconditionally on
-        // plugins_loaded rather than only within the admin's own settings screen.
+        // Ohne vendor/ startet das Plugin gar nicht erst (Hinweis in
+        // churchtools-plugin.php). Der Fall bleibt fuer Installationen, bei denen
+        // ein Autoloader der Website die Klassen liefert, die Bibliothek aber
+        // fehlt: dann keine Update-Pruefung statt eines schweren Fehlers.
         if (!self::libraryLoaded()) {
             return;
         }
