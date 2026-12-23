@@ -89,6 +89,8 @@ final class GroupListRenderer
      */
     public function render(array $args): string
     {
+        Assets::enqueue();
+
         $args = wp_parse_args($args, ['source' => '', 'homepage' => '', 'groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'finder' => false, 'search' => false]);
 
         // `source` sagt ausdruecklich, welche Angabe gilt - die andere kann in

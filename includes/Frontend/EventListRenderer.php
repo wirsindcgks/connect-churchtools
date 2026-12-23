@@ -46,6 +46,8 @@ final class EventListRenderer
 
     public function render(array $args): string
     {
+        Assets::enqueue();
+
         $args = $this->prepareArgs($args);
         $designSettings = Settings::get();
 

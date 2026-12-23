@@ -1162,15 +1162,18 @@ Trifft auch die Vorlage „Startseite“, sobald dort nachgeladen werden kann.
 **S2 – Shortcodes außerhalb des Seiteninhalts.** Heute prüft `Assets::currentRequestUsesShortcode()` nur `post_content`;
 im Text-Widget oder über `do_shortcode()` in einer Theme-Vorlage fehlen Gestaltung und Popup.
 - Die drei Renderer melden Stylesheet und Skript beim Rendern an. Die Vorabprüfung bleibt, damit das CSS auf normalen Seiten
-  weiter im Kopf steht. Nach `wp_head` gibt WordPress nachgemeldete Styles im Fuß aus – der Kommentar in `Assets`, das
-  gehe verloren, gilt nur für wp-admin und wird berichtigt.
-- Zu messen: ob der Teaser im Widget sichtbar ungestaltet aufblitzt. Wenn ja, das Stylesheet einmal direkt vor der
-  ersten Ausgabe drucken.
-- Seiten ohne Ausgabe des Plugins laden weiterhin nichts.
+  weiter im Kopf steht. Nach `wp_head` gibt WordPress nachgemeldete Styles im Fuß aus, seit 6.9 zieht es sie in den Kopf.
+- **Gemessen (WordPress 7.2):** Text-Widget und Fuß im klassischen Theme, Fuß im Block-Theme – gestaltet ab dem ersten Bild,
+  Popup geht. Ohne das Hochziehen (wie vor 6.9 nachgestellt) ebenso, weil WordPress dann in klassischen Themes die Styles aller
+  Blöcke auf jeder Seite im Kopf lädt.
+- **Bewusste Grenze:** Vor 6.9 mit einem klassischen Theme, das Block-Styles nur bei Bedarf lädt, blitzt die Liste ungestaltet auf
+  (1,3 s bei gedrosselter Leitung). Das Stylesheet dafür in die Ausgabe zu drucken, lohnt das Risiko für Auszüge und Caches nicht.
+- Seiten ohne Ausgabe des Plugins laden weiterhin nichts (gemessen; Ausnahme klassische Themes vor 6.9, siehe oben).
 
 **Tests:** ein Handle für alle Wege; Block plus Shortcode ergibt eine Anmeldung; Rendern ohne passenden `post_content`
 meldet beides an; ohne Rendern nichts. **Im Browser:** alle drei Blöcke auf einer Seite (1 Anfrage, 0 doppelte), Text-Widget,
-`do_shortcode()` im Fuß eines klassischen und eines Block-Themes, WPBakery, Vorschau im Block-Editor.
+`do_shortcode()` im Fuß eines klassischen und eines Block-Themes, Vorschau im Block-Editor. WPBakery ist in der
+Testumgebung nicht installiert und nur über den gemeinsamen Shortcode-Weg abgedeckt.
 **Doku:** Satz zu Widgets in `docs/TERMINE.md` und `readme.txt`. Keine neue Option, kein Schema.
 
 **Release:** S1 als Patch 2.7.1, weil es bestehende Seiten trifft; S2 als 2.8.0. S1 ist ein eigener Befund. Den Gedanken von S2 hat auch
