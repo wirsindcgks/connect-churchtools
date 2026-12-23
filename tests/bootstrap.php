@@ -26,6 +26,8 @@ define('AUTH_KEY', 'phpunit-test-auth-key-do-not-use-in-production');
 // Das Plugin-Verzeichnis - UpdatesTab::changelogReleases() liest die
 // mitgelieferte CHANGELOG.md darueber ein (siehe ChangelogParserTest).
 define('CTP_PLUGIN_DIR', dirname(__DIR__) . '/');
+define('CTP_PLUGIN_URL', 'https://example.test/wp-content/plugins/churchtools-plugin/');
+define('CTP_VERSION', '0.0.0');
 
 /**
  * In-memory stand-in for the options table, only as deep as Settings::get()
@@ -664,6 +666,46 @@ function ctp_test_hook_priority(string $hook, $callback): ?int
 function ctp_test_reset_hooks(): void
 {
     $GLOBALS['ctp_test_hooks'] = [];
+}
+
+/*
+ * Anmelden und Einreihen von Styles und Skripten: nur mitgeschrieben.
+ */
+$GLOBALS['ctp_test_assets'] = [];
+
+function wp_register_style(string $handle, $src, array $deps = [], $ver = false, string $media = 'all'): bool
+{
+    $GLOBALS['ctp_test_assets'][] = ['wp_register_style', $handle, $src, $deps, $ver];
+
+    return true;
+}
+
+function wp_register_script(string $handle, $src, array $deps = [], $ver = false, $args = []): bool
+{
+    $GLOBALS['ctp_test_assets'][] = ['wp_register_script', $handle, $src, $deps, $ver, $args];
+
+    return true;
+}
+
+function wp_enqueue_style(string $handle, string $src = '', array $deps = [], $ver = false, string $media = 'all'): void
+{
+    $GLOBALS['ctp_test_assets'][] = ['wp_enqueue_style', $handle];
+}
+
+function wp_enqueue_script(string $handle, string $src = '', array $deps = [], $ver = false, $args = []): void
+{
+    $GLOBALS['ctp_test_assets'][] = ['wp_enqueue_script', $handle];
+}
+
+/** @return array<int, array<int, mixed>> */
+function ctp_test_asset_calls(): array
+{
+    return $GLOBALS['ctp_test_assets'];
+}
+
+function ctp_test_reset_assets(): void
+{
+    $GLOBALS['ctp_test_assets'] = [];
 }
 
 /*

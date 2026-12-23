@@ -25,6 +25,6 @@
         "align": ["wide", "full"]
     },
     "editorScript": "file:./build/index.js",
-    "style": "file:../../assets/css/frontend.css",
-    "script": "file:../../assets/js/frontend.js"
+    "style": "ctp-frontend",
+    "script": "ctp-frontend-filter"
 }

@@ -17,6 +17,13 @@
 (function () {
 	'use strict';
 
+	// Optimierungs-Plugins können die Datei doppelt ausliefern; die Listener
+	// hängen am document und wären dann doppelt angemeldet.
+	if (window.ctpFrontendLoaded) {
+		return;
+	}
+	window.ctpFrontendLoaded = true;
+
 	/**
 	 * Reads the active calendar filter, whichever UI produced it — the plain
 	 * <select> (partials/toolbar.php) or an active eventfinder button
