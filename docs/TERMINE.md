@@ -49,6 +49,8 @@ Alle drei durchsuchen den ganzen synchronisierten Zeitraum und funktionieren hin
 [ctp_events layout="list" limit="3" paging="0"]
 ```
 
+Seit 2.8 funktionieren die Shortcodes mit Gestaltung und Popup auch in Text-Widgets, in der Fußzeile und in Theme-Vorlagen, dort per `echo do_shortcode('[ctp_events layout="upcoming" limit="3"]');`.
+
 **Zwei Kalender, Auswahl per Dropdown und Suchfeld**
 
 ```

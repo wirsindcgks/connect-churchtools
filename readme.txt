@@ -42,6 +42,8 @@ Neue Versionen meldet das Plugin selbst.
 
 Shortcode, Gutenberg-Block und WPBakery-Element bieten dieselben Optionen. Fertige Shortcodes mit den eigenen Kalendern, Gruppen und Beiträgen stehen im Backend unter „Einbinden“.
 
+Seit 2.8 funktionieren die Shortcodes mit Gestaltung und Popup auch in Text-Widgets, in der Fußzeile und in Theme-Vorlagen, dort per `echo do_shortcode('[ctp_events layout="upcoming" limit="3"]');`.
+
 = Termine: Shortcode =
 
 `[ctp_events calendar="1,Gottesdienste" layout="grid" columns="3"]`

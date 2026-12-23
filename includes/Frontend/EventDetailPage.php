@@ -159,7 +159,7 @@ final class EventDetailPage
     }
     /**
      * Ob dieser Request die Einzelansicht eines Termins ist — beide
-     * Ausführungen. Assets::enqueue() hängt daran, ob Stylesheet und Skript des
+     * Ausführungen. Assets::maybeEnqueue() hängt daran, ob Stylesheet und Skript des
      * Plugins geladen werden; ohne den zweiten Zweig stünde der Termin auf der
      * Elternseite ohne jede Formatierung da.
      */

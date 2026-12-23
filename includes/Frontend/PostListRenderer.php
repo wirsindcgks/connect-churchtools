@@ -47,6 +47,8 @@ final class PostListRenderer
      */
     public function render(array $args): string
     {
+        Assets::enqueue();
+
         $args = wp_parse_args($args, ['groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'limit' => self::DEFAULT_LIMIT]);
 
         $args['columns'] = min(self::MAX_COLUMNS, max(self::MIN_COLUMNS, (int) $args['columns']));

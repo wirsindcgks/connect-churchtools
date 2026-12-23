@@ -36,13 +36,16 @@ namespace {
 namespace ChurchToolsPlugin\Tests\Frontend {
 
 use ChurchToolsPlugin\Frontend\Assets;
+use ChurchToolsPlugin\Frontend\EventListRenderer;
+use ChurchToolsPlugin\Frontend\GroupListRenderer;
+use ChurchToolsPlugin\Frontend\PostListRenderer;
 use ChurchToolsPlugin\Frontend\Shortcode;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
 /**
- * Stylesheet und Skript laden nur auf Seiten, deren Inhalt einen Shortcode des
- * Plugins enthaelt. Beim Bau von [ctp_posts] fehlte der neue Shortcode in
+ * Stylesheet und Skript laden vorab auf Seiten, deren Inhalt einen Shortcode des
+ * Plugins enthaelt, sonst beim Rendern. Beim Bau von [ctp_posts] fehlte der neue Shortcode in
  * dieser Liste: Kacheln ohne Stylesheet, und der Klick auf eine Kachel fuehrte
  * nach ChurchTools statt ins Popup (2026-10-07, erst im Browser gesehen).
  */
@@ -123,6 +126,39 @@ final class AssetsTest extends TestCase
             ['wp_enqueue_style', Assets::STYLE_HANDLE],
             ['wp_enqueue_script', Assets::SCRIPT_HANDLE],
         ], ctp_test_asset_calls());
+    }
+
+    /**
+     * Im Text-Widget oder per do_shortcode() in einer Theme-Vorlage gibt es
+     * keinen Beitrag, den maybeEnqueue() pruefen koennte.
+     *
+     * @dataProvider rendererProvider
+     * @param class-string $renderer
+     */
+    public function testRenderingEnqueuesTheAssetsWithoutAPost(string $renderer): void
+    {
+        ctp_test_reset_options();
+        ctp_test_reset_transients();
+        ctp_test_install_wpdb();
+        unset($GLOBALS['ctp_test_post']);
+        ctp_test_reset_assets();
+
+        (new $renderer())->render([]);
+
+        $this->assertSame([
+            ['wp_enqueue_style', Assets::STYLE_HANDLE],
+            ['wp_enqueue_script', Assets::SCRIPT_HANDLE],
+        ], ctp_test_asset_calls());
+    }
+
+    /** @return array<string, array{0: class-string}> */
+    public static function rendererProvider(): array
+    {
+        return [
+            'Termine' => [EventListRenderer::class],
+            'Gruppen' => [GroupListRenderer::class],
+            'Beitraege' => [PostListRenderer::class],
+        ];
     }
 
     /** Jeder Shortcode hat eine Methode, die es auch gibt. */
