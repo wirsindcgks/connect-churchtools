@@ -1179,6 +1179,12 @@ Testumgebung nicht installiert und nur über den gemeinsamen Shortcode-Weg abged
 **Release:** S1 als Patch 2.7.1, weil es bestehende Seiten trifft; S2 als 2.8.0. S1 ist ein eigener Befund. Den Gedanken von S2 hat auch
 der Fork (kbg.23); gebaut wird eigenständig, ohne seinen Code. Issue #72 war am 2026-12-23 unbeantwortet.
 
+### Scrollbalken im Popup (Nutzerbefund 2026-12-23)
+
+Befund an einem langen Termin mit Bild: Balken 15px breit mit sichtbarer Spur, der Schließen-Knopf ragt 4px hinein.
+Sichtbar nur, wo der Browser Scrollbalken dauerhaft zeigt; nicht neu in 2.8.0. Lösung: `scrollbar-width: thin` ohne
+Spur (11px Balken, 0px Überlappung, in Chrome gemessen). Stand: gebaut, nicht veröffentlicht, gedacht als 2.8.1.
+
 ### Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
 **Stand: Erlaubnis beim Autor angefragt (2026-12-08, Issue #72), noch nichts übernommen.** Der Fork zweigt bei 1.38.0 ab (2026-10-07) und

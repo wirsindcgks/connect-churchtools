@@ -1977,6 +1977,12 @@
     min-height: 0;
     padding: 1.8rem;
     overflow-y: auto;
+    /* Schmaler Balken ohne Spur: Sonst ragt der Schließen-Knopf hinein und
+       neben dem Inhalt steht ein abgesetzter Streifen. 55 %, damit der Griff
+       auch bei dunkelgrauer Schrift 3:1 Kontrast hat. Browser ohne diese
+       Angaben zeigen den Balken wie bisher. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 55%, transparent) transparent;
 }
 
 /* ---------- detail view content (partials/event-detail-content.php), shared by the modal body and the "own page" template ---------- */
