@@ -1,7 +1,7 @@
 /**
  * Macht aus den Demo-Seiten (bin/demo-screenshots.php) die PNGs, die im README
- * stehen. Playwright kommt aus den Dev-Abhaengigkeiten von @wordpress/scripts,
- * eine eigene Installation braucht es nicht:
+ * stehen. Playwright kommt aus den Dev-Abhaengigkeiten (`@playwright/test`,
+ * dasselbe wie in tests-browser/):
  *
  *   php bin/demo-screenshots.php
  *   node bin/demo-screenshots.js
@@ -15,7 +15,7 @@
  */
 
 const path = require('path');
-const { chromium } = require('playwright');
+const { chromium } = require('@playwright/test');
 
 const repo = path.resolve(__dirname, '..');
 const build = path.join(repo, 'docs', '.demo');

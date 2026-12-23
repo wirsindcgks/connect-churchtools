@@ -115,6 +115,18 @@ npm run start:groups   # Watch-Modus für den Gruppen-Block
 npm run start:posts    # Watch-Modus für den Beitrags-Block
 ```
 
+### Browsertests
+
+`tests-browser/` prüft die Abläufe von `assets/js/frontend.js` mit Playwright in Chromium: Nachladen, Filter, Suche, Popup, Monatsansicht, zwei Listen auf einer Seite, Fehler des Endpunkts und den Gruppenfinder. Sie laufen gegen eine Wegwerf-Installation mit SQLite, ohne API-Key, ohne WP-Cron und ohne Abrufe nach außen; `seed.php` füllt sie mit erfundenen Daten und bricht in jeder anderen Installation ab. Den PHP-Server startet Playwright selbst.
+
+```bash
+CTP_WP_URL=http://127.0.0.1:8897 bin/integration-setup.sh /pfad/zum/wegwerf-verzeichnis   # löscht das Ziel
+npx playwright install chromium                                                          # einmalig
+CTP_WP_DIR=/pfad/zum/wegwerf-verzeichnis npm run test:browser
+```
+
+`CTP_CHROMIUM` zeigt bei Bedarf auf einen schon vorhandenen Chromium. In der CI läuft das als Job `browser`, ohne Wiederholung bei Fehlern.
+
 Für lokale Tests: Plugin-Ordner nach `wp-content/plugins/churchtools-plugin` verlinken/kopieren und aktivieren.
 
 `vendor/` und `blocks/*/build/` sind bewusst nicht eingecheckt – ein reiner Source-Checkout ist deshalb nicht lauffähig. Der Release-Workflow (`.github/workflows/release.yml`) baut beides und hängt ein installierbares ZIP an das GitHub-Release.

@@ -6,6 +6,10 @@
 .phpunit.result.cache
 /dist/
 
+# Ausgabe der Browsertests (npm run test:browser)
+/test-results/
+/playwright-report/
+
 # Persoenliche Claude-Code-Skills, per skills-lock.json aus fremden Repos
 # installiert - lokale Werkzeuge, kein Bestandteil des Plugins.
 /.claude/

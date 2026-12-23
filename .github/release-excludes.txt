@@ -5,6 +5,8 @@
 .phpunit.result.cache
 tests/
 tests-integration/
+tests-browser/
+test-results/
 phpunit-integration.xml.dist
 node_modules/
 phpcs.xml.dist
