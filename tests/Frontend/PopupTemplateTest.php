@@ -181,6 +181,23 @@ final class PopupTemplateTest extends TestCase
         $this->assertStringNotContainsString('max-height', $rumpf[1]);
     }
 
+    /**
+     * Ein breiter Balken mit Spur ragt unter den Schließen-Knopf und steht als
+     * abgesetzter Streifen neben dem Inhalt.
+     */
+    public function testThePopupScrollbarIsThinAndHasNoTrack(): void
+    {
+        $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/frontend.css');
+
+        preg_match('/\.ctp-events__modal-body \{([^}]*)\}/', $css, $rumpf);
+        $this->assertNotEmpty($rumpf);
+        $this->assertStringContainsString('scrollbar-width: thin;', $rumpf[1]);
+        $this->assertStringContainsString(
+            'scrollbar-color: color-mix(in srgb, currentColor 55%, transparent) transparent;',
+            $rumpf[1]
+        );
+    }
+
     public function layoutProvider(): array
     {
         return array_combine(
