@@ -1,0 +1,8 @@
+{
+	"extends": "stylelint-config-recommended",
+	"reportNeedlessDisables": true,
+	"ignoreFiles": [ "**/build/**", "vendor/**", "node_modules/**", ".claude/**", "docs/.demo/**", "test-results/**", "playwright-report/**" ],
+	"rules": {
+		"no-descending-specificity": null
+	}
+}

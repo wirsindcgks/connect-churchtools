@@ -6,13 +6,26 @@
         "start": "wp-scripts start blocks/event-list/index.js --output-path=blocks/event-list/build",
         "start:groups": "wp-scripts start blocks/group-list/index.js --output-path=blocks/group-list/build",
         "start:posts": "wp-scripts start blocks/post-list/index.js --output-path=blocks/post-list/build",
+        "lint": "npm run lint:js && npm run lint:css",
+        "lint:js": "eslint .",
+        "lint:css": "stylelint \"**/*.css\"",
         "ct:check": "node bin/ct-check.mjs",
         "test:node": "node --test \"bin/*.test.mjs\"",
         "test:browser": "playwright test -c tests-browser/playwright.config.js"
     },
     "devDependencies": {
+        "@eslint/js": "9.39.5",
         "@playwright/test": "1.65.2",
-        "@wordpress/scripts": "^37.2.0"
+        "@wordpress/scripts": "^37.2.0",
+        "eslint": "9.39.5",
+        "eslint-plugin-react": "7.37.5",
+        "globals": "16.5.0",
+        "postcss": "8.5.34",
+        "postcss-discard-comments": "6.0.2",
+        "postcss-normalize-whitespace": "6.0.2",
+        "stylelint": "17.16.0",
+        "stylelint-config-recommended": "18.0.0",
+        "terser": "5.51.4"
     },
     "overrides": {
         "copy-webpack-plugin": {

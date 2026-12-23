@@ -169,7 +169,6 @@
 		var serverAnswered = container.classList.contains('ctp-events--searching');
 
 		var items = container.querySelectorAll('[data-ctp-calendar]');
-		var visibleCount = 0;
 
 		items.forEach(function (item) {
 			var matchesCalendar = calendarId === '' || item.getAttribute('data-ctp-calendar') === calendarId;
@@ -179,14 +178,14 @@
 			var visible = serverAnswered || (matchesCalendar && matchesTag && matchesSearch && matchesRange);
 
 			item.hidden = !visible;
-			if (visible) {
-				visibleCount += 1;
-			}
 		});
 
 		updateMonthDividers(container);
 		updateEmptyMessage(container);
 	}
+
+	// Written by the server search further down, read by updateEmptyMessage().
+	var pendingRequests = new WeakMap();
 
 	/**
 	 * "Keine Termine gefunden" — but only once that is actually established.
@@ -333,10 +332,6 @@
 	var searchTimers = new WeakMap();
 	var stashedLists = new WeakMap();
 	var requestTokens = new WeakMap();
-	// Only ever read by updateEmptyMessage() above — declared here with the
-	// rest of the per-container state rather than next to its reader, since it
-	// is this section that writes it.
-	var pendingRequests = new WeakMap();
 
 	document.addEventListener('input', function (event) {
 		var input = event.target;

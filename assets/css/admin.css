@@ -352,8 +352,11 @@
 
 /* Every direct child of the grid is a panel, and they are emitted in pairs
  * (editor, its preview) so each row shows a drag&drop list next to the
- * rendering it drives — that adjacency is the whole point of the tab. */
+ * rendering it drives — that adjacency is the whole point of the tab.
+ * Stretched so a preview stays visually anchored to the editor in the same row
+ * even when the editor is the taller of the two. */
 .ctp-design-layout > .ctp-panel {
+    align-self: stretch;
     max-width: none;
     margin: 0;
 }
@@ -583,7 +586,7 @@
 }
 
 .ctp-inline-status::before {
-    font-family: dashicons;
+    font-family: dashicons, sans-serif;
     font-size: 16px;
     line-height: 1;
 }
@@ -682,7 +685,7 @@
 }
 
 .ctp-connection-checks li::before {
-    font-family: dashicons;
+    font-family: dashicons, sans-serif;
     font-size: 16px;
     line-height: 1;
     align-self: center;
@@ -1145,12 +1148,6 @@
 /* The preview card itself stays card-sized; its panel fills the grid cell. */
 .ctp-design-preview-frame {
     max-width: 280px;
-}
-
-/* Keeps a preview visually anchored to the editor in the same row even when
- * the editor is the taller of the two. */
-.ctp-design-layout > .ctp-panel {
-    align-self: stretch;
 }
 
 /* frontend.css defaults .ctp-events__list to a grid for multi-item layouts; this
@@ -1654,7 +1651,7 @@ ul.ctp-hint-list li::before {
     border-radius: var(--ctp-admin-radius);
     font-size: 12px;
     white-space: pre-wrap;
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .ctp-muted-text {
