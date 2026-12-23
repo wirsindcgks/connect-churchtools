@@ -109,6 +109,7 @@ composer lint     # PHPCS (PSR-12 + WordPress-Security/DB/I18n-Sniffs)
 composer test     # PHPUnit
 
 npm install
+npm run lint           # ESLint und Stylelint (einzeln: lint:js, lint:css)
 npm run build          # kompiliert alle drei Gutenberg-Blöcke
 npm run start          # Watch-Modus für den Termin-Block
 npm run start:groups   # Watch-Modus für den Gruppen-Block
@@ -129,7 +130,7 @@ CTP_WP_DIR=/pfad/zum/wegwerf-verzeichnis npm run test:browser
 
 Für lokale Tests: Plugin-Ordner nach `wp-content/plugins/churchtools-plugin` verlinken/kopieren und aktivieren.
 
-`vendor/` und `blocks/*/build/` sind bewusst nicht eingecheckt – ein reiner Source-Checkout ist deshalb nicht lauffähig. Der Release-Workflow (`.github/workflows/release.yml`) baut beides und hängt ein installierbares ZIP an das GitHub-Release.
+`vendor/` und `blocks/*/build/` sind bewusst nicht eingecheckt – ein reiner Source-Checkout ist deshalb nicht lauffähig. Der Release-Workflow (`.github/workflows/release.yml`) baut beides, verkleinert `assets/js` und `assets/css` in der Kopie (`bin/minify-assets.mjs`, gleiche Dateinamen) und hängt ein installierbares ZIP an das GitHub-Release.
 
 ## Screenshots fürs README
 
