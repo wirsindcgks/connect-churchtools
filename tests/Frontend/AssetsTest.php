@@ -10,6 +10,27 @@ namespace {
             return (bool) preg_match('/\[' . preg_quote($tag, '/') . '(?=[\s\]\/])/', $content);
         }
     }
+
+    if (!class_exists('WP_Post')) {
+        class WP_Post
+        {
+            public string $post_content = '';
+        }
+    }
+
+    if (!function_exists('get_post')) {
+        function get_post(): ?WP_Post
+        {
+            return $GLOBALS['ctp_test_post'] ?? null;
+        }
+    }
+
+    if (!function_exists('get_query_var')) {
+        function get_query_var(string $name): string
+        {
+            return '';
+        }
+    }
 }
 
 namespace ChurchToolsPlugin\Tests\Frontend {
@@ -48,6 +69,60 @@ final class AssetsTest extends TestCase
     {
         $this->assertSame(Shortcode::TAGS, Assets::SHORTCODES);
         $this->assertContains('ctp_posts', Assets::SHORTCODES);
+    }
+
+    public function testEveryBlockUsesTheSharedHandles(): void
+    {
+        $files = glob(CTP_PLUGIN_DIR . 'blocks/*/block.json');
+        $this->assertCount(3, $files);
+
+        foreach ($files as $file) {
+            $block = json_decode((string) file_get_contents($file), true);
+
+            $this->assertSame(Assets::STYLE_HANDLE, $block['style'], $file);
+            $this->assertSame(Assets::SCRIPT_HANDLE, $block['script'], $file);
+        }
+    }
+
+    public function testTheHandlesAreRegisteredOnceWithFileAndVersion(): void
+    {
+        ctp_test_reset_assets();
+
+        (new Assets())->registerHandles();
+
+        $this->assertSame([
+            ['wp_register_style', 'ctp-frontend', CTP_PLUGIN_URL . 'assets/css/frontend.css', [], CTP_VERSION],
+            ['wp_register_script', 'ctp-frontend-filter', CTP_PLUGIN_URL . 'assets/js/frontend.js', [], CTP_VERSION, true],
+        ], ctp_test_asset_calls());
+    }
+
+    public function testTheHandlesExistBeforeTheBlocksRegister(): void
+    {
+        ctp_test_reset_hooks();
+        $assets = new Assets();
+
+        $assets->register();
+
+        $this->assertSame(5, ctp_test_hook_priority('init', [$assets, 'registerHandles']));
+        ctp_test_reset_hooks();
+    }
+
+    public function testAShortcodePageEnqueuesTheSharedHandles(): void
+    {
+        $post = new \WP_Post();
+        $post->post_content = '[ctp_events]';
+        $GLOBALS['ctp_test_post'] = $post;
+        ctp_test_reset_assets();
+
+        (new Assets())->maybeEnqueue();
+        $post->post_content = 'Nur Text';
+        (new Assets())->maybeEnqueue();
+        unset($GLOBALS['ctp_test_post']);
+
+        $this->assertSame([
+            ['wp_enqueue_style', Assets::STYLE_HANDLE],
+            ['wp_enqueue_script', Assets::SCRIPT_HANDLE],
+        ], ctp_test_asset_calls());
     }
 
     /** Jeder Shortcode hat eine Methode, die es auch gibt. */

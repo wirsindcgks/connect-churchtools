@@ -6,8 +6,8 @@ namespace ChurchToolsPlugin\Frontend;
 
 final class Assets
 {
-    private const STYLE_HANDLE = 'ctp-frontend';
-    private const SCRIPT_HANDLE = 'ctp-frontend-filter';
+    public const STYLE_HANDLE = 'ctp-frontend';
+    public const SCRIPT_HANDLE = 'ctp-frontend-filter';
 
     /**
      * Jeder Shortcode, den Shortcode::register() anmeldet. Beim Bau der
@@ -20,21 +20,32 @@ final class Assets
 
     public function register(): void
     {
+        // Vor den Blöcken (init 10), deren block.json diese Handles nennt.
+        add_action('init', [$this, 'registerHandles'], 5);
         add_action('wp_enqueue_scripts', [$this, 'maybeEnqueue']);
     }
 
     /**
-     * Only needed for the shortcode/WPBakery path — the Gutenberg block gets the
-     * same frontend.css/frontend.js automatically, in both the block editor
-     * (powering the ServerSideRender live preview, see index.js) and the front end,
-     * via block.json's own "style"/"script" fields. Those are registered at block
-     * registration time, which sidesteps a timing problem this class used to hit
-     * when it tried to enqueue the stylesheet for the editor manually: styles
-     * enqueued from an enqueue_block_editor_assets callback can land after
-     * admin_print_styles() already ran, in which case the <link> silently never
-     * gets printed — WordPress has no "flush late styles" fallback for wp-admin the
-     * way it does for footer scripts. block.json-declared assets don't have that
-     * problem since WordPress enqueues them itself at the correct point.
+     * Ein Handle für alle Wege: Meldet jede Blockart ihre Dateien selbst an,
+     * läuft das Skript auf einer Seite mit mehreren Arten mehrfach.
+     */
+    public function registerHandles(): void
+    {
+        wp_register_style(self::STYLE_HANDLE, CTP_PLUGIN_URL . 'assets/css/frontend.css', [], CTP_VERSION);
+        wp_register_script(self::SCRIPT_HANDLE, CTP_PLUGIN_URL . 'assets/js/frontend.js', [], CTP_VERSION, true);
+    }
+
+    /**
+     * Only needed for the shortcode/WPBakery path — the Gutenberg blocks name the
+     * same handles in block.json's own "style"/"script" fields, so WordPress
+     * enqueues them itself, in both the block editor (powering the
+     * ServerSideRender live preview, see index.js) and the front end. That
+     * sidesteps a timing problem this class used to hit when it tried to enqueue
+     * the stylesheet for the editor manually: styles enqueued from an
+     * enqueue_block_editor_assets callback can land after admin_print_styles()
+     * already ran, in which case the <link> silently never gets printed —
+     * WordPress has no "flush late styles" fallback for wp-admin the way it does
+     * for footer scripts.
      *
      * Has to decide *before* wp_head() whether the current request needs the
      * stylesheet — a style enqueued later (e.g. from inside
@@ -48,8 +59,8 @@ final class Assets
             return;
         }
 
-        wp_enqueue_style(self::STYLE_HANDLE, CTP_PLUGIN_URL . 'assets/css/frontend.css', [], CTP_VERSION);
-        wp_enqueue_script(self::SCRIPT_HANDLE, CTP_PLUGIN_URL . 'assets/js/frontend.js', [], CTP_VERSION, true);
+        wp_enqueue_style(self::STYLE_HANDLE);
+        wp_enqueue_script(self::SCRIPT_HANDLE);
     }
 
     /**
