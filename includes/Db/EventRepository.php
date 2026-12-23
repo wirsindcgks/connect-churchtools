@@ -15,6 +15,15 @@ use DateTimeInterface;
  */
 class EventRepository
 {
+    /**
+     * Was Listen, Monatsansicht und Abo von einer Zeile brauchen - alles außer
+     * `raw_data`. Die Rohantwort liest im Frontend niemand, sie ist aber das
+     * Größte an der Zeile und landete mit jeder Liste im Zwischenspeicher.
+     */
+    private const LIST_COLUMNS = 'id, ct_event_id, ct_calendar_id, title, base_title, subtitle, description, '
+        . 'start_date, end_date, all_day, location, location_at_church, location_data, image_url, '
+        . 'signup_group_id, tag_ids, attachment_id, created_at, updated_at';
+
     private string $table;
 
     public function __construct()
@@ -434,7 +443,7 @@ class EventRepository
     ): array {
         global $wpdb;
 
-        $sql = 'SELECT * FROM %i WHERE end_date >= %s';
+        $sql = 'SELECT ' . self::LIST_COLUMNS . ' FROM %i WHERE end_date >= %s';
         $params = [$this->table, current_time('mysql')];
 
         if ($startFrom !== null) {
@@ -534,7 +543,7 @@ class EventRepository
     {
         global $wpdb;
 
-        $sql = 'SELECT * FROM %i WHERE start_date < %s AND end_date >= %s';
+        $sql = 'SELECT ' . self::LIST_COLUMNS . ' FROM %i WHERE start_date < %s AND end_date >= %s';
         $params = [$this->table, $before, $from];
 
         if ($calendarIds !== []) {
@@ -589,12 +598,75 @@ class EventRepository
             array_push($params, ...$calendarIds);
         }
 
-        $sql .= ' ORDER BY start_date ASC';
+        $sql .= ' ORDER BY start_date ASC, ct_event_id ASC';
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above: string literals plus a generated "%d,%d,..." list, prepared with matching positional params.
         $results = $wpdb->get_results($wpdb->prepare($sql, ...$params), ARRAY_A);
 
         return $results ?: [];
+    }
+
+    /**
+     * Die Angaben, aus denen die sprechende Adresse entsteht, für alle
+     * gespeicherten Termine der Kalender - in derselben Reihenfolge wie
+     * findOnDate(), denn beide müssen sich einig sein, wer der erste ist
+     * (siehe Frontend\EventSlug::suffixes()).
+     *
+     * @param int[] $calendarIds
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function slugSources(array $calendarIds): array
+    {
+        global $wpdb;
+
+        if ($calendarIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($calendarIds), '%d'));
+        $sql = "SELECT ct_event_id, start_date, title, base_title FROM %i WHERE ct_calendar_id IN ({$placeholders}) ORDER BY start_date ASC, ct_event_id ASC";
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above: string literals plus a generated "%d,%d,..." list, prepared with matching positional params.
+        $results = $wpdb->get_results($wpdb->prepare($sql, $this->table, ...$calendarIds), ARRAY_A);
+
+        return $results ?: [];
+    }
+
+    /**
+     * Die gespeicherten Ortsangaben zu den Vorkommnissen eines Laufs - für den
+     * Fall, dass sich die Raumbuchungen nicht abfragen lassen (siehe
+     * Sync\SyncEngine::withStoredRoom()).
+     *
+     * @param int[] $ctEventIds
+     *
+     * @return array<string, array{location: string, location_at_church: bool}> "ct_event_id:start_date" => Angabe
+     */
+    public function storedLocations(array $ctEventIds): array
+    {
+        global $wpdb;
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ctEventIds))));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+        $sql = "SELECT ct_event_id, start_date, location, location_at_church FROM %i WHERE location <> '' AND ct_event_id IN ({$placeholders})";
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see findInWindow() above.
+        $results = $wpdb->get_results($wpdb->prepare($sql, $this->table, ...$ids), ARRAY_A);
+
+        $locations = [];
+        foreach ($results ?: [] as $row) {
+            $locations[$row['ct_event_id'] . ':' . $row['start_date']] = [
+                'location' => (string) $row['location'],
+                'location_at_church' => !empty($row['location_at_church']),
+            ];
+        }
+
+        return $locations;
     }
 
     /**

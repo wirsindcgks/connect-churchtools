@@ -156,4 +156,53 @@ final class EventSlugTest extends TestCase
         $this->assertTrue(EventSlug::matchesTitle($service, 'gottesdienst'));
         $this->assertFalse(EventSlug::matchesTitle($prayer, 'gottesdienst'));
     }
+
+    /** @return array<int, array<string, mixed>> */
+    private function sunday(): array
+    {
+        return [
+            ['ct_event_id' => 100, 'title' => 'Gottesdienst', 'start_date' => '2026-09-06 09:00:00'],
+            ['ct_event_id' => 101, 'title' => 'Gottesdienst', 'start_date' => '2026-09-06 11:00:00'],
+            ['ct_event_id' => 102, 'title' => 'Gottesdienst', 'start_date' => '2026-09-06 11:00:00'],
+            ['ct_event_id' => 103, 'title' => 'Gebet', 'start_date' => '2026-09-06 11:00:00'],
+            ['ct_event_id' => 100, 'title' => 'Gottesdienst', 'start_date' => '2026-09-13 09:00:00'],
+        ];
+    }
+
+    public function testOnlyLaterEventsOfTheSameNameAndDayGetASuffix(): void
+    {
+        $this->assertSame(
+            ['101:2026-09-06 11:00:00' => '1100', '102:2026-09-06 11:00:00' => '1100-102'],
+            EventSlug::suffixes($this->sunday())
+        );
+    }
+
+    /** Hin und zurück: Jede Adresse führt auf genau ihren Termin. */
+    public function testEveryAddressLeadsBackToItsOwnEvent(): void
+    {
+        $events = $this->sunday();
+        $suffixes = EventSlug::suffixes($events);
+        $slugs = [];
+
+        foreach ($events as $event) {
+            $slug = EventSlug::forEvent($event, $suffixes[EventSlug::eventKey($event)] ?? '');
+            $slugs[] = $slug;
+            $parsed = EventSlug::parse($slug);
+
+            $hits = array_values(array_filter($events, static fn (array $candidate): bool =>
+                str_starts_with($candidate['start_date'], $parsed['date'])
+                && EventSlug::matchesTitle($candidate, $parsed['title'])
+                && EventSlug::matchesSuffix($candidate, $parsed)));
+
+            $this->assertSame($event, $hits[0], $slug);
+        }
+
+        $this->assertSame($slugs, array_unique($slugs));
+    }
+
+    public function testAnImpossibleTimeIsNotOurAddress(): void
+    {
+        $this->assertNull(EventSlug::parse('gottesdienst-06-09-2026-2500'));
+        $this->assertNull(EventSlug::parse('gottesdienst-06-09-2026-1175'));
+    }
 }

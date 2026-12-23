@@ -83,7 +83,11 @@ final class Installer
 
         $serviceTitlesChanged = self::serviceTitlesChanged($oldValue, $newValue);
 
-        if (self::roomSettingsChanged($oldValue, $newValue) || $serviceTitlesChanged) {
+        if (
+            self::calendarSelectionChanged($oldValue, $newValue)
+            || self::roomSettingsChanged($oldValue, $newValue)
+            || $serviceTitlesChanged
+        ) {
             self::scheduleImmediateSync();
         }
 
@@ -93,6 +97,40 @@ final class Installer
             (new EventRepository())->resetTitlesToBase();
             EventQueryCache::flush();
         }
+    }
+
+    /**
+     * Ob andere Kalender angehakt sind als vorher. Ein neu gewaehlter hat bis
+     * zum naechsten Lauf keine Termine, und die eines abgewaehlten blieben so
+     * lange in der Datenbank. Nur die Haken, aus demselben Grund wie bei
+     * roomSettingsChanged().
+     *
+     * @param mixed $oldValue
+     * @param mixed $newValue
+     */
+    public static function calendarSelectionChanged($oldValue, $newValue): bool
+    {
+        return self::enabledIds($oldValue, 'calendars') !== self::enabledIds($newValue, 'calendars');
+    }
+
+    /**
+     * @param mixed $settings
+     *
+     * @return int[]
+     */
+    private static function enabledIds($settings, string $list): array
+    {
+        $enabled = [];
+
+        foreach ((is_array($settings) ? ($settings[$list] ?? []) : []) as $id => $entry) {
+            if (!empty($entry['enabled'])) {
+                $enabled[] = (int) $id;
+            }
+        }
+
+        sort($enabled);
+
+        return $enabled;
     }
 
     /**
@@ -250,21 +288,7 @@ final class Installer
         // Nur die Haken vergleichen: Name und Sortierschluessel kommen bei jedem
         // Abgleich frisch aus ChurchTools, und ein dort umbenannter Raum ist
         // kein Grund, ausser der Reihe zu synchronisieren.
-        $ticks = static function (array $settings): array {
-            $enabled = [];
-
-            foreach (($settings['resources'] ?? []) as $id => $resource) {
-                if (!empty($resource['enabled'])) {
-                    $enabled[] = (int) $id;
-                }
-            }
-
-            sort($enabled);
-
-            return $enabled;
-        };
-
-        if ($ticks($old) !== $ticks($new)) {
+        if (self::enabledIds($old, 'resources') !== self::enabledIds($new, 'resources')) {
             return true;
         }
 

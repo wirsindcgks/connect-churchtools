@@ -130,7 +130,7 @@ Ab Werk aus. Trägt alle künftigen Termine des Kalenders dauerhaft ein; Verschi
 
 ## Adressen der Terminseiten
 
-Die Adresse besteht aus **Titel und Datum** (`gottesdienst-06-09-2026`), weil der Titel allein eine Serie benennt. Ändert sich der Titel in ChurchTools, ändert sie sich mit. Wer nachträglich eine Elternseite setzt ([Einrichtung, Schritt 6](EINRICHTUNG.md#6-eigene-terminseiten-optional)), behält die alten Adressen als dauerhafte Weiterleitung.
+Die Adresse besteht aus **Titel und Datum** (`gottesdienst-06-09-2026`), weil der Titel allein eine Serie benennt. Gibt es am selben Tag mehrere Termine mit demselben Titel, trägt jeder ab dem zweiten zusätzlich die Uhrzeit (`gottesdienst-06-09-2026-1100`). Ändert sich der Titel in ChurchTools, ändert sie sich mit. Wer nachträglich eine Elternseite setzt ([Einrichtung, Schritt 6](EINRICHTUNG.md#6-eigene-terminseiten-optional)), behält die alten Adressen als dauerhafte Weiterleitung.
 
 ## Dienste im Termintitel
 

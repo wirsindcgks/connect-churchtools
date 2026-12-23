@@ -51,7 +51,7 @@ Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-
 
 - Kalender-Abo: `/churchtools-termine.ics`, Auswahl über `?kalender=` (IDs oder Namen)
 - Termin-Sitemap: `/churchtools-termine-sitemap.xml`
-- Terminseiten: `/churchtools-termin/<id>/` sowie `/<elternseite>/<titel>-<datum>/`, wenn eine Elternseite gesetzt ist; die ältere Form leitet dauerhaft auf die neuere weiter
+- Terminseiten: `/churchtools-termin/<id>/` sowie `/<elternseite>/<titel>-<datum>/`, wenn eine Elternseite gesetzt ist; die ältere Form leitet dauerhaft auf die neuere weiter. Gleichnamige Termine am selben Tag tragen ab dem zweiten die Uhrzeit (`<titel>-<datum>-1100`), bei gleicher Uhrzeit dazu die Termin-ID aus ChurchTools
 
 ### Hooks
 

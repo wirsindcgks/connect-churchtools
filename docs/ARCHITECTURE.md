@@ -15,7 +15,7 @@ Dieser Preis ist höher als er aussieht, und zwar auf Block-Themes. Die Route re
 
 Seit 1.5.0 gibt es deshalb einen zweiten Weg, und er ist der empfohlene: Ist im Design-Tab eine **Elternseite** gesetzt (`detail_page_id`), liegen die Termine unter deren Adresse (`/termine/gottesdienst-06-09-2026/`) und werden zum *Inhalt* dieser Seite – `the_content` wird ausgetauscht, der Titel-Block unterdrückt, sonst rendert WordPress eine ganz gewöhnliche Seite. Damit ist der Absatz oben gegenstandslos: Es gibt einen echten `WP_Post`, der Template-Loader läuft, das Theme liefert Vorlage, Kopf- und Fußbereich und Viewport-Tag selbst. Die Architekturentscheidung „kein CPT" bleibt davon unberührt – der Termin bekommt keinen eigenen Beitrag, er leiht sich einen vorhandenen.
 
-Der Slug ist eine Ableitung, keine Spalte: `sanitize_title(title)` plus Startdatum (siehe `Frontend\EventSlug`). Rückwärts wird er über `EventRepository::findOnDate()` plus einen Vergleich in PHP aufgelöst – aus `sanitize_title()` führt kein Weg zurück, den SQL nachbilden könnte. Die alten `/churchtools-termin/<id>/`-Adressen antworten mit 301 auf die neue.
+Der Slug ist eine Ableitung, keine Spalte: `sanitize_title(title)` plus Startdatum, bei gleichnamigen Terminen am selben Tag ab dem zweiten dazu die Uhrzeit und notfalls die `ct_event_id` (siehe `Frontend\EventSlug::suffixes()`). Rückwärts wird er über `EventRepository::findOnDate()` plus einen Vergleich in PHP aufgelöst – aus `sanitize_title()` führt kein Weg zurück, den SQL nachbilden könnte. Die alten `/churchtools-termin/<id>/`-Adressen antworten mit 301 auf die neue.
 
 Eindeutig ist eine Zeile über `(ct_event_id, start_date)` – eine Terminserie („jeden Montag") liefert je Vorkommnis eine eigene Zeile mit derselben `ct_event_id`.
 

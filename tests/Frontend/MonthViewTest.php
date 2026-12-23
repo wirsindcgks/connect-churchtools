@@ -6,6 +6,7 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\EventListRenderer;
 use ChurchToolsPlugin\Frontend\EventSchema;
+use ChurchToolsPlugin\Frontend\EventQueryCache;
 use ChurchToolsPlugin\Frontend\EventsEndpoint;
 use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use CtpTestJsonResponse;
@@ -382,9 +383,24 @@ final class MonthViewTest extends TestCase
             (new EventsEndpoint())->handle();
         } catch (CtpTestJsonResponse $response) {
             return $response;
+        } finally {
+            EventQueryCache::setReadOnly(false);
         }
 
         $this->fail('Der Endpunkt hat nicht geantwortet.');
+    }
+
+    /** Der Besucher bestimmt die Angaben - keine davon darf einen Cache-Eintrag anlegen. */
+    public function testTheEndpointLeavesNoCacheEntries(): void
+    {
+        ctp_test_reset_transients();
+
+        $this->ask(['month' => '2027-01']);
+        $this->ask(['layout' => 'list', 'limit' => '123', 'months' => '7']);
+        $this->ask(['layout' => 'list', 'search' => 'zufall']);
+
+        $added = array_filter(array_keys($GLOBALS['ctp_test_transients']), static fn (string $key): bool => !str_starts_with($key, 'ctp_slugs_'));
+        $this->assertSame([], $added);
     }
 
     public function testTheEndpointAnswersWithTheMonthGrid(): void

@@ -502,12 +502,14 @@ final class SyncEngine
             $row = self::mapOccurrence($envelope);
 
             if ($row !== null) {
-                $rows[] = self::withRoom($row, $rooms, $roomIdsAtChurch);
+                $rows[] = $row;
 
                 $randomUrl = $envelope['appointment']['base']['calendar']['randomUrl'] ?? '';
                 $feedKeys[$row['ct_calendar_id']] ??= is_string($randomUrl) ? $randomUrl : '';
             }
         }
+
+        $rows = self::withRooms($rows, $rooms, $roomIdsAtChurch, $repository);
 
         $rows = self::withServiceTitles($rows, $feedKeys, !empty($settings['title_service_additions']));
 
@@ -566,16 +568,16 @@ final class SyncEngine
     }
 
     /**
-     * Die Raumbuchungen des Fensters, oder eine leere Zuordnung.
+     * Die Raumbuchungen des Fensters: eine leere Zuordnung ohne ausgewaehlte
+     * Raeume, null, wenn sie sich nicht abfragen liessen.
      *
      * Ohne ausgewaehlte Raeume wird gar nicht erst gefragt: Das
      * Ressourcenmodul kostet eine Installation, die es nicht benutzt, damit
      * keine einzige Anfrage. Und ein Fehlschlag beendet den Lauf nicht - der
      * Terminabgleich ist die Aufgabe dieses Laufs, der Raum eine Verfeinerung.
-     * Die Termine behalten dann ihre Adresse, was vor dieser Funktion der
-     * einzige Zustand war.
+     * Die Termine behalten dann ihre gespeicherte Raumangabe (withStoredRoom()).
      */
-    private static function lookUpRooms(Client $client, DateTimeInterface $from, DateTimeInterface $to): RoomLookup
+    private static function lookUpRooms(Client $client, DateTimeInterface $from, DateTimeInterface $to): ?RoomLookup
     {
         $resourceIds = ResourceList::enabledIds();
 
@@ -603,12 +605,12 @@ final class SyncEngine
                 $mode
             );
         } catch (Throwable $exception) {
-            // Kein Fruehausstieg wie bei $resourceIds === [] oben - hier sind
-            // Raeume ausgewaehlt, ein Fehlschlag hat also sichtbare Folgen
-            // (die Termine behalten ihre bisherige Ortsangabe).
-            Log::warning(Log::AREA_EVENTS, 'Raumbuchungen konnten nicht abgefragt werden: ' . $exception->getMessage());
+            // null und keine leere Zuordnung: „nicht erfahren" ist nicht
+            // „nichts gebucht". Die Termine behalten dann ihre gespeicherte
+            // Raumangabe (withStoredRoom()).
+            Log::warning(Log::AREA_EVENTS, 'Raumbuchungen konnten nicht abgefragt werden, die gespeicherten Raumangaben bleiben: ' . $exception->getMessage());
 
-            return RoomLookup::fromBookings([], []);
+            return null;
         }
     }
 
@@ -1359,6 +1361,36 @@ final class SyncEngine
             && array_diff($ids, $roomIdsAtChurch) === [];
 
         return $row;
+    }
+
+    /**
+     * Die Raumangaben fuer alle Zeilen eines Laufs: aus den Buchungen, oder aus
+     * dem Bestand, wenn die Buchungen nicht zu erfahren waren (null).
+     */
+    private static function withRooms(array $rows, ?RoomLookup $rooms, array $roomIdsAtChurch, EventRepository $repository): array
+    {
+        if ($rooms !== null) {
+            return array_map(static fn (array $row): array => self::withRoom($row, $rooms, $roomIdsAtChurch), $rows);
+        }
+
+        $stored = $repository->storedLocations(array_column($rows, 'ct_event_id'));
+
+        return array_map(static fn (array $row): array => self::withStoredRoom($row, $stored), $rows);
+    }
+
+    /**
+     * Die gespeicherte Ortsangabe fuer einen Termin ohne gepflegten Ort - der
+     * Ersatz fuer withRoom(), wenn die Buchungen nicht abzufragen waren. Ein
+     * voruebergehender Fehler leerte sonst die Ortszeile aller Termine, die von
+     * den Raeumen lebt. Der naechste gelungene Lauf setzt sie neu.
+     *
+     * @param array<string, array{location: string, location_at_church: bool}> $stored
+     */
+    private static function withStoredRoom(array $row, array $stored): array
+    {
+        $known = $stored[$row['ct_event_id'] . ':' . $row['start_date']] ?? null;
+
+        return $row['location'] !== '' || $known === null ? $row : array_merge($row, $known);
     }
 
     /*

@@ -29,8 +29,8 @@ WordPress-Plugin, das Kalender-Events aus der ChurchTools API synchronisiert, lo
   - [ ] **Brücke gelegentlich prüfen**: ob Git am alten Repo wieder frei ist – `curl -s 'https://github.com/cgksmedia/churchtools-plugin.git/info/refs?service=git-upload-pack' | head -1` meldet sonst „is disabled“. Zuletzt geprüft 2026-12-02: weiter gesperrt. Wenn frei: entarchivieren, `update.json` mit `download_url` auf das aktuelle ZIP im neuen Repo nach `alt` pushen, wieder archivieren.
   - [ ] **Download-Zähler** im README-Badge beginnt im neuen Repo bei 0 – kein Handlungsbedarf, nur beim Lesen der Zahl bedenken.
 - **Lizenz**: GPL-2.0-or-later
-- **Ziel-Instanz für Tests**: die produktive ChurchTools-Instanz der Gemeinde. **Es gibt kein ChurchTools-Testsystem** (festgehalten 2026-09-01) – jeder Versuch, der neue Daten *in* ChurchTools braucht, findet in der produktiven Instanz statt und ist für die Gemeinde sichtbar. Umkehrbare Versuche (ein Textfeld setzen und wieder leeren) sind dadurch billig, nicht umkehrbare (eine Anmeldegruppe anlegen, eine Gruppe veröffentlichen) teuer. Das ist bei jedem Feature zu prüfen, das ChurchTools-seitig gepflegte Daten voraussetzt. Name hier bewusst nicht genannt – dieses Repo ist öffentlich (siehe „Verteilung" unten); wer die Instanz braucht, findet sie in den Einstellungen der lokalen Testumgebung
-- **PHP**: 8.1+, **WordPress**: 6.4+
+- **Ziel-Instanz für Tests** *(berichtigt 2026-12-23)*: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. *Der Rest dieses Punkts ist der alte Stand vom 2026-09-01, als es noch kein Testsystem gab:* „Ziel ist die produktive Instanz“ – jeder Versuch, der neue Daten *in* ChurchTools braucht, findet in der produktiven Instanz statt und ist für die Gemeinde sichtbar. Umkehrbare Versuche (ein Textfeld setzen und wieder leeren) sind dadurch billig, nicht umkehrbare (eine Anmeldegruppe anlegen, eine Gruppe veröffentlichen) teuer. Das ist bei jedem Feature zu prüfen, das ChurchTools-seitig gepflegte Daten voraussetzt. Name hier bewusst nicht genannt – dieses Repo ist öffentlich (siehe „Verteilung" unten); wer die Instanz braucht, findet sie in den Einstellungen der lokalen Testumgebung
+- **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
 - **Architektur**: Namespace `ChurchToolsPlugin\`, PSR-4 via Composer, eigene DB-Tabelle `wp_ctp_events` (kein Custom Post Type)
 - **Verteilung**: GitHub-first – öffentliches Repo unter [github.com/wirsindcgks/connect-churchtools](https://github.com/wirsindcgks/connect-churchtools) (in der Organisation `wirsindcgks`; lokal pusht dieses Repo über einen repo-lokalen Credential-Helper als `cgksmedia`). **Entscheidung (2026-08-15): keine WordPress.org-Veröffentlichung, GitHub reicht.** Updates laufen stattdessen über einen eigenen GitHub-Release-Mechanismus, siehe „GitHub-basierte Plugin-Updates" unten. **Sichtbarkeit auf öffentlich umgestellt (2026-08-18)**, damit der Update-Check ohne Token je Installation funktioniert – vorher war ein Personal Access Token zwingend, und fehlte er, meldete WordPress das Plugin stillschweigend als aktuell. Seitdem gilt für dieses Dokument: keine Namen der realen Instanz, der Gemeinde oder ihrer Website
 
@@ -1185,6 +1185,66 @@ Befund an einem langen Termin mit Bild: Balken 15px breit mit sichtbarer Spur, d
 Sichtbar nur, wo der Browser Scrollbalken dauerhaft zeigt; nicht neu in 2.8.0. Lösung: `scrollbar-width: thin` ohne
 Spur (11px Balken, 0px Überlappung, in Chrome gemessen). Der Griff hat 55 % der
 Textfarbe, damit er ohne Spur erkennbar bleibt. **Veröffentlicht mit 2.8.1 (#84).**
+
+### Korrekturen aus der Gesamtanalyse (Auftrag 2026-12-23)
+
+Zweig `fix/analyse-befunde`, umgesetzt von Opus (Datenbankabfragen, öffentlicher Endpunkt, Abgleich). Kein Schema, keine neue
+Option, keine Vorlage geändert.
+
+- **K1 – Kalender-Abo:** ohne oder mit unbekannter Auswahl „alle *aktiven* Kalender“ statt „alle gespeicherten Termine“.
+  Eine unbekannte Angabe bleibt wie zugesagt „alle aktiven“, damit bestehende Abos nicht leer laufen.
+- **K2 – Kalenderauswahl:** geänderte Haken planen einen Sofortlauf, wie bei Räumen, Gruppen und Beiträgen.
+- **K3 – Zwischenspeicher:** Der Nachlade-Endpunkt liest den Zwischenspeicher, legt aber keine Einträge an; das tun nur
+  Seitenaufrufe, deren Angaben ein Redakteur gesetzt hat. Listenabfragen laden `raw_data` nicht mehr mit.
+- **K4 – Räume:** Scheitert der Abruf der Buchungen, behalten Termine ohne gepflegten Ort ihre gespeicherte Raumangabe.
+  *Grenze:* Scheitert er dauerhaft (etwa Recht entzogen), veralten sie; sichtbar ist das bisher nur im Protokoll.
+- **K5 – Adressen:** Gleichnamige Termine am selben Tag bekommen ab dem zweiten die Uhrzeit angehängt
+  (`gottesdienst-06-09-2026-1100`), bei gleicher Uhrzeit dazu die Termin-ID aus ChurchTools. Der früheste behält die kurze Adresse.
+  Die lange Form gilt auch weiter, wenn der frühere Termin entfällt. Weiter eine Ableitung, keine Spalte.
+  *Grenze:* Kommt später ein noch früherer gleichnamiger Termin dazu, zeigt die kurze Adresse auf diesen; bei gleicher
+  Uhrzeit gilt dasselbe für die Form mit Uhrzeit, wenn der neue die kleinere Termin-ID hat.
+
+**Fertig, wenn:** je Punkt ein Test, der ohne die Korrektur scheitert; lint, analyse, test und Integrationstests grün; in einer
+Wegwerf-Installation über HTTP nachgestellt; Durchsicht durch den `pruefer` vor dem PR. **Release:** entscheidet der Nutzer.
+
+### Nächste Runde nach der Gesamtanalyse (geplant 2026-12-23)
+
+Vier kleine Punkte, je ein eigener Commit auf einem Zweig nach dem Merge der Korrekturen oben. Kein Schema, keine neue Option.
+N1 und N4 kann der Umsetzer übernehmen, N2 und N3 bleiben bei Opus (Abgleich, Start des Plugins).
+
+- [ ] **N1 – npm-Meldungen.** Sechs offene Advisories zu `domutils` (über svgo → css-select 5.2.2). Ein Update hilft nicht:
+  gemessen mit `@wordpress/scripts` 37.3.0 und 38.0.1, beide bringen weiter `domutils` 3.2.2.
+  - Override in `package.json`: `"css-select": { "domutils": "4.1.2" }`. In einer Kopie gemessen (Node 26): `bin/npm-audit.mjs`
+    Ausgang 0, alle drei Blöcke bauen, svgo wertet CSS-Selektoren weiter richtig aus. `domutils` 4 ist ein reines ES-Modul; das
+    Laden per `require()` geht erst mit neuerem Node, CI und Release nutzen 24 – dort muss der Build laufen.
+  - `GHSA-c6wh-w8c3-cv3g` aus `.github/audit-allowlist.txt` entfernen (tritt nicht mehr auf). Die drei `css-what`-Ausnahmen
+    bleiben: svgo bringt das Paket zusätzlich selbst mit.
+  - *Fertig, wenn:* `npm ci`, `npm run build` und `node bin/npm-audit.mjs` in der CI mit Node 24 grün sind.
+- [ ] **N2 – Start ohne `vendor/`.** Heute ein schwerer Fehler auf der ganzen Website (`Class "ChurchToolsPlugin\Plugin" not
+  found`), etwa nach „Source code (zip)“.
+  - `churchtools-plugin.php`: Fehlt `vendor/autoload.php`, nur einen Hinweis über `admin_notices` anmelden (Recht
+    `activate_plugins`; Text nennt die richtige Datei und verlinkt die Releases) und mit `return` enden – vor den
+    Aktivierungs-Hooks und `plugins_loaded`. Kein Aufruf von Klassen des Plugins in diesem Zweig.
+  - *Test:* eigener PHP-Prozess lädt eine Kopie ohne `vendor/` mit wenigen WordPress-Stubs: kein Fehler, Hinweis angemeldet,
+    sonst kein Hook. Danach einmal in einer Wegwerf-Installation: Website 200, Hinweis im Backend.
+- [ ] **N3 – Datenbankfehler beim Speichern.** `EventRepository::upsert()` wertet das Ergebnis nicht aus; ein Lauf kann Erfolg
+  melden, obwohl Termine fehlen.
+  - `upsert()` gibt `bool` zurück (`false` nur bei `$wpdb->query() === false`; 0 geänderte Zeilen sind kein Fehler).
+  - `SyncEngine::doRun()` zählt Fehlschläge und läuft zu Ende. Betroffene Vorkommnisse bleiben in `$keepOccurrenceKeys`, damit
+    das Aufräumen ihren alten Stand nicht löscht.
+  - Danach gilt der Lauf als fehlgeschlagen: „%d von %d Terminen konnten nicht gespeichert werden …“ über `rememberError()`, also
+    Übersicht, Website-Zustand und `getLastError()`. Vorher `EventQueryCache::flush()`, denn die übrigen Termine sind neu.
+  - Ins Protokoll nur die Zahl, nicht `$wpdb->last_error`: Darin können Inhalte des Termins stehen.
+  - *Tests:* `upsert()` mit `false`, 0 und 1; ein Lauf mit einem Fehlschlag meldet ihn, behält die alte Zeile und leert den Cache.
+- [ ] **N4 – Weg zum Login-Token.** *Zuerst zu klären:* der genaue Klickweg in der aktuellen ChurchTools-Oberfläche und welches
+  Recht er braucht – am Testsystem nachsehen. Eine Websuche ergab nur einen Hinweis aus einem fremden Projekt („Berechtigungen“
+  an der Person), keine Anleitung; danach wird nicht geschrieben.
+  - `docs/EINRICHTUNG.md`, Schritt 1: nummerierter Weg (eigenen Benutzer anlegen, Rechte, Token holen), dazu ein Bild ohne
+    echte Namen und ohne sichtbares Token.
+  - Reiter *Verbindung* (`SettingsPage::renderApiKeyField()`): ein Satz mit Link dorthin; `readme.txt` (FAQ) und `.pot` nachziehen.
+  - *Fertig, wenn:* jemand ohne Vorwissen mit der Anleitung bis „Verbindung testen“ kommt.
+
+**Reihenfolge:** N1 (macht den Audit-Lauf wieder grün), N2, N3, N4. **Release:** entscheidet der Nutzer.
 
 ### Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
