@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.7.1] - 2026-12-23
+
+### Fixed
+
+- **Keine doppelten Termine mehr.** Standen auf einer Seite mehrere Blockarten des Plugins oder Block und Shortcode zusammen, hängte „Weitere Termine laden“ dieselben Termine mehrfach an. Jetzt lädt das Skript nur einmal. Einstellen muss niemand etwas.
+- **Aktuelles Aussehen nach Updates.** Auf Seiten mit Blöcken konnte der Browser nach einem Update des Plugins noch das alte Stylesheet verwenden.
+
+### Changed
+
+- Für Entwickler: Blöcke und Shortcodes nutzen gemeinsam `ctp-frontend` (Stylesheet) und `ctp-frontend-filter` (Skript). Die bisherigen Namen der Blöcke wie `churchtools-plugin-event-list-style` entfallen. Wer sie im Theme anspricht, stellt um.
+
 ## [2.7.0] - 2026-12-23
 
 ### Added
