@@ -100,12 +100,12 @@ const scale = 1.3;
 	}, 'Link kopiert');
 	const seiteClip = await sharePage.evaluate(() => {
 		const el = document.querySelector('#teilen-seite .ctp-events');
-		const box = el.getBoundingClientRect();
+		const rect = el.getBoundingClientRect();
 		return {
-			x: box.left + scrollX - 24,
-			y: box.top + scrollY - 24,
-			width: box.width + 48,
-			height: box.height + 48,
+			x: rect.left + scrollX - 24,
+			y: rect.top + scrollY - 24,
+			width: rect.width + 48,
+			height: rect.height + 48,
 		};
 	});
 	await sharePage.screenshot({ path: path.join(out, 'teilen-seite.png'), clip: seiteClip, fullPage: true });

@@ -79,7 +79,7 @@ Herkunft: `plan.md`, „Konventionen“ und „Sicherheits- und Datenschutz-Revi
 - **Texte:** übersetzbar mit der Textdomain `churchtools-plugin`; Oberfläche und Doku deutsch, Code englisch.
 - **Öffentliches Repository:** keine Namen der realen Instanz, der Gemeinde oder ihrer Website, keine Keys, keine
   Instanz-Adressen – in Code, Tests, Doku und `plan.md`.
-- **Tests und Doku:** neue Funktion → neuer Test; `composer lint`, `composer analyse`, `composer test` grün; Änderungen
+- **Tests und Doku:** neue Funktion → neuer Test; `composer lint`, `composer analyse`, `composer test`, `npm run lint` grün; Änderungen
   für Nutzer in `readme.txt` und `docs/*.md`, der Arbeitsstand in `plan.md`.
 
 ## Kommunikation

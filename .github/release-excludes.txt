@@ -16,6 +16,8 @@ phpstan-baseline.neon
 composer.lock
 package.json
 package-lock.json
+eslint.config.cjs
+.stylelintrc.json
 CLAUDE.md
 plan.md
 update.json
