@@ -1164,6 +1164,12 @@ function wp_next_scheduled(string $hook, array $args = [])
     return $GLOBALS['ctp_test_next_runs'][$hook] ?? false;
 }
 
+/** Wie WordPress: Zeitstempel in der Zeitzone der Website formatiert. */
+function wp_date(string $format, ?int $timestamp = null): string
+{
+    return (new DateTimeImmutable('@' . ($timestamp ?? time())))->setTimezone(wp_timezone())->format($format);
+}
+
 function wp_get_schedules(): array
 {
     return [

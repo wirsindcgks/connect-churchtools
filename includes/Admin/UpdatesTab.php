@@ -92,7 +92,7 @@ final class UpdatesTab
                 <?php
                 printf(
                     /* translators: %s: link to the plugin's GitHub repository */
-                    esc_html__('Dieses Plugin liegt nicht auf WordPress.org, sondern bezieht seine Updates aus den GitHub-Releases von %s. Das Repository ist öffentlich – es ist kein Zugangstoken nötig.', 'churchtools-plugin'),
+                    esc_html__('Updates kommen aus den GitHub-Releases von %s, nicht von WordPress.org. Ein Zugangstoken ist nicht nötig.', 'churchtools-plugin'),
                     '<a href="' . esc_url(self::REPO_URL) . '" target="_blank" rel="noopener noreferrer">wirsindcgks/connect-churchtools</a>'
                 );
                 ?>

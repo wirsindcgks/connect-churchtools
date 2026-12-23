@@ -224,7 +224,7 @@ final class GroupsTab
                 <h2><?php esc_html_e('Homepage-Auswahl', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('Zeigt die Gruppen einer Gruppen-Homepage aus ChurchTools in der Optik des Plugins – als Ersatz für den iframe. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools. Übernommen werden nur Name, Beschreibung, Treffzeit, Zielgruppe, Plätze und Bild – keine Leiter und keine Angaben über Personen.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Ersetzt den iframe einer Gruppen-Homepage. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools. Übernommen werden Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, Plätze und Bild – keine Leiter und nichts über Personen.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php
@@ -589,13 +589,13 @@ final class GroupsTab
         <div class="ctp-panel">
             <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Gruppen lassen sich per Shortcode, über den Gutenberg-Block „Gruppen (ChurchTools)“ oder über das WPBakery-Element „Gruppen (ChurchTools)“ einbinden. Alle drei zeigen dieselben Kacheln; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Gruppen (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Block und WPBakery-Element bieten die aktiven Homepages und ihre Gruppen als Auswahl an. Unter jeder Gruppe steht der Button „In ChurchTools ansehen“; er führt zur Gruppe in ChurchTools, wo man sich anmeldet. Die Kachel selbst ist nicht klickbar.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Einzeln wählbar sind die Gruppen der aktiven Homepages – eine Gruppe, die auf keiner steht, entscheidet ChurchTools nicht als öffentlich und erscheint deshalb auch hier nicht.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Wählbar sind nur Gruppen der aktiven Homepages, denn was öffentlich ist, entscheidet ChurchTools.', 'churchtools-plugin'); ?>
             </p>
         </div>
 

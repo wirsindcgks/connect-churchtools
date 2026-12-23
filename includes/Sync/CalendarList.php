@@ -58,7 +58,7 @@ final class CalendarList
                 'status' => 'empty',
                 'count' => 0,
                 'changed' => false,
-                'message' => __('ChurchTools hat keine Kalender zurückgeliefert. Die gespeicherte Kalenderliste bleibt deshalb unverändert, damit eingestellte Farben und Standardbilder nicht verloren gehen – bitte die Berechtigungen des API-Keys prüfen. Sind die Kalender dort wirklich alle entfernt worden, lassen sie sich in der Liste einzeln abwählen.', 'churchtools-plugin'),
+                'message' => __('ChurchTools hat keine Kalender geliefert; die gespeicherte Liste bleibt unverändert. Bitte die Rechte des API-Keys prüfen. Gibt es dort wirklich keine Kalender mehr, sie in der Liste abwählen.', 'churchtools-plugin'),
             ];
         }
 

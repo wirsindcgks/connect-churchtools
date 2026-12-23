@@ -8,11 +8,14 @@ use ChurchToolsPlugin\Admin\GroupsTab;
 use ChurchToolsPlugin\Admin\PostsTab;
 use ChurchToolsPlugin\Admin\PrivacyPolicy;
 use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SiteHealth;
 use ChurchToolsPlugin\Admin\SyncHealthNotice;
 use ChurchToolsPlugin\Admin\TemplateVersionNotice;
+use ChurchToolsPlugin\Blocks\BlockPatterns;
 use ChurchToolsPlugin\Blocks\EventListBlock;
 use ChurchToolsPlugin\Blocks\GroupListBlock;
 use ChurchToolsPlugin\Blocks\PostListBlock;
+use ChurchToolsPlugin\Cli\Command;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Frontend\Assets;
 use ChurchToolsPlugin\Frontend\CardImage;
@@ -63,12 +66,20 @@ final class Plugin
             (new TemplateVersionNotice())->register();
         }
 
+        // Ausserhalb von is_admin(): Der woechentliche Zustands-Check laeuft per Cron.
+        (new SiteHealth())->register();
+
+        if (defined('WP_CLI') && WP_CLI) {
+            \WP_CLI::add_command('churchtools', Command::class);
+        }
+
         (new Shortcode())->register();
         (new Assets())->register();
         (new EventsEndpoint())->register();
         (new EventListBlock())->register();
         (new GroupListBlock())->register();
         (new PostListBlock())->register();
+        (new BlockPatterns())->register();
         (new WpBakeryIntegration())->register();
 
         EventDetailPage::registerHooks();

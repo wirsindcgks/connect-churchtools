@@ -671,6 +671,42 @@
     flex-wrap: wrap;
 }
 
+/* Was der Key sieht, unter „Verbindung testen" - der Zustand steht im Symbol,
+ * nicht nur in der Farbe. */
+.ctp-connection-checks li {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 4px 0;
+}
+
+.ctp-connection-checks li::before {
+    font-family: dashicons;
+    font-size: 16px;
+    line-height: 1;
+    align-self: center;
+    margin-right: 2px;
+}
+
+.ctp-connection-checks li.is-ok::before {
+    content: '\f147';
+    color: var(--ctp-admin-ok);
+}
+
+.ctp-connection-checks li.is-none::before {
+    content: '\f460';
+    color: var(--ctp-admin-muted);
+}
+
+.ctp-connection-checks li.is-error {
+    color: var(--ctp-admin-error);
+}
+
+.ctp-connection-checks li.is-error::before {
+    content: '\f534';
+}
+
 /* Calendars tab
  *
  * Kachelliste statt der frueheren vierspaltigen Tabelle in einer

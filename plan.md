@@ -1098,6 +1098,47 @@ Grundgedanke: **Alles, was kein Bruch ist, kommt vorher in eine letzte 1.x-Versi
 - Keine Shortcode-/Block-/WPBakery-Option: globale Sync-Einstellung, nicht je Einbindung.
 - **Bewusst:** Scheitert der Feed eines Kalenders, zeigen dessen Termine bis zum nächsten Lauf den Titel ohne Ergänzung (`updated_at` springt dann zweimal). Das ist kein Datenverlust wie ein geleerter Bestand und hält den Lauf einfach. Ebenfalls bewusst: Läuft beim Ausschalten gerade ein Sync, kann der die Ergänzungen noch einmal schreiben; der nächste Lauf korrigiert das. Beim ersten Lauf nach dem Update gelten alle Termine einmal als geändert (neue Spalte `base_title`), `LAST-MODIFIED`/`lastmod` springen einmalig.
 
+### 2.7 – Verbinden: dem Namen gerecht werden (Auftrag 2026-12-23)
+
+**Stand: gebaut auf Zweig `verbinden-2-7`, nicht committet, nicht veröffentlicht – Durchsicht und Entscheidung beim Nutzer.**
+
+Auftrag: Die Umbenennung in „Connect ChurchTools“ hat noch keinen Mehrwert; neue Punkte finden, die dem Namen gerecht
+werden, Fehler beheben, alle Texte auf das Nötige kürzen. Der Nutzer war nicht erreichbar, die Entscheidungen unten hat
+Opus nach den Grundsätzen dieses Plans getroffen (klein, nichts ändert sich auf bestehenden Seiten, Sync statt Live,
+nur mit Key, keine Personendaten).
+
+**Leitgedanke:** verbinden in drei Richtungen – mit ChurchTools (V1), mit WordPress (V2, V3), mit Server und anderen
+Plugins (V4, V5).
+
+- **V1 Verbindungsprüfung.** „Verbindung testen“ zeigt nach „Verbunden als …“, was der Key sieht: Kalender, Räume,
+  Gruppen-Homepages, Termin-Tags, Beiträge – je Zeile Anzahl oder Grund. Klasse `Admin\ConnectionCheck` (Client per
+  Parameter, testbar). Jeder Abruf einzeln abgesichert; `UnavailableException` bricht ab. Beiträge **nur**, wenn ihr
+  Abgleich eingeschaltet ist (Zusage „solange fragt das Plugin nicht nach Beiträgen“). Speichert nichts.
+- **V2 Website-Zustand.** Ein Test „Verbindung zu ChurchTools“ unter Werkzeuge → Website-Zustand aus den vorhandenen
+  Befunden von `SyncHealthNotice` (kein Abruf bei ChurchTools) und ein Bericht-Abschnitt mit Zahlen und Zeitpunkten –
+  **ohne** Instanzname, Key und Fehlertexte, weil Betreiber den Bericht in Foren kopieren.
+- **V3 Vorlagen im Block-Editor.** Kategorie „ChurchTools“ mit drei Vorlagen: Startseite (nächster Termin, Gruppen,
+  Neuigkeiten), Terminseite, Gruppenseite. Nur Zusammenstellungen vorhandener Blöcke, keine neue Option – deshalb kein
+  Gegenstück in WPBakery nötig. Beiträge in der Startseite nur, wenn ihr Abgleich an ist.
+- **V4 WP-CLI.** `wp churchtools sync [termine|gruppen|beitraege]` und `wp churchtools status`; Ausgang 1 bei Fehler –
+  für einen echten System-Cronjob.
+- **V5 Hook `ctp_synced`** (`string $area`) nach jedem gelungenen Lauf, damit eine Website danach ihren Seiten-Cache
+  leeren kann. Zugesagt in `docs/COMPATIBILITY.md`. Selbst leert das Plugin keinen fremden Cache.
+- **Behoben:** Fünf Knöpfe im Backend blieben bei einem Netzwerkfehler auf „Lade…“ bzw. „Prüfe…“ stehen (kein `catch`). Veraltete
+  Texte: „kein Monatskalender“ (gibt es seit 2.5), „vier Bereiche“, „Die Kachel ist nicht klickbar“, voller Text in der
+  hervorgehobenen Gruppe.
+- **Texte:** README, `docs/*.md` (ARCHITECTURE nur berichtigt), `readme.txt` und lange Backend-Texte gekürzt. Changelog
+  und Upgrade Notices vor 2.0 stehen nicht mehr in der `readme.txt`; dieselben Versionen führt `CHANGELOG.md` ausführlicher. `CHANGELOG.md` und diese Datei sind Geschichte und bleiben.
+
+**Geprüft (2026-12-23):** Lint, PHPStan, 1125 Tests; im lokalen WordPress an der Testinstanz WP-CLI, Verbindungsprüfung
+(auch mit abgebrochener Anfrage), Website-Zustand, alle Reiter und die Gültigkeit der drei Vorlagen im Editor. Der
+`pruefer` fand: `ctp_synced` feuerte auch, wenn jede Homepage scheiterte oder ohne Kalender gar nichts zu tun war (behoben,
+nur noch bei neuen oder entfernten Daten); „läuft“ im Website-Zustand, obwohl nichts ausgewählt ist (behoben); beim Kürzen
+verlorene Sätze zu Cookies und zum Inhalt des Abo-Feeds (wieder da). Nicht geprüft: Integrationstests, WordPress 6.6.
+
+**Bewusst nicht:** Ideen aus dem Fork (Antwort auf #72 steht aus); Webhooks (die Spezifikation von CT 3.140 hat keine);
+Termine in der WordPress-Suche (die Ausgabe hängt am Theme, braucht eine Entscheidung).
+
 ### Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
 **Stand: Erlaubnis beim Autor angefragt (2026-12-08, Issue #72), noch nichts übernommen.** Der Fork zweigt bei 1.38.0 ab (2026-10-07) und

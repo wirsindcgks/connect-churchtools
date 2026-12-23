@@ -50,11 +50,11 @@ final class RoomsTab
                 <h2><?php esc_html_e('Räume in der Ortsangabe', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('ChurchTools führt am Termin einen Ort und daneben die Räume, die dafür gebucht werden. Ist am Termin ein Ort eingetragen, gilt dieser – eine Raumbuchung kann aus einer Vorlage stammen oder versehentlich gesetzt sein. Nur wo kein Ort eingetragen ist, springen die angehakten Räume ein: als Ortsangabe, sobald für einen Termin genau einer davon bestätigt gebucht ist. Sind es mehrere, bleibt die Angabe aus – eine Aufzählung aller gebuchten Räume ist keine Ortsangabe.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Ist am Termin in ChurchTools ein Ort eingetragen, gilt dieser. Fehlt er, springt ein angehakter Raum ein, sobald genau einer davon bestätigt gebucht ist. Bei mehreren bleibt die Angabe aus.', 'churchtools-plugin'); ?>
                 </p>
 
                 <p class="description">
-                    <?php esc_html_e('Für Suchmaschinen und Kalender-Apps zählt zusätzlich das Feld „Ort“ an der Ressource in ChurchTools: Trägt es denselben Gebäudenamen wie die Anschrift der Gemeinde, erscheint diese Anschrift samt Koordinaten unsichtbar neben dem Raumnamen. Ein Raumname allein verortet nichts.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Für Suchmaschinen und Kalender-Apps: Trägt das Feld „Ort“ an der Ressource in ChurchTools denselben Gebäudenamen wie die Anschrift der Gemeinde, kommt diese samt Koordinaten unsichtbar dazu.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php
@@ -89,7 +89,7 @@ final class RoomsTab
                     SettingsPage::renderActionBar(
                         'ctp-sync-rooms',
                         __('Änderungen übernehmen', 'churchtools-plugin'),
-                        __('Der Ort wird beim Abgleich zum Termin geschrieben, nicht beim Anzeigen – eine Änderung hier wird deshalb erst mit dem nächsten Abgleich sichtbar. Nach dem Speichern startet er von selbst.', 'churchtools-plugin')
+                        __('Änderungen werden mit dem nächsten Abgleich sichtbar. Er startet nach dem Speichern von selbst.', 'churchtools-plugin')
                     );
                     ?>
                     <p class="description" id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
@@ -98,7 +98,7 @@ final class RoomsTab
                 <?php if ($resources === []) : ?>
                     <div class="notice notice-info inline">
                         <p>
-                            <?php esc_html_e('Es sind keine Räume bekannt. Entweder verwendet die Instanz keine Ressourcen, oder der API-Key ist nicht für sie freigegeben – die Freigabe heißt in ChurchTools „Ressource sehen“ und ist von der allgemeinen Berechtigung für das Ressourcen-Modul getrennt.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Keine Räume bekannt. Entweder verwendet die Instanz keine Ressourcen, oder dem API-Key fehlt in ChurchTools die Freigabe „Ressource sehen“ (getrennt vom Recht für das Ressourcen-Modul).', 'churchtools-plugin'); ?>
                         </p>
                     </div>
                 <?php else : ?>
@@ -159,7 +159,7 @@ final class RoomsTab
                     </table>
 
                     <p class="description">
-                        <?php esc_html_e('Sparsam anhaken: Je mehr Räume ausgewählt sind, desto häufiger sind mehrere davon gleichzeitig gebucht – und desto öfter bleibt die Ortsangabe deshalb leer. Am Anfang sind die wenigen Räume richtig, die für sich allein einen Termin verorten.', 'churchtools-plugin'); ?>
+                        <?php esc_html_e('Sparsam anhaken: Je mehr Räume ausgewählt sind, desto öfter sind mehrere zugleich gebucht, und die Ortsangabe bleibt leer. Richtig sind die wenigen, die allein einen Termin verorten.', 'churchtools-plugin'); ?>
                     </p>
 
                     <h3><?php esc_html_e('Wenn für einen Termin mehrere Räume gebucht sind', 'churchtools-plugin'); ?></h3>
@@ -177,7 +177,7 @@ final class RoomsTab
                                 <?php esc_html_e('Alle ausgewählten Räume nennen, durch Komma getrennt', 'churchtools-plugin'); ?>
                             </label><br>
                             <span class="description">
-                                <?php esc_html_e('Zeigt, was ChurchTools liefert. Die Zeile wächst mit der Auswahl – bei wenigen ausgewählten Räumen bleibt sie kurz, bei vielen kann aus der Ortsangabe eine Aufzählung werden.', 'churchtools-plugin'); ?>
+                                <?php esc_html_e('Zeigt alle gebuchten ausgewählten Räume; bei vielen wird die Ortsangabe zur Aufzählung.', 'churchtools-plugin'); ?>
                             </span>
                         </p>
 

@@ -33,11 +33,11 @@ final class TagsTab
                 <h2><?php esc_html_e('Tags auf der Website', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('ChurchTools kann Termine mit Tags versehen. Angehakte Tags erscheinen als farbiges Kennzeichen am Termin – in Liste, Kacheln, Popup und auf der Terminseite – und lassen sich in Kalenderfilter und Eventfinder auswählen. Tags ohne Haken bleiben unsichtbar; in ChurchTools sind Tags oft interne Markierungen.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Angehakte Tags erscheinen als farbiges Kennzeichen am Termin und zur Auswahl in Kalenderfilter und Eventfinder. Tags ohne Haken bleiben unsichtbar, denn in ChurchTools sind sie oft interne Markierungen.', 'churchtools-plugin'); ?>
                 </p>
 
                 <p class="description">
-                    <?php esc_html_e('Eine Liste lässt sich außerdem fest auf Tags beschränken: mit dem Attribut tags im Shortcode oder mit der Auswahl „Tags“ in Block und WPBakery-Element. Wo die Kennzeichen erscheinen, steht unter „Einstellungen → Design“.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Fest auf Tags beschränken: Attribut tags im Shortcode oder Auswahl „Tags“ in Block und WPBakery-Element. Wo Kennzeichen erscheinen, regelt „Einstellungen → Design“.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php

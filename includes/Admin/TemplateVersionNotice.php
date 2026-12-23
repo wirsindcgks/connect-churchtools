@@ -53,7 +53,7 @@ final class TemplateVersionNotice
             '<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s</p><p>%3$s</p></div>',
             esc_html__('Veraltete Vorlagen im Theme:', 'churchtools-plugin'),
             esc_html(implode(', ', $items)),
-            esc_html__('Die Kopien unter churchtools-plugin/ im Theme mit den Originalen in includes/Frontend/templates/ des Plugins vergleichen und danach die Zeile @version in der Kopie anheben. Bis dahin fehlt auf der Website womöglich, was neuere Versionen über die Vorlage bringen.', 'churchtools-plugin')
+            esc_html__('Die Kopien unter churchtools-plugin/ im Theme mit den Originalen in includes/Frontend/templates/ abgleichen und dort die Zeile @version anheben. Bis dahin können Neuerungen auf der Website fehlen.', 'churchtools-plugin')
         );
     }
 

@@ -100,18 +100,28 @@ final class GroupSync
      */
     public static function run(): bool
     {
-        return RunLock::run(self::LOCK, static function (): void {
-            self::runUnlocked();
+        $stored = false;
+        $ran = RunLock::run(self::LOCK, static function () use (&$stored): void {
+            $stored = self::runUnlocked();
         });
+
+        // Erst nach der Freigabe der Sperre, siehe SyncEngine::announce().
+        if ($stored) {
+            /** Dokumentiert an SyncEngine::announce(). */
+            do_action('ctp_synced', Log::AREA_GROUPS);
+        }
+
+        return $ran;
     }
 
-    private static function runUnlocked(): void
+    /** @return bool true, wenn neue Daten gespeichert sind */
+    private static function runUnlocked(): bool
     {
         $startedAt = microtime(true);
         $baseUrl = Settings::getBaseUrl();
 
         if ($baseUrl === '') {
-            return;
+            return false;
         }
 
         if (!ApiKey::isUsable()) {
@@ -126,7 +136,7 @@ final class GroupSync
                 Log::error(Log::AREA_GROUPS, 'Synchronisation der Gruppen fehlgeschlagen: ' . ApiKey::unusableMessage());
             }
 
-            return;
+            return false;
         }
 
         $client = new Client($baseUrl, ApiKey::current());
@@ -146,7 +156,7 @@ final class GroupSync
         } catch (UnavailableException $exception) {
             self::failRun($exception);
 
-            return;
+            return false;
         } catch (Throwable $exception) {
             $errors[] = $exception->getMessage();
             Log::error(Log::AREA_GROUPS, 'Homepage-Liste konnte nicht abgeglichen werden: ' . $exception->getMessage());
@@ -154,6 +164,7 @@ final class GroupSync
 
         $stored = self::storedData();
         $data = [];
+        $fetched = false;
         $now = current_time('mysql');
 
         foreach (GroupSettings::enabledHomepages() as $id => $homepage) {
@@ -184,12 +195,13 @@ final class GroupSync
 
                 $data[$id] = self::nextHomepageData($stored[$id] ?? null, $groups, $now);
                 $data[$id]['filters'] = self::shownFilters($response);
+                $fetched = true;
             } catch (UnavailableException $exception) {
                 // Mitten im Lauf weggebrochen: Gespeichert ist noch nichts,
                 // der Bestand aller Homepages bleibt also stehen.
                 self::failRun($exception);
 
-                return;
+                return false;
             } catch (Throwable $exception) {
                 $errors[] = sprintf('%s: %s', (string) $homepage['name'], $exception->getMessage());
                 Log::error(Log::AREA_GROUPS, sprintf(
@@ -211,6 +223,10 @@ final class GroupSync
         // angehakten traegt - samt ihren Bildern, sofern keine andere Homepage
         // dieselbe Gruppe zeigt.
         update_option(self::DATA_OPTION, $data, false);
+
+        // Scheitert jede Homepage oder ist gar keine angehakt, steht dasselbe
+        // da wie vorher - dann gibt es nichts zu melden.
+        $changed = $fetched || array_diff_key($stored, $data) !== [];
 
         $imageFailures = new ImageImportFailures();
         self::syncImages($data, $imageFailures);
@@ -236,13 +252,15 @@ final class GroupSync
             delete_option(self::ERROR_OPTION);
             update_option(self::LAST_SYNC_OPTION, $now);
 
-            return;
+            return $changed;
         }
 
         update_option(self::ERROR_OPTION, [
             'time' => $now,
             'message' => implode(' · ', $errors),
         ]);
+
+        return $changed;
     }
 
     /**
