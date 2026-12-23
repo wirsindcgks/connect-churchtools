@@ -171,6 +171,23 @@ final class SyncEngine
         try {
             $startedAt = microtime(true);
             $stats = self::doRun($settings, $calendarIds);
+
+            // Ein halb gespeicherter Lauf ist nicht gelungen und wird gemeldet.
+            // Was durchkam, ist trotzdem neu: Zwischenspeicher leeren und
+            // Bescheid geben (true) wie sonst auch. Nur die Zahl, nicht der
+            // Datenbankfehler - darin koennen Inhalte des Termins stehen.
+            if ($stats['failed'] > 0) {
+                EventQueryCache::flush();
+                self::rememberError(new RuntimeException(sprintf(
+                    /* translators: 1: number of events that could not be saved, 2: number of events in this run */
+                    __('Nicht gespeicherte Termine: %1$d von %2$d. Der nächste Abgleich versucht es erneut. Bleibt die Meldung, bitte die Datenbank der Website prüfen lassen, etwa auf freien Speicherplatz.', 'churchtools-plugin'),
+                    $stats['failed'],
+                    $stats['occurrences']
+                )));
+
+                return $stats['failed'] < $stats['occurrences'];
+            }
+
             delete_option(self::OPTION_LAST_SYNC_ERROR);
             update_option('ctp_last_sync', current_time('mysql'));
             EventQueryCache::flush();
@@ -395,7 +412,7 @@ final class SyncEngine
     }
 
     /**
-     * @return array{occurrences: int, images_failed: int} fuer die
+     * @return array{occurrences: int, failed: int, images_failed: int} fuer die
      *         Zusammenfassung, die runUnlocked() als Info-Eintrag protokolliert
      */
     private static function doRun(array $settings, array $calendarIds): array
@@ -467,6 +484,8 @@ final class SyncEngine
         }
 
         $keepOccurrenceKeys = [];
+        $failedRows = 0;
+        $failedEventIds = [];
 
         // A recurring series has one image shared by every occurrence row, so the
         // "does this series need a (re-)import" check must happen once per series,
@@ -524,10 +543,20 @@ final class SyncEngine
             $row['updated_at'] = $unchangedSince[$row['ct_event_id'] . ':' . $row['start_date']] ?? null;
 
             $ctEventId = $row['ct_event_id'];
-            $seriesImageUrls[$ctEventId] = $row['image_url'];
 
-            $repository->upsert($row);
             $keepOccurrenceKeys[] = $ctEventId . ':' . $row['start_date'];
+
+            if (!$repository->upsert($row)) {
+                // Der bisherige Stand muss bleiben. Der Schluessel oben reicht
+                // dafuer nicht: Bei einem verschobenen Termin traegt er schon
+                // die neue Zeit, die alte Zeile gaelte als verwaist.
+                $failedRows++;
+                $failedEventIds[$ctEventId] = $ctEventId;
+
+                continue;
+            }
+
+            $seriesImageUrls[$ctEventId] = $row['image_url'];
         }
 
         // Plaetze und Status der Anmeldegruppen: eine Abfrage je Gruppe, nicht
@@ -546,7 +575,7 @@ final class SyncEngine
 
         $imageFailures->store(self::OPTION_IMAGE_WARNING, current_time('mysql'));
 
-        $repository->deleteOrphans($calendarIds, $from, $keepOccurrenceKeys);
+        $repository->deleteOrphans($calendarIds, $from, $keepOccurrenceKeys, array_values($failedEventIds));
 
         // Ein in den Einstellungen abgewaehlter Kalender wird vom Sync nicht mehr
         // besucht - seine Zeilen muessen deshalb hier weg, sonst blieben sie bis
@@ -563,6 +592,7 @@ final class SyncEngine
 
         return [
             'occurrences' => count($keepOccurrenceKeys),
+            'failed' => $failedRows,
             'images_failed' => $imageFailures->count(),
         ];
     }
