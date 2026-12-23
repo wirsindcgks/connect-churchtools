@@ -1,20 +1,6 @@
 # Kompatibilitätszusage
 
-Was sich an diesem Plugin **nur mit einer neuen Hauptversion** ändert – und was dagegen jederzeit ändern darf. Die Zusage gilt seit **2.0.0** (angekündigt mit 1.29.0).
-
-Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): Eine Minor-Version (2.1, 2.2 …) bringt Neues, ohne dass eine Website etwas anpassen muss; eine Patch-Version (2.1.1 …) behebt Fehler. Was unten zugesagt ist, bricht erst eine neue Hauptversion (3.0).
-
-## Was sich mit 2.0.0 geändert hat
-
-- **Neuer Name: „Connect ChurchTools“.** Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.
-- **Mindestversionen: PHP 8.3 und WordPress 6.6.** Darunter lässt sich 2.0 nicht aktivieren, und WordPress bietet das Update dort nicht an.
-- **Übergangswege für Einstellungen aus älteren Versionen sind entfallen.** 1.27.0 bis 1.39.0 haben sie bei jedem Update ins aktuelle Format umgeschrieben und in der Übersicht unter „Vorbereitung auf 2.0.0“ gezeigt, was noch offen war. Wer von einer älteren Version direkt auf 2.x springt:
-  - Ein API-Key in der Verschlüsselung vor 1.27.0 wird nicht mehr gelesen. Das Backend meldet es; dann einmal unter *Einstellungen → Verbindung* neu eintragen.
-  - Die Räume-Einstellung aus 1.12 gilt nicht mehr; ohne neuere Auswahl gilt „Nur nennen, wenn genau ein ausgewählter Raum gebucht ist“. Unter *Termine → Räume* lässt sie sich wieder einstellen.
-  - Backend-Adressen aus der Zeit vor 1.26 (`page=churchtools-plugin&tab=…`) leiten nicht mehr weiter.
-- **Die Zusage unten gilt.**
-
-**Blieb beim Update auf 2.0 erhalten:** Einstellungen, Kalender- und Gruppenauswahl, die Beiträge, Design, alle Shortcodes, Blöcke und WPBakery-Elemente auf bestehenden Seiten, die Adressen der Terminseiten und der Kalender-Abos. Ordner und technische Kennung des Plugins (`churchtools-plugin`) ändern sich nicht – Updates kommen weiter auf dem gewohnten Weg.
+Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt seit **2.0.0**. Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): Minor-Versionen (2.1, 2.2 …) bringen Neues, ohne dass eine Website etwas anpassen muss, Patch-Versionen (2.1.1 …) beheben Fehler.
 
 ## Was zugesagt ist
 
@@ -26,13 +12,11 @@ Die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): E
 
 `[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten).
 
-Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue Attribute und neue Werte können in jeder Minor-Version dazukommen; Standardwerte ändern sich nur, wenn sich dadurch auf bestehenden Seiten nichts ändert. Die Beschreibung jedes Attributs steht in der [readme.txt](../readme.txt) und im Backend unter *Einbinden*.
+Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue können jederzeit dazukommen; Standardwerte ändern sich nur, wenn bestehende Seiten gleich bleiben. Beschreibung: [readme.txt](../readme.txt).
 
 ### Blöcke und WPBakery-Elemente
 
-Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Seit 2.3 gehören dazu das Block-Attribut `tagIds` und der WPBakery-Parameter `tags`. Eine gespeicherte Seite rendert nach einem Minor-Update gleich.
-
-Nicht zugesagt sind die Beschriftungen im Editor – mit 2.0 heißen die Blöcke zum Beispiel anders, gespeicherte Seiten betrifft das nicht.
+Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Seit 2.3 gehören dazu das Block-Attribut `tagIds` und der WPBakery-Parameter `tags`. Eine gespeicherte Seite rendert nach einem Minor-Update gleich. Nicht zugesagt sind Beschriftungen im Editor und der Inhalt der Block-Vorlagen (seit 2.7); eingefügt sind sie normale Blöcke.
 
 ### Vorlagen im Theme
 
@@ -50,7 +34,7 @@ Ein Theme kann diese Dateien unter `wp-content/themes/<theme>/churchtools-plugin
 | `post-grid.php` | `$posts`, `$args` | für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
 | `post-featured.php` | `$posts`, `$args` | wie `post-grid.php` |
 
-Zugesagt sind die Dateinamen, die Variablen und die Schlüssel, die in den mitgelieferten Vorlagen gelesen werden. Neue Schlüssel können dazukommen. Die mitgelieferten Vorlagen selbst können sich in jeder Version ändern – eine Kopie im Theme bekommt solche Änderungen nicht und sollte nach Updates mit dem Original verglichen werden. Dafür trägt jede Vorlage seit 1.39.0 im Kopf eine Zeile `@version x.y.z`: die Version, mit der sie sich zuletzt so geändert hat, dass Kopien nachziehen sollten. Ist die Kopie im Theme älter oder hat sie keine solche Zeile, nennt ein Hinweis auf den Seiten des Plugins die Datei. Nach dem Abgleich die Zeile in der Kopie auf die Version des Originals setzen, dann verschwindet der Hinweis.
+Zugesagt sind die Dateinamen, die Variablen und die Schlüssel, die in den mitgelieferten Vorlagen gelesen werden. Neue Schlüssel können dazukommen, und die mitgelieferten Vorlagen selbst können sich jederzeit ändern. Ihre Zeile `@version x.y.z` nennt die Version, ab der Kopien nachziehen sollten. Ist eine Kopie älter oder fehlt ihr die Zeile, nennt das Backend die Datei: mit dem Original abgleichen und die Zeile anheben.
 
 Die Partials unter `partials/` sind **nicht** einzeln überschreibbar und nicht zugesagt.
 
@@ -58,7 +42,7 @@ Die Partials unter `partials/` sind **nicht** einzeln überschreibbar und nicht 
 
 - **Container-Klassen**: `ctp-events`, `ctp-events--list`, `ctp-events--grid`, `ctp-events--upcoming`, `ctp-events--month` (seit 2.5), `ctp-events--detail`, `ctp-groups`, `ctp-groups--featured`, `ctp-posts`, `ctp-posts--featured`.
 - **Klassen in den überschreibbaren Vorlagen** (`ctp-events__…`, `ctp-groups__…`, `ctp-posts__…`) bleiben erhalten; neue können dazukommen.
-- **Buttons**: `ctp-button` (betont: Rand, beim Überfahren gefüllt) und `ctp-button ctp-button--quiet` (zurückhaltend). Farben und Zustände aller Buttons kommen von diesen Klassen, samt Schutz gegen Link-Regeln des Themes; eine Vorlage im Theme, die einen Button mitbringt, gibt ihm diese Klassen. Die Variablen `--ctp-btn-*` darin sind nicht zugesagt.
+- **Buttons**: `ctp-button` (betont) und `ctp-button ctp-button--quiet` (zurückhaltend), auch für Buttons in eigenen Vorlagen. Die Variablen `--ctp-btn-*` sind nicht zugesagt.
 - **Custom Properties**, über die ein Theme das Aussehen anpassen kann: `--ctp-accent`, `--ctp-color-surface`, `--ctp-color-text`, `--ctp-color-muted`, `--ctp-color-border`, `--ctp-color-button`, `--ctp-color-button-text`, `--ctp-color-button-border`, `--ctp-color-button-strong`, `--ctp-color-button-strong-text`, `--ctp-radius`, `--ctp-radius-pill`, `--ctp-shadow`, `--ctp-gap`, `--ctp-font-base`, `--ctp-card-min`.
 
 Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-Variablen (setzt das Design im Backend) und die abgeleiteten Schriftgrößen (`--ctp-font-xs` bis `--ctp-font-xl` folgen `--ctp-font-base`).
@@ -71,11 +55,26 @@ Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-
 
 ### Hooks
 
-- `ctp_log` (seit 1.35.0, der erste Hook, den dieses Plugin anbietet): feuert bei jedem Protokolleintrag (`Log::error()`/`warning()`/`info()`) mit `(string $level, string $area, string $message, array $context)`. `$level` ist eine von `error`, `warning`, `info`; `$area` eine von `events`, `groups`, `posts` (seit 1.38.0), `images`, `migration`; `$context` ist bereits bereinigt – kein API-Key, keine Personendaten, keine Adresse mit Abfrageteil. Eine Aktion, kein Filter: Ein angehängter Callback bekommt keinen Rückgabewert ausgewertet.
+Beides sind Aktionen, keine Filter:
+
+- `ctp_log` (seit 1.35.0): bei jedem Protokolleintrag, mit `(string $level, string $area, string $message, array $context)`. `$level`: `error`, `warning`, `info`; `$area`: `events`, `groups`, `posts` (seit 1.38.0), `images`, `migration`; `$context` ist bereinigt – kein API-Key, keine Personendaten, keine Adresse mit Abfrageteil.
+- `ctp_synced` (seit 2.7.0): nach jedem Abgleich, der Daten gespeichert hat, mit `(string $area)` – `events`, `groups` oder `posts`. Gedacht zum Beispiel, um den Seiten-Cache zu leeren:
+
+  ```php
+  add_action( 'ctp_synced', function ( string $area ) {
+      if ( function_exists( 'w3tc_flush_posts' ) ) {
+          w3tc_flush_posts(); // W3 Total Cache
+      }
+  } );
+  ```
+
+### WP-CLI (seit 2.7.0)
+
+`wp churchtools sync [termine|gruppen|beitraege]` und `wp churchtools status`, Ausgang 1 bei einem Fehler. Nicht zugesagt ist der Wortlaut der Ausgabe.
 
 ## Was nicht zugesagt ist
 
-- PHP-Klassen, Methoden und Konstanten unter `includes/` – außer dem Hook oben bietet das Plugin keine PHP-Schnittstelle an
+- PHP-Klassen, Methoden und Konstanten unter `includes/` – außer den Hooks oben gibt es keine PHP-Schnittstelle
 - Datenbanktabelle, Optionen und ihre Inhalte
 - das Markup und die Klassen außerhalb der überschreibbaren Vorlagen (Backend, Popup-Rahmen, Partials)
 - Texte und Beschriftungen
@@ -85,3 +84,9 @@ Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-
 1. Mindestens eine Minor-Version vorher steht es im Changelog, in der Upgrade Notice der readme.txt und – wenn eine Website etwas tun muss – als Hinweis im Backend, samt Prüfung, ob es diese Website betrifft.
 2. Entfernt wird es erst mit der nächsten Hauptversion.
 3. Was eine Website selbst umstellen kann (Einstellungen, gespeicherte Werte), stellt ein Update nach Möglichkeit selbst um, bevor der alte Weg entfällt.
+
+## Was sich mit 2.0.0 geändert hat
+
+- **Neuer Name „Connect ChurchTools“**, Mindestversionen PHP 8.3 und WordPress 6.6.
+- **Übergangswege sind entfallen.** Wer von einer Version vor 1.27.0 direkt auf 2.x springt, trägt den API-Key neu ein (das Backend meldet es). Die Räume-Einstellung aus 1.12 ist unter *Termine → Räume* neu zu wählen; sonst gilt „Nur nennen, wenn genau ein ausgewählter Raum gebucht ist“. Backend-Adressen aus der Zeit vor 1.26 leiten nicht mehr weiter.
+- **Erhalten geblieben** sind Einstellungen, Auswahl, Design, alle Einbindungen, die Adressen und die technische Kennung `churchtools-plugin`, über die Updates kommen.

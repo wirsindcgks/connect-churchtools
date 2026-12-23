@@ -177,7 +177,7 @@ final class PostsTab
                 <h2><?php esc_html_e('Sync-Einstellungen', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('Übernimmt die Beiträge aus ChurchTools als Neuigkeiten für die Website – aber nur Beiträge öffentlicher Gruppen, die dort für alle sichtbar sind, die die Gruppe sehen. Übernommen werden Titel, Text, Datum, Gruppe und Bilder – keine Verfasser, Kommentare oder Reaktionen.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Nur Beiträge öffentlicher Gruppen, die für alle sichtbar sind, die die Gruppe sehen. Übernommen werden Titel, Text, Datum, Gruppe und Bilder – keine Verfasser, Kommentare oder Reaktionen.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php if ($settings['enabled']) : ?>
@@ -410,10 +410,10 @@ final class PostsTab
         <div class="ctp-panel">
             <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Beiträge lassen sich per Shortcode, über den Gutenberg-Block „Beiträge (ChurchTools)“ oder über das WPBakery-Element „Beiträge (ChurchTools)“ einbinden. Alle drei zeigen dieselben Kacheln wie die Gruppen; Vorlage, Farben und Ecken kommen aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Beiträge (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet den ganzen Beitrag mit allen Bildern im Popup. In ChurchTools selbst hat ein Beitrag keine öffentliche Seite; einen Button dorthin gibt es deshalb nicht.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet den ganzen Beitrag im Popup. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat.', 'churchtools-plugin'); ?>
             </p>
         </div>
 

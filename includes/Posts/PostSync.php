@@ -106,27 +106,38 @@ final class PostSync
      */
     public static function run(): bool
     {
-        return RunLock::run(self::LOCK, static function (): void {
-            self::runUnlocked();
+        $stored = false;
+        $ran = RunLock::run(self::LOCK, static function () use (&$stored): void {
+            $stored = self::runUnlocked();
         });
+
+        // Erst nach der Freigabe der Sperre, siehe SyncEngine::announce().
+        if ($stored) {
+            /** Dokumentiert an SyncEngine::announce(). */
+            do_action('ctp_synced', Log::AREA_POSTS);
+        }
+
+        return $ran;
     }
 
-    private static function runUnlocked(): void
+    /** @return bool true, wenn neue Daten gespeichert sind */
+    private static function runUnlocked(): bool
     {
         // Abgeschaltet heisst: nichts fragen und nichts zeigen. Der Lauf nach
         // dem Abschalten (Installer::onPostSettingsUpdated()) raeumt Beitraege
         // und Bilder ab - wie das Abwaehlen der letzten Gruppen-Homepage.
         if (!PostSettings::isEnabled()) {
+            $hadData = self::storedData() !== [] || self::imageMap() !== [];
             self::clear();
 
-            return;
+            return $hadData;
         }
 
         $startedAt = microtime(true);
         $baseUrl = Settings::getBaseUrl();
 
         if ($baseUrl === '') {
-            return;
+            return false;
         }
 
         if (!ApiKey::isUsable()) {
@@ -136,7 +147,7 @@ final class PostSync
             ]);
             Log::error(Log::AREA_POSTS, 'Synchronisation der Beiträge fehlgeschlagen: ' . ApiKey::unusableMessage());
 
-            return;
+            return false;
         }
 
         $now = current_time('mysql');
@@ -149,7 +160,7 @@ final class PostSync
             update_option(self::ERROR_OPTION, ['time' => $now, 'message' => $exception->getMessage()]);
             Log::error(Log::AREA_POSTS, 'Synchronisation der Beiträge fehlgeschlagen: ' . $exception->getMessage());
 
-            return;
+            return false;
         }
 
         // Inhalt als HTML (Markdown aus dem Editor von ChurchTools, siehe
@@ -178,6 +189,8 @@ final class PostSync
 
         delete_option(self::ERROR_OPTION);
         update_option(self::LAST_SYNC_OPTION, $now);
+
+        return true;
     }
 
     /**

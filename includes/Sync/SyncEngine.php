@@ -72,17 +72,41 @@ final class SyncEngine
      */
     public static function run(): bool
     {
-        return RunLock::run(self::LOCK, static function (): void {
-            self::runUnlocked();
+        $stored = false;
+        $ran = RunLock::run(self::LOCK, static function () use (&$stored): void {
+            $stored = self::runUnlocked();
         });
+
+        if ($stored) {
+            self::announce();
+        }
+
+        return $ran;
     }
 
-    private static function runUnlocked(): void
+    /**
+     * Ausserhalb der Sperre und der try-Bloecke: Ein langsamer oder werfender
+     * Callback haelt weder die Sperre noch gilt er als Sync-Fehler.
+     */
+    private static function announce(): void
+    {
+        /**
+         * Nach einem Lauf, der neue Daten gespeichert hat - etwa um einen
+         * Seiten-Cache zu leeren. Teil der Kompatibilitaetszusage
+         * (docs/COMPATIBILITY.md).
+         *
+         * @param string $area events|groups|posts
+         */
+        do_action('ctp_synced', Log::AREA_EVENTS);
+    }
+
+    /** @return bool true, wenn neue Daten gespeichert sind */
+    private static function runUnlocked(): bool
     {
         $settings = Settings::get();
 
         if ($settings['instance'] === '' || !ApiKey::isConfigured()) {
-            return;
+            return false;
         }
 
         // Eingerichtet, aber nicht lesbar (AUTH_KEY geaendert): melden statt
@@ -91,7 +115,7 @@ final class SyncEngine
         if (!ApiKey::isUsable()) {
             self::rememberError(new RuntimeException(ApiKey::unusableMessage()));
 
-            return;
+            return false;
         }
 
         // Erst die Kalenderliste, dann die Termine - und in dieser Reihenfolge,
@@ -108,7 +132,7 @@ final class SyncEngine
         } catch (UnavailableException $exception) {
             self::rememberError($exception);
 
-            return;
+            return false;
         }
 
         $calendarIds = Settings::getEnabledCalendarIds();
@@ -123,16 +147,18 @@ final class SyncEngine
             // noch jemand wiederholen koennte. Wird spaeter wieder ein
             // Kalender aktiviert, meldet ihn der naechste Lauf ohnehin erneut.
             try {
-                self::cleanUpAfterLastCalendar();
+                $removed = self::cleanUpAfterLastCalendar();
                 delete_option(self::OPTION_LAST_SYNC_ERROR);
                 // Aus demselben Grund: Ohne Termine gibt es keine Bilder, die
                 // noch fehlen koennten.
                 delete_option(self::OPTION_IMAGE_WARNING);
             } catch (Throwable $exception) {
                 self::rememberError($exception);
+
+                return false;
             }
 
-            return;
+            return $removed;
         }
 
         // ctp_run_sync is hooked directly to this method (see registerHooks()) and
@@ -158,8 +184,12 @@ final class SyncEngine
                 $stats['images_failed'],
                 microtime(true) - $startedAt
             ));
+
+            return true;
         } catch (Throwable $exception) {
             self::rememberError($exception);
+
+            return false;
         }
     }
 
@@ -314,11 +344,12 @@ final class SyncEngine
      * einer Antwort der API, die nicht stimmt. Hier hat niemand die API
      * gefragt, hier steht eine Einstellung, die jemand von Hand gesetzt hat.
      */
-    private static function cleanUpAfterLastCalendar(): void
+    private static function cleanUpAfterLastCalendar(): bool
     {
         $repository = new EventRepository();
+        $hadEvents = $repository->count() > 0;
 
-        if ($repository->count() > 0) {
+        if ($hadEvents) {
             $repository->deleteAll();
             EventQueryCache::flush();
         }
@@ -333,6 +364,8 @@ final class SyncEngine
         foreach ($repository->orphanedAttachmentIds() as $attachmentId) {
             wp_delete_attachment($attachmentId, true);
         }
+
+        return $hadEvents;
     }
 
     /**

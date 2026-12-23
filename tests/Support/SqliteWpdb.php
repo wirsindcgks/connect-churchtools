@@ -34,6 +34,8 @@ final class SqliteWpdb
 
     public string $options = 'wp_options';
 
+    public string $postmeta = 'wp_postmeta';
+
     /**
      * Wie das Feld gleichen Namens am echten $wpdb: wie viele Abfragen bisher
      * gelaufen sind. Gezaehlt werden nur die *lesenden und schreibenden*
@@ -102,6 +104,9 @@ final class SqliteWpdb
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'
         );
+
+        // Nur fuer EventRepository::orphanedAttachmentIds().
+        $this->pdo->exec('CREATE TABLE `wp_postmeta` (post_id INTEGER NOT NULL, meta_key TEXT NOT NULL)');
 
         // Fuer Db\LogRepository (siehe LogRepositoryTest) - dieselben Spalten
         // wie Db\Installer::createLogTable(), id statt AUTO_INCREMENT als

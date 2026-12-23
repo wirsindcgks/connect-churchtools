@@ -1,88 +1,92 @@
 # Einrichtung
 
-Zurück zur [Übersicht](../README.md). Wie das Plugin installiert wird, steht dort unter *Installation*.
+Zurück zur [Übersicht](../README.md); die Installation steht dort.
 
 ## Das Backend im Überblick
 
-Nach der Aktivierung erscheint im linken WordPress-Menü **ChurchTools** mit vier Bereichen. Innerhalb eines Bereichs wechselt man über die Reiter oben auf der Seite.
+Im WordPress-Menü erscheint **ChurchTools** mit fünf Bereichen, darin Reiter:
 
 | Bereich | Enthält |
 | --- | --- |
-| **Übersicht** | Zustand von Events und Gruppen: letzter Abgleich, Anzahl, Fehler im Klartext |
-| **Events** | Terminliste, Kalender, Räume, Synchronisation, Einbinden |
+| **Übersicht** | Zustand von Terminen, Gruppen und Beiträgen |
+| **Termine** | Terminliste, Kalender, Räume, Tags, Synchronisation, Einbinden |
 | **Gruppen** | Gruppenliste, Homepages, Synchronisation, Einbinden |
+| **Beiträge** | Beitragsliste, Synchronisation, Einbinden |
 | **Einstellungen** | Verbindung, Design, Updates, Protokoll |
 
 ## Schritt für Schritt
 
 ### 1. Verbindung herstellen
 
-*ChurchTools → Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key hinterlegen.
+*Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key, ein Login-Token aus ChurchTools.
 
-Der Key ist ein Login-Token aus ChurchTools. Welche Kalender das Plugin sieht, hängt an den Rechten des zugehörigen Zugangs. Am besten legt man in ChurchTools einen eigenen Benutzer nur für die Website an, der die übernommenen Kalender und Räume sehen darf und sonst nichts. Diesen Benutzer **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch Beiträge, die nur für die Gruppe gedacht sind. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann auch nicht versehentlich auf die Website geraten. Ein Login-Token läuft nicht ab.
+Der Key darf alles, was seine Person darf, und läuft nicht ab. Am besten legt man deshalb in ChurchTools einen eigenen Benutzer nur für die Website an, der die gewünschten Kalender und Räume sehen darf und sonst nichts. Ihn **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.
 
-Ein Klick auf **Verbindung testen** prüft beides sofort, auch ungespeichert. Ohne Key fragt das Plugin ChurchTools gar nicht.
+**Verbindung testen** prüft beides, auch ungespeichert, und zeigt seit 2.7, was der Key sieht: Kalender, Räume, Homepages, Tags und Beiträge. Steht dort „keine sichtbar“, fehlt das Recht in ChurchTools.
 
 ### 2. Kalender auswählen
 
-*ChurchTools → Termine → Kalender*: **Kalender von ChurchTools laden**, dann die gewünschten anhaken. Optional je Kalender:
-
-- eine **Farbe**, die im Frontend als Kategorie-Auszeichnung wieder auftaucht,
-- ein **Standardbild** für Termine ohne eigenes Bild.
+*Termine → Kalender*: **Kalender von ChurchTools laden** und anhaken. Je Kalender optional eine **Farbe** und ein **Standardbild** für Termine ohne eigenes Bild.
 
 ### 3. Erstmals abgleichen
 
-*ChurchTools → Übersicht*: **Jetzt synchronisieren**. Danach übernimmt WP-Cron im eingestellten Intervall. Intervall, Vorlaufzeitraum und die Frist, nach der alte Termine samt Bildern gelöscht werden, stehen unter *Termine → Synchronisation*.
+*Übersicht*: **Jetzt synchronisieren**. Danach läuft der Abgleich von selbst. Intervall, Vorlaufzeitraum und Aufbewahrungsfrist stehen unter *Termine → Synchronisation*.
 
 ### 4. Termine einbauen
 
-Auf einer Seite den Block „Termine (ChurchTools)“ einfügen – oder das WPBakery-Element bzw. den Shortcode. Beispiele und Optionen: [Termine anzeigen](TERMINE.md).
+Den Block „Termine (ChurchTools)“, das WPBakery-Element oder den Shortcode einfügen, siehe [Termine anzeigen](TERMINE.md). Fertige Seiten bietet der Block-Editor seit 2.7 unter *Vorlagen → ChurchTools*: Startseite, Terminseite und Gruppenseite.
 
 ### 5. Aussehen anpassen
 
-*ChurchTools → Einstellungen → Design*, aufgeteilt in vier Unterbereiche:
+*Einstellungen → Design*, mit Vorschau:
 
-| Unterbereich | Einstellungen |
+| Bereich | Einstellungen |
 | --- | --- |
-| **Stil** | eine von vier Vorlagen als Grundlage (Standard, Ruhig, Warm, Strukturiert), Eckenstil, Akzent- und Buttonfarbe, das Wort für laufende Termine |
-| **Kachel** | Reihenfolge und Sichtbarkeit der Angaben, Bild-Seitenverhältnis |
-| **Detailansicht** | Klickverhalten, Adresse, Anmelde-, Teilen-, Importieren- und Abo-Button, Reihenfolge |
+| **Stil** | Vorlage (Standard, Ruhig, Warm, Strukturiert), Ecken, Akzent- und Buttonfarbe, Wort für laufende Termine |
+| **Kachel** | Reihenfolge und Sichtbarkeit der Angaben, Bildformat |
+| **Detailansicht** | Klickverhalten, Adresse, Knöpfe, Reihenfolge |
 | **Listen** | Zeitraum pro Seite |
 
-Stil, Kachel und Detailansicht haben ihre Vorschau daneben. Einzeleinstellungen gelten über der Vorlage: Wer „Eckig“ wählt, bekommt eckige Ecken auch in einer Vorlage mit runden.
+Einzeleinstellungen gelten vor der Vorlage. Alles gilt auch für Gruppen und Beiträge.
 
 ### 6. Eigene Terminseiten (optional)
 
-Im Bereich *Detailansicht* bei *Bei Klick auf eine Kachel* „Eigene Seite“ wählen und darunter unter *Adresse der Terminseite* eine bestehende Seite auswählen – meist die, auf der die Terminliste steht.
-
-Die Termine liegen dann unter deren Adresse (`/termine/gottesdienst-06-09-2026/`) und werden als Inhalt dieser Seite ausgeliefert, also mit Vorlage, Kopf- und Fußbereich des Theme. Ohne ausgewählte Seite funktioniert alles weiter; die Adresse ist dann `/churchtools-termin/4021/`, und die Seite steht neben statt in der Vorlage des Theme.
-
-Mehr zu den Adressen: [Termine anzeigen → Adressen der Terminseiten](TERMINE.md#adressen-der-terminseiten).
+Unter *Detailansicht* bei *Bei Klick auf eine Kachel* „Eigene Seite“ wählen und bei *Adresse der Terminseite* eine bestehende Seite, meist die mit der Terminliste. Die Termine liegen dann unter deren Adresse (`/termine/gottesdienst-06-09-2026/`), in der Vorlage des Theme. Ohne gewählte Seite lautet die Adresse `/churchtools-termin/4021/`, und auf Block-Themes fehlt die Vorlage.
 
 ### 7. Gruppen zeigen (optional)
 
-*ChurchTools → Gruppen → Homepages*: **Homepages von ChurchTools laden**, die gewünschten aktivieren und speichern. Abgefragt wird mit demselben API-Key wie für die Termine. Wie oft die Gruppen abgeglichen werden, steht unter *Gruppen → Synchronisation* – unabhängig von den Terminen, standardmäßig täglich. Weiter geht es unter [Gruppen anzeigen](GRUPPEN.md).
+*Gruppen → Homepages*: **Homepages von ChurchTools laden**, aktivieren, speichern. Weiter unter [Gruppen anzeigen](GRUPPEN.md).
 
 ### 8. Beiträge zeigen (optional)
 
-*ChurchTools → Beiträge → Synchronisation*: **Beiträge öffentlicher Gruppen aus ChurchTools übernehmen** anhaken und speichern. Übernommen werden nur Beiträge öffentlicher Gruppen, die dort für alle sichtbar sind, die die Gruppe sehen. Standardmäßig wird stündlich abgeglichen, ebenfalls unabhängig von den Terminen. Weiter geht es unter [Beiträge anzeigen](BEITRAEGE.md).
+*Beiträge → Synchronisation*: **Beiträge öffentlicher Gruppen aus ChurchTools übernehmen** anhaken und speichern. Weiter unter [Beiträge anzeigen](BEITRAEGE.md).
+
+Termine und Beiträge gleichen sich ab Werk stündlich ab, Gruppen täglich; jeder Bereich hat sein eigenes Intervall.
 
 ## Wenn etwas nicht läuft
 
-Der Grund steht in der **Übersicht**: Sie zeigt für Events, Gruppen und Beiträge getrennt den letzten Abgleich, die gespeicherten Termine bzw. Gruppen und Fehler im Klartext. Fehlt ein Bild, das in ChurchTools hinterlegt ist, steht dort ein gelber Hinweis mit dem Grund, etwa „HTTP 401 Unauthorized (3×)“ – der Abgleich der Termine und Gruppen läuft trotzdem, und jeder weitere Lauf versucht die Bilder erneut. Gelingt das, verschwindet der Hinweis von selbst. Weitere Antworten: [Gut zu wissen](GUT-ZU-WISSEN.md). Mehr Verlauf als „letzter Fehler“ zeigt der Reiter **Einstellungen → Protokoll**: jeder Lauf mit Zeitpunkt, Dauer und Zahlen, dazu Fehler und Warnungen der letzten 30 Tage.
+- Die **Übersicht** zeigt je Bereich den letzten Abgleich und Fehler im Klartext, auch nicht übernommene Bilder.
+- **Einstellungen → Protokoll** zeigt den Verlauf der letzten 30 Tage.
+- **Werkzeuge → Website-Zustand** führt seit 2.7 den Test „Verbindung zu ChurchTools“. Der Bericht dort eignet sich für Supportanfragen: Er enthält weder Key noch Instanz-Name.
+
+## Zuverlässig abgleichen
+
+WP-Cron läuft nur bei Seitenaufrufen. Auf ruhigen Websites hilft ein System-Cronjob, der `wp-cron.php` aufruft (siehe FAQ in der [readme.txt](../readme.txt)), oder seit 2.7 WP-CLI:
+
+```
+wp churchtools sync            # alles, was eingeschaltet ist
+wp churchtools sync termine    # oder gruppen, beitraege
+wp churchtools status
+```
+
+Bei einem Fehler enden die Befehle mit Ausgang 1.
 
 ## Den API-Key außerhalb der Datenbank ablegen
-
-Steht in `wp-config.php` die Zeile
 
 ```php
 define( 'CTP_API_KEY', '…' );
 ```
 
-oder gibt es eine Umgebungsvariable `CTP_API_KEY`, nimmt das Plugin den Key von dort, und das Feld unter *Einstellungen → Verbindung* ist gesperrt.
+in `wp-config.php` oder eine Umgebungsvariable `CTP_API_KEY` haben Vorrang; das Feld im Backend ist dann gesperrt.
 
-Sonst liegt er verschlüsselt in der Datenbank, mit einem aus den WordPress-Salts (`AUTH_KEY`) abgeleiteten Schlüssel. Nach einem Serverumzug mit neuen Salts muss er einmal neu eingegeben werden; das Plugin weist im Backend darauf hin. Beim Deinstallieren wird er in jedem Fall gelöscht, auch wenn die übrigen Daten behalten werden (Schalter unter *Einstellungen → Updates*, gilt für Termine, Gruppen und Beiträge).
-
-## Updates
-
-Neue Versionen meldet das Plugin selbst. Die Aktualisierung läuft wie bei jedem anderen Plugin über die WordPress-Plugin-Übersicht.
+Sonst liegt der Key verschlüsselt in der Datenbank. Nach einem Umzug mit neuen WordPress-Salts muss er einmal neu eingegeben werden; das Backend weist darauf hin. Beim Deinstallieren wird er immer gelöscht, auch wenn die übrigen Daten bleiben (Schalter unter *Einstellungen → Updates*).

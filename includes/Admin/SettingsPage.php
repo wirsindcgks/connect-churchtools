@@ -843,7 +843,7 @@ final class SettingsPage
             . '<p class="description">%3$s</p>',
             esc_attr(self::OPTION_KEY),
             esc_attr(Settings::get()['instance']),
-            esc_html__('Nur der Instanz-Name eintragen, z. B. „musterkirche“ für https://musterkirche.church.tools', 'churchtools-plugin')
+            esc_html__('Nur den Instanz-Namen, z. B. „musterkirche“ für https://musterkirche.church.tools', 'churchtools-plugin')
         );
     }
 
@@ -854,10 +854,10 @@ final class SettingsPage
 
         if ($fromConfig) {
             $placeholder = __('Aus der Serverkonfiguration (CTP_API_KEY)', 'churchtools-plugin');
-            $description = __('Der Key steht in wp-config.php oder in einer Umgebungsvariable und nicht in der Datenbank. Ändern lässt er sich nur dort. Der Test prüft ihn mit der Instanz aus dem Feld oben.', 'churchtools-plugin');
+            $description = __('Der Key kommt aus wp-config.php oder einer Umgebungsvariable und lässt sich nur dort ändern. Der Test prüft ihn mit der Instanz oben.', 'churchtools-plugin');
         } else {
             $placeholder = $hasKey ? __('Hinterlegt – zum Ändern neuen Key eingeben', 'churchtools-plugin') : '';
-            $description = __('Der Test fragt ChurchTools mit Instanz und Key aus den Feldern oben ab – auch ungespeichert. Ein leeres Key-Feld greift auf den gespeicherten Key zurück, aber nur für die gespeicherte Instanz. Empfohlen: ein eigener ChurchTools-Benutzer, der nur die übernommenen Kalender und Räume sehen darf. Wer den Key nicht in der Datenbank haben will, trägt ihn als Konstante CTP_API_KEY in wp-config.php ein.', 'churchtools-plugin');
+            $description = __('Der Test nimmt die Werte aus den Feldern, auch ungespeichert; ohne Eingabe den gespeicherten Key, aber nur für die gespeicherte Instanz. Empfohlen: ein eigener ChurchTools-Benutzer, der nur die übernommenen Kalender und Räume sieht. Statt in der Datenbank kann der Key als CTP_API_KEY in wp-config.php stehen.', 'churchtools-plugin');
         }
 
         // „Verbindung testen“ bleibt bewusst am Feld statt in der
@@ -872,6 +872,7 @@ final class SettingsPage
             . '<button type="button" class="button" id="ctp-test-connection">%3$s</button>'
             . '<span class="ctp-inline-status" id="ctp-test-connection-result" role="status" aria-live="polite"></span>'
             . '</span>'
+            . '<ul id="ctp-connection-checks" class="ctp-connection-checks" aria-live="polite" hidden></ul>'
             . '<p class="description">%4$s</p>',
             esc_attr(self::OPTION_KEY),
             esc_attr($placeholder),
@@ -916,7 +917,7 @@ final class SettingsPage
         }
         echo '</select>';
         echo '<p class="description">'
-            . esc_html__('Beim Speichern wird der WP-Cron-Termin auf dieses Intervall umgestellt. Wann er tatsächlich feuert, hängt vom Seitenaufkommen ab – siehe Hinweis zu WP-Cron in der readme.txt.', 'churchtools-plugin')
+            . esc_html__('WP-Cron läuft nur bei Seitenaufrufen, auf ruhigen Websites also seltener. Abhilfe: ein System-Cronjob (siehe readme.txt).', 'churchtools-plugin')
             . '</p>';
 
         if ($extraHint !== '') {
@@ -968,7 +969,7 @@ final class SettingsPage
             esc_html__('Ergänzungen aus dem Dienstplan an den Termintitel hängen, wie im ChurchTools-Kalender', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Übernimmt die „Ergänzung für Termin-Titel“ zugesagter Dienste aus dem öffentlichen Kalender-Feed von ChurchTools. Die Namen werden damit auf der Website öffentlich. „Verstecke den Namen der eingetragenen Personen“ in ChurchTools ändert daran nichts – wer keine Namen zeigen will, lässt die Ergänzung am Dienst leer. Wirkt ab dem nächsten Abgleich.', 'churchtools-plugin')
+            . esc_html__('Übernimmt die „Ergänzung für Termin-Titel“ zugesagter Dienste aus dem öffentlichen Kalender-Feed. Die Namen werden damit auf der Website öffentlich, auch mit „Verstecke den Namen der eingetragenen Personen“. Wer das nicht will, lässt die Ergänzung am Dienst leer. Wirkt ab dem nächsten Abgleich.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -988,7 +989,7 @@ final class SettingsPage
             esc_html__('Termine, Gruppen, importierte Bilder und Einstellungen beim Deinstallieren behalten', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Gilt nur für „Deinstallieren“ (Plugin löschen), nicht für „Deaktivieren“. Standardmäßig aus, damit ein versehentliches Löschen keine Daten hinterlässt, die niemand mehr sieht.', 'churchtools-plugin')
+            . esc_html__('Gilt nur beim Löschen des Plugins, nicht beim Deaktivieren. Ab Werk aus, damit keine Daten zurückbleiben, die niemand mehr sieht.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -1822,6 +1823,7 @@ final class SettingsPage
                     /* translators: %s: full name of the authenticated ChurchTools person */
                     ? sprintf(__('Verbunden als %s', 'churchtools-plugin'), $name)
                     : __('Verbindung erfolgreich', 'churchtools-plugin'),
+                'checks' => ConnectionCheck::run($client, PostSettings::isEnabled()),
             ]);
         } catch (Throwable $exception) {
             wp_send_json_error(['message' => $exception->getMessage()]);

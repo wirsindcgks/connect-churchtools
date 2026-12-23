@@ -98,7 +98,7 @@ final class CalendarsTab
                         <?php
                         printf(
                             /* translators: %s: comma-separated list of calendar names */
-                            esc_html__('Hier aktiv, in ChurchTools aber als Gruppen- oder persönlicher Kalender statt als Gemeindekalender geführt: %s. Die Termine erscheinen trotzdem auf der Website – entweder hier abwählen oder den Kalender in ChurchTools als Gemeindekalender führen.', 'churchtools-plugin'),
+                            esc_html__('In ChurchTools kein Gemeindekalender, sondern ein Gruppen- oder persönlicher Kalender: %s. Die Termine erscheinen trotzdem auf der Website. Hier abwählen oder in ChurchTools als Gemeindekalender führen.', 'churchtools-plugin'),
                             esc_html(implode(', ', $nonPublic))
                         );
                         ?>

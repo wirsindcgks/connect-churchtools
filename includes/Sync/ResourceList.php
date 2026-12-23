@@ -91,7 +91,7 @@ final class ResourceList
                 'status' => 'empty',
                 'count' => count($existing),
                 'changed' => false,
-                'message' => __('ChurchTools hat keine Räume zurückgeliefert. Die gespeicherte Raumliste bleibt deshalb unverändert, damit die angehakten Räume nicht verloren gehen – bitte die Freigabe „Ressource sehen“ des API-Keys prüfen. Sind die Räume dort wirklich alle entfernt worden, lassen sie sich in der Liste einzeln abwählen.', 'churchtools-plugin'),
+                'message' => __('ChurchTools hat keine Räume geliefert; die gespeicherte Liste bleibt unverändert. Bitte die Freigabe „Ressource sehen“ des API-Keys prüfen. Gibt es dort wirklich keine Räume mehr, sie in der Liste abwählen.', 'churchtools-plugin'),
             ];
         }
 

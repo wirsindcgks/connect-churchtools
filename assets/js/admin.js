@@ -72,9 +72,33 @@
 		element.textContent = message;
 	}
 
+	/* Die Zeilen unter „Verbindung testen": was der Key in ChurchTools sieht. */
+	function ctpShowChecks(list, checks) {
+		if (!list) {
+			return;
+		}
+
+		list.textContent = '';
+
+		(checks || []).forEach(function (check) {
+			var item = document.createElement('li');
+			var label = document.createElement('strong');
+
+			item.className = 'is-' + (['ok', 'none', 'error'].indexOf(check.state) !== -1 ? check.state : 'error');
+			label.textContent = check.label + ':';
+			item.appendChild(label);
+			item.appendChild(document.createTextNode(check.detail));
+			list.appendChild(item);
+		});
+
+		list.hidden = list.children.length === 0;
+	}
+
 	document.getElementById('ctp-test-connection')?.addEventListener('click', function () {
 		var result = document.getElementById('ctp-test-connection-result');
+		var checks = document.getElementById('ctp-connection-checks');
 		ctpSetStatus(result, 'busy', labels.checking);
+		ctpShowChecks(checks, []);
 
 		fetch(ajaxurl, {
 			method: 'POST',
@@ -98,6 +122,13 @@
 					data.success ? 'success' : 'error',
 					(data.data && data.data.message) ? data.data.message : fallback
 				);
+
+				if (data.success && data.data) {
+					ctpShowChecks(checks, data.data.checks);
+				}
+			})
+			.catch(function () {
+				ctpSetStatus(result, 'error', labels.connectionFailed);
 			});
 	});
 
@@ -128,6 +159,10 @@
 				ctpSetStatus(result, 'error', (data.data && data.data.message)
 					? data.data.message
 					: labels.loadFailed);
+			})
+			.catch(function () {
+				button.disabled = false;
+				ctpSetStatus(result, 'error', labels.loadFailed);
 			});
 	});
 
@@ -156,6 +191,10 @@
 				ctpSetStatus(result, 'error', (data.data && data.data.message)
 					? data.data.message
 					: labels.loadFailed);
+			})
+			.catch(function () {
+				button.disabled = false;
+				ctpSetStatus(result, 'error', labels.loadFailed);
 			});
 	});
 
@@ -185,6 +224,10 @@
 				ctpSetStatus(result, 'error', (data.data && data.data.message)
 					? data.data.message
 					: labels.loadFailed);
+			})
+			.catch(function () {
+				button.disabled = false;
+				ctpSetStatus(result, 'error', labels.loadFailed);
 			});
 	});
 
@@ -491,6 +534,10 @@
 				if (data.success) {
 					setTimeout(function () { window.location.reload(); }, 1200);
 				}
+			})
+			.catch(function () {
+				button.disabled = false;
+				ctpSetStatus(result, 'error', labels.checkFailed);
 			});
 	});
 

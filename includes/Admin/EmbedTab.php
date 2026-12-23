@@ -33,7 +33,7 @@ final class EmbedTab
         <div class="ctp-panel">
             <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Termine lassen sich per Shortcode, über den Gutenberg-Block „Termine (ChurchTools)“ oder über das WPBakery-Element „Termine (ChurchTools)“ einbinden. Alle drei rendern dasselbe – was unter „Einstellungen → Design“ eingestellt ist, gilt für jeden von ihnen, ohne ein weiteres Attribut. Die Optionen unten überschreiben diese Einstellungen nur für den einen Baustein, in dem sie stehen.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Termine (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“; die Optionen unten gelten nur für den einen Baustein.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
                 <?php esc_html_e('Block und WPBakery-Element bieten dieselben Optionen in ihrer eigenen Seitenleiste an. Zu eigenen Theme-Templates siehe readme.txt.', 'churchtools-plugin'); ?>
@@ -110,7 +110,7 @@ final class EmbedTab
         <div class="ctp-panel">
             <h2><?php esc_html_e('Alle Attribute', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Jedes Attribut ist optional. Weggelassen gilt der Standard aus der rechten Spalte – und wo dort auf „Einstellungen → Design“ verwiesen wird, die dortige Einstellung.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Jedes Attribut ist optional; ohne Angabe gilt der Standard rechts.', 'churchtools-plugin'); ?>
             </p>
 
             <table class="widefat striped ctp-borderless">
@@ -140,7 +140,7 @@ final class EmbedTab
                     <tr>
                         <td><code>limit</code></td>
                         <td>
-                            <?php esc_html_e('Obergrenze für die Anzahl Termine. 0 = unbegrenzt; bei list/grid entscheidet der Zeitraum, wie viel angezeigt wird, und limit wirkt nur als Deckel pro Nachlade-Schritt. Bei upcoming die Gesamtzahl inkl. Hero-Kachel (0 = 10); bei month ohne Wirkung.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Obergrenze, 0 = unbegrenzt. Bei list/grid nur ein Deckel pro Nachlade-Schritt (die Menge bestimmt months), bei upcoming die Gesamtzahl inkl. großer Kachel (0 = 10), bei month ohne Wirkung.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
@@ -195,7 +195,7 @@ final class EmbedTab
                     <tr>
                         <td><code>finder</code></td>
                         <td>
-                            <?php esc_html_e('Eventfinder: Knöpfe für Kalender und Zeitraum (nur list/grid/month); bei month nur mit Kalender- und Tag-Knöpfen, ohne Zeitraum und Suche; ersetzt filter. Mit search steht das Suchfeld im Eventfinder. Früher eventfinder – der Name gilt weiter.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Eventfinder: Knöpfe für Kalender, Tags und Zeitraum (nur list/grid/month, bei month ohne Zeitraum und Suche); ersetzt filter, nimmt search auf. Der frühere Name eventfinder gilt weiter.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>

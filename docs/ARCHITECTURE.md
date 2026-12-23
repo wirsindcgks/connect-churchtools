@@ -43,6 +43,10 @@ Eine dritte Tabelle, `{prefix}ctp_log`, ist kein Datenbestand wie die beiden obe
 | `Sync\SyncEngine` | Per WP-Cron (`ctp_run_sync`) getriggerter Sync unter der Sperre `events`. Fängt eigene Exceptions ab und persistiert sie, damit ein unbeaufsichtigter Cron-Lauf nie fatalt. `raw_data` speichert die Antwort ohne Aliase und ohne Personenverweise (`withoutPersonReferences()`). |
 | `Groups\GroupSync` / `GroupSettings` | Per WP-Cron (`ctp_run_group_sync`, eigenes Intervall, nur geplant, solange eine Homepage aktiv ist) übernommener Abgleich der Gruppen-Homepages, mit API-Key und unter der Sperre `groups`. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools; `normalizeGroup()` übernimmt nur benannte Felder, keine Leiter und keine Angaben über den API-Benutzer. `GroupSettings` ist eine eigene Option mit eigenem Sanitizer, siehe dort. |
 | `Posts\PostSync` / `PostSettings` | Per WP-Cron (`ctp_run_post_sync`, eigenes Intervall, nur geplant, solange der Schalter an ist) übernommener Abgleich der Beiträge, mit API-Key und unter der Sperre `posts`. Nur Beiträge öffentlicher Gruppen, die für alle sichtbar sind, die die Gruppe sehen: als Filter im Abruf (`Client::getPublicPosts()`) und noch einmal an jedem Beitrag (`normalizePost()`), weil der Key mehr sieht als ein Besucher. Keine Verfasser, Kommentare oder Reaktionen. Ausgeschaltet zeigt `visiblePosts()` sofort nichts mehr, der nächste Lauf räumt Beiträge und Bilder ab. |
+| `Admin\ConnectionCheck` | Zeilen unter „Verbindung testen": was der Key sieht, nur Anzahlen, nichts gespeichert. Beiträge nur, wenn ihr Abgleich an ist. |
+| `Admin\SiteHealth` | Test und Bericht unter Werkzeuge → Website-Zustand, aus den Befunden von `SyncHealthNotice`, ohne Abruf bei ChurchTools. Der Bericht nennt weder Instanz noch Key noch Fehlertexte, weil er in Foren landet. |
+| `Blocks\BlockPatterns` | Vorlagen für ganze Seiten im Block-Editor, zusammengesetzt aus den drei Blöcken. |
+| `Cli\Command` | `wp churchtools sync` und `status`. |
 | `Admin\PrivacyPolicy` | Textvorschlag für die Datenschutzerklärung über `wp_add_privacy_policy_content()`. |
 | `Admin\GroupsTab` | Reiter „Gruppenliste", „Homepages", „Synchronisation" und „Einbinden" im Bereich Gruppen sowie das Gruppen-Panel der Übersicht – eigene Klasse statt weiterer Methoden in `SettingsPage`. Aufgebaut wie das Gegenstück bei den Events und über dieselben Bausteine gerendert (`renderSyncHead()`, `renderIntervalSelect()`, `renderOverviewRows()`, `renderQuicklinks()`, `lastSyncTone()`); `SyncHealthNotice::groupProblem()` meldet nach denselben Regeln wie `problem()`. Wer an einer Seite etwas ändert, zieht die andere mit. |
 | `Frontend\GroupListRenderer` | Kachelraster der Gruppen (`[ctp_groups]`, `Blocks\GroupListBlock`, WPBakery), mit denselben Klassen und Design-Einstellungen wie die Terminkacheln (`EventListRenderer::designArgs()`). |
@@ -51,7 +55,7 @@ Eine dritte Tabelle, `{prefix}ctp_log`, ist kein Datenbestand wie die beiden obe
 | `Db\Installer` | Schema via `dbDelta()`, Cron-Zeitpläne (inkl. Umplanung bei Intervall-Wechsel). |
 | `Db\EventRepository` | Sämtliche SQL-Zugriffe, inkl. der gefilterten Abfragen für die Admin-Events-Übersicht. |
 | `Log` / `Db\LogRepository` | Protokoll für das, was sonst still bleibt (Fehler, Warnungen, eine Zusammenfassung je Lauf) - eigene Tabelle `wp_ctp_log`, drei Stufen, vier Bereiche. `Log` kennt die Datenschutzregeln (keine Personenverweise, kein Key, keine Adresse mit Abfrageteil) und feuert den Hook `ctp_log`; `LogRepository` kennt nur das SQL. Aufgeräumt täglich mit `Sync\RetentionCleanup` (30 Tage oder 1000 Einträge). |
-| `Frontend\EventListRenderer` | Zentrale Rendering-Logik; wählt je nach `layout` eines von drei theme-überschreibbaren Templates. |
+| `Frontend\EventListRenderer` | Zentrale Rendering-Logik; wählt je nach `layout` eines von vier theme-überschreibbaren Templates. |
 | `Frontend\EventWindow` / `EventPager` | Monatsfenster-Paging: welcher Zeitraum eine „Seite" ist und wie „Weitere Termine laden" weiterschaltet. |
 | `Frontend\EventQueryCache` | Transient-Cache vor den Lese-Queries, invalidiert per Versionszähler nach jedem Sync. |
 | `Frontend\EventSchema` | Strukturierte Daten (schema.org/Event als JSON-LD) neben dem Markup – eine `ItemList` je Ansicht, ein `Event` auf der Terminseite. |
@@ -91,7 +95,7 @@ Drei Entscheidungen, die sich aus „kein Custom Post Type" ergeben und deshalb 
 
 - **Eine ChurchTools-Instanz pro WordPress-Installation** (entschieden 2026-08-18). Kalender-IDs sind nur pro Instanz eindeutig; Mehrfach-Instanzen würden Schema, Settings und jede Shortcode-Option betreffen. Einstiegspunkt für eine spätere Änderung wäre `SettingsPage::OPTION_KEY` plus eine Instanz-Spalte in `ctp_events`.
 - **Multisite ungetestet.** Die Tabelle hängt am Site-Präfix, eine netzwerkweite Aktivierung legt sie nicht für bestehende Sites an.
-- **Kein Monatskalender-Layout, keine REST-API, kein systematischer Barrierefreiheits-Pass, keine visuellen Regressionstests.**
+- **Keine REST-API, kein systematischer Barrierefreiheits-Pass, keine visuellen Regressionstests.**
 - **SEO-Plugin-Verträglichkeit nur für Yoast und Rank Math.** Für SEOPress, AIOSEO und The SEO Framework bleiben Titel und Canonical einer Terminseite die der Elternseite; strukturierte Daten und Sitemap sind davon unberührt. Einstiegspunkt für eine Erweiterung ist `DetailSeo::registerForEvent()`.
 - **Der API-Key ist an `AUTH_KEY` gebunden** und überlebt einen Salt-Wechsel nicht – das ist Absicht (die Datenbank allein reicht nicht zum Entschlüsseln), wird erkannt und im Backend gemeldet.
 
