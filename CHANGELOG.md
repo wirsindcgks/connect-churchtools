@@ -5,6 +5,25 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.7.0] - 2026-12-23
+
+### Added
+
+- **Verbindungsprüfung.** „Verbindung testen“ unter **Einstellungen → Verbindung** zeigt jetzt auch, was der API-Key in ChurchTools sieht: Kalender, Räume und Ressourcen, Gruppen-Homepages und Termin-Tags, bei eingeschaltetem Abgleich auch die Beiträge. Fehlende Rechte fallen so schon beim Einrichten auf.
+- **Website-Zustand.** Unter **Werkzeuge → Website-Zustand** meldet WordPress, ob die Synchronisation läuft. Der Bericht dort nennt Version, Zahlen und letzte Abgleiche, aber weder Instanz noch Key – er lässt sich gefahrlos weitergeben.
+- **Vorlagen für den Block-Editor.** In der Kategorie „ChurchTools“ liegen drei fertige Zusammenstellungen: Startseite, Terminseite und Gruppenseite.
+- **WP-CLI.** `wp churchtools sync [termine|gruppen|beitraege]` gleicht ab, `wp churchtools status` zeigt den Stand – etwa für einen echten Cronjob auf dem Server.
+- **Hook für andere Plugins.** `ctp_synced` läuft nach jedem Abgleich, der Daten gespeichert oder entfernt hat, zum Beispiel um den Seiten-Cache zu leeren. Beispiel in `docs/COMPATIBILITY.md`.
+
+### Changed
+
+- **Kürzere Texte** in Anleitung, `readme.txt` und Backend. Die Änderungen vor 2.0 stehen nur noch in dieser Datei. An bestehenden Seiten und Einstellungen ändert sich nichts.
+
+### Fixed
+
+- Fünf Knöpfe im Backend blieben nach einem Netzwerkfehler auf „Lade…“ oder „Prüfe…“ stehen. Jetzt erscheint eine Meldung, und man kann es erneut versuchen.
+- Veraltete Angaben in der Anleitung berichtigt, etwa dass es keine Monatsansicht gebe.
+
 ## [2.6.0] - 2026-12-07
 
 ### Added
