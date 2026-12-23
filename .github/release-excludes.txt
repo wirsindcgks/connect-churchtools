@@ -14,11 +14,11 @@ phpstan-baseline.neon
 composer.lock
 package.json
 package-lock.json
+CLAUDE.md
 plan.md
 update.json
 README.md
 docs/
-Start.txt
 .DS_Store
 bin/
 Testsystem.md
