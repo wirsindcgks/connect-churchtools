@@ -87,6 +87,12 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/churchtools-plugin"
           rsync -a --exclude-from=.github/release-excludes.txt ./ "${RUNNER_TEMP}/churchtools-plugin/"
 
+      # Nur in der Kopie: Der groesste Teil von assets/js und assets/css sind
+      # Kommentare. Gleiche Dateinamen, die Quellen bleiben im Repository. Bricht
+      # ab, statt eine leere oder unveraenderte Datei auszuliefern.
+      - name: Minify assets in the staged copy
+        run: node bin/minify-assets.mjs "${RUNNER_TEMP}/churchtools-plugin"
+
       - name: Create zip
         run: |
           mkdir -p "${RUNNER_TEMP}/dist"
