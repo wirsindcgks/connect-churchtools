@@ -5,6 +5,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.2] - 2026-12-23
+
+### Fixed
+
+- **Sicherheit: Zwischenspeicher begrenzt.** Viele Anfragen von außen konnten den Zwischenspeicher in der Datenbank stark anwachsen lassen. Jetzt legen Anfragen beim Nachladen, Filtern und Suchen dort keine Terminlisten mehr ab.
+- **Datenschutz: Abo ohne abgewählte Kalender.** Das Kalender-Abo enthielt Termine eines abgewählten Kalenders noch bis zum nächsten Abgleich. Jetzt fehlen sie dort sofort, wie auf der Website. Kalender-Apps entfernen sie beim nächsten Abruf.
+- **Eigene Adresse für jeden Termin.** Bei gleichnamigen Terminen am selben Tag, etwa Gottesdiensten um 9 und 11 Uhr, führten Terminseite, „Teilen“ und „Importieren“ immer zum frühesten, wenn eine Elternseite gesetzt ist. Jetzt trägt jeder weitere die Uhrzeit in der Adresse, zum Beispiel `/termine/gottesdienst-06-09-2026-1100/`. Alle anderen Adressen bleiben, wie sie sind.
+- **Räume bleiben stehen.** Ließen sich die Raumbuchungen bei einem Abgleich nicht abrufen, verschwanden alle Raumangaben. Jetzt bleiben die zuletzt bekannten.
+
+### Changed
+
+- **Kalenderauswahl wirkt gleich.** Wer Kalender an- oder abwählt, muss nicht mehr auf den nächsten planmäßigen Abgleich warten.
+- Für Entwickler: Termine in Listen, Kacheln und Monatsansicht enthalten das Feld `raw_data` nicht mehr. Es war nie dokumentiert. Wer es in einer eigenen Vorlage im Theme nutzt, stellt um.
+
 ## [2.8.1] - 2026-12-23
 
 ### Fixed
