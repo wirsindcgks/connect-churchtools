@@ -944,6 +944,7 @@ class WP_Error
 $GLOBALS['ctp_test_downloads'] = [];
 $GLOBALS['ctp_test_sideloads'] = [];
 $GLOBALS['ctp_test_download_calls'] = [];
+$GLOBALS['ctp_test_download_timeouts'] = [];
 
 function ctp_test_queue_download($result): void
 {
@@ -960,6 +961,13 @@ function ctp_test_reset_media(): void
     $GLOBALS['ctp_test_downloads'] = [];
     $GLOBALS['ctp_test_sideloads'] = [];
     $GLOBALS['ctp_test_download_calls'] = [];
+    $GLOBALS['ctp_test_download_timeouts'] = [];
+}
+
+/** @return int[] */
+function ctp_test_download_timeouts(): array
+{
+    return $GLOBALS['ctp_test_download_timeouts'];
 }
 
 /** @return string[] */
@@ -971,6 +979,7 @@ function ctp_test_download_calls(): array
 function download_url(string $url, int $timeout = 300, bool $signatureVerification = false)
 {
     $GLOBALS['ctp_test_download_calls'][] = $url;
+    $GLOBALS['ctp_test_download_timeouts'][] = $timeout;
 
     if ($GLOBALS['ctp_test_downloads'] === []) {
         throw new RuntimeException('Unerwarteter Download: ' . $url);
