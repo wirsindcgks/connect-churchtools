@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.0] - 2026-12-23
+
+### Added
+
+- **Shortcodes überall.** `[ctp_events]`, `[ctp_groups]` und `[ctp_posts]` funktionieren jetzt auch in Text-Widgets, in der Fußzeile und in Theme-Vorlagen mit Gestaltung und Popup. Bisher fehlte dort beides. In einer Vorlage genügt `echo do_shortcode('[ctp_events layout="upcoming" limit="3"]');`. An bestehenden Seiten ändert sich nichts.
+
 ## [2.7.1] - 2026-12-23
 
 ### Fixed
