@@ -101,6 +101,7 @@ final class SqliteWpdb
                 signup_group_id INTEGER NOT NULL DEFAULT 0,
                 tag_ids TEXT NOT NULL DEFAULT \'\',
                 raw_data TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT \'\',
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'
         );

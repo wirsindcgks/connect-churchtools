@@ -18,6 +18,28 @@ final class EventQueryCache
     private const TTL = 10 * MINUTE_IN_SECONDS;
     private const VERSION_OPTION = 'ctp_events_cache_version';
 
+    private static bool $readOnly = false;
+
+    /**
+     * Für den öffentlichen Endpunkt (EventsEndpoint): vorhandene Einträge
+     * nutzen, aber keine anlegen. Dort bestimmt der Besucher Suche, Grenzen und
+     * Kalender, und jede Kombination wäre ein eigener Eintrag in `wp_options` -
+     * beliebig viele also. Bei einem Seitenaufruf stehen die Angaben dagegen in
+     * der Einbindung, und die hat ein Redakteur gesetzt.
+     */
+    public static function setReadOnly(bool $readOnly): void
+    {
+        self::$readOnly = $readOnly;
+    }
+
+    /** @param mixed $value */
+    private static function store(string $key, $value): void
+    {
+        if (!self::$readOnly) {
+            set_transient($key, $value, self::TTL);
+        }
+    }
+
     /**
      * One page of the month-window paging (see EventWindow). The window bounds
      * are part of the cache key, so every page caches independently — and since
@@ -40,7 +62,7 @@ final class EventQueryCache
         }
 
         $events = (new EventRepository())->findInWindow($calendarIds, $startFrom, $startBefore, $limit, $offset, '', $tagIds);
-        set_transient($key, $events, self::TTL);
+        self::store($key, $events);
 
         return $events;
     }
@@ -61,7 +83,7 @@ final class EventQueryCache
         }
 
         $events = (new EventRepository())->findInRange($calendarIds, $from, $before, $tagIds);
-        set_transient($key, $events, self::TTL);
+        self::store($key, $events);
 
         return $events;
     }
@@ -88,7 +110,7 @@ final class EventQueryCache
         }
 
         $hasMore = (new EventRepository())->hasEventsFrom($calendarIds, $startFrom, $tagIds);
-        set_transient($key, $hasMore ? 1 : 0, self::TTL);
+        self::store($key, $hasMore ? 1 : 0);
 
         return $hasMore;
     }
@@ -107,7 +129,7 @@ final class EventQueryCache
         }
 
         $hasMore = (new EventRepository())->hasEventsEndingAfter($calendarIds, $after, $tagIds);
-        set_transient($key, $hasMore ? 1 : 0, self::TTL);
+        self::store($key, $hasMore ? 1 : 0);
 
         return $hasMore;
     }
@@ -135,7 +157,7 @@ final class EventQueryCache
         }
 
         $ids = (new EventRepository())->calendarIdsWithUpcoming($calendarIds, $tagIds);
-        set_transient($key, ['ids' => $ids], self::TTL);
+        self::store($key, ['ids' => $ids]);
 
         return $ids;
     }
@@ -159,7 +181,7 @@ final class EventQueryCache
         }
 
         $ids = (new EventRepository())->tagIdsWithUpcoming($calendarIds, $tagIds);
-        set_transient($key, ['ids' => $ids], self::TTL);
+        self::store($key, ['ids' => $ids]);
 
         return $ids;
     }
@@ -168,11 +190,10 @@ final class EventQueryCache
      * Cached counterpart of the "answer a toolbar question completely" query:
      * the frontend search across the whole sync horizon, the eventfinder's
      * timeframe ranges, or both at once. Search terms are unbounded user input,
-     * so they enter the key as a hash — bounded in practice by how many
-     * distinct things visitors actually type, and each entry expires on the
-     * same short TTL as everything else here. Without a cache this would be an
-     * uncapped public endpoint running a leading-wildcard LIKE on every
-     * keystroke-triggered request.
+     * so they enter the key as a hash. Requests from the public endpoint only
+     * read this cache and never add to it (see setReadOnly()): every distinct
+     * term would otherwise leave its own row in `wp_options`. The query behind
+     * it is a LIKE over a few hundred rows with a hard LIMIT.
      */
     public static function findMatching(
         array $calendarIds,
@@ -190,7 +211,7 @@ final class EventQueryCache
         }
 
         $events = (new EventRepository())->findInWindow($calendarIds, $startFrom, $startBefore, $limit, 0, $search, $tagIds);
-        set_transient($key, $events, self::TTL);
+        self::store($key, $events);
 
         return $events;
     }
@@ -241,9 +262,39 @@ final class EventQueryCache
         }
 
         $counts = (new EventRepository())->seriesCounts($ids);
-        set_transient($key, ['counts' => $counts], self::TTL);
+        self::store($key, ['counts' => $counts]);
 
         return $counts;
+    }
+
+    /**
+     * Die Zusätze für gleichnamige Termine am selben Tag (siehe
+     * EventSlug::suffixes()), einmal für alle Termine statt einmal je Verweis.
+     *
+     * Wird auch im Nur-Lesen-Betrieb gespeichert: Der Schlüssel hängt allein an
+     * den aktiven Kalendern, nicht an der Anfrage.
+     *
+     * @param int[] $calendarIds
+     *
+     * @return array<string, string>
+     */
+    public static function slugSuffixes(array $calendarIds): array
+    {
+        if ($calendarIds === []) {
+            return [];
+        }
+
+        $key = self::cacheKey($calendarIds, 0, null, null, 'slugs');
+        $cached = get_transient($key);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $suffixes = EventSlug::suffixes((new EventRepository())->slugSources($calendarIds));
+        set_transient($key, $suffixes, self::TTL);
+
+        return $suffixes;
     }
 
     /**

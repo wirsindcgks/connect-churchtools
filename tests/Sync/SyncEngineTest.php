@@ -1085,4 +1085,44 @@ final class SyncEngineTest extends TestCase
 
         $this->assertSame($envelope, $this->mapOccurrence($envelope)['raw_data']);
     }
+
+    /**
+     * „Buchungen nicht erfahren" ist nicht „nichts gebucht": Die gespeicherte
+     * Raumangabe bleibt, ein gepflegter Ort gewinnt trotzdem.
+     */
+    public function testAFailedBookingLookupKeepsTheStoredRoom(): void
+    {
+        ctp_test_reset_options();
+        ctp_test_reset_http();
+        $row = $this->row('');
+
+        $wpdb = ctp_test_install_wpdb();
+        $wpdb->seedRow([
+            'ct_event_id' => $row['ct_event_id'], 'ct_calendar_id' => 1, 'start_date' => $row['start_date'],
+            'end_date' => $row['start_date'], 'location' => 'Saal 1', 'location_at_church' => 1,
+        ]);
+
+        ctp_test_set_option('ctp_settings', ['resources' => [7 => ['name' => 'Saal 1', 'enabled' => true, 'sort_key' => 0]], 'rooms_mode' => 'single']);
+        ctp_test_queue_raw_http('{"message":"kaputt"}', 500);
+        $rooms = (new ReflectionMethod(SyncEngine::class, 'lookUpRooms'))->invoke(
+            null,
+            new \ChurchToolsPlugin\Api\Client('https://musterkirche.church.tools', 'token'),
+            new \DateTimeImmutable('2026-01-01'),
+            new \DateTimeImmutable('2030-12-31')
+        );
+        $this->assertNull($rooms);
+
+        $rows = (new ReflectionMethod(SyncEngine::class, 'withRooms'))->invoke(
+            null,
+            [$row, $this->row('Freibad'), $this->row('', '2030-01-01 10:00:00')],
+            $rooms,
+            [],
+            new \ChurchToolsPlugin\Db\EventRepository()
+        );
+
+        $this->assertSame(['Saal 1', 'Freibad', ''], array_column($rows, 'location'));
+        $this->assertTrue($rows[0]['location_at_church']);
+        ctp_test_reset_options();
+        ctp_test_reset_http();
+    }
 }

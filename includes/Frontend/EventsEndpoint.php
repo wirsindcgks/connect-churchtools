@@ -59,6 +59,8 @@ final class EventsEndpoint
 
     public function handle(): void
     {
+        EventQueryCache::setReadOnly(true);
+
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only public endpoint, see the class docblock; every value read here is validated against a whitelist or clamped below.
         $layout = isset($_GET['layout']) ? sanitize_key(wp_unslash($_GET['layout'])) : 'list';
         $click = isset($_GET['click']) ? sanitize_key(wp_unslash($_GET['click'])) : 'none';

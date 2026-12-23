@@ -137,7 +137,7 @@ Das „Sync-Intervall“ ist ab Werk stündlich. Abgelaufene Beiträge verschwin
 
 Für das Klickverhalten „Eigene Seite“ unter „Einstellungen → Design“, Bereich „Detailansicht“, bei „Adresse der Terminseite“ eine bestehende Seite wählen, meist die mit der Terminliste:
 
-* Die Adresse wird lesbar: `/termine/gottesdienst-06-09-2026/` statt `/churchtools-termin/4021/`. Bisherige Adressen leiten dauerhaft (301) weiter.
+* Die Adresse wird lesbar: `/termine/gottesdienst-06-09-2026/` statt `/churchtools-termin/4021/`. Mehrere gleichnamige Termine am selben Tag unterscheidet die Uhrzeit. Bisherige Adressen leiten dauerhaft (301) weiter.
 * Der Termin erscheint als Inhalt dieser Seite, mit Vorlage, Kopf- und Fußbereich des Theme. Auf Block-Themes fehlt die Vorlage sonst. Die Seite selbst behält ihren Inhalt.
 
 Voraussetzung sind Permalinks (Einstellungen → Permalinks, alles außer „Einfach“).

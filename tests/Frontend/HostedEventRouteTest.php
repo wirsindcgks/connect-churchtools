@@ -133,4 +133,39 @@ final class HostedEventRouteTest extends TestCase
 
         $this->assertSame($vars, EventDetailPage::resolveHostedRequest($vars));
     }
+
+    /**
+     * Der 9- und der 11-Uhr-Gottesdienst: zwei Adressen, jede führt auf ihren
+     * Termin. Entfällt der frühere, gilt die lange Adresse des späteren weiter.
+     */
+    public function testTwoServicesOnOneDayHaveTheirOwnAddresses(): void
+    {
+        ctp_test_reset_transients();
+        ctp_test_set_option('permalink_structure', '/%postname%/');
+        $settings = \ChurchToolsPlugin\Settings::get();
+        $settings['calendars'] = [1 => ['name' => 'Gottesdienst', 'enabled' => true]];
+        ctp_test_set_option('ctp_settings', $settings);
+
+        $wpdb = ctp_test_install_wpdb();
+        $wpdb->seedEvent(1, '2026-09-06 11:00:00', '2026-09-06 12:00:00', null, 101, ['title' => 'Gottesdienst']);
+        $wpdb->seedEvent(1, '2026-09-06 09:00:00', '2026-09-06 10:00:00', null, 100, ['title' => 'Gottesdienst']);
+
+        $find = static fn (string $slug): ?array => (new \ReflectionMethod(EventDetailPage::class, 'findBySlug'))->invoke(null, $slug);
+
+        $early = $find('gottesdienst-06-09-2026');
+        $late = $find('gottesdienst-06-09-2026-1100');
+
+        $this->assertSame('2026-09-06 09:00:00', $early['start_date']);
+        $this->assertSame('2026-09-06 11:00:00', $late['start_date']);
+        $this->assertStringEndsWith('/gottesdienst-06-09-2026/', EventDetailPage::urlForEvent($early));
+        $this->assertStringEndsWith('/gottesdienst-06-09-2026-1100/', EventDetailPage::urlForEvent($late));
+        $this->assertNull($find('gottesdienst-06-09-2026-1000'));
+
+        $wpdb = ctp_test_install_wpdb();
+        $wpdb->seedEvent(1, '2026-09-06 11:00:00', '2026-09-06 12:00:00', null, 101, ['title' => 'Gottesdienst']);
+
+        $this->assertSame('2026-09-06 11:00:00', $find('gottesdienst-06-09-2026-1100')['start_date']);
+
+        ctp_test_reset_transients();
+    }
 }

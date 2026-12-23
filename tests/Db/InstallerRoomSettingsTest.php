@@ -70,4 +70,25 @@ final class InstallerRoomSettingsTest extends TestCase
         $this->assertFalse(Installer::roomSettingsChanged(false, ['resources' => []]));
         $this->assertTrue(Installer::roomSettingsChanged(false, ['resources' => [23 => ['enabled' => true]]]));
     }
+
+    public function testATickedOrUntickedCalendarCountsAsAChange(): void
+    {
+        $off = ['calendars' => [1 => ['enabled' => true], 2 => ['enabled' => false]]];
+        $on = ['calendars' => [1 => ['enabled' => true], 2 => ['enabled' => true]]];
+
+        $this->assertTrue(Installer::calendarSelectionChanged($off, $on));
+        $this->assertTrue(Installer::calendarSelectionChanged($on, $off));
+    }
+
+    /** Farbe, Name und ein neu entdeckter, nicht angehakter Kalender brauchen keinen Lauf. */
+    public function testOtherCalendarChangesAreNotASelectionChange(): void
+    {
+        $this->assertFalse(Installer::calendarSelectionChanged(
+            ['calendars' => [1 => ['name' => 'Alt', 'color' => '#000000', 'enabled' => true]]],
+            ['calendars' => [
+                2 => ['name' => 'Neu entdeckt', 'enabled' => false],
+                1 => ['name' => 'Neu', 'color' => '#ffffff', 'enabled' => true],
+            ]]
+        ));
+    }
 }

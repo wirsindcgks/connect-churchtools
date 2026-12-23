@@ -84,4 +84,17 @@ final class InstallerServiceTitlesTest extends TestCase
             'updated_at' => '2026-11-01 08:00:00',
         ]);
     }
+
+    /** Die Verdrahtung zu calendarSelectionChanged(): ein Sofortlauf, und nur dann. */
+    public function testAChangedCalendarSelectionSchedulesASync(): void
+    {
+        $one = ['calendars' => [1 => ['enabled' => true], 2 => ['enabled' => false]]];
+        $two = ['calendars' => [1 => ['enabled' => true], 2 => ['enabled' => true]]];
+
+        Installer::onSettingsUpdated($one, $one);
+        $this->assertSame([], $GLOBALS['ctp_test_single_events']);
+
+        Installer::onSettingsUpdated($one, $two);
+        $this->assertSame(['ctp_run_sync'], array_column($GLOBALS['ctp_test_single_events'], 'hook'));
+    }
 }

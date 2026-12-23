@@ -173,7 +173,10 @@ final class EventFeed
     /**
      * Die Kalenderauswahl aus der Adresse, aufgeloest wie im Shortcode (IDs
      * oder Namen). Eine leere oder unbekannte Angabe heisst „alle aktiven" -
-     * dasselbe, was der Shortcode ohne `calendar` zeigt.
+     * dasselbe, was der Shortcode ohne `calendar` zeigt. Ausgeschrieben und
+     * nicht als leere Liste: Die hiesse fuer die Abfrage „jeder Kalender in der
+     * Tabelle", und dort stehen die Termine eines abgewaehlten noch bis zum
+     * naechsten Lauf.
      *
      * Eine bekannte, aber *nicht aktive* Kalender-ID ergibt dagegen keine
      * Termine (Sicherheits-Review 2026-09-14). resolveCalendarIds() laesst jede
@@ -198,11 +201,8 @@ final class EventFeed
         $refs = array_filter(array_map('trim', explode(',', $raw)));
         $requested = $refs === [] ? [] : Settings::resolveCalendarIds($refs);
 
-        if ($requested === []) {
-            return [];
-        }
-
-        $allowed = array_values(array_intersect($requested, Settings::getEnabledCalendarIds()));
+        $enabled = Settings::getEnabledCalendarIds();
+        $allowed = $requested === [] ? $enabled : array_values(array_intersect($requested, $enabled));
 
         return $allowed !== [] ? $allowed : [0];
     }

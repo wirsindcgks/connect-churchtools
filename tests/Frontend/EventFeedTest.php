@@ -118,14 +118,34 @@ final class EventFeedTest extends TestCase
     }
 
     /**
-     * Ohne Angabe alles — dieselbe Bedeutung, die ein Shortcode ohne
-     * `calendar` hat.
+     * Ohne Angabe, oder mit einem Namen, den es nicht (mehr) gibt: alle
+     * *aktiven* Kalender. Eine leere Liste hiesse fuer die Abfrage „alles in der
+     * Tabelle", samt den Terminen eines gerade abgewaehlten Kalenders.
      */
-    public function testWithoutASelectionNothingIsFilteredOut(): void
+    public function testWithoutAKnownSelectionOnlyActiveCalendarsAreAsked(): void
     {
+        ctp_test_set_option('ctp_settings', ['calendars' => [
+            32 => ['name' => 'Gottesdienst', 'enabled' => true],
+            41 => ['name' => 'Mitarbeiter', 'enabled' => false],
+        ]]);
+
+        unset($_GET['kalender']);
+        $this->assertSame([32], $this->requestedCalendars());
+
+        $_GET['kalender'] = 'gibtsnicht';
+        $this->assertSame([32], $this->requestedCalendars());
+
+        unset($_GET['kalender']);
+    }
+
+    public function testWithoutAnyActiveCalendarTheFeedIsEmpty(): void
+    {
+        ctp_test_set_option('ctp_settings', ['calendars' => [
+            41 => ['name' => 'Mitarbeiter', 'enabled' => false],
+        ]]);
         unset($_GET['kalender']);
 
-        $this->assertSame([], $this->requestedCalendars());
+        $this->assertSame([0], $this->requestedCalendars());
     }
 
     /**
@@ -175,5 +195,21 @@ final class EventFeedTest extends TestCase
     public function testAnEmptyNameLeavesTheHeaderOut(): void
     {
         $this->assertStringNotContainsString('X-WR-CALNAME', Ics::forFeed([], '   '));
+    }
+
+    /** Über den Weg des Feeds: Was die Listenabfrage nicht lädt, fehlt still in der Datei. */
+    public function testTheFeedQueryCarriesTheTimestamps(): void
+    {
+        ctp_test_set_current_time('2026-08-18 12:00:00');
+        ctp_test_install_wpdb()->seedRow([
+            'ct_event_id' => 5, 'ct_calendar_id' => 32, 'title' => 'Gottesdienst',
+            'start_date' => '2026-09-06 09:00:00', 'end_date' => '2026-09-06 10:00:00',
+            'created_at' => '2026-08-01 08:00:00', 'updated_at' => '2026-08-02 08:00:00',
+        ]);
+
+        $ics = Ics::forFeed((new \ChurchToolsPlugin\Db\EventRepository())->findUpcoming([32], 10), 'Musterkirche');
+
+        $this->assertStringContainsString('CREATED:20260801T', $ics);
+        $this->assertStringContainsString('LAST-MODIFIED:20260802T', $ics);
     }
 }

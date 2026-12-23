@@ -182,15 +182,18 @@ final class EventDetailPage
             return self::url($id);
         }
 
+        $suffixes = EventQueryCache::slugSuffixes(Settings::getEnabledCalendarIds());
+        $slug = EventSlug::forEvent($event, $suffixes[EventSlug::eventKey($event)] ?? '');
+
         if (get_option('permalink_structure') === '') {
             return add_query_arg(
                 self::SLUG_QUERY_VAR,
-                EventSlug::forEvent($event),
+                $slug,
                 (string) get_permalink($pageId)
             );
         }
 
-        return trailingslashit((string) get_permalink($pageId)) . EventSlug::forEvent($event) . '/';
+        return trailingslashit((string) get_permalink($pageId)) . $slug . '/';
     }
 
     /**
@@ -238,7 +241,7 @@ final class EventDetailPage
      * nicht seine Unterseiten.
      *
      * Der Filter läuft vor der Abfrage und gibt zurück, was nicht uns gehört:
-     * Alles, was nicht auf `-tt-mm-jjjj` endet, ist keine unserer Adressen und
+     * Alles, was nicht auf `-tt-mm-jjjj` (mit oder ohne Uhrzeit) endet, ist keine unserer Adressen und
      * geht als Seitenpfad an WordPress zurück. Alles, was danach aussieht, aber
      * keinen Termin trifft, bekommt dieselbe zweite Chance, bevor es 404 wird.
      *
@@ -555,7 +558,11 @@ final class EventDetailPage
 
         $candidates = (new EventRepository())->findOnDate($parsed['date'], $enabledIds);
         foreach ($candidates as $candidate) {
-            if (EventSlug::matchesTitle($candidate, $parsed['title']) && self::isVisible($candidate)) {
+            if (
+                EventSlug::matchesTitle($candidate, $parsed['title'])
+                && EventSlug::matchesSuffix($candidate, $parsed)
+                && self::isVisible($candidate)
+            ) {
                 return $candidate;
             }
         }
