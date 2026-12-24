@@ -1,6 +1,6 @@
 # Analyse von Connect ChurchTools
 
-Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, Bedienung, Toolset und Funktionsumfang. Stand der Umsetzung: Version 2.9.0.
+Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, Bedienung, Toolset und Funktionsumfang. Stand der Umsetzung: Version 2.9.1.
 
 > **So ist der Bericht zu lesen:** Die Befunde beschreiben Version 2.8.1. Was seither behoben ist, steht in der folgenden Übersicht und an der jeweiligen Überschrift. Links auf Code führen zum geprüften Commit, damit die Zeilennummern stimmen.
 
@@ -15,15 +15,15 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | C5 Tests für Nachladen und Browser | behoben in 2.8.4 |
 | C6 Sehr große Klassen | offen |
 | C7 Unbemerkte Datenbankfehler | behoben in 2.8.3 |
-| C8 Kleinere Punkte im Code | offen. Berichtigt: `EventFormatter::dateRange()` bleibt, weil kopierte Vorlagen in Themes es aufrufen. |
+| C8 Kleinere Punkte im Code | behoben in 2.9.1. Berichtigt: `EventFormatter::dateRange()` bleibt, weil kopierte Vorlagen in Themes es aufrufen. |
 | B1 Führung nach dem Verbinden | behoben in 2.9.0. Einbindungen in Widgets und Theme-Vorlagen erkennt die Checkliste nicht. |
 | B2 Sofortlauf bei neuer Kalenderauswahl | behoben in 2.8.2 |
 | B3 Weg zum Login-Token | offen |
 | B4 Installation ohne `vendor/` | behoben in 2.8.3 |
-| B5 Eigene Domains | offen |
+| B5 Eigene Domains | behoben in 2.9.1: Andere Adressen werden abgelehnt und gemeldet, nicht unterstützt. |
 | B6 Technische Fehlermeldungen | behoben in 2.9.0 |
 | T1 Widersprüche in `plan.md` | falsche Zeilen berichtigt mit 2.8.2, Aufteilung offen |
-| T2 CI mit MySQL und Mindestversion | offen |
+| T2 CI mit MySQL und Mindestversion | behoben in 2.9.1 |
 | T3 npm-Meldungen | behoben in 2.8.3 |
 | T4 Linter und Verkleinerung | behoben in 2.8.5. `frontend.js` ist weiterhin eine einzige Datei. |
 | T5 Release-Aufwand | offen |
@@ -97,7 +97,7 @@ Das Plugin ist in gutem Zustand und für seinen Zweck ungewöhnlich sorgfältig 
 - **Auswirkung:** Ein Abgleich kann Erfolg melden, obwohl Termine fehlen.
 - **Lösung:** Rückgabewert prüfen, Fehler zählen und als Störung melden.
 
-#### C8 – Kleinere Punkte · niedrig · Aufwand je S
+#### C8 – Kleinere Punkte · niedrig · Aufwand je S · behoben in 2.9.1
 
 | Beleg | Auswirkung | Lösung |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 - **Auswirkung:** Wer „Source code (zip)“ lädt, legt die Website lahm. Die Anleitung warnt davor, der Code fängt es nicht ab.
 - **Lösung:** Fehlt der Autoloader, nur einen Hinweis im Backend zeigen und nicht starten.
 
-#### B5 – Eigene Domains werden still verfälscht · niedrig · Aufwand S
+#### B5 – Eigene Domains werden still verfälscht · niedrig · Aufwand S · behoben in 2.9.1
 
 - **Beleg (am Code):** [`sanitizeInstance()`](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/includes/Admin/SettingsPage.php#L760) entfernt Punkte. Aus `example.org` wird `exampleorg`.
 - **Auswirkung:** Der Verbindungstest scheitert an einer Adresse, die niemand eingegeben hat.
@@ -154,7 +154,7 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 - **Auswirkung:** `CLAUDE.md` erklärt diesen Plan zum maßgeblichen Dokument. Wer sich danach richtet, arbeitet mit falschen Annahmen.
 - **Lösung:** Beide Zeilen sofort berichtigen. Danach aufteilen: kurzer Stand mit offenen Punkten, Entscheidungen, Archiv.
 
-#### T2 – CI prüft nicht die zugesagten Umgebungen · mittel · Aufwand M
+#### T2 – CI prüft nicht die zugesagten Umgebungen · mittel · Aufwand M · behoben in 2.9.1
 
 - **Beleg:** [ci.yml](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/.github/workflows/ci.yml) nutzt nur PHP 8.3 und das jeweils neueste WordPress mit SQLite. MySQL oder MariaDB, WordPress 6.6 und PHP 8.4/8.5 fehlen.
 - **Auswirkung:** Fehler in echten Datenbanken oder der Mindestversion erreichen Nutzer. `plan.md` beschreibt bereits Unterschiede zwischen SQLite und MySQL.
@@ -262,18 +262,18 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 - 2.8.4: C5, Zeitlimit für Bilder und `playwright` als Abhängigkeit (T7).
 - 2.8.5: T4.
 - 2.9.0: B1 und B6.
+- 2.9.1: B5, C8 und T2.
 
 **Als Nächstes**
 
 1. B3: Weg zum Login-Token.
-2. T2: MySQL und Mindestversion in die CI.
 
 **Später**
 
 1. C6: große Klassen bei Gelegenheit teilen.
 2. T5, T6: Versionsskript, Werkzeuge aktualisieren.
 3. `plan.md` aufteilen (T1), Spalte `raw_data` entfernen.
-4. C8, B5 und den Rest von T7 nebenbei aufräumen.
+4. Den Rest von T7 nebenbei aufräumen.
 5. Ausgewählte Funktionen aus Abschnitt 3.5.
 
 **Bewusst nicht**
