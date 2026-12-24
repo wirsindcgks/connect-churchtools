@@ -609,40 +609,247 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
-     * sanitizeInstance() is private — reflection over widening its visibility just
+     * parseInstance() is private — reflection over widening its visibility just
      * for tests, since normalizing user-typed instance/URL input is exactly the
      * kind of small pure logic worth pinning down directly.
      */
-    private function sanitizeInstance(string $raw): string
+    private function parseInstance(string $raw): ?string
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeInstance');
-
-        return $method->invoke(null, $raw);
-    }
-
-    public function testSanitizeInstanceAcceptsBareInstanceName(): void
-    {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('musterkirche'));
+        return (new ReflectionMethod(SettingsPage::class, 'parseInstance'))->invoke(null, $raw);
     }
 
     /**
      * "Admins paste a full URL out of habit" is the documented reason this
-     * normalization exists (see SettingsPage::sanitizeInstance() docblock).
+     * normalization exists (see SettingsPage::parseInstance() docblock).
+     *
+     * @dataProvider validInstances
      */
-    public function testSanitizeInstanceStripsSchemeAndDomain(): void
+    public function testParseInstanceAcceptsNamesAndAddresses(string $raw, string $expected): void
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('https://musterkirche.church.tools/'));
-        $this->assertSame('musterkirche', $this->sanitizeInstance('http://musterkirche.church.tools'));
+        $this->assertSame($expected, $this->parseInstance($raw));
     }
 
-    public function testSanitizeInstanceLowercasesAndTrims(): void
+    public static function validInstances(): array
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('  MUSTERKIRCHE  '));
+        return [
+            'leer' => ['', ''],
+            'nur Leerraum' => ["  \n ", ''],
+            'Name' => ['musterkirche', 'musterkirche'],
+            'Grossbuchstaben und Rand' => ['  MUSTERKIRCHE  ', 'musterkirche'],
+            'Schraegstrich am Ende' => ['musterkirche/', 'musterkirche'],
+            'Name mit Schema' => ['https://musterkirche', 'musterkirche'],
+            'volle Adresse' => ['musterkirche.church.tools', 'musterkirche'],
+            'https' => ['https://musterkirche.church.tools/', 'musterkirche'],
+            'http und Grossschreibung' => ['HTTP://Musterkirche.Church.Tools', 'musterkirche'],
+            'Pfad' => ['https://musterkirche.church.tools/calendar/1', 'musterkirche'],
+            'Anfrage' => ['musterkirche.church.tools?q=churchcal', 'musterkirche'],
+            'Anker' => ['musterkirche.church.tools#/calendar', 'musterkirche'],
+            'Bindestrich' => ['muster-kirche-2', 'muster-kirche-2'],
+            '63 Zeichen' => [str_repeat('a', 63), str_repeat('a', 63)],
+        ];
     }
 
-    public function testSanitizeInstanceStripsDisallowedCharacters(): void
+    /** @dataProvider invalidInstances */
+    public function testParseInstanceRejectsEverythingElse(string $raw): void
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('muster kirche!'));
+        $this->assertNull($this->parseInstance($raw));
+    }
+
+    public static function invalidInstances(): array
+    {
+        return [
+            'Leerzeichen' => ['muster kirche!'],
+            'fremde Domain' => ['example.org'],
+            'Domain dahinter' => ['musterkirche.church.tools.example.org'],
+            'Benutzer davor' => ['user@musterkirche.church.tools'],
+            'Port' => ['musterkirche.church.tools:8443'],
+            'nur die Domain' => ['church.tools'],
+            'Pfad ohne Domain' => ['musterkirche/calendar'],
+            'zwei Schraegstriche' => ['musterkirche//'],
+            'Bindestrich vorn' => ['-musterkirche'],
+            'Bindestrich hinten' => ['musterkirche-'],
+            '64 Zeichen' => [str_repeat('a', 64)],
+            'Zeilenumbruch im Pfad' => ["musterkirche.church.tools/a\nb"],
+        ];
+    }
+
+    public function testAnInvalidInstanceKeepsTheStoredOneAndReportsItOnce(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'sync_days_ahead' => 90]);
+        $input = ['instance' => 'example.org', 'sync_days_ahead' => '30'];
+
+        $first = SettingsPage::sanitizeSettings($input);
+        // Wie beim allerersten Speichern: Der zweite Durchlauf bekommt die
+        // Ausgabe des ersten.
+        $second = SettingsPage::sanitizeSettings($first);
+
+        $this->assertSame('musterkirche', $second['instance']);
+        $this->assertSame(30, $second['sync_days_ahead']);
+        $errors = ctp_test_settings_errors();
+        $this->assertCount(1, $errors);
+        $this->assertSame(['ctp_settings', 'ctp_instance', 'error'], [$errors[0]['setting'], $errors[0]['code'], $errors[0]['type']]);
+        $this->assertStringContainsString('example.org', $errors[0]['message']);
+    }
+
+    /** Sonst schickte der naechste Abgleich den gespeicherten Key an die neue Adresse. */
+    public function testAnotherInstanceWithoutItsKeyIsNotStored(): void
+    {
+        $stored = Crypto::encrypt('alter-token');
+
+        // Leeres Feld, fehlendes Feld und der gespeicherte Wert selbst: keine Eingabe.
+        foreach ([['api_key' => ''], [], ['api_key' => $stored]] as $key) {
+            ctp_test_reset_options();
+            ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
+
+            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'sync_days_ahead' => '30'] + $key);
+
+            $this->assertSame('musterkirche', $result['instance']);
+            $this->assertSame($stored, $result['api_key']);
+            $this->assertSame(30, $result['sync_days_ahead']);
+            $this->assertCount(1, ctp_test_settings_errors());
+            $this->assertStringContainsString('musterkirche', ctp_test_settings_errors()[0]['message']);
+        }
+    }
+
+    public function testAnotherInstanceWithItsKeyIsStored(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+
+        $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => 'neuer-token']);
+
+        $this->assertSame('andere-gemeinde', $result['instance']);
+        $this->assertSame('neuer-token', Crypto::decrypt($result['api_key']));
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** Der neue Key gehoert zur vertippten Instanz, nicht zur bisherigen. */
+    public function testAnInvalidInstanceAlsoDiscardsTheKeyTypedWithIt(): void
+    {
+        $stored = Crypto::encrypt('alter-token');
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
+
+        $result = SettingsPage::sanitizeSettings(['instance' => 'andere.example.org', 'api_key' => 'neuer-token']);
+
+        $this->assertSame('musterkirche', $result['instance']);
+        $this->assertSame($stored, $result['api_key']);
+        $this->assertStringContainsString('Auch der eingegebene API-Key', ctp_test_settings_errors()[0]['message']);
+    }
+
+    /** Bei der Ersteinrichtung muss niemand den Key ein zweites Mal eingeben. */
+    public function testWithoutAStoredInstanceTheKeySurvivesATypo(): void
+    {
+        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org', 'api_key' => 'neuer-token']);
+        $this->assertSame('', $first['instance']);
+        $this->assertSame('neuer-token', Crypto::decrypt($first['api_key']));
+
+        ctp_test_set_option('ctp_settings', $first);
+        $second = SettingsPage::sanitizeSettings(['instance' => 'musterkirche', 'api_key' => '']);
+
+        $this->assertSame('musterkirche', $second['instance']);
+        $this->assertSame($first['api_key'], $second['api_key']);
+    }
+
+    /** Der Umweg ueber das leere Feld: leeren, speichern, andere Instanz eintragen. */
+    public function testClearingTheInstanceAlsoRemovesItsKey(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+
+        $cleared = SettingsPage::sanitizeSettings(['instance' => '', 'api_key' => '']);
+
+        $this->assertSame(['', ''], [$cleared['instance'], $cleared['api_key']]);
+        $this->assertSame('warning', ctp_test_settings_errors()[0]['type']);
+
+        ctp_test_set_option('ctp_settings', $cleared);
+        $next = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => '']);
+
+        $this->assertSame(['andere-gemeinde', ''], [$next['instance'], $next['api_key']]);
+    }
+
+    public function testALargerStoredSyncPeriodDoesNotBlockTheForm(): void
+    {
+        ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 1000]);
+
+        ob_start();
+        (new SettingsPage())->renderSyncDaysAheadField();
+
+        $this->assertStringContainsString('max="1000"', (string) ob_get_clean());
+    }
+
+    public function testTheInstanceCanChangeFreelyWithoutAStoredKey(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => '']);
+
+        $this->assertSame('andere-gemeinde', SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde'])['instance']);
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** Den Key aus wp-config.php kann das Formular nicht mitschicken. */
+    public function testAKeyFromTheConfigurationDoesNotBlockAnotherInstance(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+        putenv('CTP_API_KEY=key-aus-der-konfiguration');
+
+        try {
+            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde']);
+        } finally {
+            putenv('CTP_API_KEY');
+        }
+
+        $this->assertSame('andere-gemeinde', $result['instance']);
+        // Der daneben gespeicherte gehoerte zur alten Instanz.
+        $this->assertSame('', $result['api_key']);
+    }
+
+    public function testTheFirstSaveWithAnInvalidInstanceReportsItOnce(): void
+    {
+        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org']);
+        $second = SettingsPage::sanitizeSettings($first);
+
+        $this->assertSame('', $second['instance']);
+        $this->assertCount(1, ctp_test_settings_errors());
+    }
+
+    public function testAnEmptyInstanceFieldClearsTheStoredOneWithoutAMessage(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche']);
+
+        $this->assertSame('', SettingsPage::sanitizeSettings(['instance' => ' '])['instance']);
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** settings_errors() gibt die Meldung ungefiltert aus. */
+    public function testTheTypedValueIsEscapedInTheMessage(): void
+    {
+        SettingsPage::sanitizeSettings(['instance' => '<script>alert(1)</script> a"b & c' . str_repeat('x', 200)]);
+
+        $message = ctp_test_settings_errors()[0]['message'];
+        $this->assertStringNotContainsString('<', $message);
+        $this->assertStringContainsString('a&quot;b &amp; c', $message);
+        $this->assertStringNotContainsString(str_repeat('x', 101), $message);
+    }
+
+    /**
+     * WP-CLI kennt add_settings_error() nicht. Ein eigener Prozess, weil sich
+     * eine einmal angelegte Attrappe nicht wieder entfernen laesst.
+     */
+    public function testAnInvalidInstanceDoesNotFailWithoutTheSettingsApi(): void
+    {
+        $script = 'require ' . var_export(dirname(__DIR__) . '/bootstrap.php', true) . ';'
+            . 'echo function_exists("add_settings_error") ? "da" : "fehlt", "|",'
+            . '\\' . SettingsPage::class . '::sanitizeSettings(["instance" => "example.org"])["instance"], "|ok";';
+
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
+            $pipes,
+            null,
+            getenv() + ['CTP_TEST_WITHOUT_SETTINGS_ERRORS' => '1']
+        );
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+
+        $this->assertSame(0, proc_close($process), $output);
+        $this->assertSame('fehlt||ok', $output);
     }
 
     public function testResolveCalendarIdsPassesThroughNumericIds(): void
@@ -726,6 +933,29 @@ final class SettingsPageTest extends TestCase
 
         $sanitized = SettingsPage::sanitizeSettings(['sync_days_ahead' => '-5']);
         $this->assertSame(1, $sanitized['sync_days_ahead']);
+    }
+
+    public function testSanitizeSettingsCapsSyncDaysAheadAtTwoYears(): void
+    {
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '730'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '731'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '99999'])['sync_days_ahead']);
+    }
+
+    /** Ein schon gespeicherter groesserer Wert gilt weiter, bis jemand den Reiter speichert. */
+    public function testSanitizeSettingsLeavesALargerStoredSyncDaysAheadWhenFieldAbsent(): void
+    {
+        ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 1000]);
+
+        $this->assertSame(1000, SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['sync_days_ahead']);
+    }
+
+    public function testSyncDaysAheadFieldCarriesTheMaximum(): void
+    {
+        ob_start();
+        (new SettingsPage())->renderSyncDaysAheadField();
+
+        $this->assertStringContainsString('max="730"', (string) ob_get_clean());
     }
 
     public function testSanitizeSettingsKeepsExistingSyncDaysAheadWhenFieldAbsent(): void
@@ -830,7 +1060,7 @@ final class SettingsPageTest extends TestCase
 
     /**
      * sanitizeElementOrder() is private — reflection over widening visibility
-     * just for tests, same rationale as sanitizeInstance() above: it's the
+     * just for tests, same rationale as parseInstance() above: it's the
      * one piece of logic in sanitizeSettings() worth pinning down directly,
      * here because it deliberately breaks the file's usual "fall back to the
      * existing stored value" convention (see its docblock in SettingsPage.php).

@@ -443,7 +443,19 @@ final class SettingsPage
         $stored = Settings::get();
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every caller runs check_ajax_referer() before reaching this helper.
-        $instance = self::sanitizeInstance((string) wp_unslash($_POST['instance'] ?? ''));
+        $typed = (string) wp_unslash($_POST['instance'] ?? '');
+        $instance = self::parseInstance($typed);
+        if ($instance === null) {
+            // Kein Rueckfall auf die gespeicherte Instanz: Getestet wuerde
+            // sonst eine andere als die eingetippte.
+            return [
+                'instance' => '',
+                'api_key' => '',
+                'base_url' => '',
+                'error' => self::invalidInstanceMessage($typed),
+            ];
+        }
+
         if ($instance === '') {
             $instance = $stored['instance'];
         }
@@ -454,11 +466,7 @@ final class SettingsPage
 
         if ($apiKey === '') {
             if (ApiKey::isConfigured() && $stored['instance'] !== '' && $instance !== $stored['instance']) {
-                $error = sprintf(
-                    /* translators: %s: name of the stored ChurchTools instance */
-                    __('Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben.', 'churchtools-plugin'),
-                    $stored['instance']
-                );
+                $error = self::foreignInstanceMessage($stored['instance']);
             } elseif (ApiKey::decryptionFailed()) {
                 $error = ApiKey::decryptionErrorMessage();
             } else {
@@ -525,7 +533,7 @@ final class SettingsPage
 
         $input ??= [];
         $existing = Settings::get();
-        $apiKey = trim((string) ($input['api_key'] ?? ''));
+        $connection = self::connectionToStore($input, $existing);
 
         $syncInterval = $existing['sync_interval'];
         if (array_key_exists('sync_interval', $input) && in_array($input['sync_interval'], Installer::SYNC_INTERVALS, true)) {
@@ -597,10 +605,8 @@ final class SettingsPage
         }
 
         return [
-            'instance' => array_key_exists('instance', $input)
-                ? self::sanitizeInstance((string) $input['instance'])
-                : $existing['instance'],
-            'api_key' => self::apiKeyToStore($apiKey, $existing['api_key']),
+            'instance' => $connection['instance'],
+            'api_key' => $connection['api_key'],
             'calendars' => array_key_exists('calendars', $input)
                 ? self::sanitizeCalendars((array) $input['calendars'], $existing['calendars'])
                 : $existing['calendars'],
@@ -613,7 +619,7 @@ final class SettingsPage
                 : ($existing['tags'] ?? []),
             'sync_interval' => $syncInterval,
             'sync_days_ahead' => array_key_exists('sync_days_ahead', $input)
-                ? max(1, (int) $input['sync_days_ahead'])
+                ? min(Settings::MAX_SYNC_DAYS_AHEAD, max(1, (int) $input['sync_days_ahead']))
                 : $existing['sync_days_ahead'],
             'retention_days' => array_key_exists('retention_days', $input)
                 ? max(0, (int) $input['retention_days'])
@@ -756,15 +762,130 @@ final class SettingsPage
      * Accepts either a bare instance name ("musterkirche") or a full URL a user
      * might paste by habit ("https://musterkirche.church.tools/") and normalizes
      * both to "musterkirche".
+     *
+     * Alles andere wird abgelehnt statt zurechtgestutzt: Aus "example.org"
+     * machte das Streichen unpassender Zeichen die Instanz "exampleorg", und
+     * der naechste Abgleich ging an eine fremde Adresse.
+     *
+     * @return string|null '' fuer ein leeres Feld, null fuer keinen Instanznamen.
      */
-    private static function sanitizeInstance(string $raw): string
+    private static function parseInstance(string $raw): ?string
     {
         $raw = trim($raw);
-        $raw = (string) preg_replace('#^https?://#i', '', $raw);
-        $raw = (string) preg_replace('#\.church\.tools.*$#i', '', $raw);
-        $raw = trim($raw, "/ \t\n\r\0\x0B");
+        if ($raw === '') {
+            return '';
+        }
 
-        return (string) preg_replace('/[^a-z0-9-]/', '', strtolower($raw));
+        // Ein Pfad darf nur hinter der vollen Adresse stehen, ein nackter Name
+        // hoechstens einen Schraegstrich am Ende tragen.
+        $pattern = '~^(?:https?://)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.church\.tools(?:[/?#].*)?|/)?\z~iD';
+
+        return preg_match($pattern, $raw, $matches) === 1 ? strtolower($matches[1]) : null;
+    }
+
+    private static function invalidInstanceMessage(string $raw): string
+    {
+        return sprintf(
+            /* translators: %s: what was typed into the instance field */
+            __('„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen der Form name.church.tools; eingetragen wird der Teil davor.', 'churchtools-plugin'),
+            mb_substr(sanitize_text_field($raw), 0, 100)
+        );
+    }
+
+    private static function foreignInstanceMessage(string $storedInstance): string
+    {
+        return sprintf(
+            /* translators: %s: name of the stored ChurchTools instance */
+            __('Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben.', 'churchtools-plugin'),
+            $storedInstance
+        );
+    }
+
+    /**
+     * Instanz und Key werden als Paar gespeichert: Ein Key geht nur an die
+     * Instanz, fuer die er eingegeben wurde - dieselbe Grenze wie in
+     * effectiveConnection(), sonst haette das Speichern sie umgangen und der
+     * naechste Abgleich den Key an die neue Adresse geschickt.
+     *
+     * - Kein Instanzname: Beides bleibt, auch ein mitgetippter Key gilt nicht
+     *   (er gehoert zur vertippten Instanz, nicht zur bisherigen). Ohne
+     *   bisherige Instanz ist er unverfaenglich und bleibt erhalten.
+     * - Andere Instanz ohne ihren Key: Beides bleibt. Ein Key aus der
+     *   Serverkonfiguration ist ausgenommen, ihn kann das Formular nicht
+     *   mitschicken; ein daneben gespeicherter entfaellt.
+     * - Geleertes Feld: Der gespeicherte Key geht mit, sonst bekaeme ihn die
+     *   naechste Instanz, die jemand eintraegt.
+     *
+     * Beim allerersten Speichern laeuft der Sanitizer zweimal (siehe
+     * apiKeyToStore()); der zweite Durchlauf sieht die Ausgabe des ersten und
+     * meldet deshalb nicht noch einmal.
+     *
+     * @return array{instance: string, api_key: string}
+     */
+    private static function connectionToStore(array $input, array $existing): array
+    {
+        $kept = ['instance' => $existing['instance'], 'api_key' => $existing['api_key']];
+        $submittedKey = trim((string) ($input['api_key'] ?? ''));
+        // Der gespeicherte Wert selbst ist keine Eingabe.
+        $hasNewKey = $submittedKey !== '' && $submittedKey !== $existing['api_key'];
+        $apiKey = self::apiKeyToStore($submittedKey, $existing['api_key']);
+
+        if (!array_key_exists('instance', $input)) {
+            return ['instance' => $existing['instance'], 'api_key' => $apiKey];
+        }
+
+        $instance = self::parseInstance((string) $input['instance']);
+
+        if ($instance === null) {
+            $message = self::invalidInstanceMessage((string) $input['instance']);
+
+            if ($existing['instance'] === '') {
+                self::reportConnectionError($message);
+
+                return ['instance' => '', 'api_key' => $apiKey];
+            }
+
+            if ($hasNewKey) {
+                $message .= ' ' . __('Auch der eingegebene API-Key wurde nicht übernommen.', 'churchtools-plugin');
+            }
+
+            self::reportConnectionError($message);
+
+            return $kept;
+        }
+
+        $leavesInstance = $existing['instance'] !== '' && $instance !== $existing['instance'];
+
+        if (!$leavesInstance || $hasNewKey || $existing['api_key'] === '') {
+            return ['instance' => $instance, 'api_key' => $apiKey];
+        }
+
+        if ($instance !== '' && !ApiKey::isFromConfig()) {
+            self::reportConnectionError(self::foreignInstanceMessage($existing['instance']));
+
+            return $kept;
+        }
+
+        if ($instance === '') {
+            self::reportConnectionError(
+                __('Die Verbindung ist getrennt: Mit der Instanz wurde auch der gespeicherte API-Key entfernt.', 'churchtools-plugin'),
+                'warning'
+            );
+        }
+
+        return ['instance' => $instance, 'api_key' => ''];
+    }
+
+    /**
+     * Ausserhalb des Backends (WP-CLI, Cron) gibt es add_settings_error()
+     * nicht. settings_errors() gibt die Meldung ungefiltert aus, deshalb hier
+     * escaped.
+     */
+    private static function reportConnectionError(string $message, string $type = 'error'): void
+    {
+        if (function_exists('add_settings_error')) {
+            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html($message), $type);
+        }
     }
 
     /**
@@ -837,7 +958,7 @@ final class SettingsPage
         printf(
             '<span class="ctp-instance-row">'
             . '<code>https://</code>'
-            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" pattern="[a-z0-9-]+" />'
+            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" />'
             . '<code>.church.tools</code>'
             . '</span>'
             . '<p class="description">%3$s</p>',
@@ -932,11 +1053,16 @@ final class SettingsPage
 
     public function renderSyncDaysAheadField(): void
     {
+        $days = (int) Settings::get()['sync_days_ahead'];
+
+        // Ein groesserer Wert von frueher darf das Speichern des Reiters nicht
+        // im Browser blockieren; der Sanitizer begrenzt ihn dabei.
         printf(
-            '<input type="number" min="1" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
+            '<input type="number" min="1" max="%4$s" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
             esc_attr(self::OPTION_KEY),
-            esc_attr((string) Settings::get()['sync_days_ahead']),
-            esc_html__('Tage', 'churchtools-plugin')
+            esc_attr((string) $days),
+            esc_html__('Tage', 'churchtools-plugin'),
+            esc_attr((string) max(Settings::MAX_SYNC_DAYS_AHEAD, $days))
         );
         echo '<p class="description">'
             . esc_html__('Wie weit im Voraus Termine synchronisiert werden. Betrifft nur den Sync-Zeitraum, nicht die Aufbewahrung vergangener Termine.', 'churchtools-plugin')
@@ -1685,6 +1811,12 @@ final class SettingsPage
             <p class="ctp-admin-tagline">
                 <?php echo esc_html($areaHeader['tagline']); ?>
             </p>
+            <?php // Ohne diese Marke schiebt wp-admin Meldungen hinter das h1, also in die Kopfzeile. ?>
+            <hr class="wp-header-end">
+            <?php
+            // Nur die eigenen: options.php meldet „Gespeichert" unter „general".
+            settings_errors(self::OPTION_KEY);
+            ?>
             <?php
             /*
              * Die Reiter sind klassische WordPress-Buttons - `button`, der

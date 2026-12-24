@@ -56,9 +56,11 @@ final class TagList
      */
     public static function refresh(Client $client): array
     {
-        $settings = Settings::get();
+        $remote = $client->getAppointmentTags();
+        // Erst nach dem Abruf lesen: was waehrenddessen gespeichert wurde, bleibt.
+        $settings = Settings::fresh();
         $existing = is_array($settings['tags'] ?? null) ? $settings['tags'] : [];
-        $merged = self::merge($existing, $client->getAppointmentTags());
+        $merged = self::merge($existing, $remote);
 
         if ($merged === [] && $existing !== []) {
             return [

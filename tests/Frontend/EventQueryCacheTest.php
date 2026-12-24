@@ -18,7 +18,7 @@ final class EventQueryCacheTest extends TestCase
 
     /**
      * cacheKey() is private — reflection over widening its visibility just for
-     * tests, same pattern as SettingsPageTest::sanitizeInstance().
+     * tests, same pattern as SettingsPageTest::parseInstance().
      */
     private function cacheKey(
         array $calendarIds,

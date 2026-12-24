@@ -139,6 +139,32 @@ final class EventUnchangedSinceTest extends TestCase
     }
 
     /**
+     * MariaDB kuerzt ueberlange Texte auf die Spaltenbreite. Der zweite Lauf
+     * muss die so gespeicherte Zeile trotzdem als unveraendert erkennen -
+     * sonst wandert `updated_at` stuendlich. Gekuerzt wird in Zeichen: Umlaut
+     * und Emoji an der Grenze bleiben ganz.
+     */
+    public function testAnOverlongTextIsUnchangedOnTheSecondRun(): void
+    {
+        $long = [
+            'title' => str_repeat('a', 254) . 'ä🎉 und mehr',
+            'base_title' => str_repeat('ü', 300),
+            'subtitle' => str_repeat('b', 254) . '🎉🎉',
+            'location' => str_repeat('Saal ö, ', 50),
+            'image_url' => 'https://example.test/' . str_repeat('ä', 1200),
+        ];
+        $widths = ['title' => 255, 'base_title' => 255, 'subtitle' => 255, 'location' => 255, 'image_url' => 1000];
+
+        $stored = [];
+        foreach ($long as $column => $value) {
+            $stored[$column] = mb_substr($value, 0, $widths[$column], 'UTF-8');
+        }
+        $this->store($this->event($stored));
+
+        $this->assertCount(1, (new EventRepository())->unchangedSince([$this->event($long)]));
+    }
+
+    /**
      * Speichert die Zeile so, wie upsert() sie schreiben wuerde.
      */
     private function store(array $event, string $storedAt = self::STORED_AT): void

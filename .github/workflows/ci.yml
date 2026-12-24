@@ -137,6 +137,82 @@ jobs:
         env:
           CTP_WP_DIR: ${{ runner.temp }}/wordpress
 
+  # Dieselben Tests gegen MariaDB und MySQL, dazu gegen die aelteste unterstuetzte
+  # WordPress-Version: SQLite uebersetzt nur und kuerzt etwa keine zu langen
+  # Texte. Ein eigener Job, weil eine Matrix in `integration` den Namen des
+  # Pflicht-Checks aenderte. Die Zugangsdaten gelten nur fuer die Wegwerf-Datenbank
+  # dieses Laufs.
+  integration-db:
+    name: integration-db (WP ${{ matrix.wordpress }}, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: '6.6.12'
+            php: '8.3'
+            database: MariaDB 10.11
+            image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
+            health: healthcheck.sh --connect --innodb_initialized
+          - wordpress: '7.2'
+            php: '8.5'
+            database: MySQL 8.4
+            image: mysql:8.4.13@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+            # Ueber TCP: Waehrend der Erstinitialisierung hoert MySQL nur am Socket.
+            health: mysqladmin ping --host=127.0.0.1 --silent
+    services:
+      db:
+        image: ${{ matrix.image }}
+        # Beide Images lesen die MYSQL_*-Variablen.
+        env:
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: ci-only-password
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: composer
+
+      - run: composer install --prefer-dist --no-progress
+
+      # Version und Pruefsumme wie im Job integration - beim Anheben alle Stellen.
+      - name: WP-CLI laden
+        env:
+          WP_CLI_VERSION: '2.12.0'
+          WP_CLI_SHA256: ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c
+        run: |
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/wp-cli.phar" \
+            "https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}/wp-cli-${WP_CLI_VERSION}.phar"
+          echo "${WP_CLI_SHA256}  ${RUNNER_TEMP}/wp-cli.phar" | sha256sum --check --strict
+
+      - run: bin/integration-setup.sh "${RUNNER_TEMP}/wordpress"
+        env:
+          WP_CLI: php ${{ runner.temp }}/wp-cli.phar
+          CTP_WP_VERSION: ${{ matrix.wordpress }}
+          CTP_DB_HOST: 127.0.0.1:${{ job.services.db.ports['3306'] }}
+          CTP_DB_NAME: wordpress
+          CTP_DB_USER: wordpress
+          CTP_DB_PASSWORD: ci-only-password
+
+      - run: composer test:integration
+        env:
+          CTP_WP_DIR: ${{ runner.temp }}/wordpress
+
   # Die Ablaeufe von assets/js/frontend.js in Chromium (tests-browser/), gegen
   # eine Installation wie im Job integration. Ohne Wiederholung bei Fehlern,
   # sonst fielen wackelige Tests nicht auf.

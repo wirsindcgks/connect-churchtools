@@ -66,9 +66,10 @@ final class ResourceList
      */
     public static function refresh(Client $client): array
     {
-        $settings = Settings::get();
-        $existing = $settings['resources'] ?? [];
         $masterdata = $client->getResourceMasterdata();
+        // Erst nach dem Abruf lesen: was waehrenddessen gespeichert wurde, bleibt.
+        $settings = Settings::fresh();
+        $existing = $settings['resources'] ?? [];
 
         $roomTypeIds = [];
 

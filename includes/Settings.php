@@ -23,6 +23,9 @@ final class Settings
 {
     public const OPTION_KEY = 'ctp_settings';
 
+    /** Obergrenze des Sync-Zeitraums: so weit sucht auch das Nachladen in einem Zug (Frontend\EventPager). */
+    public const MAX_SYNC_DAYS_AHEAD = 730;
+
     /** Siehe writeUnsanitized(). */
     private static bool $writingUnsanitized = false;
 
@@ -176,6 +179,21 @@ final class Settings
         $settings['detail_element_order'] = DetailDesign::upgradeOrder((array) $settings['detail_element_order']);
 
         return $settings;
+    }
+
+    /**
+     * Wie get(), aber an WordPress' Objekt-Cache vorbei: Im selben Prozess
+     * antwortet get_option() sonst mit dem Stand vom ersten Lesen, und was
+     * jemand waehrend eines Abrufs speichert, ginge beim Zurueckschreiben
+     * verloren.
+     */
+    public static function fresh(): array
+    {
+        wp_cache_delete(self::OPTION_KEY, 'options');
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete('notoptions', 'options');
+
+        return self::get();
     }
 
     public static function getBaseUrl(): string

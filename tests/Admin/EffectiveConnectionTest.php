@@ -68,6 +68,19 @@ final class EffectiveConnectionTest extends TestCase
         $this->assertSame('gespeicherter-token', $this->effectiveConnection()['api_key']);
     }
 
+    /** Kein Rueckfall auf die gespeicherte Instanz, auch nicht mit getipptem Key. */
+    public function testAnInvalidInstanceIsReportedInsteadOfCalled(): void
+    {
+        $_POST['instance'] = 'example.org';
+        $_POST['api_key'] = 'eigener-token';
+
+        $connection = $this->effectiveConnection();
+
+        $this->assertStringContainsString('„example.org“ ist kein Instanzname', $connection['error']);
+        $this->assertSame('', $connection['api_key']);
+        $this->assertSame('', $connection['base_url']);
+    }
+
     private function effectiveConnection(): array
     {
         $method = new ReflectionMethod(SettingsPage::class, 'effectiveConnection');

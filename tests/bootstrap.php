@@ -45,6 +45,31 @@ function ctp_test_set_option(string $name, $value): void
 function ctp_test_reset_options(): void
 {
     $GLOBALS['ctp_test_options'] = [];
+    $GLOBALS['ctp_test_option_cache'] = [];
+    $GLOBALS['ctp_test_settings_errors'] = [];
+}
+
+/** @return list<array{setting: string, code: string, message: string, type: string}> */
+function ctp_test_settings_errors(): array
+{
+    return $GLOBALS['ctp_test_settings_errors'] ?? [];
+}
+
+// Abschaltbar, um den Sanitizer wie unter WP-CLI laufen zu lassen.
+if (!getenv('CTP_TEST_WITHOUT_SETTINGS_ERRORS')) {
+    function add_settings_error(string $setting, string $code, string $message, string $type = 'error'): void
+    {
+        $GLOBALS['ctp_test_settings_errors'][] = compact('setting', 'code', 'message', 'type');
+    }
+}
+
+function settings_errors(string $setting = ''): void
+{
+    foreach (ctp_test_settings_errors() as $error) {
+        if ($setting === '' || $error['setting'] === $setting) {
+            echo '<div class="notice notice-error settings-error"><p>' . $error['message'] . '</p></div>';
+        }
+    }
 }
 
 /**
@@ -63,8 +88,37 @@ function ctp_test_legacy_encrypt(string $plaintext): string
     );
 }
 
+/**
+ * WordPress' Objekt-Cache der Optionen, nur so weit, wie Settings::fresh() ihn
+ * braucht: Liegt ein Wert darin (einzeln oder in `alloptions`), antwortet
+ * get_option() daraus, bis wp_cache_delete() ihn nimmt.
+ */
+$GLOBALS['ctp_test_option_cache'] = [];
+
+function ctp_test_cache_option(string $key, $value): void
+{
+    $GLOBALS['ctp_test_option_cache'][$key] = $value;
+}
+
+function wp_cache_delete($key, string $group = ''): bool
+{
+    if ($group === 'options') {
+        unset($GLOBALS['ctp_test_option_cache'][$key]);
+    }
+
+    return true;
+}
+
 function get_option(string $name, $default = false)
 {
+    if (isset($GLOBALS['ctp_test_option_cache']['alloptions'][$name])) {
+        return $GLOBALS['ctp_test_option_cache']['alloptions'][$name];
+    }
+
+    if (isset($GLOBALS['ctp_test_option_cache'][$name])) {
+        return $GLOBALS['ctp_test_option_cache'][$name];
+    }
+
     return $GLOBALS['ctp_test_options'][$name] ?? $default;
 }
 
@@ -866,6 +920,7 @@ function ctp_test_reset_http(): void
 {
     $GLOBALS['ctp_test_http'] = [];
     $GLOBALS['ctp_test_http_calls'] = [];
+    unset($GLOBALS['ctp_test_during_http']);
 }
 
 /**
@@ -889,6 +944,11 @@ function wp_remote_request(string $url, array $args = [])
 
     if ($GLOBALS['ctp_test_http'] === []) {
         throw new RuntimeException('Unerwarteter HTTP-Aufruf: ' . $url);
+    }
+
+    // Was waehrend des Abrufs in einem anderen Request geschieht.
+    if (isset($GLOBALS['ctp_test_during_http'])) {
+        ($GLOBALS['ctp_test_during_http'])();
     }
 
     return array_shift($GLOBALS['ctp_test_http']);
