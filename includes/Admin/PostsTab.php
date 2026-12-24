@@ -263,7 +263,7 @@ final class PostsTab
                     <?php else : ?>
                         <?php
                         printf(
-                            // „Beiträge: 1" statt „1 Beiträge" - bin/make-pot.php kennt keine Plurale.
+                            // „Beiträge: 1" statt „1 Beiträge" - ohne Plural-Funktion.
                             /* translators: 1: number of posts, 2: date and time of the last successful fetch */
                             esc_html__('Beiträge: %1$d, Stand %2$s.', 'churchtools-plugin'),
                             (int) $facts['post_count'],

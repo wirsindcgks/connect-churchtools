@@ -127,9 +127,9 @@ final class Signup
      * „Ausgebucht" - fuer Gruppen und Termine derselbe Text. Leer ohne
      * Hoechstzahl: Dann gibt es nichts, was knapp werden koennte.
      *
-     * Zwei Saetze statt der Plural-Funktion von WordPress: bin/make-pot.php
-     * kennt keine Plurale und bricht schon ab, wenn ihr Name mit Klammern in
-     * einem Kommentar steht.
+     * Zwei Saetze statt der Plural-Funktion von WordPress: Die Faelle
+     * unterscheiden sich im ganzen Wortlaut, und Deutsch braucht nur diese
+     * eine Unterscheidung.
      *
      * @param array<string, mixed> $signup `max_members`, `free_places`,
      *        `waitinglist` - so tragen es Gruppen und Anmeldungen
