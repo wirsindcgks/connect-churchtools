@@ -50,8 +50,10 @@ final class CalendarList
      */
     public static function refresh(Client $client): array
     {
-        $settings = Settings::get();
-        $merged = self::merge($settings['calendars'], $client->getCalendars());
+        $remote = $client->getCalendars();
+        // Erst nach dem Abruf lesen: was waehrenddessen gespeichert wurde, bleibt.
+        $settings = Settings::fresh();
+        $merged = self::merge($settings['calendars'], $remote);
 
         if ($merged === [] && $settings['calendars'] !== []) {
             return [

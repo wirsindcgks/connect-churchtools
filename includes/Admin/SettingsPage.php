@@ -613,7 +613,7 @@ final class SettingsPage
                 : ($existing['tags'] ?? []),
             'sync_interval' => $syncInterval,
             'sync_days_ahead' => array_key_exists('sync_days_ahead', $input)
-                ? max(1, (int) $input['sync_days_ahead'])
+                ? min(Settings::MAX_SYNC_DAYS_AHEAD, max(1, (int) $input['sync_days_ahead']))
                 : $existing['sync_days_ahead'],
             'retention_days' => array_key_exists('retention_days', $input)
                 ? max(0, (int) $input['retention_days'])
@@ -933,10 +933,11 @@ final class SettingsPage
     public function renderSyncDaysAheadField(): void
     {
         printf(
-            '<input type="number" min="1" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
+            '<input type="number" min="1" max="%4$s" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
             esc_attr(self::OPTION_KEY),
             esc_attr((string) Settings::get()['sync_days_ahead']),
-            esc_html__('Tage', 'churchtools-plugin')
+            esc_html__('Tage', 'churchtools-plugin'),
+            esc_attr((string) Settings::MAX_SYNC_DAYS_AHEAD)
         );
         echo '<p class="description">'
             . esc_html__('Wie weit im Voraus Termine synchronisiert werden. Betrifft nur den Sync-Zeitraum, nicht die Aufbewahrung vergangener Termine.', 'churchtools-plugin')

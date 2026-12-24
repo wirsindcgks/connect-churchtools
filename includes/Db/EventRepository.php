@@ -24,6 +24,10 @@ class EventRepository
         . 'start_date, end_date, all_day, location, location_at_church, location_data, image_url, '
         . 'signup_group_id, tag_ids, attachment_id, created_at, updated_at';
 
+    /** Spaltenbreiten in Zeichen (Db\Installer), siehe contentValues(). */
+    private const VARCHAR_LENGTH = 255;
+    private const IMAGE_URL_LENGTH = 1000;
+
     private string $table;
 
     public function __construct()
@@ -197,26 +201,36 @@ class EventRepository
      * Nicht dabei: die Schluesselspalten (ct_event_id, start_date),
      * attachment_id (folgt image_url, eigener Schritt) und die Zeitstempel.
      *
+     * Gekuerzt wird hier auf die Spaltenbreite: MariaDB kuerzt sonst still
+     * beim Schreiben, und unchangedSince() hielte den Termin mit dem
+     * ungekuerzten Wert bei jedem Lauf fuer geaendert.
+     *
      * @return array<string, int|string>
      */
     private static function contentValues(array $event): array
     {
         return [
             'ct_calendar_id' => (int) ($event['ct_calendar_id'] ?? 0),
-            'title' => (string) ($event['title'] ?? ''),
-            'base_title' => (string) ($event['base_title'] ?? ''),
-            'subtitle' => (string) ($event['subtitle'] ?? ''),
+            'title' => self::fit($event['title'] ?? '', self::VARCHAR_LENGTH),
+            'base_title' => self::fit($event['base_title'] ?? '', self::VARCHAR_LENGTH),
+            'subtitle' => self::fit($event['subtitle'] ?? '', self::VARCHAR_LENGTH),
             'description' => (string) ($event['description'] ?? ''),
             'end_date' => (string) ($event['end_date'] ?? ''),
             'all_day' => !empty($event['all_day']) ? 1 : 0,
-            'location' => (string) ($event['location'] ?? ''),
+            'location' => self::fit($event['location'] ?? '', self::VARCHAR_LENGTH),
             'location_at_church' => !empty($event['location_at_church']) ? 1 : 0,
             'location_data' => (string) ($event['location_data'] ?? ''),
-            'image_url' => (string) ($event['image_url'] ?? ''),
+            'image_url' => self::fit($event['image_url'] ?? '', self::IMAGE_URL_LENGTH),
             'signup_group_id' => max(0, (int) ($event['signup_group_id'] ?? 0)),
-            'tag_ids' => (string) ($event['tag_ids'] ?? ''),
+            'tag_ids' => self::fit($event['tag_ids'] ?? '', self::VARCHAR_LENGTH),
             'raw_data' => (string) wp_json_encode($event['raw_data'] ?? []),
         ];
+    }
+
+    /** Auf $length Zeichen (nicht Bytes) gekuerzt, wie eine VARCHAR-Spalte zaehlt. */
+    private static function fit(mixed $value, int $length): string
+    {
+        return mb_substr((string) $value, 0, $length, 'UTF-8');
     }
 
     /**
@@ -272,8 +286,8 @@ class EventRepository
      * nachgezaehlt: 0 von 38 Gruppen verteilen sich auf mehrere), die
      * Sichtbarkeitsschranke am Ankertermin deckt die Serie also mit ab.
      *
-     * Ohne LIMIT, anders als searchUpcoming() an seinem ebenfalls oeffentlichen
-     * Endpunkt: Die Zeilenzahl ist hier schon durch den Abgleich gedeckelt.
+     * Ohne LIMIT, auch am oeffentlichen Endpunkt: Die Zeilenzahl ist hier schon
+     * durch den Abgleich gedeckelt.
      * Gezaehlt werden nur kuenftige Vorkommnisse, und weiter als
      * `sync_days_ahead` reicht die Tabelle nicht - im schlimmsten Fall ein
      * taeglicher Termin ueber den ganzen Zeitraum. Ein eigener Deckel waere
@@ -429,8 +443,7 @@ class EventRepository
      * non-zero when a cap is in play, see EventPager).
      *
      * $search narrows the same query by title/subtitle/location — the frontend
-     * search box (searchUpcoming() below, which is this method without bounds)
-     * and the eventfinder both need it, and the finder needs it *together with*
+     * search box and the eventfinder both need it, and the finder needs it *together with*
      * a date range, which is why it lives here rather than in a second query
      * that would have to grow its own copy of the window handling.
      *
@@ -952,31 +965,6 @@ class EventRepository
     }
 
     /**
-     * Frontend search across the *entire* synced horizon, not just the month
-     * window a page happens to have loaded (see EventWindow). The client-side
-     * filter in assets/js/frontend.js can only ever match what is already in
-     * the DOM, so searching "Taufe" on a list showing August/September silently
-     * missed one in November — the single biggest findability gap in the
-     * frontend.
-     *
-     * Hard-capped: this is reachable from a public endpoint, and a LIKE with a
-     * leading wildcard cannot use an index.
-     *
-     * An unbounded findInWindow() with a search term, i.e. the same query
-     * without the window — kept as its own method because that is the question
-     * the search box asks, and because the cap belongs to *it* rather than to
-     * every windowed query.
-     */
-    public function searchUpcoming(array $calendarIds, string $search, int $limit = 100): array
-    {
-        if (trim($search) === '') {
-            return [];
-        }
-
-        return $this->findInWindow($calendarIds, null, null, max(1, min(200, $limit)), 0, $search);
-    }
-
-    /**
      * The four headline numbers on the Events tab. One grouped query rather
      * than four COUNT(*)s — the admin screen shows them together, and the
      * table is small enough that a single pass is cheaper than four scans.
@@ -1155,21 +1143,6 @@ class EventRepository
         $this->deleteOrphanedAttachments($affectedSeries);
 
         return (int) $deleted;
-    }
-
-    public function deleteByEventId(int $ctEventId): void
-    {
-        global $wpdb;
-
-        $attachmentId = $this->getSeriesAttachmentId($ctEventId);
-
-        $wpdb->delete($this->table, ['ct_event_id' => $ctEventId]);
-
-        // Deletes the whole series in one call, so any attachment it had is by
-        // definition orphaned now — no "last remaining row" check needed here.
-        if ($attachmentId !== null) {
-            wp_delete_attachment($attachmentId, true);
-        }
     }
 
     /**

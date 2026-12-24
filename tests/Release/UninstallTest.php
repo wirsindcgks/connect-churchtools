@@ -7,6 +7,8 @@ namespace ChurchToolsPlugin\Tests\Release;
 use ChurchToolsPlugin\Security\Crypto;
 use PDOException;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * uninstall.php laeuft genau einmal im Leben einer Installation und ist danach
@@ -71,6 +73,57 @@ final class UninstallTest extends TestCase
         foreach (\ChurchToolsPlugin\Posts\PostSync::optionNames() as $option) {
             $this->assertStringContainsString("delete_option('" . $option . "')", $source);
         }
+    }
+
+    /**
+     * Jede Option, die der Code unter includes/ benennt, muss uninstall.php
+     * kennen - auch die ueber Konstanten benannten. Zwischenspeicher
+     * (Transients) nennt uninstall.php nicht einzeln, sie laufen ab.
+     */
+    public function testUninstallDeletesEveryOptionNamedInTheCode(): void
+    {
+        $uninstall = (string) file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+        $names = [];
+        $lockPrefix = '';
+        $locks = [];
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/includes'));
+
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            // Konstanten, deren Name eine Option ankuendigt, und feste Namen im Aufruf.
+            preg_match_all("/const\s+(?:OPTION(?:_(?!GROUP\b|PREFIX\b)\w+)?|\w+_OPTION(?:_KEY)?)\s*=\s*'(ctp_\w+)'/", $source, $constants);
+            preg_match_all("/\b(?:get|add|update|delete)_option\(\s*'(ctp_\w+)'/", $source, $literals);
+            array_push($names, ...$constants[1], ...$literals[1]);
+
+            // Die Sperren (Sync\RunLock) heissen Vorsatz plus LOCK der Abgleiche.
+            if (preg_match("/const\s+OPTION_PREFIX\s*=\s*'(\w+)'/", $source, $prefix) === 1) {
+                $lockPrefix = $prefix[1];
+            }
+
+            preg_match_all("/const\s+LOCK\s*=\s*'(\w+)'/", $source, $lock);
+            array_push($locks, ...$lock[1]);
+        }
+
+        $this->assertNotSame('', $lockPrefix);
+        $this->assertNotSame([], $locks);
+
+        foreach ($locks as $lock) {
+            $names[] = $lockPrefix . $lock;
+        }
+
+        $this->assertContains('ctp_tags_fetched', $names);
+
+        $missing = array_values(array_filter(
+            array_unique($names),
+            static fn (string $name): bool => !str_contains($uninstall, "delete_option('" . $name . "')")
+        ));
+
+        $this->assertSame([], $missing);
     }
 
     /**

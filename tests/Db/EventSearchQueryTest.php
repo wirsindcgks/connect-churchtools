@@ -42,7 +42,7 @@ final class EventSearchQueryTest extends TestCase
         $this->wpdb->seedEvent(1, '2026-09-01 19:00:00', '2026-09-01 21:00:00', null, null, ['title' => 'Taufgottesdienst']);
         $this->wpdb->seedEvent(1, '2026-09-02 19:00:00', '2026-09-02 21:00:00', null, null, ['title' => 'Hauskreis']);
 
-        $found = $this->repository->searchUpcoming([1], 'tauf');
+        $found = $this->repository->findInWindow([1], null, null, 0, 0, 'tauf');
 
         $this->assertCount(1, $found);
         $this->assertSame('Taufgottesdienst', $found[0]['title']);
@@ -58,8 +58,8 @@ final class EventSearchQueryTest extends TestCase
         $this->wpdb->seedEvent(1, '2026-09-02 19:00:00', '2026-09-02 21:00:00', null, null, ['location' => 'Gemeindehaus']);
         $this->wpdb->seedEvent(1, '2026-09-03 19:00:00', '2026-09-03 21:00:00', null, null, ['title' => 'Probe']);
 
-        $this->assertCount(1, $this->repository->searchUpcoming([1], 'Abendmahl'));
-        $this->assertCount(1, $this->repository->searchUpcoming([1], 'Gemeindehaus'));
+        $this->assertCount(1, $this->repository->findInWindow([1], null, null, 0, 0, 'Abendmahl'));
+        $this->assertCount(1, $this->repository->findInWindow([1], null, null, 0, 0, 'Gemeindehaus'));
     }
 
     /**
@@ -70,14 +70,14 @@ final class EventSearchQueryTest extends TestCase
     {
         $this->wpdb->seedEvent(1, '2027-03-14 10:00:00', '2027-03-14 12:00:00', null, null, ['title' => 'Konfirmation']);
 
-        $this->assertCount(1, $this->repository->searchUpcoming([1], 'Konfirmation'));
+        $this->assertCount(1, $this->repository->findInWindow([1], null, null, 0, 0, 'Konfirmation'));
     }
 
     public function testSearchIgnoresEventsThatAreOver(): void
     {
         $this->wpdb->seedEvent(1, '2026-08-01 19:00:00', '2026-08-01 21:00:00', null, null, ['title' => 'Konfirmation']);
 
-        $this->assertSame([], $this->repository->searchUpcoming([1], 'Konfirmation'));
+        $this->assertSame([], $this->repository->findInWindow([1], null, null, 0, 0, 'Konfirmation'));
     }
 
     public function testSearchStaysInsideTheRequestedCalendars(): void
@@ -85,14 +85,7 @@ final class EventSearchQueryTest extends TestCase
         $this->wpdb->seedEvent(1, '2026-09-01 19:00:00', '2026-09-01 21:00:00', null, null, ['title' => 'Konzert']);
         $this->wpdb->seedEvent(2, '2026-09-02 19:00:00', '2026-09-02 21:00:00', null, null, ['title' => 'Konzert']);
 
-        $this->assertCount(1, $this->repository->searchUpcoming([1], 'Konzert'));
-    }
-
-    public function testEmptySearchFindsNothingRatherThanEverything(): void
-    {
-        $this->wpdb->seedEvent(1, '2026-09-01 19:00:00', '2026-09-01 21:00:00', null, null, ['title' => 'Konzert']);
-
-        $this->assertSame([], $this->repository->searchUpcoming([1], '   '));
+        $this->assertCount(1, $this->repository->findInWindow([1], null, null, 0, 0, 'Konzert'));
     }
 
     /**

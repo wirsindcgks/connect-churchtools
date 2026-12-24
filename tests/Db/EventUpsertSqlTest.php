@@ -79,6 +79,20 @@ final class EventUpsertSqlTest extends TestCase
         $this->assertCount(count($placeholders) + 1, $this->wpdb->args, 'Platzhalter und Werte');
     }
 
+    /** Geschrieben wird der auf die Spaltenbreite gekuerzte Text, in Zeichen. */
+    public function testOverlongTextsAreCutToTheColumnWidthInCharacters(): void
+    {
+        (new EventRepository())->upsert(array_merge($this->event(), [
+            'title' => str_repeat('a', 254) . 'ä🎉',
+            'location' => str_repeat('ö', 300),
+            'image_url' => str_repeat('ü', 1001),
+        ]));
+
+        $this->assertContains(str_repeat('a', 254) . 'ä', $this->wpdb->args);
+        $this->assertContains(str_repeat('ö', 255), $this->wpdb->args);
+        $this->assertContains(str_repeat('ü', 1000), $this->wpdb->args);
+    }
+
     /**
      * Jede Spalte, die der Sync schreibt, muss auch im `ON DUPLICATE KEY
      * UPDATE` stehen — sonst bekäme sie ihren Wert genau einmal, beim ersten

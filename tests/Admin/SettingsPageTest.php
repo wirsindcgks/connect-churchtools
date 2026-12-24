@@ -728,6 +728,29 @@ final class SettingsPageTest extends TestCase
         $this->assertSame(1, $sanitized['sync_days_ahead']);
     }
 
+    public function testSanitizeSettingsCapsSyncDaysAheadAtTwoYears(): void
+    {
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '730'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '731'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '99999'])['sync_days_ahead']);
+    }
+
+    /** Ein schon gespeicherter groesserer Wert gilt weiter, bis jemand den Reiter speichert. */
+    public function testSanitizeSettingsLeavesALargerStoredSyncDaysAheadWhenFieldAbsent(): void
+    {
+        ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 1000]);
+
+        $this->assertSame(1000, SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['sync_days_ahead']);
+    }
+
+    public function testSyncDaysAheadFieldCarriesTheMaximum(): void
+    {
+        ob_start();
+        (new SettingsPage())->renderSyncDaysAheadField();
+
+        $this->assertStringContainsString('max="730"', (string) ob_get_clean());
+    }
+
     public function testSanitizeSettingsKeepsExistingSyncDaysAheadWhenFieldAbsent(): void
     {
         ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 90]);
