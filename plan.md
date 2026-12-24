@@ -1376,6 +1376,53 @@ Backend-Seiten) und der `pruefer` durch ist.
 **Nicht dabei:** Formatierung vereinheitlichen, `var` ablösen, `frontend.js` in Module teilen. **Auslieferung:** L1 bis L3 brauchen kein eigenes
 Release; mit L4 lohnt eins (Patch). **Release:** entscheidet der Nutzer.
 
+### Checkliste und Fehlermeldungen (geplant 2026-12-23)
+
+Analysebefunde B1 und B6. Zwei Commits auf einem gemeinsamen Zweig, keine Änderung an Datenbank, Shortcodes, Blöcken oder Vorlagen.
+Umsetzen kann der Umsetzer; Durchsicht und Sichtprüfung bei Opus. Nicht dabei: B3/N4 (wartet auf ein Bildschirmfoto), B5, C8.
+
+**Stand: umgesetzt am 2026-12-24 auf `feature/einrichtung`, noch nicht gemergt.** In der Wegwerf-Installation bei 390, 1440 und 1920 px geprüft.
+Aus der Durchsicht: Der Reiter „Räume“ startet nach dem Speichern ohne aktiven Kalender keinen Lauf mehr – die Antwort sähe dort wie ein
+gescheitertes Speichern aus. Der Client schwärzt den API-Key, falls ein Originaltext ihn wiederholt.
+
+- [x] **E1 – Verständliche Fehlermeldungen.** `Api\Client::send()` meldet „ChurchTools API error 401: …“: englisch und ohne nächsten Schritt.
+  - Neu `Api\ApiException extends RuntimeException` mit `detail(): string` (gekürzter Originaltext); der Exception-Code ist der HTTP-Status.
+    `UnavailableException` erbt davon und bleibt der einzige Auslöser für den Abbruch eines Laufs (502, 503, 504, kein Netzweg; Code 0).
+  - Je ein übersetzbarer Satz, **höchstens 200 Zeichen** (`SyncHealthNotice::shorten()`), immer mit „(HTTP n)“:
+    - 401: ChurchTools hat den API-Key nicht angenommen (HTTP 401). Bitte unter „Einstellungen → Verbindung“ einen gültigen Key eintragen.
+    - 403: Dem Benutzer des API-Keys fehlt in ChurchTools ein Recht (HTTP 403). Bitte dort die Leserechte prüfen.
+    - 404: ChurchTools hat hier nichts gefunden (HTTP 404). Bitte den Instanznamen prüfen. Stimmt er, gibt es den Eintrag oder die Funktion in ChurchTools nicht.
+    - 429: ChurchTools nimmt gerade keine weiteren Anfragen an (HTTP 429). Bitte in einigen Minuten erneut versuchen.
+    - 502, 503, 504: ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP n). Bitte später erneut versuchen.
+    - übrige 5xx: In ChurchTools ist ein Fehler aufgetreten (HTTP n). Bitte später erneut versuchen. Bleibt die Meldung, bitte den ChurchTools-Support fragen. Kein Verweis aufs Protokoll: Verbindungstest und Lade-Knöpfe schreiben keins.
+    - übrige 4xx: ChurchTools hat die Anfrage abgelehnt (HTTP n): Originaltext. Hier gibt es keinen besseren Hinweis.
+    - kein Netzweg: ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen und es später erneut versuchen. (Originaltext) – der
+      Verbindungstest protokolliert nichts, und „Could not resolve host“ ist der einzige Hinweis auf einen Tippfehler.
+  - Protokoll: `Log::describe(Throwable): string` liefert die Meldung, bei `ApiException` mit Originaltext dahinter (` – Antwort: …`), sofern
+    er nicht leer ist und nicht schon in der Meldung steht. Alle `Log::…(… . $exception->getMessage())` und `SignupStore::$lastError` darauf umstellen. Optionen und
+    AJAX-Antworten behalten `getMessage()`.
+  - **Falle:** `Sync\Markdown` erkennt den fehlenden Konverter am Text „error 404“. Umstellen auf den Exception-Code 404, mit Test: 404 schreibt
+    nichts ins Protokoll, 500 schon.
+- [x] **E2 – Checkliste in der Übersicht.** Neu `Admin\SetupChecklist`, oberhalb des Panels „Termine“, Überschrift „Einrichtung“.
+  - Vier Schritte, Erledigt-Zustand aus vorhandenen Daten: (1) Verbindung eintragen – Instanz und lesbarer Key; (2) Kalender auswählen – mindestens
+    einer aktiv; (3) Termine abgleichen – (2) erfüllt, `ctp_last_sync` gesetzt, kein `ctp_last_sync_error`, dazu die Zahl der Termine;
+    (4) Termine einbinden. Jeder Schritt verlinkt seinen Reiter, (3) auf „Synchronisation“; der erste offene ist hervorgehoben.
+    Der Zustand steht auch als Text für Screenreader da, nicht nur als Symbol.
+  - (4) erkennt eine Suche in veröffentlichten Inhalten nach `[ctp_events` und dem Kommentar des Termin-Blocks, `LIMIT 1`, nur wenn (1) bis (3)
+    erfüllt sind. Widgets, Theme-Vorlagen und eigener Code bleiben unerkannt, deshalb der Knopf „Checkliste ausblenden“.
+  - Sind alle vier erfüllt oder wurde ausgeblendet, setzt das die Option `ctp_setup_done`; danach keine Suche und keine Anzeige mehr. Eingerichtete
+    Websites sehen die Liste nach dem Update also in der Regel nie. Option in `uninstall.php` aufnehmen.
+  - Ausblenden über `admin-post.php` (`ctp_dismiss_setup`), POST mit Nonce **und** `manage_options`.
+  - Nicht zeigen, wenn kein Kalender aktiv ist, aber Gruppen-Homepages oder Beiträge: Diese Website nutzt Termine bewusst nicht.
+  - Solange die Liste steht, entfällt in der Übersicht der Kasten „Noch keine Instanz/API-Key hinterlegt“, er sagte dasselbe. Fehlerkästen bleiben.
+  - „Jetzt synchronisieren“ ohne aktiven Kalender: Waren vorher keine Termine gespeichert, Antwort als Fehler „Noch kein Kalender aktiv. Bitte unter
+    „Termine → Kalender“ mindestens einen auswählen.“ (bei Erfolg lädt die Seite neu, und niemand sähe den Satz). Wurde wirklich etwas entfernt,
+    bleibt es wie bisher. Fehler beim Abruf der Kalenderliste haben Vorrang.
+  - `docs/EINRICHTUNG.md`: ein Satz zur Checkliste.
+
+**Fertig, wenn:** Tests je Statuscode, je Checklisten-Zustand, für Rechte und Nonce sowie die Sofortantwort grün sind, `composer lint`, `analyse`, `test` und
+`npm run lint` durchlaufen, die Übersicht bei 390, 1440 und 1920 px geprüft ist und der `pruefer` durch ist. **Release:** entscheidet der Nutzer (Minor, 2.9.0).
+
 ### Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
 **Stand: Erlaubnis beim Autor angefragt (2026-12-08, Issue #72), noch nichts übernommen.** Der Fork zweigt bei 1.38.0 ab (2026-10-07) und

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Api;
 
-use RuntimeException;
-
 /**
  * ChurchTools ist gerade nicht erreichbar - nicht nur ein Endpunkt, sondern
  * die ganze Instanz: kein Netzweg (Zeitueberschreitung, DNS, TLS) oder eine
@@ -21,7 +19,7 @@ use RuntimeException;
  * einzelnen fehlerhaften Endpunkt, und der soll den Rest des Laufs nicht
  * mitnehmen.
  */
-final class UnavailableException extends RuntimeException
+final class UnavailableException extends ApiException
 {
     /** @var list<int> */
     public const STATUS_CODES = [502, 503, 504];

@@ -36,6 +36,8 @@ final class SqliteWpdb
 
     public string $postmeta = 'wp_postmeta';
 
+    public string $posts = 'wp_posts';
+
     /**
      * Wie das Feld gleichen Namens am echten $wpdb: wie viele Abfragen bisher
      * gelaufen sind. Gezaehlt werden nur die *lesenden und schreibenden*
@@ -111,6 +113,15 @@ final class SqliteWpdb
 
         // Nur fuer EventRepository::orphanedAttachmentIds().
         $this->pdo->exec('CREATE TABLE `wp_postmeta` (post_id INTEGER NOT NULL, meta_key TEXT NOT NULL)');
+
+        // Fuer die Einbindungssuche von Admin\SetupChecklist.
+        $this->pdo->exec(
+            'CREATE TABLE `wp_posts` (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                post_status TEXT NOT NULL,
+                post_content TEXT NOT NULL
+            )'
+        );
 
         // Fuer Db\LogRepository (siehe LogRepositoryTest) - dieselben Spalten
         // wie Db\Installer::createLogTable(), id statt AUTO_INCREMENT als
@@ -256,12 +267,24 @@ final class SqliteWpdb
         );
     }
 
+    public function seedPost(string $content, string $status = 'publish'): void
+    {
+        $this->pdo->prepare('INSERT INTO `wp_posts` (post_status, post_content) VALUES (?, ?)')
+            ->execute([$status, $content]);
+    }
+
     /**
      * @return string|null
      */
     public function get_var(string $query)
     {
         $this->num_queries++;
+
+        // Nur fuer die Suche in wp_posts: MySQL nimmt den Backslash in LIKE von
+        // sich aus als Escape-Zeichen, SQLite nur mit ESCAPE (siehe esc_like()).
+        if (str_contains($query, '`wp_posts`')) {
+            $query = (string) preg_replace("/LIKE ('(?:[^']|'')*')/", "LIKE $1 ESCAPE '\\'", $query);
+        }
         $value = $this->pdo->query($query)->fetchColumn();
 
         return $value === false ? null : (string) $value;

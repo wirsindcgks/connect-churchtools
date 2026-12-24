@@ -83,8 +83,11 @@ final class RoomsTab
                  */
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nur die Frage „kommt die Seite von einem Speichern?"; WordPress haengt den Parameter selbst an, und ausgeloest wird davon ein Lesevorgang, der auch per Knopf jederzeit erlaubt ist.
                 $justSaved = isset($_GET['settings-updated']);
+                // Ohne aktiven Kalender gibt es nichts zu uebernehmen, und die
+                // Antwort darauf saehe hier wie ein gescheitertes Speichern aus.
+                $applyNow = $justSaved && Settings::getEnabledCalendarIds() !== [];
                 ?>
-                <div class="ctp-rooms-apply" data-auto="<?php echo $justSaved ? '1' : '0'; ?>">
+                <div class="ctp-rooms-apply" data-auto="<?php echo $applyNow ? '1' : '0'; ?>">
                     <?php
                     SettingsPage::renderActionBar(
                         'ctp-sync-rooms',

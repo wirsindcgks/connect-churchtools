@@ -1979,6 +1979,9 @@ final class SettingsPage
         // naechsten planmaessigen Lauf im Tab "Events" stehen blieben, ohne
         // dass sich daran etwas machen liess.
         if ($calendarIds === []) {
+            // Vor dem Lauf gemerkt: Nur wenn etwas da war, wurde etwas entfernt.
+            $hadEvents = (new EventRepository())->count() > 0;
+
             if (!SyncEngine::run()) {
                 wp_send_json_error(['message' => RunLock::busyMessage()]);
             }
@@ -2001,6 +2004,12 @@ final class SettingsPage
 
             if ($calendarError !== null) {
                 wp_send_json_error(['message' => $calendarError['message']]);
+            }
+
+            // Als Fehler gemeldet: Bei Erfolg laedt die Seite neu, und den
+            // Satz saehe niemand.
+            if (!$hadEvents) {
+                wp_send_json_error(['message' => __('Noch kein Kalender aktiv. Bitte unter „Termine → Kalender“ mindestens einen auswählen.', 'churchtools-plugin')]);
             }
 
             wp_send_json_success([

@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Admin\GroupsTab;
 use ChurchToolsPlugin\Admin\PostsTab;
 use ChurchToolsPlugin\Admin\PrivacyPolicy;
 use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SetupChecklist;
 use ChurchToolsPlugin\Admin\SiteHealth;
 use ChurchToolsPlugin\Admin\SyncHealthNotice;
 use ChurchToolsPlugin\Admin\TemplateVersionNotice;
@@ -59,6 +60,7 @@ final class Plugin
 
         if (is_admin()) {
             (new SettingsPage())->register();
+            (new SetupChecklist())->register();
             (new GroupsTab())->register();
             (new PostsTab())->register();
             (new SyncHealthNotice())->register();

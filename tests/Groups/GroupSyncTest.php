@@ -408,7 +408,7 @@ final class GroupSyncTest extends TestCase
         GroupSync::run();
 
         $this->assertCount(1, ctp_test_http_calls());
-        $this->assertSame([['error', 'Synchronisation der Gruppen fehlgeschlagen: ChurchTools API error 503: ChurchTools ist vorübergehend nicht erreichbar']], $logged->entries);
+        $this->assertSame([['error', 'Synchronisation der Gruppen fehlgeschlagen: ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP 503). Bitte später erneut versuchen. – Antwort: ChurchTools ist vorübergehend nicht erreichbar']], $logged->entries);
         $this->assertSame($stored, GroupSync::storedData());
         $this->assertStringContainsString('503', GroupSync::getLastError()['message']);
         $this->assertFalse(get_option(GroupSync::LAST_SYNC_OPTION));

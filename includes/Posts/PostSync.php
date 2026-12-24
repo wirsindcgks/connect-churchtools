@@ -159,7 +159,7 @@ final class PostSync
         } catch (Throwable $exception) {
             // Der Bestand bleibt, bis ein Abruf gelingt.
             update_option(self::ERROR_OPTION, ['time' => $now, 'message' => $exception->getMessage()]);
-            Log::error(Log::AREA_POSTS, 'Synchronisation der Beiträge fehlgeschlagen: ' . $exception->getMessage());
+            Log::error(Log::AREA_POSTS, 'Synchronisation der Beiträge fehlgeschlagen: ' . Log::describe($exception));
 
             return false;
         }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin;
 
+use ChurchToolsPlugin\Api\ApiException;
 use ChurchToolsPlugin\Db\LogRepository;
 use ChurchToolsPlugin\Sync\SyncEngine;
+use Throwable;
 
 /**
  * Ein Protokoll fuer das, was sonst still bleibt.
@@ -45,6 +47,26 @@ final class Log
     public const AREA_POSTS = 'posts';
     public const AREA_IMAGES = 'images';
     public const AREA_MIGRATION = 'migration';
+
+    /**
+     * Die Meldung einer Ausnahme fuer das Protokoll. Bei einer ApiException
+     * steht dahinter, was die Gegenseite selbst gesagt hat - die Meldung fuer
+     * die Oberflaeche laesst das meist weg.
+     */
+    public static function describe(Throwable $exception): string
+    {
+        $message = $exception->getMessage();
+
+        if ($exception instanceof ApiException) {
+            $detail = $exception->detail();
+
+            if ($detail !== '' && !str_contains($message, $detail)) {
+                $message .= ' – Antwort: ' . $detail;
+            }
+        }
+
+        return $message;
+    }
 
     /**
      * @param array<string, mixed> $context

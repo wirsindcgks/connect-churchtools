@@ -160,7 +160,7 @@ final class GroupSync
             return false;
         } catch (Throwable $exception) {
             $errors[] = $exception->getMessage();
-            Log::error(Log::AREA_GROUPS, 'Homepage-Liste konnte nicht abgeglichen werden: ' . $exception->getMessage());
+            Log::error(Log::AREA_GROUPS, 'Homepage-Liste konnte nicht abgeglichen werden: ' . Log::describe($exception));
         }
 
         $stored = self::storedData();
@@ -208,7 +208,7 @@ final class GroupSync
                 Log::error(Log::AREA_GROUPS, sprintf(
                     'Homepage „%s“ konnte nicht abgeglichen werden: %s',
                     (string) $homepage['name'],
-                    $exception->getMessage()
+                    Log::describe($exception)
                 ));
 
                 // Der Bestand bleibt, bis ein Abruf gelingt.
@@ -276,7 +276,7 @@ final class GroupSync
             'message' => $exception->getMessage(),
         ]);
 
-        Log::error(Log::AREA_GROUPS, 'Synchronisation der Gruppen fehlgeschlagen: ' . $exception->getMessage());
+        Log::error(Log::AREA_GROUPS, 'Synchronisation der Gruppen fehlgeschlagen: ' . Log::describe($exception));
     }
 
     /**
@@ -755,7 +755,7 @@ final class GroupSync
         try {
             $brand = $client->getConfig()['brand'] ?? '';
         } catch (Throwable $exception) {
-            Log::warning(Log::AREA_GROUPS, 'Name der ChurchTools-Instanz konnte nicht abgeglichen werden: ' . $exception->getMessage());
+            Log::warning(Log::AREA_GROUPS, 'Name der ChurchTools-Instanz konnte nicht abgeglichen werden: ' . Log::describe($exception));
 
             return;
         }

@@ -36,6 +36,8 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 5. Übersicht: einmal „Jetzt synchronisieren“. Danach läuft der Abgleich von selbst.
 6. Den Block „Termine (ChurchTools)“, das WPBakery-Element oder einen Shortcode einfügen. Fertige Beispiele stehen je Bereich unter „Einbinden“.
 
+Die Übersicht zeigt diese Schritte als Checkliste, bis alles erledigt ist oder du sie ausblendest.
+
 Neue Versionen meldet das Plugin selbst.
 
 == Verwendung ==

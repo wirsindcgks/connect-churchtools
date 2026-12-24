@@ -656,6 +656,53 @@
     margin: 0 0 12px;
 }
 
+/* Checkliste „Einrichtung" in der Uebersicht. Die Nummern kommen von der
+ * Liste selbst, deshalb liegt das Flex auf der Zeile darin, nicht auf dem li. */
+.ctp-setup__list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style-position: inside;
+}
+
+.ctp-setup__step {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--ctp-admin-radius);
+}
+
+.ctp-setup__step[aria-current="step"] {
+    background: #f6f7f7;
+    box-shadow: inset 3px 0 0 var(--ctp-admin-accent);
+    font-weight: 600;
+}
+
+.ctp-setup__row {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: calc(100% - 2em);
+    vertical-align: top;
+}
+
+.ctp-setup__row .dashicons {
+    flex: none;
+    color: var(--ctp-admin-muted);
+}
+
+.ctp-setup__step--done .dashicons {
+    color: var(--ctp-admin-ok);
+}
+
+.ctp-setup__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ctp-setup__text .description {
+    display: block;
+    font-weight: 400;
+}
+
 /* Connection tab */
 .ctp-instance-row {
     display: inline-flex;
