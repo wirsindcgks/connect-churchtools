@@ -124,8 +124,8 @@ final class Markdown
         } catch (Throwable $exception) {
             // Vor 3.135 gibt es den Konverter nicht - und auch keinen Editor,
             // der Markdown schreibt. Das ist kein Fehler, den jemand sehen muss.
-            if (!str_contains($exception->getMessage(), 'error 404')) {
-                Log::warning($logArea, 'Formatierung aus ChurchTools konnte nicht umgewandelt werden: ' . $exception->getMessage());
+            if ($exception->getCode() !== 404) {
+                Log::warning($logArea, 'Formatierung aus ChurchTools konnte nicht umgewandelt werden: ' . Log::describe($exception));
             }
 
             return $texts;

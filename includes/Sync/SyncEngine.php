@@ -254,7 +254,7 @@ final class SyncEngine
                 'message' => $exception->getMessage(),
             ]);
 
-            Log::error(Log::AREA_EVENTS, 'Kalenderliste konnte nicht abgeglichen werden: ' . $exception->getMessage());
+            Log::error(Log::AREA_EVENTS, 'Kalenderliste konnte nicht abgeglichen werden: ' . Log::describe($exception));
         }
     }
 
@@ -282,7 +282,7 @@ final class SyncEngine
             // Warnung, nicht Info: Hier sind Raeume ausgewaehlt, der
             // Fehlschlag hat also Folgen - wie bei lookUpRooms().
             if (ResourceList::enabledIds() !== []) {
-                Log::warning(Log::AREA_EVENTS, 'Raumliste konnte nicht abgeglichen werden: ' . $exception->getMessage());
+                Log::warning(Log::AREA_EVENTS, 'Raumliste konnte nicht abgeglichen werden: ' . Log::describe($exception));
             }
         }
     }
@@ -301,7 +301,7 @@ final class SyncEngine
             throw $exception;
         } catch (Throwable $exception) {
             if (TagList::enabledIds() !== []) {
-                Log::warning(Log::AREA_EVENTS, 'Liste der Termin-Tags konnte nicht abgeglichen werden: ' . $exception->getMessage());
+                Log::warning(Log::AREA_EVENTS, 'Liste der Termin-Tags konnte nicht abgeglichen werden: ' . Log::describe($exception));
             }
         }
     }
@@ -344,7 +344,7 @@ final class SyncEngine
             'message' => $exception->getMessage(),
         ]);
 
-        Log::error(Log::AREA_EVENTS, 'Synchronisation fehlgeschlagen: ' . $exception->getMessage());
+        Log::error(Log::AREA_EVENTS, 'Synchronisation fehlgeschlagen: ' . Log::describe($exception));
     }
 
     /**
@@ -507,7 +507,7 @@ final class SyncEngine
             // Haelt den Sync nicht an (siehe oben), bleibt aber nicht mehr
             // still: Die Anschrift steht auch im .ics und in den
             // strukturierten Daten (Frontend\Ics, Frontend\EventSchema).
-            Log::warning(Log::AREA_EVENTS, 'Gemeindeanschrift konnte nicht abgeglichen werden: ' . $exception->getMessage());
+            Log::warning(Log::AREA_EVENTS, 'Gemeindeanschrift konnte nicht abgeglichen werden: ' . Log::describe($exception));
         }
 
         $roomIdsAtChurch = ResourceList::idsInBuilding(
@@ -636,7 +636,7 @@ final class SyncEngine
             // null und keine leere Zuordnung: „nicht erfahren" ist nicht
             // „nichts gebucht". Die Termine behalten dann ihre gespeicherte
             // Raumangabe (withStoredRoom()).
-            Log::warning(Log::AREA_EVENTS, 'Raumbuchungen konnten nicht abgefragt werden, die gespeicherten Raumangaben bleiben: ' . $exception->getMessage());
+            Log::warning(Log::AREA_EVENTS, 'Raumbuchungen konnten nicht abgefragt werden, die gespeicherten Raumangaben bleiben: ' . Log::describe($exception));
 
             return null;
         }

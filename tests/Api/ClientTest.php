@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Api;
 
+use ChurchToolsPlugin\Api\ApiException;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Api\UnavailableException;
+use ChurchToolsPlugin\Log;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -147,7 +149,7 @@ final class ClientTest extends TestCase
 
     /**
      * 502, 503 und 504 heissen „die Instanz ist weg“ - der Lauf darf daran
-     * abbrechen (siehe UnavailableException). Die Meldung bleibt dieselbe.
+     * abbrechen (siehe UnavailableException).
      */
     public function testAGatewayOrMaintenanceStatusMeansUnavailable(): void
     {
@@ -159,9 +161,126 @@ final class ClientTest extends TestCase
                 (new Client('https://example.church.tools', 'token'))->getCalendars();
                 $this->fail('HTTP ' . $code . ' muss eine Ausnahme ergeben.');
             } catch (UnavailableException $exception) {
-                $this->assertSame('ChurchTools API error ' . $code . ': Vorübergehend nicht erreichbar', $exception->getMessage());
+                $this->assertSame(
+                    'ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP ' . $code . '). Bitte später erneut versuchen.',
+                    $exception->getMessage()
+                );
+                $this->assertSame($code, $exception->getCode());
+                $this->assertSame('Vorübergehend nicht erreichbar', $exception->detail());
             }
         }
+    }
+
+    /**
+     * @dataProvider statusSentences
+     */
+    public function testEveryStatusHasItsOwnSentence(int $status, string $expected): void
+    {
+        $exception = $this->failWith($status, '{"message":"Originaltext der Instanz"}');
+
+        $this->assertStringContainsString($expected, $exception->getMessage());
+        $this->assertStringContainsString('(HTTP ' . $status . ')', $exception->getMessage());
+        $this->assertLessThanOrEqual(200, mb_strlen($exception->getMessage()));
+        $this->assertSame($status, $exception->getCode());
+        $this->assertSame('Originaltext der Instanz', $exception->detail());
+        $this->assertSame(in_array($status, [502, 503, 504], true), $exception instanceof UnavailableException);
+    }
+
+    public static function statusSentences(): array
+    {
+        return [
+            [401, 'hat den API-Key nicht angenommen'],
+            [403, 'fehlt in ChurchTools ein Recht'],
+            [404, 'hat hier nichts gefunden'],
+            [429, 'keine weiteren Anfragen'],
+            [500, 'ist ein Fehler aufgetreten'],
+            [502, 'gerade nicht erreichbar'],
+            [503, 'gerade nicht erreichbar'],
+            [504, 'gerade nicht erreichbar'],
+            [422, 'hat die Anfrage abgelehnt (HTTP 422): Originaltext der Instanz'],
+        ];
+    }
+
+    public function testALongOriginalTextIsShortenedInTheMessageButNotInTheDetail(): void
+    {
+        $exception = $this->failWith(422, str_repeat('Ungültige Eingabe. ', 40));
+
+        $this->assertSame(200, mb_strlen($exception->getMessage()));
+        $this->assertStringEndsWith('…', $exception->getMessage());
+        $this->assertGreaterThan(200, mb_strlen($exception->detail()));
+    }
+
+    public function testAnEmptyBodyLeavesNoOriginalText(): void
+    {
+        $exception = $this->failWith(422, '');
+
+        $this->assertSame('ChurchTools hat die Anfrage abgelehnt (HTTP 422).', $exception->getMessage());
+        $this->assertSame('', $exception->detail());
+        $this->assertSame($exception->getMessage(), Log::describe($exception));
+    }
+
+    public function testTheTransportMessageNamesTheOriginalError(): void
+    {
+        ctp_test_reset_http();
+        $GLOBALS['ctp_test_http'][] = new WP_Error('http_request_failed', 'cURL error 6: Could not resolve host: ' . str_repeat('x', 200));
+
+        try {
+            (new Client('https://example.church.tools', 'token'))->getCalendars();
+            $this->fail('Ein Netzfehler muss eine Ausnahme ergeben.');
+        } catch (UnavailableException $exception) {
+            $this->assertStringStartsWith('ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen', $exception->getMessage());
+            $this->assertStringContainsString('(cURL error 6: Could not resolve host', $exception->getMessage());
+            $this->assertLessThanOrEqual(200, mb_strlen($exception->getMessage()));
+            $this->assertSame(0, $exception->getCode());
+        }
+    }
+
+    public function testTheLogNamesTheAnswerOfTheInstance(): void
+    {
+        $exception = $this->failWith(401, 'Session expired!');
+
+        $this->assertSame($exception->getMessage() . ' – Antwort: Session expired!', Log::describe($exception));
+        $this->assertSame('Anderer Fehler', Log::describe(new RuntimeException('Anderer Fehler')));
+        $this->assertSame('Schon drin: x', Log::describe(new ApiException('Schon drin: x', 400, 'x')));
+    }
+
+    /**
+     * Wiederholt die Gegenseite den Key, darf er weder ueber detail() noch
+     * ueber die Meldung ins Protokoll gelangen - auch nicht angeschnitten. Ein
+     * verschluesselter Key faellt wie bisher an Log::sanitizeMessage().
+     */
+    public function testAKeyInTheAnswerNeverReachesTheLog(): void
+    {
+        ctp_test_install_wpdb();
+        ctp_test_reset_hooks();
+        $logged = '';
+        add_action('ctp_log', static function (string $level, string $area, string $message) use (&$logged): void {
+            $logged = $message;
+        }, 10, 4);
+
+        $exception = $this->failWith(422, str_repeat('a', 295) . ' token');
+        $this->assertStringNotContainsString('tok', $exception->detail());
+
+        $exception = $this->failWith(401, 'Key token und ctp2:geheim abgelehnt');
+        Log::error(Log::AREA_EVENTS, Log::describe($exception));
+        ctp_test_reset_hooks();
+
+        $this->assertStringContainsString('Antwort: Key [redacted] und [redacted]', $logged);
+        $this->assertStringNotContainsString('geheim', $logged);
+    }
+
+    private function failWith(int $status, string $body): ApiException
+    {
+        ctp_test_reset_http();
+        ctp_test_queue_raw_http($body, $status);
+
+        try {
+            (new Client('https://example.church.tools', 'token'))->getCalendars();
+        } catch (ApiException $exception) {
+            return $exception;
+        }
+
+        $this->fail('HTTP ' . $status . ' muss eine Ausnahme ergeben.');
     }
 
     /** Kein Netzweg ist dasselbe wie eine gesperrte Instanz. */

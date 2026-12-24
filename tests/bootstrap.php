@@ -26,6 +26,7 @@ define('AUTH_KEY', 'phpunit-test-auth-key-do-not-use-in-production');
 // Das Plugin-Verzeichnis - UpdatesTab::changelogReleases() liest die
 // mitgelieferte CHANGELOG.md darueber ein (siehe ChangelogParserTest).
 define('CTP_PLUGIN_DIR', dirname(__DIR__) . '/');
+define('CTP_PLUGIN_FILE', dirname(__DIR__) . '/churchtools-plugin.php');
 define('CTP_PLUGIN_URL', 'https://example.test/wp-content/plugins/churchtools-plugin/');
 define('CTP_VERSION', '0.0.0');
 
@@ -446,6 +447,25 @@ function antispambot(string $email_address, int $hex_encoding = 0): string
 function esc_url(string $url): string
 {
     return htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+}
+
+function plugin_basename(string $file): string
+{
+    return basename(dirname($file)) . '/' . basename($file);
+}
+
+function settings_fields(string $group): void
+{
+}
+
+function submit_button(string $text = ''): void
+{
+}
+
+/** @return mixed */
+function get_site_transient(string $name)
+{
+    return false;
 }
 
 function esc_html_e(string $text, string $domain = ''): void
@@ -1288,4 +1308,59 @@ function wp_send_json_success($data = null, ?int $statusCode = null): void
 function wp_send_json_error($data = null, ?int $statusCode = null): void
 {
     throw new CtpTestJsonResponse(false, $data, $statusCode ?? 200);
+}
+
+/*
+ * Rechte und Nonces der Admin-Aktionen. Rechte hat in den Tests niemand, solange
+ * ein Test sie nicht in $GLOBALS['ctp_test_caps'] eintraegt; wp_die() wirft,
+ * statt den Lauf zu beenden.
+ */
+$GLOBALS['ctp_test_caps'] = [];
+
+class CtpTestDie extends RuntimeException
+{
+    public function __construct(string $message = '', public readonly int $status = 500)
+    {
+        parent::__construct($message);
+    }
+}
+
+function current_user_can(string $capability, ...$args): bool
+{
+    return in_array($capability, $GLOBALS['ctp_test_caps'], true);
+}
+
+function wp_die($message = '', $title = '', $args = []): void
+{
+    throw new CtpTestDie((string) $message, (int) ($args['response'] ?? 500));
+}
+
+function wp_create_nonce($action = -1): string
+{
+    return 'nonce-' . $action;
+}
+
+function wp_nonce_field($action = -1, string $name = '_wpnonce', bool $referer = true, bool $display = true): string
+{
+    $field = '<input type="hidden" name="' . $name . '" value="' . wp_create_nonce($action) . '">';
+
+    if ($display) {
+        echo $field;
+    }
+
+    return $field;
+}
+
+function check_admin_referer($action = -1, string $queryArg = '_wpnonce'): int
+{
+    if (($_REQUEST[$queryArg] ?? '') !== wp_create_nonce($action)) {
+        wp_die('Nonce', '', ['response' => 403]);
+    }
+
+    return 1;
+}
+
+function check_ajax_referer($action = -1, $queryArg = false, bool $stop = true): int
+{
+    return 1;
 }

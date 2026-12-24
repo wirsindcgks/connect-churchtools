@@ -59,9 +59,9 @@ final class SignupStore
                     }
                 } catch (UnavailableException $exception) {
                     $unavailable = true;
-                    $lastError = $exception->getMessage();
+                    $lastError = Log::describe($exception);
                 } catch (Throwable $exception) {
-                    $lastError = $exception->getMessage();
+                    $lastError = Log::describe($exception);
                 }
             }
 

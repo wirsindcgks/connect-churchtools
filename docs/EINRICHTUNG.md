@@ -16,6 +16,8 @@ Im WordPress-Menü erscheint **ChurchTools** mit fünf Bereichen, darin Reiter:
 
 ## Schritt für Schritt
 
+Die **Übersicht** zeigt die ersten vier Schritte als Checkliste; sie verschwindet, sobald alles erledigt ist. Termine in Widgets oder Theme-Vorlagen erkennt sie nicht; dann **Checkliste ausblenden** wählen.
+
 ### 1. Verbindung herstellen
 
 *Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key, ein Login-Token aus ChurchTools.

@@ -24,6 +24,9 @@ final class Client
      */
     private const MAX_ERROR_LENGTH = 300;
 
+    /** So lang darf eine Meldung sein, ohne dass SyncHealthNotice::shorten() sie abschneidet. */
+    private const MAX_MESSAGE_LENGTH = 200;
+
     public function __construct(
         private readonly string $baseUrl,
         private readonly string $apiKey,
@@ -375,7 +378,9 @@ final class Client
         $response = wp_remote_request($url, $args);
 
         if (is_wp_error($response)) {
-            throw new UnavailableException($response->get_error_message());
+            $original = self::original(self::excerpt($this->withoutKey($response->get_error_message())));
+
+            throw new UnavailableException(self::transportMessage($original), 0, $original);
         }
 
         $code = wp_remote_retrieve_response_code($response);
@@ -390,18 +395,110 @@ final class Client
         }
 
         if ($code >= 400) {
-            $message = sprintf(
-                'ChurchTools API error %d: %s',
-                $code,
-                $this->extractErrorMessage($rawBody, json_decode($rawBody, true))
-            );
+            $code = (int) $code;
+            $safeBody = $this->withoutKey($rawBody);
+            $original = self::original($this->extractErrorMessage($safeBody, json_decode($safeBody, true)));
+            $message = self::statusMessage($code, $original);
 
             throw in_array($code, UnavailableException::STATUS_CODES, true)
-                ? new UnavailableException($message)
-                : new RuntimeException($message);
+                ? new UnavailableException($message, $code, $original)
+                : new ApiException($message, $code, $original);
         }
 
         return $rawBody;
+    }
+
+    /**
+     * Der Satz zum Statuscode: was los ist und was als Naechstes zu tun ist.
+     * Nur fuer die uebrigen 4xx gibt es keinen besseren Hinweis als den
+     * Originaltext selbst.
+     */
+    private static function statusMessage(int $code, string $original): string
+    {
+        if ($code === 401) {
+            return __('ChurchTools hat den API-Key nicht angenommen (HTTP 401). Bitte unter „Einstellungen → Verbindung“ einen gültigen Key eintragen.', 'churchtools-plugin');
+        }
+
+        if ($code === 403) {
+            return __('Dem Benutzer des API-Keys fehlt in ChurchTools ein Recht (HTTP 403). Bitte dort die Leserechte prüfen.', 'churchtools-plugin');
+        }
+
+        if ($code === 404) {
+            return __('ChurchTools hat hier nichts gefunden (HTTP 404). Bitte den Instanznamen prüfen. Stimmt er, gibt es den Eintrag oder die Funktion in ChurchTools nicht.', 'churchtools-plugin');
+        }
+
+        if ($code === 429) {
+            return __('ChurchTools nimmt gerade keine weiteren Anfragen an (HTTP 429). Bitte in einigen Minuten erneut versuchen.', 'churchtools-plugin');
+        }
+
+        if (in_array($code, UnavailableException::STATUS_CODES, true)) {
+            return sprintf(
+                /* translators: %d: HTTP status code */
+                __('ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP %d). Bitte später erneut versuchen.', 'churchtools-plugin'),
+                $code
+            );
+        }
+
+        if ($code >= 500) {
+            return sprintf(
+                /* translators: %d: HTTP status code */
+                __('In ChurchTools ist ein Fehler aufgetreten (HTTP %d). Bitte später erneut versuchen. Bleibt die Meldung, bitte den ChurchTools-Support fragen.', 'churchtools-plugin'),
+                $code
+            );
+        }
+
+        if ($original === '') {
+            return sprintf(
+                /* translators: %d: HTTP status code */
+                __('ChurchTools hat die Anfrage abgelehnt (HTTP %d).', 'churchtools-plugin'),
+                $code
+            );
+        }
+
+        $sentence = sprintf(
+            /* translators: %d: HTTP status code; the original error text follows the colon */
+            __('ChurchTools hat die Anfrage abgelehnt (HTTP %d):', 'churchtools-plugin'),
+            $code
+        ) . ' ';
+
+        return $sentence . self::fit($original, self::MAX_MESSAGE_LENGTH - mb_strlen($sentence));
+    }
+
+    /**
+     * Kein Netzweg. Der Originaltext bleibt in der Meldung: Der Verbindungstest
+     * protokolliert nichts, und „Could not resolve host“ ist der einzige
+     * Hinweis auf einen Tippfehler.
+     */
+    private static function transportMessage(string $original): string
+    {
+        $sentence = __('ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen und es später erneut versuchen.', 'churchtools-plugin');
+
+        if ($original === '') {
+            return $sentence;
+        }
+
+        return $sentence . ' (' . self::fit($original, self::MAX_MESSAGE_LENGTH - mb_strlen($sentence) - 3) . ')';
+    }
+
+    private static function fit(string $text, int $width): string
+    {
+        return mb_strimwidth($text, 0, max(1, $width), '…');
+    }
+
+    /** excerpt() meldet einen leeren Koerper als „unknown“ - das ist kein Originaltext. */
+    private static function original(string $excerpt): string
+    {
+        return $excerpt === 'unknown' ? '' : $excerpt;
+    }
+
+    /**
+     * Ein Originaltext, der den gesendeten Key wiederholt, darf ihn nicht ins
+     * Protokoll tragen. Vor dem Kuerzen ersetzt, damit auch kein angeschnittener
+     * Rest bleibt.
+     */
+    private function withoutKey(string $text): string
+    {
+        return str_replace($this->apiKey, '[redacted]', $text);
     }
 
     /**

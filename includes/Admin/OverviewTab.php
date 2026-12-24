@@ -35,6 +35,7 @@ final class OverviewTab
         // Seite, auf der ein stehengebliebener Sync unerwaehnt bleibt.
         $health = SyncHealthNotice::problem($settings);
         $update = UpdatesTab::updateStatus();
+        $setupSteps = SetupChecklist::visibleSteps();
         ?>
         <?php if (defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) : ?>
             <?php // Gilt fuer Termine und Gruppen, steht deshalb vor beiden Panels statt in einem davon. ?>
@@ -44,6 +45,11 @@ final class OverviewTab
                 </p>
             </div>
         <?php endif; ?>
+        <?php
+        if ($setupSteps !== null) {
+            SetupChecklist::render($setupSteps);
+        }
+        ?>
         <div class="ctp-panel">
             <?php // Seit der Teilung in Bereiche (2026-09-14) neben dem Panel „Gruppen" darunter - vorher „Verbindung & Betrieb", obwohl alles darin die Termine betrifft. ?>
             <h2><?php esc_html_e('Termine', 'churchtools-plugin'); ?></h2>
@@ -79,18 +85,21 @@ final class OverviewTab
                     </p>
                 </div>
             <?php elseif (!$facts['configured']) : ?>
-                <div class="notice notice-warning inline">
-                    <p>
-                        <?php
-                        printf(
-                            /* translators: %s: link to "Einstellungen → Verbindung" */
-                            esc_html__('Noch keine Instanz/API-Key hinterlegt. Unter %s eintragen.', 'churchtools-plugin'),
-                            '<a href="' . esc_url(SettingsPage::tabUrl('connection')) . '">'
-                                . esc_html__('Einstellungen → Verbindung', 'churchtools-plugin') . '</a>'
-                        );
-                        ?>
-                    </p>
-                </div>
+                <?php // Die Checkliste darueber sagt dasselbe. ?>
+                <?php if ($setupSteps === null) : ?>
+                    <div class="notice notice-warning inline">
+                        <p>
+                            <?php
+                            printf(
+                                /* translators: %s: link to "Einstellungen → Verbindung" */
+                                esc_html__('Noch keine Instanz/API-Key hinterlegt. Unter %s eintragen.', 'churchtools-plugin'),
+                                '<a href="' . esc_url(SettingsPage::tabUrl('connection')) . '">'
+                                    . esc_html__('Einstellungen → Verbindung', 'churchtools-plugin') . '</a>'
+                            );
+                            ?>
+                        </p>
+                    </div>
+                <?php endif; ?>
             <?php elseif ($health !== null) : ?>
                 <div class="notice notice-<?php echo esc_attr($health['type']); ?> inline">
                     <p><?php echo esc_html($health['message']); ?></p>

@@ -71,7 +71,7 @@ final class SyncEngineTest extends TestCase
         SyncEngine::run();
 
         $this->assertCount(1, ctp_test_http_calls());
-        $this->assertSame([['error', 'Synchronisation fehlgeschlagen: ChurchTools API error 503: ChurchTools ist vorübergehend nicht erreichbar']], $logged);
+        $this->assertSame([['error', 'Synchronisation fehlgeschlagen: ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP 503). Bitte später erneut versuchen. – Antwort: ChurchTools ist vorübergehend nicht erreichbar']], $logged);
         $this->assertStringContainsString('503', SyncEngine::getLastError()['message']);
         $this->assertNull(SyncEngine::getLastCalendarError());
     }
