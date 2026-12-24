@@ -812,7 +812,9 @@ final class SettingsPage
      *   bisherige Instanz ist er unverfaenglich und bleibt erhalten.
      * - Andere Instanz ohne ihren Key: Beides bleibt. Ein Key aus der
      *   Serverkonfiguration ist ausgenommen, ihn kann das Formular nicht
-     *   mitschicken.
+     *   mitschicken; ein daneben gespeicherter entfaellt.
+     * - Geleertes Feld: Der gespeicherte Key geht mit, sonst bekaeme ihn die
+     *   naechste Instanz, die jemand eintraegt.
      *
      * Beim allerersten Speichern laeuft der Sanitizer zweimal (siehe
      * apiKeyToStore()); der zweite Durchlauf sieht die Ausgabe des ersten und
@@ -852,15 +854,26 @@ final class SettingsPage
             return $kept;
         }
 
-        $changes = $instance !== '' && $existing['instance'] !== '' && $instance !== $existing['instance'];
+        $leavesInstance = $existing['instance'] !== '' && $instance !== $existing['instance'];
 
-        if ($changes && !$hasNewKey && $existing['api_key'] !== '' && !ApiKey::isFromConfig()) {
+        if (!$leavesInstance || $hasNewKey || $existing['api_key'] === '') {
+            return ['instance' => $instance, 'api_key' => $apiKey];
+        }
+
+        if ($instance !== '' && !ApiKey::isFromConfig()) {
             self::reportConnectionError(self::foreignInstanceMessage($existing['instance']));
 
             return $kept;
         }
 
-        return ['instance' => $instance, 'api_key' => $apiKey];
+        if ($instance === '') {
+            self::reportConnectionError(
+                __('Die Verbindung ist getrennt: Mit der Instanz wurde auch der gespeicherte API-Key entfernt.', 'churchtools-plugin'),
+                'warning'
+            );
+        }
+
+        return ['instance' => $instance, 'api_key' => ''];
     }
 
     /**
@@ -868,10 +881,10 @@ final class SettingsPage
      * nicht. settings_errors() gibt die Meldung ungefiltert aus, deshalb hier
      * escaped.
      */
-    private static function reportConnectionError(string $message): void
+    private static function reportConnectionError(string $message, string $type = 'error'): void
     {
         if (function_exists('add_settings_error')) {
-            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html($message), 'error');
+            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html($message), $type);
         }
     }
 
@@ -1040,12 +1053,16 @@ final class SettingsPage
 
     public function renderSyncDaysAheadField(): void
     {
+        $days = (int) Settings::get()['sync_days_ahead'];
+
+        // Ein groesserer Wert von frueher darf das Speichern des Reiters nicht
+        // im Browser blockieren; der Sanitizer begrenzt ihn dabei.
         printf(
             '<input type="number" min="1" max="%4$s" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
             esc_attr(self::OPTION_KEY),
-            esc_attr((string) Settings::get()['sync_days_ahead']),
+            esc_attr((string) $days),
             esc_html__('Tage', 'churchtools-plugin'),
-            esc_attr((string) Settings::MAX_SYNC_DAYS_AHEAD)
+            esc_attr((string) max(Settings::MAX_SYNC_DAYS_AHEAD, $days))
         );
         echo '<p class="description">'
             . esc_html__('Wie weit im Voraus Termine synchronisiert werden. Betrifft nur den Sync-Zeitraum, nicht die Aufbewahrung vergangener Termine.', 'churchtools-plugin')

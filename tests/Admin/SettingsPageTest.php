@@ -749,6 +749,32 @@ final class SettingsPageTest extends TestCase
         $this->assertSame($first['api_key'], $second['api_key']);
     }
 
+    /** Der Umweg ueber das leere Feld: leeren, speichern, andere Instanz eintragen. */
+    public function testClearingTheInstanceAlsoRemovesItsKey(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+
+        $cleared = SettingsPage::sanitizeSettings(['instance' => '', 'api_key' => '']);
+
+        $this->assertSame(['', ''], [$cleared['instance'], $cleared['api_key']]);
+        $this->assertSame('warning', ctp_test_settings_errors()[0]['type']);
+
+        ctp_test_set_option('ctp_settings', $cleared);
+        $next = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => '']);
+
+        $this->assertSame(['andere-gemeinde', ''], [$next['instance'], $next['api_key']]);
+    }
+
+    public function testALargerStoredSyncPeriodDoesNotBlockTheForm(): void
+    {
+        ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 1000]);
+
+        ob_start();
+        (new SettingsPage())->renderSyncDaysAheadField();
+
+        $this->assertStringContainsString('max="1000"', (string) ob_get_clean());
+    }
+
     public function testTheInstanceCanChangeFreelyWithoutAStoredKey(): void
     {
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => '']);
@@ -770,6 +796,8 @@ final class SettingsPageTest extends TestCase
         }
 
         $this->assertSame('andere-gemeinde', $result['instance']);
+        // Der daneben gespeicherte gehoerte zur alten Instanz.
+        $this->assertSame('', $result['api_key']);
     }
 
     public function testTheFirstSaveWithAnInvalidInstanceReportsItOnce(): void

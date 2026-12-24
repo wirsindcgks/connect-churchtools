@@ -1453,6 +1453,7 @@ V4 kann der Umsetzer übernehmen, V2 bleibt bei Opus (Umgang mit dem Key). Nicht
   - Ausnahmen: kein Key gespeichert, bisher keine Instanz, oder Key aus `CTP_API_KEY` – den kann das Formular nicht mitschicken.
   - Beim Umsetzen ergänzt: Ist der eingegebene Name keine Instanz, gilt auch ein mit eingegebener Key nicht; sonst ginge er an die bisherige Instanz. Nur bei
     der Ersteinrichtung bleibt er erhalten.
+  - Aus der Durchsicht: Ein geleertes Instanzfeld entfernt auch den gespeicherten Key (mit Hinweis), sonst ginge er über diesen Umweg an die nächste Instanz.
   - Folge: Wer seine Instanz umbenennt, gibt den Key einmal neu ein. Das gehört ins Changelog.
 - [x] **V3 – Kleinigkeiten (C8).**
   - `EventRepository::contentValues()` kürzt auf die Spaltenbreite (255, `image_url` 1000), in Zeichen, nicht in Bytes. Damit stimmt der Vergleich auf jeder Datenbank.
