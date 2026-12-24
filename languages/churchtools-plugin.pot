@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Connect ChurchTools 2.8.5\n"
+"Project-Id-Version: Connect ChurchTools 2.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/wirsindcgks/connect-churchtools/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T21:58:07+00:00\n"
+"POT-Creation-Date: 2026-12-24T08:53:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: churchtools-plugin\n"
@@ -911,7 +911,7 @@ msgid "Mit importiertem Bild"
 msgstr ""
 
 #: includes/Admin/EventsTab.php:118
-#: includes/Admin/OverviewTab.php:139
+#: includes/Admin/OverviewTab.php:148
 #: includes/Admin/SettingsPage.php:1276
 #: includes/Admin/SettingsPage.php:1462
 #: includes/Admin/SiteHealth.php:163
@@ -1005,7 +1005,7 @@ msgstr ""
 
 #: includes/Admin/EventsTab.php:266
 #: includes/Admin/LogTab.php:129
-#: includes/Admin/OverviewTab.php:49
+#: includes/Admin/OverviewTab.php:55
 #: includes/Admin/SettingsPage.php:118
 #: includes/Blocks/BlockPatterns.php:55
 #: includes/Blocks/BlockPatterns.php:61
@@ -1086,7 +1086,7 @@ msgstr ""
 #. translators: 1: number of enabled calendars, 2: total number of known calendars
 #: includes/Admin/GroupsTab.php:149
 #: includes/Admin/GroupsTab.php:501
-#: includes/Admin/OverviewTab.php:133
+#: includes/Admin/OverviewTab.php:142
 #: includes/Admin/SettingsPage.php:1200
 #: includes/Admin/SettingsPage.php:1233
 #, php-format
@@ -1108,7 +1108,7 @@ msgstr ""
 
 #: includes/Admin/GroupsTab.php:188
 #: includes/Admin/GroupsTab.php:511
-#: includes/Admin/OverviewTab.php:143
+#: includes/Admin/OverviewTab.php:152
 #: includes/Admin/PostsTab.php:131
 #: includes/Admin/PostsTab.php:361
 #: includes/Admin/SettingsPage.php:1209
@@ -1119,7 +1119,7 @@ msgstr ""
 #. translators: %s: configured sync recurrence, e.g. "Stündlich"
 #: includes/Admin/GroupsTab.php:196
 #: includes/Admin/GroupsTab.php:517
-#: includes/Admin/OverviewTab.php:149
+#: includes/Admin/OverviewTab.php:158
 #: includes/Admin/PostsTab.php:139
 #: includes/Admin/PostsTab.php:367
 #: includes/Admin/SettingsPage.php:1268
@@ -1183,7 +1183,7 @@ msgstr ""
 
 #: includes/Admin/GroupsTab.php:317
 #: includes/Admin/GroupsTab.php:527
-#: includes/Admin/OverviewTab.php:166
+#: includes/Admin/OverviewTab.php:175
 #: includes/Admin/PostsTab.php:177
 #: includes/Admin/PostsTab.php:376
 #: includes/Admin/SettingsPage.php:411
@@ -1250,7 +1250,7 @@ msgid "Plätze"
 msgstr ""
 
 #: includes/Admin/GroupsTab.php:485
-#: includes/Admin/OverviewTab.php:59
+#: includes/Admin/OverviewTab.php:65
 #: includes/Admin/PostsTab.php:340
 #: includes/Admin/SettingsPage.php:1028
 msgid "Jetzt synchronisieren"
@@ -1350,6 +1350,7 @@ msgstr ""
 #: includes/Admin/SettingsPage.php:1900
 #: includes/Admin/SettingsPage.php:1938
 #: includes/Admin/SettingsPage.php:1965
+#: includes/Admin/SetupChecklist.php:43
 msgid "Keine Berechtigung."
 msgstr ""
 
@@ -1445,82 +1446,84 @@ msgstr ""
 msgid "Seite %1$d von %2$d – %3$d Einträge"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:43
+#: includes/Admin/OverviewTab.php:44
 msgid "WP-Cron ist per DISABLE_WP_CRON deaktiviert. Der geplante Sync läuft dann nur, wenn ein System-Cronjob wp-cron.php regelmäßig aufruft (siehe readme.txt)."
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:60
+#: includes/Admin/OverviewTab.php:66
 msgid "Holt die Termine aller aktiven Kalender sofort, unabhängig vom Intervall."
 msgstr ""
 
 #. translators: 1: date/time the sync last failed, 2: error message
-#: includes/Admin/OverviewTab.php:69
+#: includes/Admin/OverviewTab.php:75
 #, php-format
 msgid "Letzter Sync-Fehler (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: link to "Einstellungen → Verbindung"
-#: includes/Admin/OverviewTab.php:87
+#: includes/Admin/OverviewTab.php:95
 #, php-format
 msgid "Noch keine Instanz/API-Key hinterlegt. Unter %s eintragen."
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:89
+#: includes/Admin/OverviewTab.php:97
 msgid "Einstellungen → Verbindung"
 msgstr ""
 
 #. translators: 1: date/time the calendar refresh last failed, 2: error message
-#: includes/Admin/OverviewTab.php:118
+#: includes/Admin/OverviewTab.php:127
 #, php-format
 msgid "Der Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:130
+#: includes/Admin/OverviewTab.php:139
 #: includes/Admin/SettingsPage.php:1204
 #: includes/Admin/SiteHealth.php:162
 msgid "Aktive Kalender"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:164
+#: includes/Admin/OverviewTab.php:173
 msgid "Gespeicherte Termine ansehen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:165
+#: includes/Admin/OverviewTab.php:174
+#: includes/Admin/SetupChecklist.php:112
 msgid "Kalender auswählen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:167
+#: includes/Admin/OverviewTab.php:176
+#: includes/Admin/SetupChecklist.php:130
 msgid "Termine einbinden"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:177
+#: includes/Admin/OverviewTab.php:186
 msgid "Version"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:181
+#: includes/Admin/OverviewTab.php:190
 msgid "Installiert"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:185
+#: includes/Admin/OverviewTab.php:194
 msgid "Verfügbar"
 msgstr ""
 
 #. translators: %s: newer version number available via GitHub
-#: includes/Admin/OverviewTab.php:191
+#: includes/Admin/OverviewTab.php:200
 #, php-format
 msgid "%s (Update über die Plugins-Übersicht einspielen)"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:196
+#: includes/Admin/OverviewTab.php:205
 #: includes/Admin/SettingsPage.php:1305
 msgid "aktuell"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:204
+#: includes/Admin/OverviewTab.php:213
 msgid "Letzte Änderungen"
 msgstr ""
 
-#: includes/Admin/OverviewTab.php:213
+#: includes/Admin/OverviewTab.php:222
 msgid "Alle Änderungen unter „Einstellungen → Updates“"
 msgstr ""
 
@@ -1708,72 +1711,72 @@ msgstr ""
 msgid "Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:91
+#: includes/Admin/RoomsTab.php:94
 msgid "Änderungen übernehmen"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:92
+#: includes/Admin/RoomsTab.php:95
 msgid "Änderungen werden mit dem nächsten Abgleich sichtbar. Er startet nach dem Speichern von selbst."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:101
+#: includes/Admin/RoomsTab.php:104
 msgid "Keine Räume bekannt. Entweder verwendet die Instanz keine Ressourcen, oder dem API-Key fehlt in ChurchTools die Freigabe „Ressource sehen“ (getrennt vom Recht für das Ressourcen-Modul)."
 msgstr ""
 
 #. translators: %s: date and time the room list was last fetched
 #. translators: %s: date and time the tag list was last fetched
-#: includes/Admin/RoomsTab.php:110
+#: includes/Admin/RoomsTab.php:113
 #: includes/Admin/TagsTab.php:63
 #, php-format
 msgid "Zuletzt geladen: %s"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:120
+#: includes/Admin/RoomsTab.php:123
 msgid "Als Ortsangabe zeigen"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:121
+#: includes/Admin/RoomsTab.php:124
 msgid "Raum"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:162
+#: includes/Admin/RoomsTab.php:165
 msgid "Sparsam anhaken: Je mehr Räume ausgewählt sind, desto öfter sind mehrere zugleich gebucht, und die Ortsangabe bleibt leer. Richtig sind die wenigen, die allein einen Termin verorten."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:165
+#: includes/Admin/RoomsTab.php:168
 msgid "Wenn für einen Termin mehrere Räume gebucht sind"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:177
+#: includes/Admin/RoomsTab.php:180
 msgid "Alle ausgewählten Räume nennen, durch Komma getrennt"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:180
+#: includes/Admin/RoomsTab.php:183
 msgid "Zeigt alle gebuchten ausgewählten Räume; bei vielen wird die Ortsangabe zur Aufzählung."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:192
+#: includes/Admin/RoomsTab.php:195
 msgid "Nur nennen, wenn genau ein ausgewählter Raum gebucht ist"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:195
+#: includes/Admin/RoomsTab.php:198
 msgid "Nicht ausgewählte Räume zählen dabei nicht mit: Sind daneben weitere belegt, erscheint trotzdem der eine ausgewählte."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:207
+#: includes/Admin/RoomsTab.php:210
 msgid "Nur nennen, wenn für den Termin sonst kein weiterer Raum gebucht ist"
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:210
+#: includes/Admin/RoomsTab.php:213
 msgid "Die vorsichtigste Einstellung: Jede weitere Buchung lässt die Ortsangabe aus, auch die eines nicht ausgewählten Raums."
 msgstr ""
 
-#: includes/Admin/RoomsTab.php:232
+#: includes/Admin/RoomsTab.php:235
 msgid "Es sind noch keine Termine gespeichert."
 msgstr ""
 
 #. translators: 1: number of events with a location, 2: total number of stored events
-#: includes/Admin/RoomsTab.php:237
+#: includes/Admin/RoomsTab.php:240
 #, php-format
 msgid "Ortsangabe vorhanden: %1$d von %2$d gespeicherten Terminen."
 msgstr ""
@@ -2213,13 +2216,65 @@ msgstr ""
 msgid "Bitte zuerst die Verbindung zu ChurchTools einrichten."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:2007
+#: includes/Admin/SettingsPage.php:2012
+msgid "Noch kein Kalender aktiv. Bitte unter „Termine → Kalender“ mindestens einen auswählen."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:2016
 msgid "Kein Kalender ist aktiv – die gespeicherten Termine wurden entfernt."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:2029
+#: includes/Admin/SettingsPage.php:2038
 #: includes/Cli/Command.php:92
 msgid "Synchronisation abgeschlossen."
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:106
+msgid "Verbindung eintragen"
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:107
+msgid "Instanzname und API-Key von ChurchTools hinterlegen."
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:113
+msgid "Festlegen, welche Kalender auf der Website erscheinen."
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:118
+msgid "Termine abgleichen"
+msgstr ""
+
+#. translators: %d: number of stored events
+#: includes/Admin/SetupChecklist.php:122
+#, php-format
+msgid "%d Termin gespeichert."
+msgid_plural "%d Termine gespeichert."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/SetupChecklist.php:125
+msgid "Die Termine mit „Jetzt synchronisieren“ aus ChurchTools holen."
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:131
+msgid "Block, Element oder Shortcode auf einer Seite einfügen."
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:153
+msgid "Einrichtung"
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:160
+msgid "Erledigt"
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:160
+msgid "Offen"
+msgstr ""
+
+#: includes/Admin/SetupChecklist.php:171
+msgid "Checkliste ausblenden"
 msgstr ""
 
 #: includes/Admin/SiteHealth.php:43
@@ -2526,41 +2581,85 @@ msgstr ""
 msgid "Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH."
 msgstr ""
 
-#: includes/Api/Client.php:101
+#: includes/Api/Client.php:104
 msgid "Ungültige Gruppen-ID."
 msgstr ""
 
 #. translators: %s: shortened beginning of the unexpected response body
-#: includes/Api/Client.php:125
+#: includes/Api/Client.php:128
 #, php-format
 msgid "Unerwartete Antwort von /api/config (kein „version“-Feld): %s"
 msgstr ""
 
 #. translators: %s: shortened beginning of the unexpected response body
-#: includes/Api/Client.php:204
+#: includes/Api/Client.php:207
 #, php-format
 msgid "Unerwartete Antwort von /api/info (kein „version“-Feld): %s"
 msgstr ""
 
-#: includes/Api/Client.php:245
+#: includes/Api/Client.php:248
 msgid "Ungültige Kennung einer Gruppen-Homepage."
 msgstr ""
 
 #. translators: %s: shortened beginning of the unexpected response body
-#: includes/Api/Client.php:325
+#: includes/Api/Client.php:328
 #, php-format
 msgid "Unerwartete Antwort der ChurchTools-API (kein „data“-Feld): %s"
 msgstr ""
 
-#: includes/Api/Client.php:351
+#: includes/Api/Client.php:354
 #: includes/Security/ApiKey.php:125
 msgid "Kein API-Key hinterlegt – bitte unter „Einstellungen → Verbindung“ eintragen."
 msgstr ""
 
 #. translators: %d: HTTP status code of the redirect
-#: includes/Api/Client.php:387
+#: includes/Api/Client.php:392
 #, php-format
 msgid "ChurchTools hat auf eine andere Adresse umgeleitet (HTTP %d). Aus Sicherheitsgründen folgt das Plugin keiner Weiterleitung – bitte den Instanznamen prüfen."
+msgstr ""
+
+#: includes/Api/Client.php:419
+msgid "ChurchTools hat den API-Key nicht angenommen (HTTP 401). Bitte unter „Einstellungen → Verbindung“ einen gültigen Key eintragen."
+msgstr ""
+
+#: includes/Api/Client.php:423
+msgid "Dem Benutzer des API-Keys fehlt in ChurchTools ein Recht (HTTP 403). Bitte dort die Leserechte prüfen."
+msgstr ""
+
+#: includes/Api/Client.php:427
+msgid "ChurchTools hat hier nichts gefunden (HTTP 404). Bitte den Instanznamen prüfen. Stimmt er, gibt es den Eintrag oder die Funktion in ChurchTools nicht."
+msgstr ""
+
+#: includes/Api/Client.php:431
+msgid "ChurchTools nimmt gerade keine weiteren Anfragen an (HTTP 429). Bitte in einigen Minuten erneut versuchen."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/Api/Client.php:437
+#, php-format
+msgid "ChurchTools ist gerade nicht erreichbar, etwa wegen einer Wartung (HTTP %d). Bitte später erneut versuchen."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/Api/Client.php:445
+#, php-format
+msgid "In ChurchTools ist ein Fehler aufgetreten (HTTP %d). Bitte später erneut versuchen. Bleibt die Meldung, bitte den ChurchTools-Support fragen."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/Api/Client.php:453
+#, php-format
+msgid "ChurchTools hat die Anfrage abgelehnt (HTTP %d)."
+msgstr ""
+
+#. translators: %d: HTTP status code; the original error text follows the colon
+#: includes/Api/Client.php:460
+#, php-format
+msgid "ChurchTools hat die Anfrage abgelehnt (HTTP %d):"
+msgstr ""
+
+#: includes/Api/Client.php:474
+msgid "ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen und es später erneut versuchen."
 msgstr ""
 
 #: includes/Blocks/BlockPatterns.php:37

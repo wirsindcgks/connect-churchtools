@@ -1,6 +1,6 @@
 # Analyse von Connect ChurchTools
 
-Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, Bedienung, Toolset und Funktionsumfang. Stand der Umsetzung: Version 2.8.5.
+Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, Bedienung, Toolset und Funktionsumfang. Stand der Umsetzung: Version 2.9.0.
 
 > **So ist der Bericht zu lesen:** Die Befunde beschreiben Version 2.8.1. Was seither behoben ist, steht in der folgenden Übersicht und an der jeweiligen Überschrift. Links auf Code führen zum geprüften Commit, damit die Zeilennummern stimmen.
 
@@ -16,12 +16,12 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | C6 Sehr große Klassen | offen |
 | C7 Unbemerkte Datenbankfehler | behoben in 2.8.3 |
 | C8 Kleinere Punkte im Code | offen |
-| B1 Führung nach dem Verbinden | offen |
+| B1 Führung nach dem Verbinden | behoben in 2.9.0. Einbindungen in Widgets und Theme-Vorlagen erkennt die Checkliste nicht. |
 | B2 Sofortlauf bei neuer Kalenderauswahl | behoben in 2.8.2 |
 | B3 Weg zum Login-Token | offen |
 | B4 Installation ohne `vendor/` | behoben in 2.8.3 |
 | B5 Eigene Domains | offen |
-| B6 Technische Fehlermeldungen | offen |
+| B6 Technische Fehlermeldungen | behoben in 2.9.0 |
 | T1 Widersprüche in `plan.md` | falsche Zeilen berichtigt mit 2.8.2, Aufteilung offen |
 | T2 CI mit MySQL und Mindestversion | offen |
 | T3 npm-Meldungen | behoben in 2.8.3 |
@@ -110,7 +110,7 @@ Das Plugin ist in gutem Zustand und für seinen Zweck ungewöhnlich sorgfältig 
 
 Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, erste Auswahl, Abgleich, Liste, Terminseite, Import und Abo.
 
-#### B1 – Nach dem Verbinden fehlt die Führung · mittel · Aufwand M
+#### B1 – Nach dem Verbinden fehlt die Führung · mittel · Aufwand M · behoben in 2.9.0
 
 - **Beleg:** Ohne Verbindung weist die Übersicht gut auf den nächsten Schritt hin. Verbunden, aber ohne aktiven Kalender meldet die Störungsprüfung nichts (nachgestellt). „Jetzt synchronisieren“ antwortet als Erfolg: „Kein Kalender ist aktiv – die gespeicherten Termine wurden entfernt.“ ([SettingsPage.php:2007](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/includes/Admin/SettingsPage.php#L2007))
 - **Auswirkung:** Neue Nutzer lesen eine Löschmeldung, obwohl nur ein Haken fehlt.
@@ -140,7 +140,7 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 - **Auswirkung:** Der Verbindungstest scheitert an einer Adresse, die niemand eingegeben hat.
 - **Lösung:** Andere Hosts mit klarer Meldung ablehnen. Eine Unterstützung weiterer Hosts nur über eine feste Liste, wie in `plan.md` vorgesehen.
 
-#### B6 – Technische Fehlermeldungen · niedrig · Aufwand S
+#### B6 – Technische Fehlermeldungen · niedrig · Aufwand S · behoben in 2.9.0
 
 - **Beleg:** [Client.php:394](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/includes/Api/Client.php#L394) erzeugt „ChurchTools API error 401: …“.
 - **Auswirkung:** Die Meldung ist englisch und sagt nicht, was zu tun ist.
@@ -216,7 +216,7 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 
 | Idee | Nutzen | Aufwand | Empfehlung |
 | --- | --- | --- | --- |
-| Einrichtungs-Checkliste (B1) | hoch | M | als Nächstes |
+| Einrichtungs-Checkliste (B1) | hoch | M | umgesetzt in 2.9.0 |
 | Hinweis bei dauerhaft gestörtem Abgleich, per E-Mail und abschaltbar | hoch | S–M | als Nächstes |
 | Weitere ChurchTools-Hosts über feste Liste | hoch für Betroffene | S–M | nach Messung an einer solchen Instanz |
 | Link-Feld des Termins als Knopf | mittel | S | später; 2026-09-01 verworfen, weil das Feld ungenutzt war |
@@ -261,10 +261,11 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 - 2.8.3: C7, B4, T3 und `CLAUDE.md` im ZIP (T7).
 - 2.8.4: C5, Zeitlimit für Bilder und `playwright` als Abhängigkeit (T7).
 - 2.8.5: T4.
+- 2.9.0: B1 und B6.
 
 **Als Nächstes**
 
-1. B1, B3, B6: Einrichtung und Fehlermeldungen.
+1. B3: Weg zum Login-Token.
 2. T2: MySQL und Mindestversion in die CI.
 
 **Später**

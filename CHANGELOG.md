@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.9.0] - 2026-12-24
+
+### Added
+
+- **Checkliste zur Einrichtung.** Die Übersicht zeigt nach der Installation vier Schritte bis zum ersten Termin auf der Website: verbinden, Kalender auswählen, abgleichen, einbinden. Sie verschwindet, sobald alles erledigt ist oder du sie ausblendest. Termine in Widgets oder Theme-Vorlagen erkennt sie nicht – dann „Checkliste ausblenden“ wählen.
+
+### Changed
+
+- **Verständliche Fehlermeldungen.** Kommt der Abgleich nicht an ChurchTools heran, steht im Backend jetzt ein deutscher Satz, der sagt, was zu tun ist, statt „ChurchTools API error 401“. Die ursprüngliche Antwort von ChurchTools steht unter „Einstellungen → Protokoll“.
+- **Hinweis ohne Kalender.** „Jetzt synchronisieren“ sagt jetzt, wenn noch kein Kalender ausgewählt ist. Bisher lud die Seite nur neu.
+
 ## [2.8.5] - 2026-12-23
 
 ### Changed

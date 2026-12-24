@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.8.5
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -285,6 +285,12 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.9.0 =
+
+* Neu: Eine Checkliste in der Übersicht führt nach der Installation in vier Schritten bis zum ersten Termin auf der Website. Sie lässt sich ausblenden.
+* Geändert: Fehler beim Abruf aus ChurchTools stehen als verständlicher deutscher Satz im Backend, die ursprüngliche Antwort im Protokoll.
+* Geändert: „Jetzt synchronisieren“ sagt, wenn noch kein Kalender ausgewählt ist.
 
 = 2.8.5 =
 
