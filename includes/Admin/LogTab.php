@@ -181,7 +181,7 @@ final class LogTab
     {
         ?>
         <tr>
-            <td><?php echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $row['logged_at'])); ?></td>
+            <td><?php echo esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $row['logged_at'])); ?></td>
             <td>
                 <span class="ctp-log-level ctp-log-level--<?php echo esc_attr($row['level']); ?>">
                     <?php echo esc_html(self::logLevelLabel($row['level'])); ?>

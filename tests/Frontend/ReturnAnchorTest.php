@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\ReturnAnchor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,16 +42,15 @@ final class ReturnAnchorTest extends TestCase
      * Eine Zeile ohne `id` kommt aus dieser Datenbank nicht, wohl aber aus
      * einem Theme-Override. `id="ctp-event-0"` an jeder Kachel wäre dort
      * schlechter als gar kein Sprungziel.
-     *
-     * @dataProvider withoutAnIdProvider
      */
+    #[DataProvider('withoutAnIdProvider')]
     public function testAnEventWithoutAnIdGetsNoAnchor(array $event): void
     {
         $this->assertSame('', ReturnAnchor::idFor($event));
         $this->assertSame('', ReturnAnchor::fragmentFor($event));
     }
 
-    public function withoutAnIdProvider(): array
+    public static function withoutAnIdProvider(): array
     {
         return [
             'kein Schlüssel' => [['title' => 'Gottesdienst']],

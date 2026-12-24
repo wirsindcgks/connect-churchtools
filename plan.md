@@ -1528,7 +1528,7 @@ Vorlagen; ein eigenes Release braucht es nicht. W1 bis W3 übernimmt der Umsetze
   - **`update.json` bleibt, wie es ist.** Installierte Seiten lesen die Datei fest von `main`; sie erst nach dem Release zu schreiben, hieße Schreibrecht auf `main` für den Workflow
     oder einen zweiten PR je Version. Für rund eine Minute, nach der WordPress es erneut versuchen kann, lohnt das nicht.
   - **Takt:** Kleine Änderungen sammeln, Korrekturen für Besucher oder Daten sofort. Kommt als Satz in `CLAUDE.md`.
-- [ ] **W3 – PHPUnit 12 und PHPStan 2.4 (T6).** Zwei Commits.
+- [x] **W3 – PHPUnit 12 und PHPStan 2.4 (T6).** *Umgesetzt 2026-12-24,* in einem Commit, weil beide `composer.lock` ändern und der PR ohnehin gesquasht wird.
   - PHPUnit: `composer.json` auf `^12.5`. Annotationen durch Attribute mit `use`-Import ersetzen, Datenlieferanten `static` machen. Beide `phpunit*.xml.dist` auf das aktuelle Schema. Die 5 Hinweise
     beheben: `createStub()` statt `createMock()` in `ImageImportBudgetTest`, `ReflectionMethod::createFromMethodName()` in `SettingsPageTest`, das Schema. **Falle:** Eine
     Annotation, die stehen bleibt, wird still übergangen; am Ende darf `grep` keine mehr finden, und es müssen weiter 1258 Unit- (plus die aus W2) und 21 Integrationstests laufen.

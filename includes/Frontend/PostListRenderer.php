@@ -118,7 +118,7 @@ final class PostListRenderer
     /**
      * „31, 44,abc" → [31, 44] - wie GroupSync::parseIds().
      *
-     * @return int[]
+     * @return list<int>
      */
     public static function parseIds(string $raw): array
     {

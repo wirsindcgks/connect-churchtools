@@ -9,6 +9,7 @@ use ChurchToolsPlugin\Frontend\EventListRenderer;
 use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -46,9 +47,8 @@ final class TagTemplateTest extends TestCase
     /**
      * Je Termin mit Tags ein Kennzeichen-Block, der Name escaped, die Farbe
      * als Klasse.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testEveryLayoutShowsTheTags(string $layout): void
     {
         $xpath = $this->renderLayout($layout, true);
@@ -62,9 +62,8 @@ final class TagTemplateTest extends TestCase
     /**
      * Der Schalter „Auch in Liste und Kacheln" nimmt die Kennzeichen weg - die
      * IDs fuer den Filter im Browser bleiben an Liste und Kacheln stehen.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testTheSwitchHidesTheTags(string $layout): void
     {
         $xpath = $this->renderLayout($layout, false);

@@ -415,7 +415,7 @@ final class GroupSync
     }
 
     /** Der sortKey eines Stammdaten-Objekts, oder null, wenn es keins gibt. */
-    private static function sortKey($value): ?int
+    private static function sortKey(mixed $value): ?int
     {
         return is_array($value) && is_numeric($value['sortKey'] ?? null) ? (int) $value['sortKey'] : null;
     }
@@ -611,7 +611,7 @@ final class GroupSync
      * „123, 456,abc" → [123, 456]. Die Angabe kommt aus einem Shortcode, also
      * von Hand getippt.
      *
-     * @return int[]
+     * @return list<int>
      */
     public static function parseIds(string $raw): array
     {

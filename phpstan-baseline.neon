@@ -17,3 +17,21 @@ parameters:
 			identifier: varTag.nativeType
 			count: 1
 			path: includes/Frontend/templates/partials/event-detail-content.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects float\|int\|string, int\|string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/Frontend/templates/partials/event-month-grid.php
+
+		-
+			message: '#^Call to an undefined method object\:\:checkForUpdates\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/Update/GitHubUpdateChecker.php
+
+		-
+			message: '#^Call to an undefined method object\:\:getUpdateState\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: includes/Update/GitHubUpdateChecker.php

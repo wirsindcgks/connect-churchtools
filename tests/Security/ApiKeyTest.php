@@ -6,6 +6,7 @@ namespace ChurchToolsPlugin\Tests\Security;
 
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Security\Crypto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ApiKeyTest extends TestCase
@@ -69,9 +70,8 @@ final class ApiKeyTest extends TestCase
      * Ein Key aus der Verschluesselung vor 1.27.0 (2.0.0 liest sie nicht mehr)
      * gilt als nicht lesbar, geht nie als Token hinaus und bekommt eine
      * eigene Meldung - mit AUTH_KEY hat er nichts zu tun.
-     *
-     * @dataProvider outdatedCiphertexts
      */
+    #[DataProvider('outdatedCiphertexts')]
     public function testAKeyFromBefore127IsReportedAsOutdated(string $stored): void
     {
         ctp_test_set_option('ctp_settings', ['api_key' => $stored]);

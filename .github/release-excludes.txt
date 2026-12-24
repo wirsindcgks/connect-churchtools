@@ -3,6 +3,7 @@
 .gitignore
 .editorconfig
 .phpunit.result.cache
+.phpunit.cache/
 tests/
 tests-integration/
 tests-browser/

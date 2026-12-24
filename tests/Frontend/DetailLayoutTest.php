@@ -9,6 +9,7 @@ use DOMDocument;
 use DOMElement;
 use DOMNodeList;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,9 +64,8 @@ final class DetailLayoutTest extends TestCase
      * Schlüssel aus der Reihenfolge, statt ein leeres Element zu hinterlassen —
      * das bekäme in der flachen Popup-Anordnung über `.ctp-events__detail > *`
      * trotzdem seine volle Zeile zugeteilt.
-     *
-     * @dataProvider detailContextProvider
      */
+    #[DataProvider('detailContextProvider')]
     public function testTheShareButtonOnlyAppearsWhenItIsSwitchedOn(string $detailContext): void
     {
         $off = $this->render($detailContext);
@@ -175,7 +175,7 @@ final class DetailLayoutTest extends TestCase
         $this->assertStringContainsString('ctp-events__actions', $children[0]->getAttribute('class'));
     }
 
-    public function detailContextProvider(): array
+    public static function detailContextProvider(): array
     {
         return ['popup' => ['popup'], 'page' => ['page']];
     }

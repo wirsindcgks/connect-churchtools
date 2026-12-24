@@ -12,6 +12,7 @@ use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use CtpTestJsonResponse;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -171,7 +172,7 @@ final class MonthViewTest extends TestCase
         ];
     }
 
-    /** @dataProvider badMonthProvider */
+    #[DataProvider('badMonthProvider')]
     public function testAnInvalidOrEarlyMonthFromTheAddressMeansTheCurrentMonth($raw): void
     {
         $_GET['ctp_month'] = $raw;
@@ -416,7 +417,7 @@ final class MonthViewTest extends TestCase
         $this->assertSame(['html', 'month'], array_keys($response->data));
     }
 
-    /** @dataProvider endpointMonthProvider */
+    #[DataProvider('endpointMonthProvider')]
     public function testTheEndpointClampsTheMonth(string $asked, string $expected): void
     {
         $this->assertSame($expected, $this->ask(['month' => $asked])->data['month']);

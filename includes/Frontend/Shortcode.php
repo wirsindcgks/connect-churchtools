@@ -43,6 +43,8 @@ final class Shortcode
      * [ctp_groups homepage="Kleingruppen" finder="1" search="1"] - mit
      * Gruppenfinder (Kategorie, Wochentag, Zielgruppe) und Suchleiste ueber
      * dem Raster; zwei Schalter wie `eventfinder` und `search` bei den Terminen.
+     *
+     * @param mixed $atts Attribute-Array; ohne Attribute uebergibt WordPress ''.
      */
     public function renderGroups($atts): string
     {
@@ -74,6 +76,8 @@ final class Shortcode
      * [ctp_posts groups="31,44" limit="3" layout="featured"] - nur die
      * Beitraege dieser Gruppen, nach ID wie `groups` bei [ctp_groups]. `limit`
      * zaehlt Beitraege wie bei [ctp_events]; 0 heisst alle gespeicherten.
+     *
+     * @param mixed $atts Attribute-Array; ohne Attribute uebergibt WordPress ''.
      */
     public function renderPosts($atts): string
     {
@@ -103,6 +107,9 @@ final class Shortcode
         return (bool) ($atts['finder'] ?? false) || (bool) ($atts['eventfinder'] ?? false);
     }
 
+    /**
+     * @param mixed $atts Attribute-Array; ohne Attribute uebergibt WordPress ''.
+     */
     public function render($atts): string
     {
         $atts = shortcode_atts([

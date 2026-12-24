@@ -1,12 +1,12 @@
-# Statische Analyse (Sicherheits-Review 2026-09-14, Phase 5). Start auf Stufe 5
-# mit Baseline: Die Baseline haelt fest, was beim Einfuehren schon da war, und
-# jeder neue Befund faellt auf. Sie soll schrumpfen, nicht wachsen.
+# Statische Analyse (Sicherheits-Review 2026-09-14, Phase 5). Stufe 8 mit
+# Baseline: Die Baseline haelt fest, was bewusst bleibt, und jeder neue Befund
+# faellt auf. Sie soll schrumpfen, nicht wachsen.
 includes:
     - vendor/szepeviktor/phpstan-wordpress/extension.neon
     - phpstan-baseline.neon
 
 parameters:
-    level: 5
+    level: 8
     # Viele Pruefungen hier misstrauen bewusst dem eigenen PHPDoc: Optionen,
     # API-Antworten und Backups koennen etwas anderes enthalten, als der Typ
     # verspricht (siehe GroupSettings::get()). Solche Schutzabfragen sind
@@ -22,6 +22,10 @@ parameters:
     # Die Update-Bibliothek liegt nur nach composer install vor und ist
     # bewusst ohne Typ angebunden (siehe GitHubUpdateChecker).
     ignoreErrors:
+        # 270 Meldungen nur zu fehlenden Array-Typen (Stufe 6): Der Nutzen ist
+        # klein gegen den Aufwand. Darf spaeter verschwinden.
+        -
+            identifier: missingType.iterableValue
         -
             message: '#YahnisElsts\\PluginUpdateChecker#'
             reportUnmatched: false

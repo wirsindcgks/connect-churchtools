@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Frontend\DetailDesign;
 use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,9 +47,8 @@ final class LiveBadgeTemplateTest extends TestCase
      * Je Termin genau eine Pille - auch im Layout „upcoming", das seinen
      * ersten Termin als Hero und die übrigen als Liste baut und die beiden
      * Zweige deshalb getrennt bedienen muss.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testEveryEventInEveryLayoutCarriesTheBadge(string $layout): void
     {
         $xpath = $this->renderLayout($layout, 'Jetzt');
@@ -65,9 +65,8 @@ final class LiveBadgeTemplateTest extends TestCase
      * dieser Funktion: Kommt frontend.js nicht an (abgeschaltet, Ladeblocker,
      * Fehler weiter oben), sieht die Kachel aus wie vorher, statt an jedem
      * Termin „läuft gerade" zu behaupten.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testBadgeShipsHidden(string $layout): void
     {
         $xpath = $this->renderLayout($layout, 'Jetzt');
@@ -82,9 +81,8 @@ final class LiveBadgeTemplateTest extends TestCase
     /**
      * Das leere Feld ist der Ausschalter (siehe DesignTab::renderLiveLabelField()) -
      * dann steht weder Pille noch Zeitstempel im Quelltext.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testEmptyLabelRemovesTheBadgeEverywhere(string $layout): void
     {
         $xpath = $this->renderLayout($layout, '');
@@ -97,9 +95,8 @@ final class LiveBadgeTemplateTest extends TestCase
      * der Zeit vor dieser Fassung reicht `live_label` nicht durch. Das darf
      * die Seite nicht mit einem PHP-Fehler beenden - dann eben ohne
      * Kennzeichen.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testLayoutSurvivesArgsWithoutTheSetting(string $layout): void
     {
         $xpath = $this->renderLayout($layout, null);

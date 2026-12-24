@@ -6,6 +6,7 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 
 use DOMDocument;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +48,7 @@ final class TimeframeOutlookTest extends TestCase
         ];
     }
 
-    /** @dataProvider timeframeProvider */
+    #[DataProvider('timeframeProvider')]
     public function testEachTimeframeNamesItselfInTheNotice(
         string $timeframe,
         string $withoutSearch,

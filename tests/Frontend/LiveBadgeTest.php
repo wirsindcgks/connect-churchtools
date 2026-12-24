@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 use ChurchToolsPlugin\Frontend\LiveBadge;
 use DOMDocument;
 use DOMElement;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -157,9 +158,7 @@ final class LiveBadgeTest extends TestCase
         $this->assertStringContainsString('data-ctp-live-end="2026-08-30T10:30:00+02:00"', $html);
     }
 
-    /**
-     * @dataProvider unusableDates
-     */
+    #[DataProvider('unusableDates')]
     public function testUnusableDatesRenderNothing(array $overrides): void
     {
         $this->assertSame('', LiveBadge::render($this->event($overrides), 'Jetzt'));

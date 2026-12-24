@@ -17,6 +17,7 @@ use ChurchToolsPlugin\Sync\CalendarList;
 use ChurchToolsPlugin\Sync\ChurchAddress;
 use ChurchToolsPlugin\Sync\ResourceList;
 use ChurchToolsPlugin\Sync\RoomLookup;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -281,7 +282,7 @@ final class SettingsPageTest extends TestCase
         $geprueft = 0;
 
         foreach (array_unique($methoden) as $methode) {
-            $r = new ReflectionMethod($methode);
+            $r = ReflectionMethod::createFromMethodName($methode);
             $quelle = file((string) $r->getFileName());
             $code = implode('', array_slice($quelle, $r->getStartLine() - 1, $r->getEndLine() - $r->getStartLine() + 1));
 
@@ -574,9 +575,7 @@ final class SettingsPageTest extends TestCase
         $this->assertSame(43, SettingsPage::sanitizeSettings(['detail_page_id' => '43'])['detail_page_id']);
     }
 
-    /**
-     * @dataProvider unusablePageProvider
-     */
+    #[DataProvider('unusablePageProvider')]
     public function testDetailPageIdFallsBackToNoneForAnythingElse(string $type, string $status, string $why): void
     {
         ctp_test_set_post(43, $type, $status);
@@ -584,7 +583,7 @@ final class SettingsPageTest extends TestCase
         $this->assertSame(0, SettingsPage::sanitizeSettings(['detail_page_id' => '43'])['detail_page_id'], $why);
     }
 
-    public function unusablePageProvider(): array
+    public static function unusablePageProvider(): array
     {
         return [
             'Entwurf' => ['page', 'draft', 'Ein Entwurf hat keine öffentliche Adresse.'],
@@ -621,9 +620,8 @@ final class SettingsPageTest extends TestCase
     /**
      * "Admins paste a full URL out of habit" is the documented reason this
      * normalization exists (see SettingsPage::parseInstance() docblock).
-     *
-     * @dataProvider validInstances
      */
+    #[DataProvider('validInstances')]
     public function testParseInstanceAcceptsNamesAndAddresses(string $raw, string $expected): void
     {
         $this->assertSame($expected, $this->parseInstance($raw));
@@ -649,7 +647,7 @@ final class SettingsPageTest extends TestCase
         ];
     }
 
-    /** @dataProvider invalidInstances */
+    #[DataProvider('invalidInstances')]
     public function testParseInstanceRejectsEverythingElse(string $raw): void
     {
         $this->assertNull($this->parseInstance($raw));

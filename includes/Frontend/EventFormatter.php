@@ -25,7 +25,7 @@ final class EventFormatter
     public static function dateRange(array $event): string
     {
         if (!empty($event['all_day'])) {
-            return mysql2date(get_option('date_format'), $event['start_date']);
+            return (string) mysql2date(get_option('date_format'), $event['start_date']);
         }
 
         $dateTimeFormat = get_option('date_format') . ' ' . get_option('time_format');
@@ -53,7 +53,7 @@ final class EventFormatter
     public static function dateOnly(array $event): string
     {
         $format = get_option('date_format');
-        $start = mysql2date($format, $event['start_date']);
+        $start = (string) mysql2date($format, $event['start_date']);
 
         if (self::isSameDay($event)) {
             return $start;
@@ -115,12 +115,12 @@ final class EventFormatter
 
     public static function shortDate(string $mysqlDate): string
     {
-        return mysql2date(get_option('date_format'), $mysqlDate);
+        return (string) mysql2date(get_option('date_format'), $mysqlDate);
     }
 
     public static function dayNumber(string $mysqlDate): string
     {
-        return mysql2date('j', $mysqlDate);
+        return (string) mysql2date('j', $mysqlDate);
     }
 
     public static function monthAbbreviation(string $mysqlDate): string
@@ -129,7 +129,7 @@ final class EventFormatter
         // mitliefert ("Aug."): Im Datums-Chip steht das Kuerzel unter der Zahl,
         // gesperrt und in Versalien - der Punkt haengt darin schief und
         // verschiebt das Kuerzel gegen die Zahl darueber aus der Mitte.
-        return rtrim(mysql2date('M', $mysqlDate), '.');
+        return rtrim((string) mysql2date('M', $mysqlDate), '.');
     }
 
     /**
@@ -139,7 +139,7 @@ final class EventFormatter
      */
     public static function monthKey(string $mysqlDate): string
     {
-        return mysql2date('Y-m', $mysqlDate);
+        return (string) mysql2date('Y-m', $mysqlDate);
     }
 
     /**
@@ -149,7 +149,7 @@ final class EventFormatter
      */
     public static function dateKey(string $mysqlDate): string
     {
-        return mysql2date('Y-m-d', $mysqlDate);
+        return (string) mysql2date('Y-m-d', $mysqlDate);
     }
 
     /**

@@ -6,6 +6,11 @@
     colors="true"
     cacheResult="false"
     backupGlobals="false"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
+    displayDetailsOnTestsThatTriggerNotices="true"
+    displayDetailsOnTestsThatTriggerWarnings="true"
+    displayDetailsOnPhpunitDeprecations="true"
+    displayDetailsOnPhpunitNotices="true"
 >
     <testsuites>
         <testsuite name="integration">

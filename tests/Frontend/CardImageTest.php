@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\CardImage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,7 +66,7 @@ final class CardImageTest extends TestCase
         $this->assertStringEndsWith('calc(92vw / 4)', CardImage::gridSizes(4));
     }
 
-    /** @dataProvider brokenColumnProvider */
+    #[DataProvider('brokenColumnProvider')]
     public function testGridSizesNeverDividesByZeroOrLess(int $columns): void
     {
         $this->assertStringEndsWith('calc(92vw / 1)', CardImage::gridSizes($columns));

@@ -12,6 +12,7 @@ use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Tests\Support\SqliteWpdb;
 use CtpTestDie;
 use CtpTestJsonResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class SetupChecklistTest extends TestCase
@@ -144,9 +145,7 @@ final class SetupChecklistTest extends TestCase
         $this->assertFalse(get_option(SetupChecklist::OPTION));
     }
 
-    /**
-     * @dataProvider embeddings
-     */
+    #[DataProvider('embeddings')]
     public function testAPublishedEmbeddingFinishesTheChecklist(string $content, string $status, bool $found): void
     {
         $this->configureSynced();

@@ -302,12 +302,12 @@ final class EventsTab
             </td>
             <td>
                 <?php if (!empty($event['all_day'])) : ?>
-                    <?php echo esc_html(mysql2date(get_option('date_format'), $event['start_date'])); ?>
+                    <?php echo esc_html((string) mysql2date(get_option('date_format'), $event['start_date'])); ?>
                     (<?php esc_html_e('ganztägig', 'churchtools-plugin'); ?>)
                 <?php else : ?>
-                    <?php echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $event['start_date'])); ?>
+                    <?php echo esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $event['start_date'])); ?>
                     &ndash;
-                    <?php echo esc_html(mysql2date(get_option('time_format'), $event['end_date'])); ?>
+                    <?php echo esc_html((string) mysql2date(get_option('time_format'), $event['end_date'])); ?>
                 <?php endif; ?>
             </td>
             <td>
@@ -347,15 +347,15 @@ final class EventsTab
             </td>
             <td>
                 <?php if ($count === 1) : ?>
-                    <?php echo esc_html(mysql2date($dateFormat, $series['first_start'])); ?>
+                    <?php echo esc_html((string) mysql2date($dateFormat, $series['first_start'])); ?>
                 <?php else : ?>
                     <?php
                     printf(
                         /* translators: 1: number of occurrences, 2: first date, 3: last date */
                         esc_html__('%1$d Termine, %2$s bis %3$s', 'churchtools-plugin'),
                         (int) $count,
-                        esc_html(mysql2date($dateFormat, $series['first_start'])),
-                        esc_html(mysql2date($dateFormat, $series['last_start']))
+                        esc_html((string) mysql2date($dateFormat, $series['first_start'])),
+                        esc_html((string) mysql2date($dateFormat, $series['last_start']))
                     );
                     ?>
                     <br />
@@ -463,15 +463,15 @@ final class EventsTab
                         <th><?php esc_html_e('Zeitraum', 'churchtools-plugin'); ?></th>
                         <td>
                             <?php if (!empty($event['all_day'])) : ?>
-                                <?php echo esc_html(mysql2date(get_option('date_format'), $event['start_date'])); ?>
+                                <?php echo esc_html((string) mysql2date(get_option('date_format'), $event['start_date'])); ?>
                                 (<?php esc_html_e('ganztägig', 'churchtools-plugin'); ?>)
                             <?php else : ?>
                                 <?php
                                 $dateTimeFormat = get_option('date_format') . ' ' . get_option('time_format');
-                                echo esc_html(mysql2date($dateTimeFormat, $event['start_date']));
+                                echo esc_html((string) mysql2date($dateTimeFormat, $event['start_date']));
                                 ?>
                                 &ndash;
-                                <?php echo esc_html(mysql2date($dateTimeFormat, $event['end_date'])); ?>
+                                <?php echo esc_html((string) mysql2date($dateTimeFormat, $event['end_date'])); ?>
                             <?php endif; ?>
                         </td>
                     </tr>

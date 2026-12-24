@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Sync;
 
 use ChurchToolsPlugin\Sync\ImageImportFailures;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -107,9 +108,7 @@ final class ImageImportFailuresTest extends TestCase
         $this->assertFalse(get_option(self::OPTION));
     }
 
-    /**
-     * @dataProvider malformedWarnings
-     */
+    #[DataProvider('malformedWarnings')]
     public function testMalformedStoredValuesAreNoWarning($stored): void
     {
         ctp_test_set_option(self::OPTION, $stored);

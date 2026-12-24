@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Sync\RunLock;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,9 +67,8 @@ final class PostSyncTest extends TestCase
     /**
      * Der Key sieht mehr als ein Besucher. Nur was ChurchTools ausdruecklich
      * als oeffentlich fuehrt, kommt durch - eine fehlende Angabe ist keine.
-     *
-     * @dataProvider notPublicProvider
      */
+    #[DataProvider('notPublicProvider')]
     public function testPostsThatAreNotPublicAreDropped(array $overrides): void
     {
         $this->assertNull(PostSync::normalizePost($this->post(7, 'Intern', $overrides), self::BASE, self::NOW));

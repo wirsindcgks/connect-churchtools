@@ -6,6 +6,8 @@ namespace ChurchToolsPlugin\Tests;
 
 use ChurchToolsPlugin\Db\LogRepository;
 use ChurchToolsPlugin\Log;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -189,12 +191,11 @@ final class LogTest extends TestCase
      *
      * WP_DEBUG_LOG bleibt als PHP-Konstante zwangslaeufig fuer den Rest des
      * Prozesses definiert (Konstanten lassen sich nicht wieder loeschen) -
-     * @runInSeparateProcess haelt das von den uebrigen Tests fern, die sonst
+     * der eigene Prozess haelt das von den uebrigen Tests fern, die sonst
      * unbeabsichtigt ebenfalls in error_log() schreiben wuerden.
-     *
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
      */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testWritesToPhpsErrorLogWhenDebugLoggingIsEnabled(): void
     {
         if (!defined('WP_DEBUG_LOG')) {

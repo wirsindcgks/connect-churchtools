@@ -83,7 +83,7 @@ final class DetailDesign
      * nicht zwischen dessen Angaben. Läuft bei jedem Lesen (Settings::get()),
      * nicht als einmalige Migration – dasselbe gilt für jedes künftig neue Element.
      *
-     * @param string[] $order
+     * @param array<int, string> $order
      *
      * @return string[]
      */

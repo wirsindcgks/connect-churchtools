@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,9 +41,7 @@ final class EventLinkTest extends TestCase
         ctp_test_reset_options();
     }
 
-    /**
-     * @dataProvider layoutProvider
-     */
+    #[DataProvider('layoutProvider')]
     public function testEveryCardLinksToItsEventPageInBothClickBehaviors(string $layout): void
     {
         foreach (['popup', 'page'] as $behavior) {
@@ -65,9 +64,8 @@ final class EventLinkTest extends TestCase
      * Woran assets/js/frontend.js den Dialog erkennt. Ohne dieses Kennzeichen
      * verließe ein Klick im Popup-Betrieb die Seite — der Verweis führt ja
      * wirklich irgendwohin.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testOnlyThePopupBehaviorMarksItsLinksForTheDialog(string $layout): void
     {
         foreach ($this->triggers($this->render($layout, 'popup')) as $trigger) {
@@ -82,15 +80,14 @@ final class EventLinkTest extends TestCase
     /**
      * „Nichts" bleibt nichts: Wer die Termine bewusst nicht anklickbar macht,
      * bekommt auch keine Verweise auf Terminseiten.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testTheClickBehaviorNoneStillRendersNoTrigger(string $layout): void
     {
         $this->assertCount(0, $this->triggers($this->render($layout, 'none')));
     }
 
-    public function layoutProvider(): array
+    public static function layoutProvider(): array
     {
         return array_combine(
             self::LAYOUTS,

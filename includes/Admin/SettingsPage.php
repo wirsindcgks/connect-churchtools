@@ -188,6 +188,7 @@ final class SettingsPage
         return $headers[$area] ?? $headers['overview'];
     }
 
+    /** @return non-falsy-string */
     public static function areaSlug(string $area): string
     {
         return $area === 'overview' ? self::PAGE_SLUG : self::PAGE_SLUG . '-' . $area;
