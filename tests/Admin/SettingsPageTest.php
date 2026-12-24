@@ -609,40 +609,138 @@ final class SettingsPageTest extends TestCase
     }
 
     /**
-     * sanitizeInstance() is private — reflection over widening its visibility just
+     * parseInstance() is private — reflection over widening its visibility just
      * for tests, since normalizing user-typed instance/URL input is exactly the
      * kind of small pure logic worth pinning down directly.
      */
-    private function sanitizeInstance(string $raw): string
+    private function parseInstance(string $raw): ?string
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeInstance');
-
-        return $method->invoke(null, $raw);
-    }
-
-    public function testSanitizeInstanceAcceptsBareInstanceName(): void
-    {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('musterkirche'));
+        return (new ReflectionMethod(SettingsPage::class, 'parseInstance'))->invoke(null, $raw);
     }
 
     /**
      * "Admins paste a full URL out of habit" is the documented reason this
-     * normalization exists (see SettingsPage::sanitizeInstance() docblock).
+     * normalization exists (see SettingsPage::parseInstance() docblock).
+     *
+     * @dataProvider validInstances
      */
-    public function testSanitizeInstanceStripsSchemeAndDomain(): void
+    public function testParseInstanceAcceptsNamesAndAddresses(string $raw, string $expected): void
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('https://musterkirche.church.tools/'));
-        $this->assertSame('musterkirche', $this->sanitizeInstance('http://musterkirche.church.tools'));
+        $this->assertSame($expected, $this->parseInstance($raw));
     }
 
-    public function testSanitizeInstanceLowercasesAndTrims(): void
+    public static function validInstances(): array
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('  MUSTERKIRCHE  '));
+        return [
+            'leer' => ['', ''],
+            'nur Leerraum' => ["  \n ", ''],
+            'Name' => ['musterkirche', 'musterkirche'],
+            'Grossbuchstaben und Rand' => ['  MUSTERKIRCHE  ', 'musterkirche'],
+            'Schraegstrich am Ende' => ['musterkirche/', 'musterkirche'],
+            'Name mit Schema' => ['https://musterkirche', 'musterkirche'],
+            'volle Adresse' => ['musterkirche.church.tools', 'musterkirche'],
+            'https' => ['https://musterkirche.church.tools/', 'musterkirche'],
+            'http und Grossschreibung' => ['HTTP://Musterkirche.Church.Tools', 'musterkirche'],
+            'Pfad' => ['https://musterkirche.church.tools/calendar/1', 'musterkirche'],
+            'Anfrage' => ['musterkirche.church.tools?q=churchcal', 'musterkirche'],
+            'Anker' => ['musterkirche.church.tools#/calendar', 'musterkirche'],
+            'Bindestrich' => ['muster-kirche-2', 'muster-kirche-2'],
+            '63 Zeichen' => [str_repeat('a', 63), str_repeat('a', 63)],
+        ];
     }
 
-    public function testSanitizeInstanceStripsDisallowedCharacters(): void
+    /** @dataProvider invalidInstances */
+    public function testParseInstanceRejectsEverythingElse(string $raw): void
     {
-        $this->assertSame('musterkirche', $this->sanitizeInstance('muster kirche!'));
+        $this->assertNull($this->parseInstance($raw));
+    }
+
+    public static function invalidInstances(): array
+    {
+        return [
+            'Leerzeichen' => ['muster kirche!'],
+            'fremde Domain' => ['example.org'],
+            'Domain dahinter' => ['musterkirche.church.tools.example.org'],
+            'Benutzer davor' => ['user@musterkirche.church.tools'],
+            'Port' => ['musterkirche.church.tools:8443'],
+            'nur die Domain' => ['church.tools'],
+            'Pfad ohne Domain' => ['musterkirche/calendar'],
+            'zwei Schraegstriche' => ['musterkirche//'],
+            'Bindestrich vorn' => ['-musterkirche'],
+            'Bindestrich hinten' => ['musterkirche-'],
+            '64 Zeichen' => [str_repeat('a', 64)],
+            'Zeilenumbruch im Pfad' => ["musterkirche.church.tools/a\nb"],
+        ];
+    }
+
+    public function testAnInvalidInstanceKeepsTheStoredOneAndReportsItOnce(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'sync_days_ahead' => 90]);
+        $input = ['instance' => 'example.org', 'sync_days_ahead' => '30'];
+
+        $first = SettingsPage::sanitizeSettings($input);
+        // Wie beim allerersten Speichern: Der zweite Durchlauf bekommt die
+        // Ausgabe des ersten.
+        $second = SettingsPage::sanitizeSettings($first);
+
+        $this->assertSame('musterkirche', $second['instance']);
+        $this->assertSame(30, $second['sync_days_ahead']);
+        $errors = ctp_test_settings_errors();
+        $this->assertCount(1, $errors);
+        $this->assertSame(['ctp_settings', 'ctp_instance', 'error'], [$errors[0]['setting'], $errors[0]['code'], $errors[0]['type']]);
+        $this->assertStringContainsString('example.org', $errors[0]['message']);
+    }
+
+    public function testTheFirstSaveWithAnInvalidInstanceReportsItOnce(): void
+    {
+        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org']);
+        $second = SettingsPage::sanitizeSettings($first);
+
+        $this->assertSame('', $second['instance']);
+        $this->assertCount(1, ctp_test_settings_errors());
+    }
+
+    public function testAnEmptyInstanceFieldClearsTheStoredOneWithoutAMessage(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche']);
+
+        $this->assertSame('', SettingsPage::sanitizeSettings(['instance' => ' '])['instance']);
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** settings_errors() gibt die Meldung ungefiltert aus. */
+    public function testTheTypedValueIsEscapedInTheMessage(): void
+    {
+        SettingsPage::sanitizeSettings(['instance' => '<script>alert(1)</script> a"b & c' . str_repeat('x', 200)]);
+
+        $message = ctp_test_settings_errors()[0]['message'];
+        $this->assertStringNotContainsString('<', $message);
+        $this->assertStringContainsString('a&quot;b &amp; c', $message);
+        $this->assertStringNotContainsString(str_repeat('x', 101), $message);
+    }
+
+    /**
+     * WP-CLI kennt add_settings_error() nicht. Ein eigener Prozess, weil sich
+     * eine einmal angelegte Attrappe nicht wieder entfernen laesst.
+     */
+    public function testAnInvalidInstanceDoesNotFailWithoutTheSettingsApi(): void
+    {
+        $script = 'require ' . var_export(dirname(__DIR__) . '/bootstrap.php', true) . ';'
+            . 'echo function_exists("add_settings_error") ? "da" : "fehlt", "|",'
+            . '\\' . SettingsPage::class . '::sanitizeSettings(["instance" => "example.org"])["instance"], "|ok";';
+
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
+            $pipes,
+            null,
+            getenv() + ['CTP_TEST_WITHOUT_SETTINGS_ERRORS' => '1']
+        );
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+
+        $this->assertSame(0, proc_close($process), $output);
+        $this->assertSame('fehlt||ok', $output);
     }
 
     public function testResolveCalendarIdsPassesThroughNumericIds(): void
@@ -853,7 +951,7 @@ final class SettingsPageTest extends TestCase
 
     /**
      * sanitizeElementOrder() is private — reflection over widening visibility
-     * just for tests, same rationale as sanitizeInstance() above: it's the
+     * just for tests, same rationale as parseInstance() above: it's the
      * one piece of logic in sanitizeSettings() worth pinning down directly,
      * here because it deliberately breaks the file's usual "fall back to the
      * existing stored value" convention (see its docblock in SettingsPage.php).

@@ -46,6 +46,30 @@ function ctp_test_reset_options(): void
 {
     $GLOBALS['ctp_test_options'] = [];
     $GLOBALS['ctp_test_option_cache'] = [];
+    $GLOBALS['ctp_test_settings_errors'] = [];
+}
+
+/** @return list<array{setting: string, code: string, message: string, type: string}> */
+function ctp_test_settings_errors(): array
+{
+    return $GLOBALS['ctp_test_settings_errors'] ?? [];
+}
+
+// Abschaltbar, um den Sanitizer wie unter WP-CLI laufen zu lassen.
+if (!getenv('CTP_TEST_WITHOUT_SETTINGS_ERRORS')) {
+    function add_settings_error(string $setting, string $code, string $message, string $type = 'error'): void
+    {
+        $GLOBALS['ctp_test_settings_errors'][] = compact('setting', 'code', 'message', 'type');
+    }
+}
+
+function settings_errors(string $setting = ''): void
+{
+    foreach (ctp_test_settings_errors() as $error) {
+        if ($setting === '' || $error['setting'] === $setting) {
+            echo '<div class="notice notice-error settings-error"><p>' . $error['message'] . '</p></div>';
+        }
+    }
 }
 
 /**

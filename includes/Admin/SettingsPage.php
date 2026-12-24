@@ -443,7 +443,19 @@ final class SettingsPage
         $stored = Settings::get();
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every caller runs check_ajax_referer() before reaching this helper.
-        $instance = self::sanitizeInstance((string) wp_unslash($_POST['instance'] ?? ''));
+        $typed = (string) wp_unslash($_POST['instance'] ?? '');
+        $instance = self::parseInstance($typed);
+        if ($instance === null) {
+            // Kein Rueckfall auf die gespeicherte Instanz: Getestet wuerde
+            // sonst eine andere als die eingetippte.
+            return [
+                'instance' => '',
+                'api_key' => '',
+                'base_url' => '',
+                'error' => self::invalidInstanceMessage($typed),
+            ];
+        }
+
         if ($instance === '') {
             $instance = $stored['instance'];
         }
@@ -597,9 +609,7 @@ final class SettingsPage
         }
 
         return [
-            'instance' => array_key_exists('instance', $input)
-                ? self::sanitizeInstance((string) $input['instance'])
-                : $existing['instance'],
+            'instance' => self::instanceToStore($input, $existing['instance']),
             'api_key' => self::apiKeyToStore($apiKey, $existing['api_key']),
             'calendars' => array_key_exists('calendars', $input)
                 ? self::sanitizeCalendars((array) $input['calendars'], $existing['calendars'])
@@ -756,15 +766,63 @@ final class SettingsPage
      * Accepts either a bare instance name ("musterkirche") or a full URL a user
      * might paste by habit ("https://musterkirche.church.tools/") and normalizes
      * both to "musterkirche".
+     *
+     * Alles andere wird abgelehnt statt zurechtgestutzt: Aus "example.org"
+     * machte das Streichen unpassender Zeichen die Instanz "exampleorg", und
+     * der naechste Abgleich ging an eine fremde Adresse.
+     *
+     * @return string|null '' fuer ein leeres Feld, null fuer keinen Instanznamen.
      */
-    private static function sanitizeInstance(string $raw): string
+    private static function parseInstance(string $raw): ?string
     {
         $raw = trim($raw);
-        $raw = (string) preg_replace('#^https?://#i', '', $raw);
-        $raw = (string) preg_replace('#\.church\.tools.*$#i', '', $raw);
-        $raw = trim($raw, "/ \t\n\r\0\x0B");
+        if ($raw === '') {
+            return '';
+        }
 
-        return (string) preg_replace('/[^a-z0-9-]/', '', strtolower($raw));
+        // Ein Pfad darf nur hinter der vollen Adresse stehen, ein nackter Name
+        // hoechstens einen Schraegstrich am Ende tragen.
+        $pattern = '~^(?:https?://)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.church\.tools(?:[/?#].*)?|/)?\z~iD';
+
+        return preg_match($pattern, $raw, $matches) === 1 ? strtolower($matches[1]) : null;
+    }
+
+    private static function invalidInstanceMessage(string $raw): string
+    {
+        return sprintf(
+            /* translators: %s: what was typed into the instance field */
+            __('„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen der Form name.church.tools; eingetragen wird der Teil davor.', 'churchtools-plugin'),
+            mb_substr(sanitize_text_field($raw), 0, 100)
+        );
+    }
+
+    /**
+     * Was als Instanz gespeichert wird. Bei einer Eingabe, die keine ist,
+     * bleibt die bisherige stehen, und die Einstellungsseite sagt warum.
+     *
+     * Beim allerersten Speichern laeuft der Sanitizer zweimal (siehe
+     * apiKeyToStore()); der zweite Durchlauf sieht den zurueckgegebenen
+     * bisherigen Wert und meldet deshalb nicht noch einmal.
+     */
+    private static function instanceToStore(array $input, string $existing): string
+    {
+        if (!array_key_exists('instance', $input)) {
+            return $existing;
+        }
+
+        $raw = (string) $input['instance'];
+        $instance = self::parseInstance($raw);
+        if ($instance !== null) {
+            return $instance;
+        }
+
+        // Ausserhalb des Backends (WP-CLI, Cron) gibt es die Funktion nicht.
+        // settings_errors() gibt die Meldung ungefiltert aus, deshalb escaped.
+        if (function_exists('add_settings_error')) {
+            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html(self::invalidInstanceMessage($raw)), 'error');
+        }
+
+        return $existing;
     }
 
     /**
@@ -837,7 +895,7 @@ final class SettingsPage
         printf(
             '<span class="ctp-instance-row">'
             . '<code>https://</code>'
-            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" pattern="[a-z0-9-]+" />'
+            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" />'
             . '<code>.church.tools</code>'
             . '</span>'
             . '<p class="description">%3$s</p>',
@@ -1686,6 +1744,12 @@ final class SettingsPage
             <p class="ctp-admin-tagline">
                 <?php echo esc_html($areaHeader['tagline']); ?>
             </p>
+            <?php // Ohne diese Marke schiebt wp-admin Meldungen hinter das h1, also in die Kopfzeile. ?>
+            <hr class="wp-header-end">
+            <?php
+            // Nur die eigenen: options.php meldet „Gespeichert" unter „general".
+            settings_errors(self::OPTION_KEY);
+            ?>
             <?php
             /*
              * Die Reiter sind klassische WordPress-Buttons - `button`, der
