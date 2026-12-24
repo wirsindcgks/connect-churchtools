@@ -5,6 +5,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.9.1] - 2026-12-24
+
+### Changed
+
+- **API-Key bleibt bei seiner Instanz.** Wer unter „Einstellungen → Verbindung“ eine andere ChurchTools-Instanz einträgt, gibt deren API-Key gleich mit ein. Bisher ging der gespeicherte Key beim nächsten Abgleich an die neue Adresse, bei einem Tippfehler also womöglich an eine fremde. Ein geleertes Instanzfeld entfernt auch den Key. Ein Key aus `CTP_API_KEY` ist davon nicht betroffen.
+- **Sync-Zeitraum höchstens 730 Tage.** Ein größerer Wert gilt weiter, bis du die Einstellungen der Synchronisation das nächste Mal speicherst.
+
+### Fixed
+
+- **Falscher Instanzname wird gemeldet.** Aus `example.org` machte das Plugin still die Instanz `exampleorg`. Jetzt bleibt die bisherige Instanz, und die Seite sagt, was einzutragen ist. Eingefügte Adressen wie `https://musterkirche.church.tools/` funktionieren weiter.
+- **Überlange Titel und Orte.** Termine mit mehr als 255 Zeichen im Titel, Untertitel oder Ort galten auf MySQL und MariaDB bei jedem Abgleich als geändert, auch in abonnierten Kalendern.
+- **Gleichzeitiges Speichern.** Einstellungen, die jemand speichert, während das Plugin Kalender, Räume oder Tags aus ChurchTools lädt, gehen nicht mehr verloren.
+- **Deinstallation** entfernt jetzt auch den letzten zurückgebliebenen Eintrag in der Datenbank.
+
 ## [2.9.0] - 2026-12-24
 
 ### Added
