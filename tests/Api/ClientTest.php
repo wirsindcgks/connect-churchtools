@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Api\ApiException;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Api\UnavailableException;
 use ChurchToolsPlugin\Log;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -171,9 +172,7 @@ final class ClientTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider statusSentences
-     */
+    #[DataProvider('statusSentences')]
     public function testEveryStatusHasItsOwnSentence(int $status, string $expected): void
     {
         $exception = $this->failWith($status, '{"message":"Originaltext der Instanz"}');

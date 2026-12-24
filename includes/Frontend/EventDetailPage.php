@@ -381,6 +381,8 @@ final class EventDetailPage
      * stünde sie als Überschrift erster Ordnung über der Überschrift erster
      * Ordnung des Termins. Nur im Hauptdurchlauf und nur für diese eine Seite —
      * Menüeinträge und Widgets laufen durch denselben Filter.
+     *
+     * @param mixed $postId
      */
     public static function filterHostedTitle(string $title, $postId = 0): string
     {
@@ -416,6 +418,9 @@ final class EventDetailPage
         return $contextId === 0 || $contextId === self::hostPageId() ? '' : $content;
     }
 
+    /**
+     * @param mixed $post WP_Post, sobald WordPress ihn mitgibt.
+     */
     public static function filterHostedCanonicalUrl(string $canonicalUrl, $post): string
     {
         if (self::$hostedEvent === null || (int) ($post->ID ?? 0) !== self::hostPageId()) {

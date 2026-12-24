@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Update;
 
 use ChurchToolsPlugin\Update\GitHubUpdateChecker;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,7 @@ final class TestedVersionTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider versions
-     */
+    #[DataProvider('versions')]
     public function testTheTestedVersionFollowsTheRunningBranch(string $tested, string $running, string $expected): void
     {
         $this->assertSame($expected, GitHubUpdateChecker::testedInRunningBranch($tested, $running));

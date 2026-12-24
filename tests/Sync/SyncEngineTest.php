@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Tests\Sync;
 use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Sync\RoomLookup;
 use ChurchToolsPlugin\Sync\SyncEngine;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -96,10 +97,9 @@ final class SyncEngineTest extends TestCase
      * diese Pruefung braeuchte jeder der drei Aufrufer sein eigenes ?? '',
      * und ein vergessenes waere eine PHP-Warnung mitten auf einer Admin-Seite.
      *
-     * @dataProvider malformedStoredErrors
-     *
      * @param mixed $stored
      */
+    #[DataProvider('malformedStoredErrors')]
     public function testMalformedStoredErrorIsReportedAsNoError($stored): void
     {
         ctp_test_set_option('ctp_last_sync_error', $stored);
@@ -107,7 +107,7 @@ final class SyncEngineTest extends TestCase
         $this->assertNull(SyncEngine::getLastError());
     }
 
-    public function malformedStoredErrors(): array
+    public static function malformedStoredErrors(): array
     {
         return [
             'kein Array' => ['irgendein String'],

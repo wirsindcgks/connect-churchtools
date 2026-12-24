@@ -12,6 +12,7 @@ use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Frontend\ReturnAnchor;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,9 +66,8 @@ final class EmailMaskingTest extends TestCase
     /**
      * Untertitel, Auszug und Suchattribut in jeder Ansicht, dazu die Terminseite
      * bzw. das Popup (partials/event-detail-element.php).
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testNoAddressInTheEventLayouts(string $layout): void
     {
         $html = $this->renderEvents($layout);

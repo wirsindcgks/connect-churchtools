@@ -129,7 +129,8 @@ final class CardDesign
 
         $position = array_flip($elementOrder);
 
-        $contentPositions = [];
+        // Der Titel steht in jeder gueltigen Reihenfolge; so ist die Liste nie leer.
+        $contentPositions = [$position['title']];
         foreach ($position as $key => $index) {
             if ($key !== 'media') {
                 $contentPositions[] = $index;

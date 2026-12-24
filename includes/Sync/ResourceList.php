@@ -62,7 +62,7 @@ final class ResourceList
      * Sonderfall, sondern das erwartete Ergebnis eines API-Keys ohne Freigabe
      * fuer Ressourcen.
      *
-     * @return array{status: 'updated'|'empty', count: int, changed: bool, message?: string}
+     * @return array{status: 'empty', count: int, changed: false, message: string}|array{status: 'updated', count: int, changed: bool}
      */
     public static function refresh(Client $client): array
     {

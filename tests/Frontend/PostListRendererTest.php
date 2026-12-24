@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 use ChurchToolsPlugin\Frontend\PostListRenderer;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PostListRendererTest extends TestCase
@@ -23,7 +24,7 @@ final class PostListRendererTest extends TestCase
         ctp_test_set_option('date_format', 'd.m.Y');
     }
 
-    /** @dataProvider limitProvider */
+    #[DataProvider('limitProvider')]
     public function testNormalizeLimit($given, int $expected): void
     {
         $this->assertSame($expected, PostListRenderer::normalizeLimit($given));

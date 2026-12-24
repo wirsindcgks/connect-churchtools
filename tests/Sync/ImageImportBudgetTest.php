@@ -227,7 +227,7 @@ final class ImageImportBudgetTest extends TestCase
      */
     private function syncEvents(array &$attached, array $images, ImageImportFailures $failures, ImageImportBudget $budget): void
     {
-        $repository = $this->createMock(EventRepository::class);
+        $repository = $this->createStub(EventRepository::class);
         $repository->method('getSeriesAttachmentId')->willReturnCallback(static function (int $id) use (&$attached): ?int {
             return $attached[$id];
         });

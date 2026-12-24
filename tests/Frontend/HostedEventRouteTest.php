@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\EventDetailPage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,9 +60,7 @@ final class HostedEventRouteTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider notOursProvider
-     */
+    #[DataProvider('notOursProvider')]
     public function testAnythingWithoutOurDateSuffixIsNotOurs(string $slug): void
     {
         $result = EventDetailPage::resolveHostedRequest(['page_id' => 43, 'ctp_event_slug' => $slug]);
@@ -69,7 +68,7 @@ final class HostedEventRouteTest extends TestCase
         $this->assertArrayNotHasKey('ctp_event_slug', $result, "„{$slug}\" ist keine unserer Adressen.");
     }
 
-    public function notOursProvider(): array
+    public static function notOursProvider(): array
     {
         return [
             ['anmeldung'],

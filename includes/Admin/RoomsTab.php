@@ -111,7 +111,7 @@ final class RoomsTab
                             printf(
                                 /* translators: %s: date and time the room list was last fetched */
                                 esc_html__('Zuletzt geladen: %s', 'churchtools-plugin'),
-                                esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched))
+                                esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched))
                             );
                             ?>
                         </p>

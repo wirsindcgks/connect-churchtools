@@ -109,6 +109,8 @@ final class EventSitemap
      * ohne dass jemand sie irgendwo anmeldet. Nicht auf Seiten, die auf „nicht
      * öffentlich" stehen: Deren robots.txt sperrt alles aus, und eine Sitemap
      * darunter wäre die Einladung, es doch zu versuchen.
+     *
+     * @param mixed $public
      */
     public static function announceInRobotsTxt(string $output, $public): string
     {

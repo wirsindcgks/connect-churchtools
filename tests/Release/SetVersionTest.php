@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Release;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -109,9 +110,7 @@ final class SetVersionTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider refusals
-     */
+    #[DataProvider('refusals')]
     public function testRefusalLeavesEveryFileUntouched(
         string $version,
         string $file,

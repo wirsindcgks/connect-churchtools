@@ -82,7 +82,7 @@ final class CalendarsTab
                         printf(
                             /* translators: 1: date/time the calendar refresh last failed, 2: error message */
                             esc_html__('Der automatische Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s', 'churchtools-plugin'),
-                            esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $calendarError['time'])),
+                            esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $calendarError['time'])),
                             esc_html(wp_html_excerpt($calendarError['message'], 400, '…'))
                         );
                         ?>

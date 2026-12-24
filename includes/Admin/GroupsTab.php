@@ -400,7 +400,7 @@ final class GroupsTab
                             /* translators: 1: number of groups, 2: date and time of the last successful fetch */
                             esc_html__('Gruppen: %1$d, Stand %2$s.', 'churchtools-plugin'),
                             count($groups),
-                            esc_html(mysql2date($dateFormat, (string) $entry['fetched']))
+                            esc_html((string) mysql2date($dateFormat, (string) $entry['fetched']))
                         );
                         ?>
                     <?php endif; ?>

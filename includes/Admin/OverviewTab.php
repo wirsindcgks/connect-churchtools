@@ -73,7 +73,7 @@ final class OverviewTab
                         printf(
                             /* translators: 1: date/time the sync last failed, 2: error message */
                             esc_html__('Letzter Sync-Fehler (%1$s): %2$s', 'churchtools-plugin'),
-                            esc_html(mysql2date($facts['date_format'], $lastError['time'])),
+                            esc_html((string) mysql2date($facts['date_format'], $lastError['time'])),
                             // Api\Client::excerpt() kuerzt neue Meldungen bereits an
                             // der Quelle; in ctp_last_sync_error kann aus der Zeit
                             // davor aber noch eine komplette HTML-Fehlerseite
@@ -125,7 +125,7 @@ final class OverviewTab
                         printf(
                             /* translators: 1: date/time the calendar refresh last failed, 2: error message */
                             esc_html__('Der Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s', 'churchtools-plugin'),
-                            esc_html(mysql2date($facts['date_format'], $calendarError['time'])),
+                            esc_html((string) mysql2date($facts['date_format'], $calendarError['time'])),
                             esc_html(wp_html_excerpt($calendarError['message'], 600, '…'))
                         );
                         ?>

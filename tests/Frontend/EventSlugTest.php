@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\EventSlug;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,15 +91,13 @@ final class EventSlugTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider notASlugProvider
-     */
+    #[DataProvider('notASlugProvider')]
     public function testRejectsWhatIsNotOneOfOurSlugs(string $slug, string $why): void
     {
         $this->assertNull(EventSlug::parse($slug), $why);
     }
 
-    public function notASlugProvider(): array
+    public static function notASlugProvider(): array
     {
         return [
             'ohne Datum' => ['gottesdienst', 'Ein Seitenslug ohne Datum gehört WordPress, nicht uns.'],
@@ -112,9 +111,7 @@ final class EventSlugTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider roundTripProvider
-     */
+    #[DataProvider('roundTripProvider')]
     public function testAnyTitleSurvivesTheRoundTrip(string $title): void
     {
         $event = ['title' => $title, 'start_date' => '2026-09-06 19:30:00'];
@@ -128,7 +125,7 @@ final class EventSlugTest extends TestCase
         );
     }
 
-    public function roundTripProvider(): array
+    public static function roundTripProvider(): array
     {
         return [
             ['Gottesdienst'],

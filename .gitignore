@@ -4,6 +4,7 @@
 *.log
 .DS_Store
 .phpunit.result.cache
+.phpunit.cache/
 /dist/
 
 # Ausgabe der Browsertests (npm run test:browser)

@@ -40,6 +40,7 @@ use ChurchToolsPlugin\Frontend\EventListRenderer;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Frontend\PostListRenderer;
 use ChurchToolsPlugin\Frontend\Shortcode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
@@ -51,7 +52,7 @@ use ReflectionClassConstant;
  */
 final class AssetsTest extends TestCase
 {
-    /** @dataProvider pagesProvider */
+    #[DataProvider('pagesProvider')]
     public function testThePageDecidesWhetherTheAssetsLoad(string $content, bool $expected): void
     {
         $this->assertSame($expected, Assets::contentUsesShortcode($content));
@@ -132,9 +133,9 @@ final class AssetsTest extends TestCase
      * Im Text-Widget oder per do_shortcode() in einer Theme-Vorlage gibt es
      * keinen Beitrag, den maybeEnqueue() pruefen koennte.
      *
-     * @dataProvider rendererProvider
      * @param class-string $renderer
      */
+    #[DataProvider('rendererProvider')]
     public function testRenderingEnqueuesTheAssetsWithoutAPost(string $renderer): void
     {
         ctp_test_reset_options();

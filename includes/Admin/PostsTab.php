@@ -258,7 +258,8 @@ final class PostsTab
                 <p class="ctp-empty-state"><?php self::renderDisabledHint(); ?></p>
             <?php else : ?>
                 <p class="description">
-                    <?php if ((string) ($stored['fetched'] ?? '') === '') : ?>
+                    <?php $fetched = (string) ($stored['fetched'] ?? ''); ?>
+                    <?php if ($fetched === '') : ?>
                         <?php esc_html_e('Noch nicht synchronisiert.', 'churchtools-plugin'); ?>
                     <?php else : ?>
                         <?php
@@ -267,7 +268,7 @@ final class PostsTab
                             /* translators: 1: number of posts, 2: date and time of the last successful fetch */
                             esc_html__('Beiträge: %1$d, Stand %2$s.', 'churchtools-plugin'),
                             (int) $facts['post_count'],
-                            esc_html(mysql2date($facts['date_format'], (string) $stored['fetched']))
+                            esc_html((string) mysql2date($facts['date_format'], $fetched))
                         );
                         ?>
                     <?php endif; ?>
@@ -308,7 +309,7 @@ final class PostsTab
                                         <code><?php echo (int) $post['group_id']; ?></code>
                                     </td>
                                     <td>
-                                        <?php echo ($post['expires'] ?? null) !== null ? esc_html(wp_date(get_option('date_format'), (int) $post['expires'])) : '&ndash;'; ?>
+                                        <?php echo ($post['expires'] ?? null) !== null ? esc_html((string) wp_date(get_option('date_format'), (int) $post['expires'])) : '&ndash;'; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

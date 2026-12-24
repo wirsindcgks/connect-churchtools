@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,9 +50,8 @@ final class PopupTemplateTest extends TestCase
      * bleibt der Knopf funktionsfähig und springt nur wieder an den
      * Seitenanfang — also genau der Fehler, der behoben werden sollte, ohne
      * dass irgendetwas kaputt aussieht.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testEveryCardCarriesItsEventIdAsAnAnchorTarget(string $layout): void
     {
         $dom = $this->render($layout, 'page');
@@ -66,9 +66,7 @@ final class PopupTemplateTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider layoutProvider
-     */
+    #[DataProvider('layoutProvider')]
     public function testEveryPopupTriggerReachesItsOwnDetailTemplate(string $layout): void
     {
         $dom = $this->render($layout, 'popup');
@@ -123,9 +121,8 @@ final class PopupTemplateTest extends TestCase
      * behavior that reads it from the page. "page" links out to the detail URL
      * and "none" has no trigger at all, so neither should ship a copy of every
      * event's description with the list.
-     *
-     * @dataProvider layoutProvider
      */
+    #[DataProvider('layoutProvider')]
     public function testNoDetailTemplatesWithoutThePopupBehavior(string $layout): void
     {
         foreach (['none', 'page'] as $behavior) {
@@ -198,7 +195,7 @@ final class PopupTemplateTest extends TestCase
         );
     }
 
-    public function layoutProvider(): array
+    public static function layoutProvider(): array
     {
         return array_combine(
             self::LAYOUTS,

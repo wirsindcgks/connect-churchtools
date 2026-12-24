@@ -48,7 +48,7 @@ jobs:
 
       - run: composer test
 
-  # Statische Analyse, Stufe 5 mit Baseline (phpstan.neon.dist). Neue Befunde
+  # Statische Analyse, Stufe 8 mit Baseline (phpstan.neon.dist). Neue Befunde
   # brechen den Lauf ab; die Baseline soll nur schrumpfen.
   analyse:
     runs-on: ubuntu-latest
