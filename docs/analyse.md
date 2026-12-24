@@ -15,7 +15,7 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | C5 Tests für Nachladen und Browser | behoben in 2.8.4 |
 | C6 Sehr große Klassen | offen |
 | C7 Unbemerkte Datenbankfehler | behoben in 2.8.3 |
-| C8 Kleinere Punkte im Code | offen |
+| C8 Kleinere Punkte im Code | offen. Berichtigt: `EventFormatter::dateRange()` bleibt, weil kopierte Vorlagen in Themes es aufrufen. |
 | B1 Führung nach dem Verbinden | behoben in 2.9.0. Einbindungen in Widgets und Theme-Vorlagen erkennt die Checkliste nicht. |
 | B2 Sofortlauf bei neuer Kalenderauswahl | behoben in 2.8.2 |
 | B3 Weg zum Login-Token | offen |
