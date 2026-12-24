@@ -176,11 +176,10 @@ Danach die Gegenprobe: Steht eine im Plugin sichtbare Beschriftung wörtlich in 
 
 ## Release
 
-1. Version in `churchtools-plugin.php` (Header **und** `CTP_VERSION`), `readme.txt` (`Stable tag`) und `CHANGELOG.md` anheben – `tests/Release/VersionConsistencyTest.php` prüft, dass alle vier übereinstimmen.
-2. `update.json` neu erzeugen: `php bin/make-update-json.php .` – der Release-Workflow bricht ab, wenn sie noch auf die vorige Version zeigt.
-3. Übersetzungsvorlage neu erzeugen: `bin/make-pot.sh` (ruft `wp i18n make-pot` auf; ohne gesetztes `WP_CLI` lädt es die in `bin/wp-cli.sh` festgelegte Version mit Prüfsumme)
-4. `composer test && composer lint`; dazu die Doku-Gegenprobe oben – README, `readme.txt` und Screenshots auf dem Stand der Version, die gleich hinausgeht
-5. Tag `vX.Y.Z` pushen – der Release-Workflow baut und veröffentlicht das ZIP.
+1. Erst die Texte schreiben: den Abschnitt `## [X.Y.Z] - JJJJ-MM-TT` oben in `CHANGELOG.md` und `= X.Y.Z =` unter `== Changelog ==` in `readme.txt`; dazu die Doku-Gegenprobe oben – README, `readme.txt` und Screenshots auf dem Stand der Version, die gleich hinausgeht.
+2. `php bin/set-version.php X.Y.Z` setzt die Version in `churchtools-plugin.php` und `readme.txt` und erzeugt die Übersetzungsvorlage (`bin/make-pot.sh`) und `update.json` (`bin/make-update-json.php`) neu. Fehlt ein Text, ändert es nichts.
+3. `composer test && composer lint` – `tests/Release/VersionConsistencyTest.php` prüft, dass alle Versionsangaben übereinstimmen.
+4. Tag `vX.Y.Z` pushen – der Release-Workflow baut und veröffentlicht das ZIP.
 
 Der Workflow hat zwei Jobs: `build` mit reinen Leserechten (Composer, npm, ZIP) und `publish` mit Schreibrecht, der kein Paket installiert, sondern das ZIP mit einem signierten Herkunftsnachweis versieht und mit `gh` veröffentlicht. Alle Actions stehen auf Commit-SHAs; Dependabot (`.github/dependabot.yml`) hält sie aktuell. Ein ZIP lässt sich prüfen mit:
 

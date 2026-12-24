@@ -27,16 +27,19 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
   über den repo-lokalen Credential-Helper schon als `cgksmedia`; `gh` mit `GH_TOKEN=$(gh auth token -u cgksmedia)`.
 - **Immer über einen Release-PR** (seit 2026-11-23; vorher direkte Commits „Release X.Y.Z“ auf `main`). Zweig
   `release/X.Y.Z`, Commit und PR `Release X.Y.Z`, **Squash-Merge** nach grüner CI (Ruleset „main – nur mit grüner CI“).
-- **Versionsdateien** – alle im PR, schon im Endstand (`tests/Release/VersionConsistencyTest.php` hält sie zusammen):
-  1. `churchtools-plugin.php`: Kopfzeile `Version:` **und** `define('CTP_VERSION', …)`.
-  2. `readme.txt`: `Stable tag:`; unter `== Changelog ==` ein Abschnitt `= X.Y.Z =` mit Zeilen „* Neu: …“, „* Geändert: …“,
+- **Versionsdateien** – alle im PR, schon im Endstand (`tests/Release/VersionConsistencyTest.php` hält sie zusammen).
+  Erst die Texte, dann das Skript *(seit 2026-12-24)*:
+  1. `CHANGELOG.md`: Abschnitt wie unten unter „Changelog“.
+  2. `readme.txt`: unter `== Changelog ==` ein Abschnitt `= X.Y.Z =` mit Zeilen „* Neu: …“, „* Geändert: …“,
      „* Behoben: …“; unter `== Upgrade Notice ==` ein Abschnitt `= X.Y.Z =` **nur**, wenn Nutzer nach dem Update etwas wissen
      oder tun müssen.
-  3. `languages/churchtools-plugin.pot`: `Project-Id-Version: Connect ChurchTools X.Y.Z`.
-  4. `update.json` – nicht von Hand: `php bin/make-update-json.php .` (liest Kopf, `CHANGELOG.md` und `readme.txt`).
+  3. `php bin/set-version.php X.Y.Z`: setzt `Version:`, `CTP_VERSION` und `Stable tag:` und erzeugt `.pot` und `update.json`
+     neu. Fehlt ein Text aus 1 oder 2, bricht es ab, ohne etwas zu ändern. Nach einer Textkorrektur noch einmal aufrufen.
+- **Takt:** Kleine Änderungen sammeln, Korrekturen für Besucher oder Daten sofort. Den Zeitpunkt bestimmt der Nutzer.
 - **Changelog:** `CHANGELOG.md`, Abschnitt `## [X.Y.Z] - JJJJ-MM-TT` (Bindestrich) ganz oben, Unterabschnitte `### Added`,
-  `### Changed`, `### Fixed`, Einträge auf Deutsch. **Kein „Unreleased“** – der Reiter „Updates“ im Plugin liest die Datei.
-- **Plan:** In `plan.md`, „Rahmendaten“, die Zeile „Aktueller Stand (…)“ auf Datum und Version.
+  `### Changed`, `### Fixed`, Einträge auf Deutsch in der Form „- **Kurz.** Text“. **Kein „Unreleased“** – der Reiter „Updates“ im Plugin liest die Datei.
+- **Plan:** In `plan.md`, „Rahmendaten“, die Zeile „Aktueller Stand (…)“ auf Datum und Version. Dort stehen nur die aktuelle und die
+  vorige Version, die ältere entfällt.
 - **Prüfen:** `composer test` (enthält die Versionsprüfung); bei Änderungen an Blöcken auch `npm run build`.
 - **ChurchTools-Version prüfen** *(seit 2026-12-16, nach dem Vorbild des Infoscreen Designers)*: `npm run ct:check`
   (liest nur). Steht die Instanz aus `.env` (`CT_BASE_URL`, `CT_LOGIN_TOKEN`, `CTP_SPEC_DIR`; nicht versioniert) auf einer
