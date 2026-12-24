@@ -466,11 +466,7 @@ final class SettingsPage
 
         if ($apiKey === '') {
             if (ApiKey::isConfigured() && $stored['instance'] !== '' && $instance !== $stored['instance']) {
-                $error = sprintf(
-                    /* translators: %s: name of the stored ChurchTools instance */
-                    __('Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben.', 'churchtools-plugin'),
-                    $stored['instance']
-                );
+                $error = self::foreignInstanceMessage($stored['instance']);
             } elseif (ApiKey::decryptionFailed()) {
                 $error = ApiKey::decryptionErrorMessage();
             } else {
@@ -537,7 +533,7 @@ final class SettingsPage
 
         $input ??= [];
         $existing = Settings::get();
-        $apiKey = trim((string) ($input['api_key'] ?? ''));
+        $connection = self::connectionToStore($input, $existing);
 
         $syncInterval = $existing['sync_interval'];
         if (array_key_exists('sync_interval', $input) && in_array($input['sync_interval'], Installer::SYNC_INTERVALS, true)) {
@@ -609,8 +605,8 @@ final class SettingsPage
         }
 
         return [
-            'instance' => self::instanceToStore($input, $existing['instance']),
-            'api_key' => self::apiKeyToStore($apiKey, $existing['api_key']),
+            'instance' => $connection['instance'],
+            'api_key' => $connection['api_key'],
             'calendars' => array_key_exists('calendars', $input)
                 ? self::sanitizeCalendars((array) $input['calendars'], $existing['calendars'])
                 : $existing['calendars'],
@@ -796,33 +792,87 @@ final class SettingsPage
         );
     }
 
+    private static function foreignInstanceMessage(string $storedInstance): string
+    {
+        return sprintf(
+            /* translators: %s: name of the stored ChurchTools instance */
+            __('Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben.', 'churchtools-plugin'),
+            $storedInstance
+        );
+    }
+
     /**
-     * Was als Instanz gespeichert wird. Bei einer Eingabe, die keine ist,
-     * bleibt die bisherige stehen, und die Einstellungsseite sagt warum.
+     * Instanz und Key werden als Paar gespeichert: Ein Key geht nur an die
+     * Instanz, fuer die er eingegeben wurde - dieselbe Grenze wie in
+     * effectiveConnection(), sonst haette das Speichern sie umgangen und der
+     * naechste Abgleich den Key an die neue Adresse geschickt.
+     *
+     * - Kein Instanzname: Beides bleibt, auch ein mitgetippter Key gilt nicht
+     *   (er gehoert zur vertippten Instanz, nicht zur bisherigen). Ohne
+     *   bisherige Instanz ist er unverfaenglich und bleibt erhalten.
+     * - Andere Instanz ohne ihren Key: Beides bleibt. Ein Key aus der
+     *   Serverkonfiguration ist ausgenommen, ihn kann das Formular nicht
+     *   mitschicken.
      *
      * Beim allerersten Speichern laeuft der Sanitizer zweimal (siehe
-     * apiKeyToStore()); der zweite Durchlauf sieht den zurueckgegebenen
-     * bisherigen Wert und meldet deshalb nicht noch einmal.
+     * apiKeyToStore()); der zweite Durchlauf sieht die Ausgabe des ersten und
+     * meldet deshalb nicht noch einmal.
+     *
+     * @return array{instance: string, api_key: string}
      */
-    private static function instanceToStore(array $input, string $existing): string
+    private static function connectionToStore(array $input, array $existing): array
     {
+        $kept = ['instance' => $existing['instance'], 'api_key' => $existing['api_key']];
+        $submittedKey = trim((string) ($input['api_key'] ?? ''));
+        // Der gespeicherte Wert selbst ist keine Eingabe.
+        $hasNewKey = $submittedKey !== '' && $submittedKey !== $existing['api_key'];
+        $apiKey = self::apiKeyToStore($submittedKey, $existing['api_key']);
+
         if (!array_key_exists('instance', $input)) {
-            return $existing;
+            return ['instance' => $existing['instance'], 'api_key' => $apiKey];
         }
 
-        $raw = (string) $input['instance'];
-        $instance = self::parseInstance($raw);
-        if ($instance !== null) {
-            return $instance;
+        $instance = self::parseInstance((string) $input['instance']);
+
+        if ($instance === null) {
+            $message = self::invalidInstanceMessage((string) $input['instance']);
+
+            if ($existing['instance'] === '') {
+                self::reportConnectionError($message);
+
+                return ['instance' => '', 'api_key' => $apiKey];
+            }
+
+            if ($hasNewKey) {
+                $message .= ' ' . __('Auch der eingegebene API-Key wurde nicht übernommen.', 'churchtools-plugin');
+            }
+
+            self::reportConnectionError($message);
+
+            return $kept;
         }
 
-        // Ausserhalb des Backends (WP-CLI, Cron) gibt es die Funktion nicht.
-        // settings_errors() gibt die Meldung ungefiltert aus, deshalb escaped.
+        $changes = $instance !== '' && $existing['instance'] !== '' && $instance !== $existing['instance'];
+
+        if ($changes && !$hasNewKey && $existing['api_key'] !== '' && !ApiKey::isFromConfig()) {
+            self::reportConnectionError(self::foreignInstanceMessage($existing['instance']));
+
+            return $kept;
+        }
+
+        return ['instance' => $instance, 'api_key' => $apiKey];
+    }
+
+    /**
+     * Ausserhalb des Backends (WP-CLI, Cron) gibt es add_settings_error()
+     * nicht. settings_errors() gibt die Meldung ungefiltert aus, deshalb hier
+     * escaped.
+     */
+    private static function reportConnectionError(string $message): void
+    {
         if (function_exists('add_settings_error')) {
-            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html(self::invalidInstanceMessage($raw)), 'error');
+            add_settings_error(self::OPTION_KEY, 'ctp_instance', esc_html($message), 'error');
         }
-
-        return $existing;
     }
 
     /**

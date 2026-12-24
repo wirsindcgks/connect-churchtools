@@ -20,7 +20,7 @@ Die **Übersicht** zeigt die ersten vier Schritte als Checkliste; sie verschwind
 
 ### 1. Verbindung herstellen
 
-*Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key, ein Login-Token aus ChurchTools.
+*Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key, ein Login-Token aus ChurchTools. Wer später eine andere Instanz einträgt, gibt deren API-Key gleich mit ein: Der gespeicherte Key wird an keine andere Adresse geschickt.
 
 Der Key darf alles, was seine Person darf, und läuft nicht ab. Am besten legt man deshalb in ChurchTools einen eigenen Benutzer nur für die Website an, der die gewünschten Kalender und Räume sehen darf und sonst nichts. Ihn **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.
 

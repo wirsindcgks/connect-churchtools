@@ -691,6 +691,87 @@ final class SettingsPageTest extends TestCase
         $this->assertStringContainsString('example.org', $errors[0]['message']);
     }
 
+    /** Sonst schickte der naechste Abgleich den gespeicherten Key an die neue Adresse. */
+    public function testAnotherInstanceWithoutItsKeyIsNotStored(): void
+    {
+        $stored = Crypto::encrypt('alter-token');
+
+        // Leeres Feld, fehlendes Feld und der gespeicherte Wert selbst: keine Eingabe.
+        foreach ([['api_key' => ''], [], ['api_key' => $stored]] as $key) {
+            ctp_test_reset_options();
+            ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
+
+            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'sync_days_ahead' => '30'] + $key);
+
+            $this->assertSame('musterkirche', $result['instance']);
+            $this->assertSame($stored, $result['api_key']);
+            $this->assertSame(30, $result['sync_days_ahead']);
+            $this->assertCount(1, ctp_test_settings_errors());
+            $this->assertStringContainsString('musterkirche', ctp_test_settings_errors()[0]['message']);
+        }
+    }
+
+    public function testAnotherInstanceWithItsKeyIsStored(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+
+        $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => 'neuer-token']);
+
+        $this->assertSame('andere-gemeinde', $result['instance']);
+        $this->assertSame('neuer-token', Crypto::decrypt($result['api_key']));
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** Der neue Key gehoert zur vertippten Instanz, nicht zur bisherigen. */
+    public function testAnInvalidInstanceAlsoDiscardsTheKeyTypedWithIt(): void
+    {
+        $stored = Crypto::encrypt('alter-token');
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
+
+        $result = SettingsPage::sanitizeSettings(['instance' => 'andere.example.org', 'api_key' => 'neuer-token']);
+
+        $this->assertSame('musterkirche', $result['instance']);
+        $this->assertSame($stored, $result['api_key']);
+        $this->assertStringContainsString('Auch der eingegebene API-Key', ctp_test_settings_errors()[0]['message']);
+    }
+
+    /** Bei der Ersteinrichtung muss niemand den Key ein zweites Mal eingeben. */
+    public function testWithoutAStoredInstanceTheKeySurvivesATypo(): void
+    {
+        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org', 'api_key' => 'neuer-token']);
+        $this->assertSame('', $first['instance']);
+        $this->assertSame('neuer-token', Crypto::decrypt($first['api_key']));
+
+        ctp_test_set_option('ctp_settings', $first);
+        $second = SettingsPage::sanitizeSettings(['instance' => 'musterkirche', 'api_key' => '']);
+
+        $this->assertSame('musterkirche', $second['instance']);
+        $this->assertSame($first['api_key'], $second['api_key']);
+    }
+
+    public function testTheInstanceCanChangeFreelyWithoutAStoredKey(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => '']);
+
+        $this->assertSame('andere-gemeinde', SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde'])['instance']);
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** Den Key aus wp-config.php kann das Formular nicht mitschicken. */
+    public function testAKeyFromTheConfigurationDoesNotBlockAnotherInstance(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
+        putenv('CTP_API_KEY=key-aus-der-konfiguration');
+
+        try {
+            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde']);
+        } finally {
+            putenv('CTP_API_KEY');
+        }
+
+        $this->assertSame('andere-gemeinde', $result['instance']);
+    }
+
     public function testTheFirstSaveWithAnInvalidInstanceReportsItOnce(): void
     {
         $first = SettingsPage::sanitizeSettings(['instance' => 'example.org']);

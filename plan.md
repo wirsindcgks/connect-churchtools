@@ -1438,7 +1438,7 @@ V4 kann der Umsetzer übernehmen, V2 bleibt bei Opus (Umgang mit dem Key). Nicht
   hält so einen Termin bei jedem Lauf für geändert; `updated_at` wandert, und Kalender-Apps sehen ihn stündlich als neu. Am ehesten beim Ort
   mit vielen Räumen.
 
-- [ ] **V1 – Instanzname prüfen statt umbauen (B5).** `SettingsPage::sanitizeInstance()` streicht heute alles Unpassende heraus.
+- [x] **V1 – Instanzname prüfen statt umbauen (B5).** `SettingsPage::sanitizeInstance()` streicht heute alles Unpassende heraus.
   - Neu `parseInstance(string): ?string`: erlaubt sind `name` und `name.church.tools`, mit oder ohne `http(s)://` und Pfad dahinter, Groß-/Kleinschreibung
     und Leerraum am Rand egal. Alles andere ergibt `null`, auch `muster kirche!` und `name.church.tools.example.org`.
   - Speichern: Bei `null` bleibt die gespeicherte Instanz, dazu eine Fehlermeldung: „„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen
@@ -1447,12 +1447,14 @@ V4 kann der Umsetzer übernehmen, V2 bleibt bei Opus (Umgang mit dem Key). Nicht
   - Ausgabe über `add_settings_error()` und `settings_errors()` auf der Einstellungsseite – die gibt es dort noch nicht. **Fallen:** Der Sanitizer läuft beim
     ersten Speichern zweimal, die Meldung darf nur einmal erscheinen; außerhalb des Backends (WP-CLI) fehlt die Funktion.
   - Das wirkungslose `pattern` entfällt. Repariert würde es eingefügte Adressen sperren, die der Server versteht.
-- [ ] **V2 – Der gespeicherte Key bleibt bei seiner Instanz.** „Verbindung testen“ schickt ihn an keine andere (Sicherheits-Review 1.7), das Speichern
+- [x] **V2 – Der gespeicherte Key bleibt bei seiner Instanz.** „Verbindung testen“ schickt ihn an keine andere (Sicherheits-Review 1.7), das Speichern
   umgeht das: Wer nur den Namen ändert, behält den Key, und der nächste Abgleich schickt ihn an die neue Adresse – bei einem Tippfehler an eine fremde.
   - Ändert sich die Instanz und ist ein Key gespeichert, aber keiner mit eingegeben: alte Instanz behalten, vorhandene Meldung aus `effectiveConnection()` zeigen.
   - Ausnahmen: kein Key gespeichert, bisher keine Instanz, oder Key aus `CTP_API_KEY` – den kann das Formular nicht mitschicken.
+  - Beim Umsetzen ergänzt: Ist der eingegebene Name keine Instanz, gilt auch ein mit eingegebener Key nicht; sonst ginge er an die bisherige Instanz. Nur bei
+    der Ersteinrichtung bleibt er erhalten.
   - Folge: Wer seine Instanz umbenennt, gibt den Key einmal neu ein. Das gehört ins Changelog.
-- [ ] **V3 – Kleinigkeiten (C8).**
+- [x] **V3 – Kleinigkeiten (C8).**
   - `EventRepository::contentValues()` kürzt auf die Spaltenbreite (255, `image_url` 1000), in Zeichen, nicht in Bytes. Damit stimmt der Vergleich auf jeder Datenbank.
   - Kalender-, Raum- und Tag-Liste (`CalendarList`, `ResourceList`, `TagList`): Einstellungen **nach** dem Abruf neu lesen und damit zusammenführen, sonst gehen
     Eingaben verloren, die jemand währenddessen speichert. **Falle:** `get_option()` antwortet im selben Prozess aus dem Zwischenspeicher. Neu
@@ -1462,7 +1464,7 @@ V4 kann der Umsetzer übernehmen, V2 bleibt bei Opus (Umgang mit dem Key). Nicht
   - `ctp_tags_fetched` in `uninstall.php`. Dazu ein Test, der die Optionsnamen aus `includes/` sammelt und mit `uninstall.php` vergleicht.
   - Löschen: `deleteByEventId()` und `searchUpcoming()` (Tests auf `findInWindow()` umstellen). `RunLock::isHeld()` bleibt für die Tests.
   - **`EventFormatter::dateRange()` bleibt**, anders als im Analysebericht empfohlen: Kopierte Vorlagen in Themes rufen es auf.
-- [ ] **V4 – CI gegen echte Datenbanken und die Mindestversion (T2).**
+- [x] **V4 – CI gegen echte Datenbanken und die Mindestversion (T2).**
   - `bin/integration-setup.sh`: `CTP_WP_VERSION` (Standard: neueste) und `CTP_DB_HOST`, `CTP_DB_NAME`, `CTP_DB_USER`, `CTP_DB_PASSWORD`. Ohne `CTP_DB_HOST` bleibt es
     bei SQLite. **Bricht ab, wenn die Datenbank schon Tabellen enthält** – die Tests überschreiben und deinstallieren.
   - Neuer CI-Job `integration-db` mit zwei Läufen: WordPress 6.6.12, PHP 8.3, MariaDB 10.11 und WordPress 7.2, PHP 8.5, MySQL 8.4. Datenbank als Service, Image mit
@@ -1473,6 +1475,10 @@ V4 kann der Umsetzer übernehmen, V2 bleibt bei Opus (Umgang mit dem Key). Nicht
     überlange Texte (V3), Suche ohne Rücksicht auf Groß-/Kleinschreibung und mit `%`/`_`, Tags, Zeitfenster, Serienansicht, Aufräumen. Dazu Tabellen
     neu anlegen und `Installer::maybeUpgrade()`, danach je Abfrage kein `last_error`. Heute berühren die Integrationstests die Termintabelle kaum.
   - `docs/ARCHITECTURE.md`: die neuen Umgebungsvariablen.
+
+**Umgesetzt am 2026-12-24, gemessen:** 21 Integrationstests bestehen auf SQLite und MariaDB, je mit WordPress 6.6.12 und 7.2; ohne das Kürzen scheitert der Test zu
+überlangen Texten nur auf MariaDB. MySQL prüft erst die CI. Im Browser neun Fälle am Instanzfeld, samt Ersteinrichtung. **Unterschied, so belassen:** Die Suche
+übergeht Groß-/Kleinschreibung bei Umlauten nur auf MySQL und MariaDB, nicht auf SQLite.
 
 **Reihenfolge:** V3, V4 (deckt V3 auf echter Datenbank ab), V1, V2.
 
