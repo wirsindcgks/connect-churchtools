@@ -224,7 +224,7 @@ final class RoomsTab
     /**
      * Ein Satz statt zweier Zahlen: Er beantwortet die Frage, mit der jemand den
      * Tab „Raeume" verlaesst - hat die Auswahl etwas bewirkt? Zahl-neutral
-     * formuliert, weil bin/make-pot.php keine Plurale kann.
+     * formuliert, damit es ohne Plural-Funktion geht.
      */
     public static function locationSummary(): string
     {

@@ -396,7 +396,7 @@ final class GroupsTab
                     <?php else : ?>
                         <?php
                         printf(
-                            // „Gruppen: 1" statt „1 Gruppen" - bin/make-pot.php kennt keine Plurale.
+                            // „Gruppen: 1" statt „1 Gruppen" - ohne Plural-Funktion.
                             /* translators: 1: number of groups, 2: date and time of the last successful fetch */
                             esc_html__('Gruppen: %1$d, Stand %2$s.', 'churchtools-plugin'),
                             count($groups),

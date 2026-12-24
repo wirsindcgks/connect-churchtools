@@ -1694,11 +1694,11 @@ final class SettingsPage
     }
 
     /**
-     * „1 Tag“ statt „1 Tage“, ohne die Plural-Funktion von WordPress: der
-     * Extraktor in bin/make-pot.php kennt nur __()/esc_html__() und bricht bei
-     * Plural- oder Kontextaufrufen ausdruecklich ab (siehe seine eigene
-     * Fehlermeldung). Deutsch braucht genau diese eine Unterscheidung, also
-     * kostet der Verzicht hier nichts.
+     * „1 Tag“ statt „1 Tage“, ohne die Plural-Funktion von WordPress.
+     * Der Grund ist historisch: Das fruehere Skript fuer die .pot kannte keine
+     * Plurale. Seit bin/make-pot.sh WP-CLI nutzt, gilt das nicht mehr, neuer
+     * Code darf sie verwenden. Deutsch braucht genau diese eine
+     * Unterscheidung, also kostet der Verzicht hier nichts.
      */
     private static function dayCountLabel(int $days): string
     {
@@ -1751,7 +1751,7 @@ final class SettingsPage
      * 1.32.1 blieb ein gescheiterter Import ganz still, und ein 401 beim
      * Bilddownload fiel zwei Wochen lang niemandem auf.
      *
-     * Zahl-neutral formuliert, weil bin/make-pot.php keine Plurale kann.
+     * Zahl-neutral formuliert, damit es ohne Plural-Funktion geht.
      *
      * @param array{time: string, count: int, reasons: string}|null $warning
      * @param 'events'|'groups'|'posts'                            $subject

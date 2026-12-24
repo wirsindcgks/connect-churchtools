@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T11:12:09+00:00\n"
+"POT-Creation-Date: 2026-12-24T12:15:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: churchtools-plugin\n"
@@ -775,7 +775,6 @@ msgstr ""
 
 #: includes/Admin/EmbedTab.php:58
 #: includes/Integrations/WpBakeryIntegration.php:337
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:112
 msgid "Liste"
 msgstr ""
@@ -792,11 +791,8 @@ msgstr ""
 #: includes/Integrations/WpBakeryIntegration.php:338
 #: includes/Integrations/WpBakeryIntegration.php:491
 #: includes/Integrations/WpBakeryIntegration.php:551
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:113
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:126
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:83
 msgid "Raster"
 msgstr ""
@@ -809,7 +805,6 @@ msgstr ""
 #: includes/Blocks/BlockPatterns.php:40
 #: includes/Frontend/templates/event-upcoming.php:111
 #: includes/Integrations/WpBakeryIntegration.php:339
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:114
 msgid "Nächster Termin"
 msgstr ""
@@ -971,11 +966,8 @@ msgstr ""
 #: includes/Integrations/WpBakeryIntegration.php:333
 #: includes/Integrations/WpBakeryIntegration.php:487
 #: includes/Integrations/WpBakeryIntegration.php:547
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:109
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:123
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:80
 msgid "Ansicht"
 msgstr ""
@@ -2116,21 +2108,18 @@ msgstr ""
 
 #: includes/Admin/SettingsPage.php:1493
 #: includes/Integrations/WpBakeryIntegration.php:365
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:154
 msgid "Keine"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:1494
 #: includes/Integrations/WpBakeryIntegration.php:366
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:155
 msgid "Popup"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:1495
 #: includes/Integrations/WpBakeryIntegration.php:367
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:156
 msgid "Eigene Seite"
 msgstr ""
@@ -2149,7 +2138,6 @@ msgstr ""
 
 #: includes/Admin/SettingsPage.php:1513
 #: includes/Integrations/WpBakeryIntegration.php:361
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:150
 msgid "Klickverhalten"
 msgstr ""
@@ -3068,7 +3056,6 @@ msgid "Leer = alle Termine; sonst nur Termine mit mindestens einem dieser Tags. 
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:340
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:115
 msgid "Monat"
 msgstr ""
@@ -3076,11 +3063,8 @@ msgstr ""
 #: includes/Integrations/WpBakeryIntegration.php:345
 #: includes/Integrations/WpBakeryIntegration.php:497
 #: includes/Integrations/WpBakeryIntegration.php:557
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:121
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:134
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:91
 msgid "Spalten"
 msgstr ""
@@ -3092,7 +3076,6 @@ msgid "Höchstens so viele, wie in die Zeile passen – je Kachel mindestens 240
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:353
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:136
 msgid "Maximale Anzahl Termine (0 = unbegrenzt)"
 msgstr ""
@@ -3102,19 +3085,16 @@ msgid "Bei Liste/Grid nur eine Obergrenze pro Nachlade-Schritt – wie viel ange
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:364
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:153
 msgid "Standard (Design-Einstellung)"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:372
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:163
 msgid "Eventfinder anzeigen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:373
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:164
 msgid "Knöpfe für Kalender und Zeitraum – ersetzt den Kalenderfilter. Mit „Suchleiste anzeigen“ steht das Suchfeld im Eventfinder."
 msgstr ""
@@ -3128,22 +3108,18 @@ msgid "Anzeigen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:384
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:173
 msgid "Kalenderfilter anzeigen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:392
 #: includes/Integrations/WpBakeryIntegration.php:514
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:183
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:158
 msgid "Suchleiste anzeigen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:400
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:188
 msgid "Termine nach Monat gruppieren"
 msgstr ""
@@ -3157,13 +3133,11 @@ msgid "Weitere Termine nachladen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:415
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:194
 msgid "Lädt jeweils den nächsten Zeitraum nach, ohne die Seite neu zu laden."
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:418
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:193
 msgid "Nachladen-Button anzeigen"
 msgstr ""
@@ -3173,7 +3147,6 @@ msgid "Aus (nur der erste Zeitraum)"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:425
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:205
 msgid "Zeitraum pro Seite in Monaten (0 = Standard)"
 msgstr ""
@@ -3187,26 +3160,22 @@ msgid "Gruppen (ChurchTools)"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:453
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:53
 msgid "Welche Gruppen?"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:459
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:56
 msgid "Alle Gruppen einer Homepage"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:460
 #: includes/Integrations/WpBakeryIntegration.php:478
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:57
 msgid "Einzelne Gruppen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:465
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:72
 msgid "Gruppen-Homepage"
 msgstr ""
@@ -3217,21 +3186,17 @@ msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:492
 #: includes/Integrations/WpBakeryIntegration.php:552
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:127
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:84
 msgid "Hervorgehoben"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:505
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:147
 msgid "Gruppenfinder anzeigen"
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:506
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:148
 msgid "Knöpfe für Kategorie, Wochentag und Zielgruppe – nur, wo sie in ChurchTools gepflegt sind. Mit „Suchleiste anzeigen“ steht das Suchfeld im Gruppenfinder."
 msgstr ""
@@ -3253,7 +3218,6 @@ msgid "Die neuesten zuerst."
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:661
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:29
 msgid "— Homepage wählen —"
 msgstr ""
@@ -3297,14 +3261,12 @@ msgid "Keine Gruppen gewählt – es gelten alle öffentlichen Gruppen."
 msgstr ""
 
 #: includes/Integrations/WpBakeryIntegration.php:852
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:55
 msgid "Noch keine Beiträge abgeglichen. Unter „ChurchTools → Beiträge → Synchronisation“ den Abgleich einschalten."
 msgstr ""
 
 #. translators: %d: ID of a selected group or calendar that is no longer available
 #: includes/Integrations/WpBakeryIntegration.php:883
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:113
 #, php-format,js-format
 msgid "#%d (nicht mehr verfügbar)"
@@ -3421,135 +3383,106 @@ msgstr ""
 msgid "ChurchTools hat keine Termin-Tags zurückgeliefert. Die gespeicherte Liste bleibt deshalb unverändert, damit die angehakten Tags nicht verloren gehen."
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:48
 #, js-format
 msgid "#%d (unbekannt)"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:56
 #, js-format
 msgid "#%d (nicht freigegeben)"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:74
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:51
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:38
 msgid "Auswahl"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:75
 msgid "Kalender (leer = alle aktiven Kalender)"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:78
 msgid "Keine Kalender geladen. Unter „ChurchTools → Termine → Kalender“ zuerst Kalender laden."
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:95
 msgid "Tags (leer = alle Termine; sonst nur Termine mit einem dieser Tags)"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:107
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:121
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:78
 msgid "Darstellung"
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:122
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:135
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:92
 msgid "Höchstens so viele, wie in den Inhaltsbereich passen – je Kachel mindestens 240px. Für mehr Spalten den Block auf „Weite Breite“ stellen."
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:139
 msgid "Anzahl der Termine inklusive Hero-Kachel."
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:140
 msgid "Nur als Obergrenze pro Nachlade-Schritt. Wie viel angezeigt wird, bestimmt der Zeitraum."
 msgstr ""
 
-#: blocks/event-list/build/index.js:1
 #: blocks/event-list/index.js:206
 msgid "Überschreibt die globale Einstellung unter „Einstellungen → Design“ nur für diesen Block."
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:33
 #, js-format
 msgid "%s (nicht aktiv)"
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:65
 msgid "Keine Homepage aktiv. Unter „ChurchTools → Gruppen“ zuerst eine Homepage laden und aktivieren."
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:82
 msgid "Zur Auswahl stehen die Gruppen der aktiven Homepages. Die Reihenfolge auf der Seite folgt der Reihenfolge der Haken."
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:90
 #, js-format
 msgid "Nicht mehr verfügbar: %s. Diese Gruppen stehen auf keiner aktiven Homepage mehr und erscheinen nicht."
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:96
 msgid "Noch keine Gruppen abgeglichen."
 msgstr ""
 
-#: blocks/group-list/build/index.js:1
 #: blocks/group-list/index.js:129
 msgid "„Hervorgehoben“ zeigt je Gruppe eine große Kachel mit dem ganzen Text – gedacht für wenige Gruppen."
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:40
 msgid "Ohne Haken erscheinen die Beiträge aller öffentlichen Gruppen. Zur Auswahl stehen die Gruppen, aus denen gerade Beiträge vorliegen."
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:48
 #, js-format
 msgid "Zurzeit ohne Beiträge: %s. Diese Gruppen zeigen erst wieder etwas, wenn ChurchTools öffentliche Beiträge von ihnen liefert."
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:72
 #, js-format
 msgid "#%d (zurzeit ohne Beiträge)"
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:86
 msgid "„Hervorgehoben“ zeigt je Beitrag eine große Kachel – gedacht für die neuesten ein, zwei Beiträge."
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:103
 msgid "Anzahl Beiträge"
 msgstr ""
 
-#: blocks/post-list/build/index.js:1
 #: blocks/post-list/index.js:104
 msgid "Die neuesten zuerst. 0 = alle gespeicherten (höchstens 30)."
 msgstr ""

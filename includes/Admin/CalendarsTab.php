@@ -92,7 +92,7 @@ final class CalendarsTab
 
             <?php $nonPublic = CalendarList::nonPublicEnabled(); ?>
             <?php if ($nonPublic !== []) : ?>
-                <?php // Zahl-neutral formuliert: bin/make-pot.php kann keine Plurale (_n). ?>
+                <?php // Zahl-neutral formuliert, damit es ohne Plural-Funktion geht. ?>
                 <div class="notice notice-warning inline">
                     <p>
                         <?php

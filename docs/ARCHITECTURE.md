@@ -178,7 +178,7 @@ Danach die Gegenprobe: Steht eine im Plugin sichtbare Beschriftung wörtlich in 
 
 1. Version in `churchtools-plugin.php` (Header **und** `CTP_VERSION`), `readme.txt` (`Stable tag`) und `CHANGELOG.md` anheben – `tests/Release/VersionConsistencyTest.php` prüft, dass alle vier übereinstimmen.
 2. `update.json` neu erzeugen: `php bin/make-update-json.php .` – der Release-Workflow bricht ab, wenn sie noch auf die vorige Version zeigt.
-3. Übersetzungsvorlage neu erzeugen: `php bin/make-pot.php .` (Minimal-Ersatz für `wp i18n make-pot`, deckt genau die fünf hier verwendeten Aufrufformen ab und bricht bei `_n`/`_x` ab – dann `wp i18n make-pot` nehmen)
+3. Übersetzungsvorlage neu erzeugen: `bin/make-pot.sh` (ruft `wp i18n make-pot` auf; ohne gesetztes `WP_CLI` lädt es die in `bin/wp-cli.sh` festgelegte Version mit Prüfsumme)
 4. `composer test && composer lint`; dazu die Doku-Gegenprobe oben – README, `readme.txt` und Screenshots auf dem Stand der Version, die gleich hinausgeht
 5. Tag `vX.Y.Z` pushen – der Release-Workflow baut und veröffentlicht das ZIP.
 
