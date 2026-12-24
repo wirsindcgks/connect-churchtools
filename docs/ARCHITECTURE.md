@@ -116,6 +116,23 @@ npm run start:groups   # Watch-Modus für den Gruppen-Block
 npm run start:posts    # Watch-Modus für den Beitrags-Block
 ```
 
+### Integrationstests
+
+`tests-integration/` prüft gegen ein echtes WordPress, was die Nachbauten der Unit-Tests nicht zeigen. Die Installation ist eine Wegwerf-Installation: `bin/integration-setup.sh` löscht das Ziel und legt sie neu an.
+
+```bash
+bin/integration-setup.sh /pfad/zum/wegwerf-verzeichnis
+CTP_WP_DIR=/pfad/zum/wegwerf-verzeichnis composer test:integration
+```
+
+| Variable | Wirkung |
+|---|---|
+| `CTP_WP_VERSION` | WordPress-Version, Standard ist die neueste |
+| `CTP_DB_HOST` | MySQL oder MariaDB statt SQLite, Schreibweise wie `DB_HOST` (`host:port` oder `localhost:/pfad/zum/socket`) |
+| `CTP_DB_NAME`, `CTP_DB_USER`, `CTP_DB_PASSWORD` | dazu die Datenbank; sie muss vorhanden und leer sein, sonst bricht das Skript ab |
+
+In der CI läuft die Suite als Job `integration` mit SQLite und als Job `integration-db` mit WordPress 6.6 auf MariaDB 10.11 und WordPress 7.2 auf MySQL 8.4.
+
 ### Browsertests
 
 `tests-browser/` prüft die Abläufe von `assets/js/frontend.js` mit Playwright in Chromium: Nachladen, Filter, Suche, Popup, Monatsansicht, zwei Listen auf einer Seite, Fehler des Endpunkts und den Gruppenfinder. Sie laufen gegen eine Wegwerf-Installation mit SQLite, ohne API-Key, ohne WP-Cron und ohne Abrufe nach außen; `seed.php` füllt sie mit erfundenen Daten und bricht in jeder anderen Installation ab. Den PHP-Server startet Playwright selbst.
