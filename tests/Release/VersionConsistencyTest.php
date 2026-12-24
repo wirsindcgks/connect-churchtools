@@ -58,6 +58,15 @@ final class VersionConsistencyTest extends TestCase
         );
     }
 
+    public function testTranslationTemplateCarriesCurrentVersion(): void
+    {
+        $template = (string) file_get_contents(self::ROOT . '/languages/churchtools-plugin.pot');
+        preg_match('/^"Project-Id-Version: (.+)\\\\n"$/m', $template, $matches);
+
+        $this->assertNotEmpty($matches, 'The .pot has no "Project-Id-Version" header.');
+        $this->assertSame('Connect ChurchTools ' . $this->pluginVersion(), $matches[1]);
+    }
+
     /**
      * update.json ist die Datei, aus der installierte Kopien erfahren, dass es
      * eine neue Version gibt (siehe Update\GitHubUpdateChecker). Sie liegt im
