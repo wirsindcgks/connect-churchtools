@@ -2,6 +2,8 @@
 
 WordPress-Plugin, das Kalender-Events aus der ChurchTools API synchronisiert, lokal speichert, nach einstellbarer Frist wieder löscht und per Shortcode/Gutenberg-Block/WPBakery-Element anzeigt.
 
+Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md); neue Entscheidungen kommen dorthin.
+
 ## Rahmendaten
 
 - **Aktueller Stand (2026-12-24)**: Version **2.9.1** veröffentlicht (Release-PR, Patch aus #98: Instanzname, Key an seiner Instanz, CI gegen MariaDB und MySQL – Details unter „Instanzname, echte Datenbank und Kleinigkeiten“; DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1258 Tests), Integrationstests auf SQLite, MariaDB und MySQL (21), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Davor: Version **2.9.0** veröffentlicht (Release-PR, Minor aus #96: Checkliste zur Einrichtung, verständliche Fehlermeldungen – Details unter „Checkliste und Fehlermeldungen“; DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1212 Tests), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
@@ -35,10 +37,10 @@ WordPress-Plugin, das Kalender-Events aus der ChurchTools API synchronisiert, lo
 
 **Technik, bei Gelegenheit**
 
-- [ ] **P2 – `docs/ENTSCHEIDUNGEN.md`,** siehe „`plan.md` aufteilen“.
 - [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
 - [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
+- [ ] **Barrierefreiheit systematisch durchgehen:** Tastatur, Vorleseprogramm und Kontraste in Listen, Popup, Monatsansicht und Finder. Bisher nur einzeln geprüft.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -86,7 +88,7 @@ Der offene Rest von Analysebefund T1. Zwei PRs, nur Dokumentation, kein Release.
   - `CLAUDE.md`: Verweise auf „Konventionen“ und „Review vom 2026-09-14“ prüfen. Neue Regel: Ein erledigtes Vorhaben zieht mit dem Release, das es ausliefert, ins Archiv um.
   - Per Skript verschieben, nicht abtippen. **Fertig, wenn** jede Zeile des alten Stands in genau einer Datei steht (maschinell verglichen, bewusste Änderungen als Liste), alle relativen Links stimmen und
     `composer test` grün ist.
-- [ ] **P2 – `docs/ENTSCHEIDUNGEN.md`.**
+- [x] **P2 – `docs/ENTSCHEIDUNGEN.md`.** *Umgesetzt 2026-12-25.*
   - Aus dem Archiv ziehen, was heute noch bindet, nach Themen: Datenhaltung, ChurchTools-API und Token, Datenschutz, Darstellung, Backend, Kompatibilität, Verteilung und Updates, Werkzeuge. Dazu „Bewusst nicht“
     (z. B. WordPress.org, Custom Post Types, anonymer Betrieb, signierte Updates).
   - Jeder Eintrag wird am heutigen Code geprüft. Überholtes bleibt im Archiv. Was schon in `CLAUDE.md`, `ARCHITECTURE.md` oder `COMPATIBILITY.md` steht, wird verlinkt statt wiederholt.
@@ -123,7 +125,7 @@ Repository. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen a
    *Erledigt mit 2.8.4: Zeitlimit je Bild, siehe „Browsertests und Zeitlimit für Bilder“ im Archiv.*
 4. **Ort bei Gruppen** aus `information.groupPlaces` (kbg.3/4), **Google-Maps-Link** am Ort in Termin- und Gruppen-Popup
    (kbg.11). Datenschutz: Link führt zu Google erst beim Klick – im Text sagen.
-5. **Link-Feld des Termins** als Knopf „Weitere Informationen“ (kbg.6–8, 14) – nutzen wir bisher nicht.
+5. **Link-Feld des Termins** als Knopf „Weitere Informationen“ (kbg.6–8, 14) – nutzen wir bisher nicht. Am 2026-09-01 verworfen, seit 2026-12-25 wieder offen.
 6. **Schalter:** `show_calendar_name="0"` (kbg.10/12), Gruppenknopf „In … ansehen“ abschaltbar (kbg.2),
    `[ctp_groups]` ohne `homepage` = alle aktiven Homepages (kbg.5; heute prüfen, was wir tun), Farbe je Homepage im
    Gruppenfinder (kbg.25). Neue Attribute in `docs/COMPATIBILITY.md`.
