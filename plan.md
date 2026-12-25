@@ -40,7 +40,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
 - [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
-- [ ] **Barrierefreiheit:** Z1–Z3 fertig, offen ist Z4 (VoiceOver), siehe unten.
+- [ ] **Barrierefreiheit:** Z1–Z4 fertig, wartet auf das Release 2.10.0 (mit Satz in der Upgrade Notice, siehe unten); danach ins Archiv.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -80,7 +80,7 @@ Maßstab ist WCAG 2.2, Stufe AA, für alles, was Besucher sehen. Kommt als eine 
 **In Ordnung:** Reihenfolge und Fokus beim Tabben, Popup mit Enter und Escape samt Rückkehr zum Auslöser, Fokus auf den Monatsnamen nach dem Blättern, kein seitliches Scrollen bei
 320 px, 200 % Schrift und größeren Textabständen, erzwungene Farben, reduzierte Bewegung.
 
-**Nicht gemessen:** ein echtes Vorleseprogramm, dunkle Themes, WPBakery, das Backend. Die Überschriften springen von h1 auf h3; das ist kein Verstoß und bleibt, weil die passende Stufe von der
+**Nicht gemessen:** WPBakery, das Backend, andere Vorleseprogramme als VoiceOver. Dunkle Themes kamen mit Z2 und Z3 dazu, VoiceOver mit Z4. Die Überschriften springen von h1 auf h3; das ist kein Verstoß und bleibt, weil die passende Stufe von der
 Seite abhängt.
 
 **Entschieden (Nutzer, 2026-12-25): Schrift in Kalenderfarbe nach a)**
@@ -114,7 +114,7 @@ Seite abhängt.
   - `axe-core` als eigene Dev-Abhängigkeit (liegt über andere Pakete schon im Lockfile). Ein Browsertest prüft alle Ansichten und je ein Popup auf Verstöße gegen A und AA; `seed.php` bekommt dafür Tags,
     Anmeldung, einen hellen Kalender und Beiträge.
   - `docs/GUT-ZU-WISSEN.md` und `readme.txt`: was geprüft ist und was von Theme und Inhalten abhängt, ohne Zusage einer Konformität. `docs/ARCHITECTURE.md` und „Offene Punkte“ nachziehen.
-- [ ] **Z4 – Einmal mit VoiceOver durchgehen** (Nutzer oder gemeinsam, etwa 15 Minuten): Liste, Suche, Popup, Monat. Automatische Prüfungen finden nur einen Teil der Hürden.
+- [x] **Z4 – Einmal mit VoiceOver durchgehen** (Nutzer, 2026-12-25, Safari auf dem Mac, erfundene Daten): elf Schritte durch Liste, Suche, Nachladen, Popup, Monat und Gruppenfinder, ohne Befund.
 
 **Reihenfolge:** Z1, Z2, Z3, Z4. Z3 kommt nach Z2, weil der Test sonst rot wäre.
 
