@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-Das Arbeits- und Kontextdokument dieses Repositorys ist [`plan.md`](plan.md) – dort stehen Stand, Konventionen und
-Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Abläufe braucht.
+Das Arbeits- und Kontextdokument dieses Repositorys ist [`plan.md`](plan.md) – dort stehen Stand, Konventionen,
+offene Punkte und laufende Vorhaben. Erledigtes liegt im Wortlaut in `docs/archiv/`; der Wegweiser am Ende von `plan.md`
+löst Kürzel wie „G3“ auf. Diese Datei hält nur fest, was ein Agent für wiederkehrende Abläufe braucht.
 
 ## Planen und Umsetzen
 
@@ -20,8 +21,8 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
 
 ## Release
 
-*Für den persönlichen Skill `/release` (seit 2026-11-23). Hintergrund in `plan.md`, „Konventionen“ → „Changelog“ und
-„GitHub-basierte Plugin-Updates“.*
+*Für den persönlichen Skill `/release` (seit 2026-11-23). Hintergrund in `plan.md`, „Konventionen“ → „Changelog“, und
+`docs/ARCHITECTURE.md`, „Release“.*
 
 - **Konto:** `cgksmedia` (Admin der Organisation `wirsindcgks`), Repository `wirsindcgks/connect-churchtools`. Git pusht
   über den repo-lokalen Credential-Helper schon als `cgksmedia`; `gh` mit `GH_TOKEN=$(gh auth token -u cgksmedia)`.
@@ -39,7 +40,9 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
 - **Changelog:** `CHANGELOG.md`, Abschnitt `## [X.Y.Z] - JJJJ-MM-TT` (Bindestrich) ganz oben, Unterabschnitte `### Added`,
   `### Changed`, `### Fixed`, Einträge auf Deutsch in der Form „- **Kurz.** Text“. **Kein „Unreleased“** – der Reiter „Updates“ im Plugin liest die Datei.
 - **Plan:** In `plan.md`, „Rahmendaten“, die Zeile „Aktueller Stand (…)“ auf Datum und Version. Dort stehen nur die aktuelle und die
-  vorige Version, die ältere entfällt.
+  vorige Version, die ältere entfällt. **Ein erledigtes Vorhaben zieht mit dem Release, das es ausliefert, im Wortlaut ins Archiv um**
+  (`docs/archiv/`, seit 2026-12-25): in die jüngste Datei oder eine neue, dazu eine Zeile im Wegweiser. Was davon offen bleibt, kommt
+  unter „Offene Punkte“.
 - **Prüfen:** `composer test` (enthält die Versionsprüfung); bei Änderungen an Blöcken auch `npm run build`.
 - **ChurchTools-Version prüfen** *(seit 2026-12-16, nach dem Vorbild des Infoscreen Designers)*: `npm run ct:check`
   (liest nur). Steht die Instanz aus `.env` (`CT_BASE_URL`, `CT_LOGIN_TOKEN`, `CTP_SPEC_DIR`; nicht versioniert) auf einer
@@ -60,7 +63,8 @@ Entscheidungen. Diese Datei hält nur fest, was ein Agent für wiederkehrende Ab
 ## Prüfung
 
 *Für den persönlichen Agenten `pruefer` (seit 2026-11-23): Pflichtpunkte zusätzlich zu seinen allgemeinen Prüfungen.
-Herkunft: `plan.md`, „Konventionen“ und „Sicherheits- und Datenschutz-Review vom 2026-09-14“.*
+Herkunft: `plan.md`, „Konventionen“, und `docs/archiv/2026-09-ausbau-und-review.md`, „Sicherheits- und Datenschutz-Review vom
+2026-09-14“.*
 
 - **Was so bleiben muss** (Review 2026-09-14): SQL nur über `$wpdb->prepare()` (Bezeichner mit `%i`); jede Ausgabe
   escaped (`esc_html`, `esc_attr`, `esc_url`, `wp_kses`); jede Admin-Aktion mit Nonce **und** `manage_options`;
