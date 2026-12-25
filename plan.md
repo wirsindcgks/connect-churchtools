@@ -1536,7 +1536,10 @@ Vorlagen; ein eigenes Release braucht es nicht. W1 bis W3 übernimmt der Umsetze
     Verhaltensänderung geht (meist `(string)` vor `wp_date()`, fehlende Parametertypen). In die Baseline kommen nur `event-month-grid.php` (sonst müsste `@version` steigen,
     und Themes mit eigener Kopie bekämen grundlos einen Hinweis) und die beiden Aufrufe an der Update-Bibliothek, die absichtlich ohne Typ ist.
   - **PHPCS bleibt auf 3.13,** bis WPCS die 4 erlaubt. Der Grund kommt als Satz in `docs/analyse.md`. npm-Pakete bringt Dependabot monatlich, sie sind nicht Teil dieser Runde.
-- [ ] **W4 – „Tested up to: 7.2“ (T6).**
+- [x] **W4 – „Tested up to: 7.2“ (T6).** *Umgesetzt 2026-12-24.* Sichttest mit WordPress 7.2, PHP 8.5, SQLite und Twenty Twenty-Five: 18 Reiter, drei Blöcke im Editor
+  (eingefügt, eingestellt, gespeichert, neu geladen: gültig und unverändert), sieben Seiten im Frontend bei 1440 und 390 px samt Popups, dazu die acht Browsertests. Keine Meldung
+  aus dem Plugin. Eine Editor-Warnung zu `global-styles` kommt von WordPress, sie erscheint auch ohne das Plugin; ein PHP-Hinweis zu `default_image_id` kam nur von
+  den unvollständigen Testdaten (`tests-browser/seed.php`), der echte Speicherweg setzt das Feld immer.
   - Sichttest in einer Wegwerf-Installation mit WordPress 7.2 und gespielten Daten: alle Reiter der Einstellungen, die drei Blöcke im Editor (einfügen, einstellen, speichern, neu laden), Liste,
     Raster, Monat und Popup im Frontend, dabei keine Meldung in Konsole und `debug.log`. Integrations- und Browsertests laufen in der CI schon mit 7.2. **WPBakery ist dabei nicht abgedeckt.**
   - Danach `readme.txt` anheben und `update.json` neu erzeugen. **Das wirkt mit dem Merge sofort** auf installierte Seiten, ohne Release.

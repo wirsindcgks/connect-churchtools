@@ -26,9 +26,9 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | T2 CI mit MySQL und Mindestversion | behoben in 2.9.1 |
 | T3 npm-Meldungen | behoben in 2.8.3 |
 | T4 Linter und Verkleinerung | behoben in 2.8.5. `frontend.js` ist weiterhin eine einzige Datei. |
-| T5 Release-Aufwand | offen |
-| T6 Veraltete Werkzeuge | offen |
-| T7 Kleinere Punkte im Toolset | `CLAUDE.md` im ZIP behoben in 2.8.3, `playwright` in 2.8.4; `make-pot` offen |
+| T5 Release-Aufwand | behoben am 2026-12-24: `bin/set-version.php` setzt alle Versionsstellen. `update.json` zeigt weiterhin rund eine Minute auf ein noch fehlendes ZIP, bewusst so belassen. |
+| T6 Veraltete Werkzeuge | behoben am 2026-12-24: PHPUnit 12.5, PHPStan 2.4 auf Stufe 8, „Tested up to: 7.2“. PHPCS bleibt auf 3.13, bis WPCS die 4 erlaubt. |
+| T7 Kleinere Punkte im Toolset | `CLAUDE.md` im ZIP behoben in 2.8.3, `playwright` in 2.8.4, `make-pot` am 2026-12-24 durch WP-CLI ersetzt |
 | Zeitlimit für den Bildimport (3.4) | behoben in 2.8.4 |
 
 **Belegstufen:** *Nachgestellt* = in einer Wegwerf-Installation (WordPress 7.2, SQLite, gespielte ChurchTools-Antworten) ausgeführt. *Am Code belegt* = gelesen, nicht ausgeführt. *Vermutet* = plausibel, aber nicht bewiesen; steht gesammelt am Ende der Befunde.
@@ -172,19 +172,19 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 - **Auswirkung:** Fehler und toter Code bleiben unbemerkt, Seiten laden mehr als nötig.
 - **Lösung:** Die Linter aus `@wordpress/scripts` einschalten. Danach die Dateien durch den vorhandenen Build verkleinern, die Quellen bleiben lesbar.
 
-#### T5 – Release-Aufwand und -Takt · mittel · Aufwand M
+#### T5 – Release-Aufwand und -Takt · mittel · Aufwand M · behoben am 2026-12-24
 
 - **Beleg:** 301 Commits in rund vier Monaten, vier Releases allein am 2026-12-23. Die Version steht in Plugin-Kopf, Konstante, `readme.txt`, `CHANGELOG.md`, `.pot`, `update.json` und `plan.md`. Zwischen Merge und fertigem Release zeigt `update.json` auf ein noch fehlendes ZIP.
 - **Auswirkung:** Viel Handarbeit je Version und ein kurzes Fenster, in dem Updates fehlschlagen.
 - **Lösung:** Ein Skript setzt alle Versionsstellen. Kleine Änderungen bündeln, Korrekturen weiter sofort. Langfristig `update.json` erst nach dem Hochladen des ZIP veröffentlichen.
 
-#### T6 – Veraltete Werkzeuge · niedrig · Aufwand M
+#### T6 – Veraltete Werkzeuge · niedrig · Aufwand M · behoben am 2026-12-24
 
 - **Beleg:** PHPUnit 9.6 (aktuell 12.5), PHPCS 3.13 (4.0), PHPStan 2.3.7 (2.4.1). PHPStan läuft auf Stufe 5, auf Stufe 8 kämen 305 Meldungen. [readme.txt:5](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/readme.txt#L5) nennt „Tested up to: 7.1“, obwohl die Integrationstests schon auf 7.2 bestehen.
 - **Auswirkung:** Der Rückstand wächst. Nutzer von WordPress 7.2 sehen den Hinweis „nicht getestet“.
 - **Lösung:** „Tested up to“ nach einem Sichttest anheben. Werkzeuge in eigenen PRs, PHPStan stufenweise.
 
-#### T7 – Kleinere Punkte · niedrig · Aufwand je S · teilweise behoben
+#### T7 – Kleinere Punkte · niedrig · Aufwand je S · behoben am 2026-12-24
 
 | Beleg | Auswirkung | Lösung |
 | --- | --- | --- |
@@ -263,6 +263,7 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 - 2.8.5: T4.
 - 2.9.0: B1 und B6.
 - 2.9.1: B5, C8 und T2.
+- 2026-12-24, ohne eigenes Release: T5, T6 und der Rest von T7.
 
 **Als Nächstes**
 
@@ -271,10 +272,8 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 **Später**
 
 1. C6: große Klassen bei Gelegenheit teilen.
-2. T5, T6: Versionsskript, Werkzeuge aktualisieren.
-3. `plan.md` aufteilen (T1), Spalte `raw_data` entfernen.
-4. Den Rest von T7 nebenbei aufräumen.
-5. Ausgewählte Funktionen aus Abschnitt 3.5.
+2. `plan.md` aufteilen (T1), Spalte `raw_data` entfernen.
+3. Ausgewählte Funktionen aus Abschnitt 3.5.
 
 **Bewusst nicht**
 
