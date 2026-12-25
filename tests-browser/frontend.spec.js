@@ -191,3 +191,217 @@ test('Gruppenfinder filtert nach Kategorie, Wochentag und Suche', async ({ page 
 	await expect(groups).toHaveCount(1);
 	await expect(groups).toContainText('Wandergruppe');
 });
+
+const statusLine = (page) => page.locator('.ctp-events__status').first();
+
+test('Popup traegt den Titel als Namen', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	await page.locator('.ctp-events__card-trigger').first().click();
+	await expect(page.getByRole('dialog', { name: 'Gottesdienst 1' })).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	await page.goto('/bt-gruppen/');
+	await page.locator('.ctp-events__card-trigger').first().click();
+	await expect(page.getByRole('dialog', { name: 'Hauskreis Nord' })).toBeVisible();
+});
+
+test('Tastatur: Nachladen setzt den Fokus auf den ersten neuen Termin', async ({ page }) => {
+	await page.goto('/bt-liste/');
+
+	// Auch der letzte Schritt, nach dem der Knopf verschwindet.
+	for (const [before, after] of [[4, 12], [12, 20], [20, 24]]) {
+		await loadMore(page).focus();
+		await page.keyboard.press('Enter');
+		await expect(items(page)).toHaveCount(after);
+		await expect(items(page).nth(before).locator('.ctp-events__card-trigger')).toBeFocused();
+	}
+
+	await expect(loadMore(page)).toBeHidden();
+});
+
+test('Ohne Klickverhalten bekommt die Zeile selbst den Fokus', async ({ page }) => {
+	await page.goto('/bt-ohne-klick/');
+	await loadMore(page).focus();
+	await page.keyboard.press('Enter');
+
+	await expect(items(page)).toHaveCount(12);
+	await expect(items(page).nth(4)).toBeFocused();
+});
+
+test('Wer inzwischen woanders ist, behaelt seinen Fokus', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	await page.route('**/admin-ajax.php*', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await route.continue();
+	});
+
+	await loadMore(page).focus();
+	await page.keyboard.press('Enter');
+	await page.locator('.ctp-events__search-input').focus();
+
+	await expect(items(page)).toHaveCount(12);
+	await expect(page.locator('.ctp-events__search-input')).toBeFocused();
+});
+
+test('Alle neuen Eintraege gefiltert: Fokus auf den letzten sichtbaren', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	// Der Filter bekommt keine Antwort (Browser filtert allein), das Nachladen
+	// nur Termine des anderen Kalenders und kein Weiter.
+	await page.route('**/admin-ajax.php*', (route) => {
+		if (!new URL(route.request().url()).searchParams.has('page')) {
+			return route.fulfill({ status: 500, body: 'error' });
+		}
+
+		return route.fulfill({
+			json: {
+				success: true,
+				data: { html: '<div class="ctp-events__item" data-ctp-calendar="1">neu</div>', next_page: null },
+			},
+		});
+	});
+	await page.locator('[data-ctp-finder-calendar="2"]').click();
+	await expect(items(page)).toHaveCount(2);
+
+	await loadMore(page).focus();
+	await page.keyboard.press('Enter');
+
+	await expect(loadMore(page)).toBeHidden();
+	await expect(items(page).last().locator('.ctp-events__card-trigger')).toBeFocused();
+});
+
+test('Fehler beim Nachladen laesst den Fokus auf dem Knopf', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	await page.route('**/admin-ajax.php*', (route) => route.fulfill({ status: 500, body: 'error' }));
+
+	await loadMore(page).focus();
+	await page.keyboard.press('Enter');
+
+	await expect(page.locator('.ctp-events__more-error')).toBeVisible();
+	await expect(loadMore(page)).toBeFocused();
+	await expect(loadMore(page)).toBeEnabled();
+});
+
+test('Doppelter Ausloeser laedt nur einmal', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	let requests = 0;
+	await page.route('**/admin-ajax.php*', async (route) => {
+		requests += 1;
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		await route.continue();
+	});
+
+	await loadMore(page).evaluate((button) => {
+		button.click();
+		button.click();
+	});
+
+	await expect(items(page)).toHaveCount(12);
+	expect(requests).toBe(1);
+});
+
+test('Ansagen nach Filter, Suche, Zuruecksetzen und Nachladen', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	await expect(statusLine(page)).toHaveText('');
+
+	// Der erste Buchstabe allein bringt keine Antwort und damit keine Ansage.
+	await page.locator('.ctp-events__search-input').fill('z');
+	await page.waitForTimeout(700);
+	await expect(statusLine(page)).toHaveText('');
+	await page.locator('.ctp-events__search-input').fill('');
+
+	await page.locator('[data-ctp-finder-calendar="2"]').click();
+	await expect(statusLine(page)).toHaveText('2 Termine');
+
+	await page.locator('.ctp-events__search-input').fill('Jugendabend 23');
+	await expect(statusLine(page)).toHaveText('1 Termin');
+
+	await page.locator('.ctp-events__search-input').fill('gibt es nicht');
+	await expect(statusLine(page)).toHaveText('Keine Termine gefunden');
+
+	await page.locator('.ctp-events__search-input').fill('');
+	await page.locator('[data-ctp-finder-calendar=""]').click();
+	await expect(statusLine(page)).toHaveText('4 Termine');
+
+	await loadMore(page).click();
+	await expect(statusLine(page)).toHaveText('8 weitere Termine geladen');
+});
+
+test('Ansage nennt den Ausblick statt der Zahl', async ({ page }) => {
+	// Die Termine beginnen erst im naechsten Monat: „Diese Woche" geht leer aus.
+	await page.goto('/bt-liste/');
+	await page.locator('[data-ctp-finder-timeframe="week"]').click();
+
+	await expect(statusLine(page)).toHaveText('In dieser Woche stehen keine Termine mehr an. Die nächsten Termine:');
+});
+
+test('Ohne Endpunkt sagt der Durchgang im Browser an', async ({ page }) => {
+	await page.goto('/bt-liste/');
+	await page.locator('[data-ctp-toolbar-config]').evaluate((bar) => bar.removeAttribute('data-ctp-toolbar-config'));
+	await page.locator('[data-ctp-finder-calendar="2"]').click();
+
+	await expect(statusLine(page)).toHaveText('2 Termine');
+});
+
+test('Ansagen im Gruppenfinder', async ({ page }) => {
+	await page.goto('/bt-gruppen/');
+	await page.locator('[data-ctp-group-filter="weekday"][data-ctp-group-value="Donnerstag"]').click();
+	await expect(statusLine(page)).toHaveText('2 Gruppen');
+
+	await page.locator('[data-ctp-group-filter="category"][data-ctp-group-value="Gebet"]').click();
+	await expect(statusLine(page)).toHaveText('1 Gruppe');
+
+	await page.locator('.ctp-events__search-input').fill('wander');
+	await expect(statusLine(page)).toHaveText('Keine Gruppen gefunden');
+});
+
+test('Ansage nach dem Filtern im Monat, nicht beim Blaettern', async ({ page }) => {
+	await page.goto('/bt-monat-filter/');
+	await page.locator('.ctp-events__month-next').click();
+	await expect(page.locator('.ctp-events__month-title')).toBeFocused();
+	await page.waitForTimeout(300);
+	await expect(statusLine(page)).toHaveText('');
+
+	await page.locator('.ctp-events__filter').selectOption('2');
+	await expect(statusLine(page)).toHaveText('2 Termine');
+	await page.locator('.ctp-events__filter').selectOption('');
+	await expect(statusLine(page)).toHaveText('4 Termine');
+});
+
+for (const status of [200, 500]) {
+	test(`Filter waehrend des Nachladens: verspaetete Antwort (${status}) aendert nichts`, async ({ page }) => {
+		await page.goto('/bt-liste/');
+		let release;
+		const held = new Promise((resolve) => {
+			release = resolve;
+		});
+		let first = true;
+		await page.route('**/admin-ajax.php*', async (route) => {
+			if (first && new URL(route.request().url()).searchParams.has('page')) {
+				first = false;
+				await held;
+
+				return status === 200 ? route.continue() : route.fulfill({ status, body: 'error' });
+			}
+
+			return route.continue();
+		});
+
+		await loadMore(page).click();
+		await page.locator('[data-ctp-finder-calendar="2"]').click();
+		await expect(statusLine(page)).toHaveText('2 Termine');
+
+		const late = page.waitForResponse((response) => new URL(response.url()).searchParams.has('page'));
+		release();
+		await late;
+		await page.waitForTimeout(400);
+
+		await expect(items(page)).toHaveCount(2);
+		await expect(statusLine(page)).toHaveText('2 Termine');
+		await expect(page.locator('.ctp-events__more-error')).toBeHidden();
+
+		// Der Knopf gehoert zur gefilterten Liste und laedt nur deren Termine.
+		await loadMore(page).click();
+		await expect(statusLine(page)).toContainText('weitere Termine geladen');
+		await expect(items(page).filter({ hasText: 'Gottesdienst' })).toHaveCount(0);
+	});
+}

@@ -195,6 +195,20 @@
     outline-offset: 1px;
 }
 
+/* Ansagen fuer Vorleseprogramme (partials/status.php): immer da, nie zu sehen. */
+.ctp-events .ctp-events__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    /* stylelint-disable-next-line property-no-deprecated -- Screenreader-Text, auch fuer aeltere Browser. */
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .ctp-events__toolbar-empty {
     flex-basis: 100%;
     margin: 0;
@@ -712,7 +726,8 @@
     opacity: 0.6;
 }
 
-.ctp-events__load-more:disabled {
+.ctp-events__load-more:disabled,
+.ctp-events__load-more[aria-disabled='true'] {
     cursor: default;
 }
 
@@ -2545,7 +2560,7 @@
 }
 
 .ctp-events .ctp-events__import-choice:focus-visible {
-    outline: 2px solid var(--ctp-color-button);
+    outline: 2px solid var(--ctp-color-button-strong);
     outline-offset: 2px;
 }
 

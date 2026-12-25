@@ -129,6 +129,24 @@ final class GroupFinderTest extends TestCase
         $this->assertStringContainsString('data-ctp-group-search="gruppe 2 freitag jeder"', $searchOnly, 'Die Suche braucht die Suchtexte auch ohne Finder.');
     }
 
+    /**
+     * Die Ansagen macht die unsichtbare Zeile; hätte die sichtbare Meldung
+     * weiter role="status", käme „Keine Gruppen gefunden" doppelt.
+     */
+    public function testOnlyTheStatusLineAnnouncesTheGroupCount(): void
+    {
+        $this->homepageWith([$this->group(1, ['weekday' => 'Montag']), $this->group(2, ['weekday' => 'Freitag'])], ['weekday']);
+
+        $html = (string) preg_replace('/\s+/', ' ', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'finder' => true]));
+
+        $this->assertSame(1, substr_count($html, 'role="status"'));
+        $this->assertStringContainsString('<p class="ctp-events__status" role="status"', $html);
+        $this->assertStringContainsString('<p class="ctp-events__toolbar-empty" hidden>', $html);
+        $this->assertStringContainsString('&quot;many&quot;:&quot;%d Gruppen&quot;', $html);
+        $this->assertStringContainsString('&quot;one&quot;:&quot;1 Gruppe&quot;', $html);
+        $this->assertStringContainsString('&quot;none&quot;:&quot;Keine Gruppen gefunden&quot;', $html);
+    }
+
     /** Ohne Finder und Suche keine Leiste und keine Suchtexte - der ganze Text stuende sonst doppelt in der Seite. */
     public function testWithoutFinderNothingOfItIsRendered(): void
     {

@@ -12,7 +12,7 @@
  * from there (closest('li, .ctp-events__hero')), so a template placed next to the unit
  * rather than inside it leaves the click with nothing to open.
  *
- * @version 2.3.0
+ * @version 2.10.0
  *
  * @var array $events
  * @var array $args
@@ -197,6 +197,7 @@ $heroHasMedia = $hero !== null
                             id="<?php echo esc_attr($ctpAnchorId); ?>"
                         <?php endif; ?>
                         class="ctp-events__item<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__item--clickable' : ''; ?>"
+                        role="listitem"
                         <?php if ($event['calendar_color'] !== '') : ?>
                             style="--ctp-accent:<?php echo esc_attr($event['calendar_color']); ?>;"
                         <?php endif; ?>

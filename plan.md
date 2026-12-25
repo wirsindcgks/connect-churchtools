@@ -92,7 +92,8 @@ Seite abhängt.
 
 **Pakete,** je ein PR; Z1 und Z3 der Umsetzer, Z2 bleibt bei Opus:
 
-- [ ] **Z1 – Tastatur und Ansagen.**
+- [x] **Z1 – Tastatur und Ansagen** (2026-12-25; dabei behoben: Wer während des Nachladens filterte, bekam ungefilterte
+  Termine angehängt. Die Monatszahl kommt als `count` vom Endpunkt).
   - `openDetailModal()` setzt `aria-labelledby` auf den Titel im Popup (Termine bekommen dort eine ID, Gruppen und Beiträge haben sie) und nimmt es ohne Titel wieder weg.
   - Nachladen: `aria-disabled` plus Sperre im Skript statt `disabled`; danach Fokus auf den ersten neuen Termin. Bei einem Fehler bleibt er auf dem Knopf.
   - Eine immer vorhandene, unsichtbare Zeile mit `role="status"` je Einbindung: „12 Termine“, „Keine Termine gefunden“, „8 weitere Termine geladen“; ebenso bei Gruppen. Texte übersetzbar
