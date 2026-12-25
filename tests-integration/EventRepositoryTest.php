@@ -6,6 +6,9 @@ namespace ChurchToolsPlugin\Tests\Integration;
 
 use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Db\Installer;
+use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSync;
+use ChurchToolsPlugin\Sync\SyncEngine;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -199,9 +202,55 @@ final class EventRepositoryTest extends TestCase
         $this->assertSame([1, 2], $remaining());
 
         $this->assertSame([], $this->query(fn () => $repository->orphanedAttachmentIds()));
-        $this->assertSame([], $this->query(fn () => $repository->attachmentIdsMissingSizes('1', '_ctp_sizes_version')));
+        $this->assertSame([], $this->query(fn () => $repository->attachmentIdsMissingSizes([SyncEngine::IMAGE_META_KEY], '1', '_ctp_sizes_version')));
         $this->assertSame(2, $this->query(fn () => $repository->deleteAll()));
         $this->assertSame([], $remaining());
+    }
+
+    public function testImagesMissingSizesAreFoundForAllThreeKinds(): void
+    {
+        $keys = [SyncEngine::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY];
+        $ids = [];
+
+        try {
+            // Termin, Gruppe, Beitrag, fremdes Bild, bereits berechnetes Bild.
+            foreach ([$keys[0], $keys[1], $keys[2], null, $keys[1]] as $key) {
+                $id = wp_insert_attachment(['post_title' => 'ctp-test', 'post_mime_type' => 'image/webp']);
+                $ids[] = $id;
+
+                if ($key !== null) {
+                    update_post_meta($id, $key, 'https://example.test/images/' . $id);
+                }
+            }
+
+            update_post_meta($ids[4], '_ctp_sizes_version', '1');
+            // Zwei Merker an einem Bild: Es zaehlt trotzdem nur einmal.
+            add_post_meta($ids[1], $keys[2], 'https://example.test/images/doppelt');
+
+            $find = fn (array $keys, string $version, int $limit): array => $this->query(
+                fn () => $this->repository->attachmentIdsMissingSizes($keys, $version, '_ctp_sizes_version', $limit)
+            );
+            // Nur die eigenen: Die Installation kann weitere Bilder haben.
+            $own = fn (array $found): array => array_values(array_intersect($found, $ids));
+
+            $all = $find($keys, '1', 1000);
+            $this->assertSame(array_slice($ids, 0, 3), $own($all));
+
+            // Die neuen IDs sind die hoechsten, also stehen aeltere davor.
+            $older = count($all) - 3;
+            $this->assertSame(array_slice($ids, 0, 2), $own($find($keys, '1', $older + 2)));
+            $this->assertCount($older + 2, $find($keys, '1', $older + 2));
+
+            $this->assertSame([$ids[0], $ids[1], $ids[2], $ids[4]], $own($find($keys, '2', 1000)));
+            $this->assertSame([], $find([], '1', 1000));
+
+            // Verwaist ist nur das Terminbild - der Termin-Abgleich loescht, was hier steht.
+            $this->assertSame([$ids[0]], $own($this->query(fn () => $this->repository->orphanedAttachmentIds(1000))));
+        } finally {
+            foreach ($ids as $id) {
+                wp_delete_attachment($id, true);
+            }
+        }
     }
 
     /**

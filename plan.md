@@ -88,7 +88,7 @@ Zwei kleine Aufräumarbeiten, zwei PRs. Besucher sehen keinen Unterschied. Kommt
     `updated_at` unverändert, zweiter Aufruf ohne Fehler. Neu in `SyncEngineTest`: Was die Website nicht zeigt, ergibt dieselbe Zeile, also bleibt `updated_at` stehen.
   - Doku: `docs/ARCHITECTURE.md` (Zeilen zu `Markdown` und `SyncEngine`), `docs/ENTSCHEIDUNGEN.md` (Satz zu veralteten Feldern; neu: „Die Rohantwort wird nicht gespeichert“), `docs/analyse.md`.
     Changelog: Zeile für Entwickler, denn `event-detail.php` bekam `raw_data` bisher noch in `$event`. Es war nie dokumentiert und steht nicht in `docs/COMPATIBILITY.md`.
-- [ ] **R2 – Bildgrößen auch für Gruppen und Beiträge** (Sonnet, `umsetzer`).
+- [x] **R2 – Bildgrößen auch für Gruppen und Beiträge** (Sonnet, `umsetzer`). *Umgesetzt 2026-12-25.*
   - `EventRepository::attachmentIdsMissingSizes()` bekommt die Liste der Merker als Parameter: `SELECT DISTINCT`, `src.meta_key IN (…)` mit Platzhaltern, `ORDER BY src.post_id`. `ImageSizeBackfill::run()` übergibt alle drei; für den der Termine
     kommt eine Konstante `SyncEngine::IMAGE_META_KEY` wie in `GroupSync` und `PostSync`, die auch die festen Zeichenketten im Code ersetzt. Die zehn Bilder je Lauf gelten für alle zusammen.
   - Kommentare in `ImageSizeBackfill` und am Repository nachziehen. `SIZES_VERSION` bleibt `1`, es wird also nichts neu berechnet.
