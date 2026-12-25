@@ -63,6 +63,7 @@ Eine dritte Tabelle, `{prefix}ctp_log`, ist kein Datenbestand wie die beiden obe
 | `Frontend\EventSitemap` | Eigene XML-Sitemap der Termine unter `/churchtools-termine-sitemap.xml`, angekündigt in der robots.txt. |
 | `Frontend\EventsEndpoint` | Öffentlicher, lesender AJAX-Endpunkt hinter dem Nachladen-Button (bewusst ohne Nonce, siehe Klassen-Docblock). |
 | `Frontend\CardDesign` / `DetailDesign` | Übersetzen die Design-Tab-Einstellungen in CSS-Custom-Properties bzw. eine Feld-Reihenfolge. |
+| `Frontend\AccentColor` | Macht aus einer Kalenderfarbe eine lesbare Schriftfarbe (4,5:1 auf ihrer stärksten Tönung) und liest den Grund aus der Palettenfarbe `base`. Wer in `frontend.css` stärker als 18 % tönt, zieht den Wert dort mit. |
 | `Update\GitHubUpdateChecker` | Bindet `yahnis-elsts/plugin-update-checker` an die GitHub Releases dieses Repos. |
 
 ## Ein Renderer, drei Einbindungen
@@ -142,6 +143,8 @@ CTP_WP_URL=http://127.0.0.1:8897 bin/integration-setup.sh /pfad/zum/wegwerf-verz
 npx playwright install chromium                                                          # einmalig
 CTP_WP_DIR=/pfad/zum/wegwerf-verzeichnis npm run test:browser
 ```
+
+`accessibility.spec.js` lässt `axe-core` über jede Ansicht und die Popups laufen, bei 1280 und 390 px sowie bei 1280 px mit dunkler Palette (`?ctp_dunkel=1` im Testtheme), dazu die Terminseite, und erwartet keinen Verstoß gegen WCAG 2.2 A und AA. Was axe nicht entscheiden kann (`incomplete`, etwa Schrift über einem Bild), fällt nicht auf. Geprüft wird nur, was in `.ctp-events` steht. Ein Vorleseprogramm ersetzt das nicht.
 
 `CTP_CHROMIUM` zeigt bei Bedarf auf einen schon vorhandenen Chromium. In der CI läuft das als Job `browser`, ohne Wiederholung bei Fehlern.
 

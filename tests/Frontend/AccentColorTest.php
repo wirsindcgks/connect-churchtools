@@ -80,7 +80,16 @@ final class AccentColorTest extends TestCase
     public function testADarkThemeGetsDarkButtonsAndLighterTags(): void
     {
         $this->assertSame([], AccentColor::groundVariables('#f6f1e7'));
-        $this->assertSame(['--ctp-button-ground' => '#111111', '--ctp-tag-lift' => '50%'], AccentColor::groundVariables('#111111'));
+        $dark = AccentColor::groundVariables('#111111');
+        $this->assertSame('#111111', $dark['--ctp-button-ground']);
+        $this->assertSame('50%', $dark['--ctp-tag-lift']);
+        // Der Ersatzwert ist zugleich Schrift und Toenung darunter.
+        foreach (['#000000', '#111111', '#1e293b', '#2b2b2b'] as $ground) {
+            $accent = AccentColor::groundVariables($ground)['--ctp-accent-default'];
+            foreach ([0, 0.18] as $share) {
+                $this->assertGreaterThanOrEqual(4.5, AccentColor::contrast($accent, self::tint($accent, $ground, $share)), $ground);
+            }
+        }
         $this->assertSame('--ctp-accent:#f5c518;', AccentColor::buttonStyle('#f5c518', '#111111'));
         $this->assertSame(
             '--ctp-accent:#1f5f8b;--ctp-accent-text:#5b8aaa;--ctp-accent-on:#ffffff;',
@@ -145,8 +154,9 @@ final class AccentColorTest extends TestCase
         );
 
         // Der Ersatzwert ohne Theme- und Kalenderfarbe hat niemanden, der ihn nachrechnet.
-        $this->assertSame(1, preg_match('/--ctp-accent: var\(--wp--preset--color--primary, (#[0-9a-f]{6})\)/', $css, $default));
+        $this->assertSame(1, preg_match('/--ctp-accent: var\(--wp--preset--color--primary, var\(--ctp-accent-default, (#[0-9a-f]{6})\)\)/', $css, $default));
         $this->assertSame($default[1], AccentColor::textOn($default[1], '#ffffff'));
+        $this->assertSame($default[1], (new \ReflectionClassConstant(AccentColor::class, 'DEFAULT_ACCENT'))->getValue());
 
         // Stärker als gerechnet darf keine Tönung unter Schrift werden.
         preg_match('/preset-warm \.ctp-events__eyebrow \{[^}]*var\(--ctp-accent\) (\d+)%/', $css, $warm);

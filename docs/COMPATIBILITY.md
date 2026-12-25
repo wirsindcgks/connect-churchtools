@@ -45,7 +45,7 @@ Die Partials unter `partials/` sind **nicht** einzeln überschreibbar und nicht 
 - **Buttons**: `ctp-button` (betont) und `ctp-button ctp-button--quiet` (zurückhaltend), auch für Buttons in eigenen Vorlagen. Die Variablen `--ctp-btn-*` sind nicht zugesagt.
 - **Custom Properties**, über die ein Theme das Aussehen anpassen kann: `--ctp-accent`, `--ctp-color-surface`, `--ctp-color-text`, `--ctp-color-muted`, `--ctp-color-border`, `--ctp-color-button`, `--ctp-color-button-text`, `--ctp-color-button-border`, `--ctp-color-button-strong`, `--ctp-color-button-strong-text`, `--ctp-radius`, `--ctp-radius-pill`, `--ctp-shadow`, `--ctp-gap`, `--ctp-font-base`, `--ctp-card-min`.
 
-Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-Variablen (setzt das Design im Backend) und die abgeleiteten Schriftgrößen (`--ctp-font-xs` bis `--ctp-font-xl` folgen `--ctp-font-base`).
+Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-Variablen (setzt das Design im Backend), die berechneten Farben `--ctp-accent-text`, `--ctp-accent-on`, `--ctp-accent-default`, `--ctp-button-ground`, `--ctp-tag-ink` und `--ctp-tag-lift` (seit 2.10) und die abgeleiteten Schriftgrößen (`--ctp-font-xs` bis `--ctp-font-xl` folgen `--ctp-font-base`).
 
 ### Adressen
 

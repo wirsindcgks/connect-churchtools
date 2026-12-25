@@ -27,6 +27,9 @@ final class AccentColor
 
     private const WHITE = '#ffffff';
 
+    /** Der Ersatzwert von --ctp-accent in frontend.css, ohne Theme- und Kalenderfarbe. */
+    private const DEFAULT_ACCENT = '#225bd8';
+
     private static ?string $ground = null;
 
     /**
@@ -76,16 +79,25 @@ final class AccentColor
 
     /**
      * Was frontend.css auf dunklem Grund zusätzlich braucht: Knöpfe auf dem
-     * Grund statt auf Weiß (ihre Schrift ist dort hell) und hellere Tags. Auf
-     * hellem Grund nichts.
+     * Grund statt auf Weiß (ihre Schrift ist dort hell), hellere Tags und einen
+     * helleren Ersatzwert für --ctp-accent. Auf hellem Grund nichts.
      *
      * @return array<string, string>
      */
     public static function groundVariables(string $ground): array
     {
-        return self::isDark($ground)
-            ? ['--ctp-button-ground' => $ground, '--ctp-tag-lift' => '50%']
-            : [];
+        if (!self::isDark($ground)) {
+            return [];
+        }
+
+        // Der Ersatzwert färbt auch die Tönung unter sich selbst: aufhellen,
+        // bis er darauf ebenfalls reicht.
+        $accent = self::DEFAULT_ACCENT;
+        while (($lighter = self::textOn($accent, $ground)) !== $accent) {
+            $accent = $lighter;
+        }
+
+        return ['--ctp-button-ground' => $ground, '--ctp-tag-lift' => '50%', '--ctp-accent-default' => $accent];
     }
 
     private static function isDark(string $ground): bool

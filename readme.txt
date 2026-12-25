@@ -228,6 +228,10 @@ Ja: fett, kursiv, Überschriften, Listen, Zitate und Links, für Beiträge ab Ch
 
 Der API-Key ist mit einem Schlüssel aus `AUTH_KEY` verschlüsselt. Ändert sich dieser Wert, meldet das Backend es, und der Key ist unter „Einstellungen → Verbindung“ neu einzutragen. Wer ihn nicht in der Datenbank haben will, schreibt `define( 'CTP_API_KEY', '…' );` in `wp-config.php` oder setzt eine Umgebungsvariable gleichen Namens; das Feld im Backend ist dann gesperrt.
 
+= Ist das Plugin barrierefrei? =
+
+Alle Ansichten und Popups werden seit 2.10 automatisch auf die maschinell prüfbaren Regeln der WCAG 2.2 (A und AA) getestet, sind mit der Tastatur bedienbar und sagen Vorleseprogrammen Ergebnisse von Filter, Suche und Nachladen an. Zu blasse Kalenderfarben werden als Schrift abgedunkelt. Eine Zusage, dass eine Website damit barrierefrei ist, ist das nicht: Theme, eigene Vorlagen und die Inhalte aus ChurchTools gehören dazu, etwa Text, der nur im Flyer steht. Einzelheiten: `docs/GUT-ZU-WISSEN.md` im Repository.
+
 = Werden die Termine von Suchmaschinen gefunden? =
 
 Ja, ohne Einstellung: Jede Kachel verweist auf die Adresse ihres Termins, auch beim Popup. Listen und Terminseiten tragen strukturierte Daten (schema.org/Event) mit Zeit, Ort samt Anschrift, Bild und Anmeldung. `/churchtools-termine-sitemap.xml` nennt alle kommenden Termine und steht in der robots.txt. Terminseiten haben eigenen Titel, Kurzbeschreibung, Vorschaubild und Canonical. Empfohlen ist eine „Adresse der Terminseite“ (siehe Verwendung).
