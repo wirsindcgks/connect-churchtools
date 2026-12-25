@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin\Tests\Integration;
 use ChurchToolsPlugin\Admin\PrivacyPolicy;
 use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Api\Client;
+use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Frontend\EventFormatter;
 use ChurchToolsPlugin\Security\ApiKey;
@@ -149,31 +150,92 @@ final class RealWordPressTest extends TestCase
         $this->assertSame('musterkirche', $stored['instance']);
     }
 
-    /** Die Migration entfernt Personenverweise aus bereits gespeicherten Rohdaten. */
-    public function testTheUpgradeStripsPersonReferencesFromStoredRows(): void
+    /**
+     * DB 1.15.0: Die Spalte mit der Rohantwort geht, die Zeile bleibt, wie sie
+     * ist - auch `updated_at`, sonst meldete das Abo jeden Termin als geaendert.
+     */
+    public function testTheUpgradeDropsTheRawResponseAndKeepsTheRow(): void
     {
         global $wpdb;
 
         $table = $wpdb->prefix . 'ctp_events';
+        $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD COLUMN raw_data LONGTEXT NULL', $table));
         $wpdb->insert($table, [
             'ct_event_id' => 990001,
             'ct_calendar_id' => 1,
             'title' => 'Integration',
             'start_date' => '2026-10-01 10:00:00',
             'end_date' => '2026-10-01 11:00:00',
-            'raw_data' => wp_json_encode(['appointment' => ['base' => ['id' => 1, 'onBehalfOfPid' => 7, 'meta' => ['createdPerson' => ['id' => 3], 'createdDate' => '2026-01-01']]]]),
+            'attachment_id' => 77,
+            'raw_data' => '{"appointment":{"base":{"id":1,"onBehalfOfPid":7}}}',
             'updated_at' => '2026-09-14 12:00:00',
         ]);
-        update_option('ctp_db_version', '1.7.0');
+        $row = static fn (): array => (array) $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE ct_event_id = %d', $table, 990001), ARRAY_A);
+        $before = $row();
+        $this->assertArrayHasKey('raw_data', $before);
+        unset($before['raw_data']);
 
+        update_option('ctp_db_version', '1.14.0');
         Installer::maybeUpgrade();
+        $after = $row();
 
-        $raw = (string) $wpdb->get_var($wpdb->prepare('SELECT raw_data FROM %i WHERE ct_event_id = %d', $table, 990001));
+        // Ein zweiter Lauf findet nichts mehr vor.
+        $drops = 0;
+        $count = static function (string $query) use (&$drops): string {
+            $drops += (int) str_contains($query, 'DROP COLUMN');
+
+            return $query;
+        };
+        add_filter('query', $count);
+        update_option('ctp_db_version', '1.14.0');
+        Installer::maybeUpgrade();
+        remove_filter('query', $count);
+        $again = $row();
         $wpdb->delete($table, ['ct_event_id' => 990001]);
 
-        $this->assertStringNotContainsString('createdPerson', $raw);
-        $this->assertStringNotContainsString('onBehalfOfPid', $raw);
-        $this->assertStringContainsString('createdDate', $raw);
+        $this->assertSame($before, $after);
+        $this->assertSame($before, $again);
+        $this->assertSame(0, $drops);
+    }
+
+    /** Ohne ALTER-Recht bleibt die Spalte stehen - gespeichert wird trotzdem. */
+    public function testSavingWorksWhenTheRawResponseCannotBeDropped(): void
+    {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'ctp_events';
+        $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD COLUMN raw_data LONGTEXT NULL', $table));
+        $reject = static fn (string $query): string => str_contains($query, 'DROP COLUMN') ? 'ALTER TABLE ctp_gibt_es_nicht DROP COLUMN x' : $query;
+        $event = [
+            'ct_event_id' => 990002,
+            'ct_calendar_id' => 1,
+            'title' => 'Integration',
+            'base_title' => 'Integration',
+            'start_date' => '2026-10-01 10:00:00',
+            'end_date' => '2026-10-01 11:00:00',
+        ];
+
+        add_filter('query', $reject);
+        $suppressed = $wpdb->suppress_errors(true);
+        update_option('ctp_db_version', '1.14.0');
+        Installer::maybeUpgrade();
+        $wpdb->suppress_errors($suppressed);
+        remove_filter('query', $reject);
+
+        $repository = new EventRepository();
+        $saved = $repository->upsert($event);
+        $unchanged = $repository->unchangedSince([$event]);
+        $warnings = $wpdb->get_col($wpdb->prepare('SELECT message FROM %i WHERE level = %s', $wpdb->prefix . 'ctp_log', 'warning'));
+
+        // Aufraeumen: Der naechste Versuch gelingt.
+        update_option('ctp_db_version', '1.14.0');
+        Installer::maybeUpgrade();
+        $wpdb->delete($table, ['ct_event_id' => 990002]);
+
+        $this->assertTrue($saved);
+        $this->assertCount(1, $unchanged);
+        $this->assertStringContainsString('raw_data', implode("\n", $warnings));
+        $this->assertNull($wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'raw_data')));
     }
 
     /**

@@ -11,11 +11,10 @@ use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Settings;
-use ChurchToolsPlugin\Sync\SyncEngine;
 
 final class Installer
 {
-    public const DB_VERSION = '1.14.0';
+    public const DB_VERSION = '1.15.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -416,6 +415,8 @@ final class Installer
     /**
      * dbDelta() only ever adds/changes columns and indexes, never drops data, so it's
      * safe to re-run on every version bump instead of building a full migration system.
+     * What has to go is removed explicitly in createTables(), each step checking first
+     * whether there is still something to remove.
      */
     public static function maybeUpgrade(): void
     {
@@ -431,7 +432,6 @@ final class Installer
         // entfallen; was Administratoren zum Ausblenden gespeichert haben,
         // braucht niemand mehr.
         delete_metadata('user', 0, 'ctp_dismissed_major_notice', '', true);
-        self::stripPersonReferencesFromRawData();
         $allDayNormalized = self::normalizeAllDayDates();
         update_option('ctp_db_version', self::DB_VERSION);
 
@@ -527,48 +527,6 @@ final class Installer
         }
 
         return $settings;
-    }
-
-    /**
-     * Einmalig mit 1.8.0: entfernt die Personenverweise aus bereits
-     * gespeicherten Rohantworten (siehe SyncEngine::withoutPersonReferences()).
-     * Kuenftige Termine speichert der Sync ohnehin ohne; vergangene fasst er
-     * nicht mehr an und liesse sie bis zum Ablauf der Aufbewahrungsfrist
-     * stehen.
-     *
-     * Zeilenweise und nur dort geschrieben, wo sich etwas aendert - die
-     * Tabelle hat einige hundert Zeilen, und ein UPDATE ohne Aenderung waere
-     * reine Last.
-     */
-    private static function stripPersonReferencesFromRawData(): void
-    {
-        global $wpdb;
-
-        $table = $wpdb->prefix . 'ctp_events';
-        $lastId = 0;
-
-        do {
-            $rows = $wpdb->get_results($wpdb->prepare(
-                'SELECT id, raw_data FROM %i WHERE id > %d ORDER BY id LIMIT 200',
-                $table,
-                $lastId
-            ), ARRAY_A);
-
-            foreach ($rows as $row) {
-                $lastId = (int) $row['id'];
-                $decoded = json_decode((string) $row['raw_data'], true);
-
-                if (!is_array($decoded)) {
-                    continue;
-                }
-
-                $stripped = SyncEngine::withoutPersonReferences($decoded);
-
-                if ($stripped !== $decoded) {
-                    $wpdb->update($table, ['raw_data' => wp_json_encode($stripped)], ['id' => $lastId]);
-                }
-            }
-        } while (count($rows) === 200);
     }
 
     /**
@@ -716,7 +674,6 @@ final class Installer
             signup_group_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             tag_ids VARCHAR(255) NOT NULL DEFAULT '',
             attachment_id BIGINT UNSIGNED NULL,
-            raw_data LONGTEXT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
@@ -730,6 +687,7 @@ final class Installer
         dbDelta($sql);
 
         self::createLogTable();
+        self::dropRawDataColumnIfPresent($tableName);
     }
 
     /**
@@ -738,9 +696,7 @@ final class Installer
      * Eintrag und wuerde bei jedem Schreiben komplett neu gespeichert.
      *
      * `context` ist bewusst klein gehalten (siehe Log::sanitizeContext()) -
-     * LONGTEXT nur, damit ein Feld dieselbe Grosszuegigkeit hat wie
-     * `raw_data` in der Termintabelle, nicht weil hier etwas Grosses erwartet
-     * wird.
+     * LONGTEXT nur aus Vorsicht, nicht weil hier etwas Grosses erwartet wird.
      */
     private static function createLogTable(): void
     {
@@ -763,6 +719,40 @@ final class Installer
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta($sql);
+    }
+
+    /**
+     * Bis DB 1.14.0 trug jede Zeile die ganze Antwort von ChurchTools. Angezeigt
+     * wurde sie nie, aber jede Aenderung darin schob `updated_at` weiter, auch
+     * wenn die Website nichts davon zeigt. dbDelta() entfernt keine Spalten,
+     * deshalb hier.
+     *
+     * Bleibt sie stehen, etwa ohne ALTER-Recht, laeuft alles weiter: Die Spalte
+     * darf leer sein, und geschrieben wird sie nicht mehr.
+     */
+    private static function dropRawDataColumnIfPresent(string $tableName): void
+    {
+        global $wpdb;
+
+        if (!self::hasRawDataColumn($tableName)) {
+            return;
+        }
+
+        $dropped = $wpdb->query($wpdb->prepare('ALTER TABLE %i DROP COLUMN %i', $tableName, 'raw_data'));
+
+        // Noch einmal nachsehen: Ein zweiter Aufruf zur selben Zeit kann
+        // schneller gewesen sein, dann ist nichts schiefgegangen.
+        if ($dropped === false && self::hasRawDataColumn($tableName)) {
+            Log::warning(Log::AREA_MIGRATION, 'Die nicht mehr benutzte Spalte raw_data ließ sich nicht entfernen. Der Abgleich läuft trotzdem.');
+        }
+    }
+
+    /** @phpstan-impure Zwischen zwei Aufrufen aendert sich die Tabelle. */
+    private static function hasRawDataColumn(string $tableName): bool
+    {
+        global $wpdb;
+
+        return $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $tableName, 'raw_data')) !== null;
     }
 
     private static function dropLegacyUniqueKeyIfPresent(string $tableName): void

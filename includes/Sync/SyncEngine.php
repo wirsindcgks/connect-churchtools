@@ -813,7 +813,6 @@ final class SyncEngine
             'image_url' => $imageUrl,
             'signup_group_id' => self::signupGroupId($envelope),
             'tag_ids' => self::tagIds($envelope),
-            'raw_data' => Markdown::withoutMentionLinksIn(self::withoutPersonReferences(self::withoutDeprecated(self::withoutSignupGroup(self::withoutTags($envelope))))),
         ];
     }
 
@@ -895,32 +894,6 @@ final class SyncEngine
     }
 
     /**
-     * Die Huelle ohne die Tags: Sie haben ihre eigene Spalte, und ohne das
-     * Entfernen bekaeme jede Zeile ein neues `"tags": []` und gaelte beim
-     * ersten Lauf nach dem Update als geaendert (wie bei withoutSignupGroup()).
-     */
-    private static function withoutTags(array $envelope): array
-    {
-        unset($envelope['tags']);
-
-        return $envelope;
-    }
-
-    /**
-     * Die Huelle ohne die Anmeldegruppe. Sie traegt deren Beschreibung mit,
-     * und darin stehen Erwaehnungen mit Personen-ID (an der Testinstanz am
-     * 2026-12-03 gesehen) - gebraucht wird nur die ID, und die hat ihre eigene
-     * Spalte. Ohne das Entfernen bekaeme ausserdem jede Zeile ein neues
-     * `"group": null` und gaelte beim ersten Lauf nach dem Update als geaendert.
-     */
-    private static function withoutSignupGroup(array $envelope): array
-    {
-        unset($envelope['group']);
-
-        return $envelope;
-    }
-
-    /**
      * Die Beschreibungen als HTML (siehe Markdown) - vor dem Vergleich mit dem
      * Gespeicherten, der sonst jede Zeile fuer geaendert hielte.
      *
@@ -940,111 +913,6 @@ final class SyncEngine
         }
 
         return $rows;
-    }
-
-    /**
-     * Die Rohantwort ohne das, was ChurchTools selbst als veraltet ausweist.
-     *
-     * Jede Antwort traegt ihre Aliase mit: eine Ebene `@deprecated`, die alte
-     * auf neue Schluessel abbildet. Oben in der Huelle
-     * `{"base": "appointment.base", "calculated": "appointment.calculated"}`,
-     * im Termin selbst `{"note": "subtitle", "caption": "title",
-     * "information": "description", "additions": "additionals"}`. Gemessen an
-     * 114 gespeicherten Zeilen (2026-09-11) war jeder Alias zeichengleich mit
-     * seinem Ziel, und die doppelte Huelle allein machte 49 % von `raw_data`
-     * aus - alles zusammen gut die Haelfte der Tabelle, ohne ein einziges Byte
-     * Information.
-     *
-     * Und die Aliase haben schon einmal in die Irre gefuehrt: `note` stand
-     * zehn Tage als ungeklaerter Punkt im Plan, ob sie oeffentlich gezeigt
-     * werden duerfe - dabei ist sie der alte Name des Untertitels und wurde
-     * seit jeher angezeigt.
-     *
-     * Gesteuert ueber die Angaben der Antwort und nicht ueber eine feste
-     * Liste, damit ein kuenftig veralteter Schluessel ohne Zutun mitgeht. Das
-     * ist gefahrlos, weil nur die *gespeicherte Kopie* bereinigt wird:
-     * mapOccurrence() liest seine Spalten vorher aus der unveraenderten Huelle.
-     * Zwei Vorsichtsmassnahmen:
-     *
-     * - Ein alter Schluessel faellt nur weg, wenn sein Ziel auch da ist. Nennt
-     *   ChurchTools eine Abbildung, liefert das neue Feld aber nicht mit, bleibt
-     *   das alte stehen - sonst waere es der einzige Traeger des Werts gewesen.
-     * - `@deprecated` selbst bleibt stehen. Es sind ein paar Dutzend Bytes, und
-     *   sie beantworten fuer den naechsten, der in `raw_data` nachsieht, die
-     *   Frage „wo ist eigentlich `note` hin?", bevor sie zu einem Punkt im
-     *   Plan wird.
-     */
-    private static function withoutDeprecated(array $node): array
-    {
-        $aliases = $node['@deprecated'] ?? null;
-
-        if (is_array($aliases)) {
-            foreach ($aliases as $old => $new) {
-                if (array_key_exists($old, $node) && self::hasPath($node, (string) $new)) {
-                    unset($node[$old]);
-                }
-            }
-        }
-
-        foreach ($node as $key => $value) {
-            if (is_array($value) && $key !== '@deprecated') {
-                $node[$key] = self::withoutDeprecated($value);
-            }
-        }
-
-        return $node;
-    }
-
-    /**
-     * Schluessel, die in der gespeicherten Rohantwort nichts zu suchen haben,
-     * weil sie auf Personen zeigen. Aus der Spec der Instanz (2026-09-14):
-     * `meta.createdPerson`/`meta.modifiedPerson` stehen an Termin, Kalender,
-     * Bild, Ausnahmen und Zusatzterminen, `onBehalfOfPid` am Termin,
-     * `meetingRequests` traegt eingeladene Personen samt Personenobjekt.
-     */
-    private const PERSON_REFERENCE_KEYS = ['createdPerson', 'modifiedPerson', 'onBehalfOfPid', 'meetingRequests'];
-
-    /**
-     * Die gespeicherte Rohantwort ohne Verweise auf Personen.
-     *
-     * `raw_data` liest das Plugin selbst nicht; die Spalte beantwortet
-     * Strukturfragen, ohne ChurchTools erneut zu fragen (siehe
-     * withoutDeprecated()). Dafuer braucht niemand, wer einen Termin angelegt
-     * oder zuletzt geaendert hat - die IDs sind pseudonym, aber
-     * personenbezogen, und stuenden in jedem Datenbank-Backup
-     * (Sicherheits-Review 2026-09-14). Die Zeitstempel daneben bleiben.
-     *
-     * Wie bei withoutDeprecated() nur an der gespeicherten Kopie:
-     * mapOccurrence() liest seine Spalten vorher aus der unveraenderten Huelle.
-     */
-    public static function withoutPersonReferences(array $node): array
-    {
-        foreach ($node as $key => $value) {
-            if (is_string($key) && in_array($key, self::PERSON_REFERENCE_KEYS, true)) {
-                unset($node[$key]);
-                continue;
-            }
-
-            if (is_array($value)) {
-                $node[$key] = self::withoutPersonReferences($value);
-            }
-        }
-
-        return $node;
-    }
-
-    /** Ob `$path` (Punkte trennen die Ebenen, wie in `@deprecated`) in $node existiert. */
-    private static function hasPath(array $node, string $path): bool
-    {
-        foreach (explode('.', $path) as $segment) {
-            if (!is_array($node) || !array_key_exists($segment, $node)) {
-                return false;
-            }
-
-            $node = $node[$segment];
-        }
-
-        return true;
     }
 
     /** @param array<int, string> $imageUrls Termin-ID => Adresse, '' ohne Bild */
@@ -1481,11 +1349,6 @@ final class SyncEngine
     /**
      * Die Adresse des Termins in ihren Einzelteilen, als JSON fuer die Spalte
      * `location_data` - oder ein leerer String, wo nichts zu holen ist.
-     *
-     * Warum ueberhaupt gespeichert, wo `raw_data` die ganze Antwort traegt:
-     * Die Anzeige liest flache Spalten, und die Huelle je Termin zu
-     * entpacken, nur um an vier Felder zu kommen, kostet auf jeder
-     * Listenseite - fuer einen Gewinn, den wenige Zeilen haben.
      *
      * Gespeichert wird nur, was mehr hergibt als die sichtbare Zeile ohnehin
      * sagt: eine Strasse oder ein Koordinatenpaar. Ein Adressfeld, in dem nur

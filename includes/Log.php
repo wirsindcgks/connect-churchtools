@@ -6,7 +6,6 @@ namespace ChurchToolsPlugin;
 
 use ChurchToolsPlugin\Api\ApiException;
 use ChurchToolsPlugin\Db\LogRepository;
-use ChurchToolsPlugin\Sync\SyncEngine;
 use Throwable;
 
 /**
@@ -28,12 +27,11 @@ use Throwable;
  * `WP_DEBUG_LOG` zusaetzlich in dessen error_log.
  *
  * Der Datenschutz sitzt an dieser einen Stelle, nicht an jeder Aufrufstelle:
- * sanitizeContext() nimmt Personenverweise nach derselben Regel wie
- * SyncEngine::withoutPersonReferences() heraus, verschluesselte Key-Werte
- * (`ctp1:`/`ctp2:`-Praefix) werden nie geschrieben - weder als eigener
- * Kontext-Wert (sanitizeValue()) noch eingebettet in der freien Meldung
- * (sanitizeMessage()) -, und eine Adresse im Kontext verliert ihren
- * Abfrageteil - der kann ein Token tragen (siehe `fileUrl` in
+ * sanitizeContext() nimmt Personenverweise heraus (PERSON_REFERENCE_KEYS),
+ * verschluesselte Key-Werte (`ctp1:`/`ctp2:`-Praefix) werden nie geschrieben -
+ * weder als eigener Kontext-Wert (sanitizeValue()) noch eingebettet in der
+ * freien Meldung (sanitizeMessage()) -, und eine Adresse im Kontext verliert
+ * ihren Abfrageteil - der kann ein Token tragen (siehe `fileUrl` in
  * ChurchToolsPlugin\Sync\SyncEngine::importImage()).
  */
 final class Log
@@ -121,17 +119,49 @@ final class Log
     }
 
     /**
+     * Schluessel, die in ChurchTools-Antworten auf Personen zeigen. Aus der Spec
+     * der Instanz (2026-09-14): `meta.createdPerson`/`meta.modifiedPerson`
+     * stehen an Termin, Kalender, Bild, Ausnahmen und Zusatzterminen,
+     * `onBehalfOfPid` am Termin, `meetingRequests` traegt eingeladene Personen
+     * samt Personenobjekt.
+     */
+    private const PERSON_REFERENCE_KEYS = ['createdPerson', 'modifiedPerson', 'onBehalfOfPid', 'meetingRequests'];
+
+    /**
+     * Ohne Verweise auf Personen, auf jeder Ebene. Die IDs sind pseudonym, aber
+     * personenbezogen (Sicherheits-Review 2026-09-14).
+     *
+     * @param array<mixed> $node
+     *
+     * @return array<mixed>
+     */
+    private static function withoutPersonReferences(array $node): array
+    {
+        foreach ($node as $key => $value) {
+            if (is_string($key) && in_array($key, self::PERSON_REFERENCE_KEYS, true)) {
+                unset($node[$key]);
+                continue;
+            }
+
+            if (is_array($value)) {
+                $node[$key] = self::withoutPersonReferences($value);
+            }
+        }
+
+        return $node;
+    }
+
+    /**
      * @param array<string, mixed> $context
      *
      * @return array<string, mixed>
      */
     private static function sanitizeContext(array $context): array
     {
-        // Dieselbe Regel wie fuer die gespeicherte Rohantwort (raw_data): ein
-        // Kontext ist frei geformt, und ein Aufrufer, der versehentlich eine
+        // Ein Kontext ist frei geformt, und ein Aufrufer, der versehentlich eine
         // ganze ChurchTools-Huelle mitgibt, soll trotzdem keine Personenverweise
         // ins Protokoll tragen.
-        $context = SyncEngine::withoutPersonReferences($context);
+        $context = self::withoutPersonReferences($context);
 
         $sanitized = [];
 

@@ -155,10 +155,9 @@ final class LogTest extends TestCase
     }
 
     /**
-     * Dieselbe Regel wie fuer die gespeicherte Rohantwort (raw_data, siehe
-     * SyncEngine::withoutPersonReferences()) - ein Kontext ist frei geformt,
-     * und ein Aufrufer, der versehentlich eine ganze ChurchTools-Huelle
-     * mitgibt, soll trotzdem keine Personenverweise ins Protokoll tragen.
+     * Ein Kontext ist frei geformt, und ein Aufrufer, der versehentlich eine
+     * ganze ChurchTools-Huelle mitgibt, soll trotzdem keine Personenverweise
+     * ins Protokoll tragen - auf keiner Ebene. Der Zeitstempel daneben bleibt.
      */
     public function testPersonReferencesAreRemovedFromNestedContext(): void
     {
@@ -166,13 +165,17 @@ final class LogTest extends TestCase
             'appointment' => [
                 'id' => 42,
                 'meta' => [
+                    'createdDate' => '2026-01-01',
                     'createdPerson' => ['id' => 7, 'name' => 'Jemand'],
+                    'modifiedPerson' => ['id' => 8],
                 ],
+                'onBehalfOfPid' => 42,
             ],
+            'meetingRequests' => [['person' => ['id' => 99]]],
         ]);
 
         $this->assertSame(
-            ['appointment' => ['id' => 42, 'meta' => []]],
+            ['appointment' => ['id' => 42, 'meta' => ['createdDate' => '2026-01-01']]],
             $this->repository->find()[0]['context']
         );
     }

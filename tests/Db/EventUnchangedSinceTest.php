@@ -66,7 +66,6 @@ final class EventUnchangedSinceTest extends TestCase
             'image_url' => 'https://example.test/bild.jpg',
             'signup_group_id' => 88,
             'tag_ids' => ',4,',
-            'raw_data' => ['base' => ['id' => 123, 'title' => 'anders']],
         ];
 
         $this->store($this->event());
@@ -183,7 +182,6 @@ final class EventUnchangedSinceTest extends TestCase
             'location_at_church' => $event['location_at_church'] ? 1 : 0,
             'location_data' => $event['location_data'],
             'image_url' => $event['image_url'],
-            'raw_data' => wp_json_encode($event['raw_data']),
             'updated_at' => $storedAt,
         ]);
     }
@@ -204,7 +202,6 @@ final class EventUnchangedSinceTest extends TestCase
             'location_at_church' => true,
             'location_data' => '',
             'image_url' => '',
-            'raw_data' => ['base' => ['id' => 123, 'title' => 'Gottesdienst']],
         ], $overrides);
     }
 }

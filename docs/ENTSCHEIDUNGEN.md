@@ -14,7 +14,8 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 
 - **Sync statt Live.** Die Website zeigt immer den gespeicherten Stand, ein Seitenaufruf fragt nie ChurchTools. Deshalb sind freie Plätze bis zu einem Abgleich alt; das ist so gewollt, weil der Knopf ohnehin zu ChurchTools führt. *(2026-12-04, [2.0–2.6][a3])*
 - **Eine leere Antwort leert nichts.** Termine, Gruppen und Beiträge verschwinden erst nach drei leeren Läufen in Folge, Termine zusätzlich erst nach einer Mindestdauer. Leere Kalender-, Raum- und Tag-Listen ersetzen den Bestand nicht. Ein *einzelner* fehlender Kalender fällt dagegen weg: Gelöscht und nicht mehr freigegeben lassen sich nicht unterscheiden. *(2026-08-18, [Grundlagen][a1])*
-- **Veraltete API-Felder werden nicht gelesen,** wenn es einen Nachfolger gibt. ChurchTools weist sie selbst unter `@deprecated` aus; `raw_data` speichert sie nicht. *(2026-09-01, [Ausbau und Review][a2])*
+- **Veraltete API-Felder werden nicht gelesen,** wenn es einen Nachfolger gibt. ChurchTools weist sie selbst unter `@deprecated` aus. *(2026-09-01, [Ausbau und Review][a2])*
+- **Die Antwort von ChurchTools wird nicht gespeichert,** nur die Spalten, die das Plugin braucht. So gilt ein Termin im Abo und in der Sitemap nur als geändert, wenn sich etwas ändert, das die Website kennt. Wer die Antwort zur Fehlersuche braucht, ruft sie neu ab. *(2026-12-25, geplant für 2.10.1, [`plan.md`](../plan.md), R1)*
 - **Ganztägige Termine** behalten das Datum, wie ChurchTools es liefert, ohne Umrechnung der Zeitzone. *(2.5.1, [2.0–2.6][a3])*
 - **Zerfallene Serien repariert das Plugin nicht.** Einzeln bearbeitete Termine lösen sich in ChurchTools von ihrer Serie. Das ist Datenpflege; ein Hinweis in WordPress erreicht nicht, wer dort pflegt. *(2026-09-08, [Grundlagen][a1])*
 

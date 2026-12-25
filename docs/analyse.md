@@ -234,7 +234,7 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 | Entscheidung | Heute anders? | Lohnt der Umstieg? |
 | --- | --- | --- |
 | Eigene Tabelle statt Custom Post Type | Nein. Termine sind eine Kopie, Zeiträume lassen sich so schnell abfragen. | Nein. |
-| Rohantwort in `raw_data` speichern | Ja, weglassen. | Ja. Seit 2.8.2 wird die Spalte nicht mehr mitgeladen, entfernt ist sie noch nicht. |
+| Rohantwort in `raw_data` speichern | Ja, weglassen. | Ja. Seit 2.8.2 wird die Spalte nicht mehr mitgeladen, entfernt ist sie seit 2026-12-25 (kommt mit 2.10.1). |
 | Adresse aus dem Titel ableiten | Ja, eine gespeicherte, eindeutige Adresse. | Vorerst reicht der Zusatz aus C1 (umgesetzt). |
 | Eine Datei je JavaScript und CSS | Ja, Module mit Build. | Ja, schrittweise mit T4. |
 | Eigene AJAX-Adresse statt REST | Ja, REST. | Nein, kein Nutzen für Besucher. |
@@ -264,13 +264,12 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 - 2.9.0: B1 und B6.
 - 2.9.1: B5, C8 und T2.
 - 2026-12-24, ohne eigenes Release: T5, T6 und der Rest von T7.
-- 2026-12-25, wartet auf das nächste Release: B3.
+- 2026-12-25, wartet auf das nächste Release: B3 und das Entfernen der Spalte `raw_data`.
 
 **Später**
 
 1. C6: große Klassen bei Gelegenheit teilen.
-2. Spalte `raw_data` entfernen.
-3. Ausgewählte Funktionen aus Abschnitt 3.5.
+2. Ausgewählte Funktionen aus Abschnitt 3.5.
 
 **Bewusst nicht**
 

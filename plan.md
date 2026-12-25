@@ -76,7 +76,7 @@ Zwei kleine Aufräumarbeiten, zwei PRs. Besucher sehen keinen Unterschied. Kommt
 
 **Aufgaben**
 
-- [ ] **R1 – Spalte `raw_data` entfernen** (Opus, weil Schema). `DB_VERSION` 1.15.0.
+- [x] **R1 – Spalte `raw_data` entfernen** (Opus, weil Schema). *Umgesetzt 2026-12-25.* `DB_VERSION` 1.15.0.
   - `Db\Installer`: Spalte aus dem `CREATE TABLE`; neue private Methode `dropRawDataColumnIfPresent()` neben `dropLegacyUniqueKeyIfPresent()`, aufgerufen in `createTables()`, damit sie auch beim Aktivieren läuft. Erst
     `SHOW COLUMNS … LIKE`, dann `ALTER TABLE %i DROP COLUMN %i`. `stripPersonReferencesFromRawData()` entfällt: Mit der Spalte verschwinden auch die Verweise.
   - Scheitert das Entfernen, etwa ohne `ALTER`-Recht, läuft das Plugin weiter; die Spalte darf leer sein und wird nicht mehr beschrieben. Ein Eintrag im Protokoll genügt.
@@ -85,7 +85,7 @@ Zwei kleine Aufräumarbeiten, zwei PRs. Besucher sehen keinen Unterschied. Kommt
     `withoutPersonReferences()` samt `PERSON_REFERENCE_KEYS` zieht nach `Log` um, dem einzigen verbleibenden Nutzer; **der Schutz im Protokoll bleibt unverändert.**
   - Tests: die reinen `raw_data`-Tests in `SyncEngineTest` und `MarkdownTest` entfallen. Was darin **Spalten** prüft (Aliase lassen Spalten unberührt, Erwähnungen in der Beschreibung, Tags, Anmeldegruppe), bleibt. `tests/Support/SqliteWpdb.php`
     und die Testdaten ohne die Spalte. Neu in `tests-integration`, statt `testTheUpgradeStripsPersonReferencesFromStoredRows()`: alte Tabelle mit Spalte und einer Zeile, danach `maybeUpgrade()` – Spalte weg, Zeile, Bild und
-    `updated_at` unverändert, zweiter Aufruf ohne Fehler. Neu in `EventUnchangedSinceTest`: Eine Änderung nur in nicht gespeicherten Feldern lässt `updated_at` stehen.
+    `updated_at` unverändert, zweiter Aufruf ohne Fehler. Neu in `SyncEngineTest`: Was die Website nicht zeigt, ergibt dieselbe Zeile, also bleibt `updated_at` stehen.
   - Doku: `docs/ARCHITECTURE.md` (Zeilen zu `Markdown` und `SyncEngine`), `docs/ENTSCHEIDUNGEN.md` (Satz zu veralteten Feldern; neu: „Die Rohantwort wird nicht gespeichert“), `docs/analyse.md`.
     Changelog: Zeile für Entwickler, denn `event-detail.php` bekam `raw_data` bisher noch in `$event`. Es war nie dokumentiert und steht nicht in `docs/COMPATIBILITY.md`.
 - [ ] **R2 – Bildgrößen auch für Gruppen und Beiträge** (Sonnet, `umsetzer`).
