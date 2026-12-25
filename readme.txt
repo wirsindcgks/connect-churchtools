@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.9.1
+Stable tag: 2.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -280,6 +280,10 @@ Ja, als Vorschlag unter Einstellungen → Datenschutz → „Richtlinien-Leitfad
 
 == Upgrade Notice ==
 
+= 2.10.0 =
+
+Helle Kalenderfarben wie Gelb oder Orange erscheinen als Schrift jetzt dunkler, damit sie lesbar sind; Flächen und Ränder behalten die echte Farbe. Einstellen muss niemand etwas. Wer `event-upcoming.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+
 = 2.1.0 =
 
 Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen Knopf „Anmelden“. ChurchTools legt die Anmeldegruppe unveröffentlicht an – erst wenn man sie in ChurchTools öffentlich sichtbar schaltet, erscheint der Knopf. Ausschalten oder auch in Liste und Kacheln zeigen unter „Einstellungen → ChurchTools → Design“. Wer `event-upcoming.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
@@ -289,6 +293,15 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.10.0 =
+
+* Neu: Screenreader sagen nach Filtern, Suchen und Nachladen an, wie viele Termine oder Gruppen zu sehen sind, und nennen beim Öffnen des Popups den Titel.
+* Neu: Mit der Tastatur geht es nach „Weitere Termine laden“ beim ersten neuen Termin weiter; im Menü „Importieren“ ist der ausgewählte Eintrag zu sehen.
+* Geändert: Zu helle Kalenderfarben erscheinen als Schrift dunkler. Flächen und Ränder behalten die echte Farbe.
+* Geändert: Knöpfe, Tags und Kalenderfarben sind auf dunklen Themes lesbar.
+* Geändert: In der Monatsansicht sind vergangene Termine und Tage der Nachbarmonate besser lesbar. Fünf Tag-Farben und das Standardblau sind etwas kräftiger.
+* Behoben: Wer während des Nachladens den Filter änderte, bekam Termine angehängt, die nicht dazu passten.
 
 = 2.9.1 =
 

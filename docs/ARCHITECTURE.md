@@ -98,7 +98,7 @@ Drei Entscheidungen, die sich aus „kein Custom Post Type" ergeben und deshalb 
 
 - **Eine ChurchTools-Instanz pro WordPress-Installation** (entschieden 2026-08-18). Kalender-IDs sind nur pro Instanz eindeutig; Mehrfach-Instanzen würden Schema, Settings und jede Shortcode-Option betreffen. Einstiegspunkt für eine spätere Änderung wäre `SettingsPage::OPTION_KEY` plus eine Instanz-Spalte in `ctp_events`.
 - **Multisite ungetestet.** Die Tabelle hängt am Site-Präfix, eine netzwerkweite Aktivierung legt sie nicht für bestehende Sites an.
-- **Keine REST-API, keine visuellen Regressionstests.** Ein systematischer Durchgang zur Barrierefreiheit steht noch aus (`plan.md`, „Offene Punkte“).
+- **Keine REST-API, keine visuellen Regressionstests.** Die Barrierefreiheit prüft dagegen ein Browsertest mit axe-core (`tests-browser/accessibility.spec.js`).
 - **SEO-Plugin-Verträglichkeit nur für Yoast und Rank Math.** Für SEOPress, AIOSEO und The SEO Framework bleiben Titel und Canonical einer Terminseite die der Elternseite; strukturierte Daten und Sitemap sind davon unberührt. Einstiegspunkt für eine Erweiterung ist `DetailSeo::registerForEvent()`.
 - **Der API-Key ist an `AUTH_KEY` gebunden** und überlebt einen Salt-Wechsel nicht – das ist Absicht (die Datenbank allein reicht nicht zum Entschlüsseln), wird erkannt und im Backend gemeldet.
 

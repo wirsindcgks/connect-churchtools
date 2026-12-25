@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2026-12-24)**: Version **2.9.1** veröffentlicht (Release-PR, Patch aus #98: Instanzname, Key an seiner Instanz, CI gegen MariaDB und MySQL – Details unter „Instanzname, echte Datenbank und Kleinigkeiten“; DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1258 Tests), Integrationstests auf SQLite, MariaDB und MySQL (21), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Davor: Version **2.9.0** veröffentlicht (Release-PR, Minor aus #96: Checkliste zur Einrichtung, verständliche Fehlermeldungen – Details unter „Checkliste und Fehlermeldungen“; DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1212 Tests), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2026-12-25)**: Version **2.10.0** veröffentlicht (Release-PR, Minor aus #100 bis #110: Barrierefreiheit, dazu PHPUnit 12, PHPStan Stufe 8, `bin/set-version.php` und die Aufteilung dieser Datei – Details in [`2.10.md`](docs/archiv/2.10.md); DB unverändert 1.14.0). `composer test` grün (1313 Tests), Browsertests grün (29), Integrationstests auf SQLite, MariaDB und MySQL (21). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Davor: Version **2.9.1** veröffentlicht (Release-PR, Patch aus #98: Instanzname, Key an seiner Instanz, CI gegen MariaDB und MySQL – Details unter „Instanzname, echte Datenbank und Kleinigkeiten“ in [`2.7-bis-2.9.md`](docs/archiv/2.7-bis-2.9.md); DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1258 Tests), Integrationstests auf SQLite, MariaDB und MySQL (21), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -40,7 +40,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
 - [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
-- [ ] **Barrierefreiheit:** Z1–Z4 fertig, wartet auf das Release 2.10.0 (mit Satz in der Upgrade Notice, siehe unten); danach ins Archiv.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -57,109 +56,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
-
-## Barrierefreiheit (gemessen, geplant und freigegeben 2026-12-25)
-
-Maßstab ist WCAG 2.2, Stufe AA, für alles, was Besucher sehen. Kommt als eine Minor, 2.10.0, ohne Schema und ohne neue Option.
-
-**Gemessen** in einer Wegwerf-Installation (WordPress 7.2, Twenty Twenty-Five, erfundene Daten samt hellgelbem Kalender `#f5c518`): alle acht Ansichten bei 1440 und
-390 px, die vier Vorlagen, Popups und Terminseite mit axe-core 4.14; dazu Tastatur, Ansagen, 320 px Breite, 200 % Schrift und größere Textabstände mit einem eigenen Skript.
-
-| Befund | Wo | WCAG |
-| --- | --- | --- |
-| **Helle Kalenderfarben sind als Schrift nicht lesbar.** Gelb 1,5:1, Orange 2,5:1, Rot 3,5:1 statt 4,5:1. Auch der Fokusrahmen nimmt die Farbe: Gelb 1,6:1 statt 3:1. | Kalenderetikett, „Ganztägig“, Plätze, Tag `basic`, Knopf im Eventfinder | 1.4.3, 1.4.11 |
-| **Knapp zu wenig Kontrast** schon in der Vorgabe: Plätze an Gruppen 4,24:1, Tags `amber` und `lime` 4,39:1. | Gruppen, Tags | 1.4.3 |
-| **Vergangene Termine** im laufenden Monat stehen mit 55 % Deckkraft (aus dem CSS gelesen, nicht gemessen). | Monatsansicht | 1.4.3 |
-| **Das Popup hat keinen Namen.** Ein Vorleseprogramm sagt nur „Dialog“. | alle Popups | 4.1.2 |
-| **„Weitere Termine laden“ verliert den Fokus.** Der Knopf wird gesperrt, der Fokus fällt auf den Seitenanfang; wer mit der Tastatur arbeitet, beginnt von vorn. | Liste, Kacheln | 2.4.3 |
-| **Filter, Suche und Nachladen bleiben stumm.** Weder die neue Anzahl noch „Keine Termine gefunden“ wird angesagt. | Werkzeugleiste, Eventfinder | 4.1.3 |
-| **Fokus im Import-Menü unsichtbar:** weißer Rahmen auf weißem Grund. | Popup, Terminseite | 2.4.7 |
-| **Zeilen der Liste sind keine Listeneinträge,** obwohl der Behälter eine Liste ist. | Liste, „Nächster Termin“ | 1.3.1 |
-| **Einträge im Monatsraster sind 18 px hoch** statt 24 px, wenn sie keine Uhrzeit tragen. | Monatsansicht | 2.5.8 |
-
-**In Ordnung:** Reihenfolge und Fokus beim Tabben, Popup mit Enter und Escape samt Rückkehr zum Auslöser, Fokus auf den Monatsnamen nach dem Blättern, kein seitliches Scrollen bei
-320 px, 200 % Schrift und größeren Textabständen, erzwungene Farben, reduzierte Bewegung.
-
-**Nicht gemessen:** WPBakery, das Backend, andere Vorleseprogramme als VoiceOver. Dunkle Themes kamen mit Z2 und Z3 dazu, VoiceOver mit Z4. Die Überschriften springen von h1 auf h3; das ist kein Verstoß und bleibt, weil die passende Stufe von der
-Seite abhängt.
-
-**Entschieden (Nutzer, 2026-12-25): Schrift in Kalenderfarbe nach a)**
-
-- **a) Nur dunkler, wo es nötig ist.** Farben mit genug Kontrast bleiben unverändert, die übrigen werden für Schrift und Fokusrahmen so weit abgedunkelt, bis 4,5:1 erreicht ist:
-  Gelb wird `#896e0d`, Orange `#a35918`, Rot `#c3302d`. Hintergrund, Rand und Farbstreifen behalten die echte Farbe.
-- *Verworfen:* b) Schrift immer in der Textfarbe der Website, Kalenderfarbe nur noch als Fläche und Rand. Einfacher, ändert aber jede Seite.
-- a) ändert bestehende Seiten ebenfalls sichtbar, wo die Farbe zu hell ist. Das ist eine bewusste Ausnahme von „Ein Update ändert keine bestehende Seite“ und bekommt einen Satz in der Upgrade Notice.
-
-**Pakete,** je ein PR; Z1 und Z3 der Umsetzer, Z2 bleibt bei Opus:
-
-- [x] **Z1 – Tastatur und Ansagen** (2026-12-25; dabei behoben: Wer während des Nachladens filterte, bekam ungefilterte
-  Termine angehängt. Die Monatszahl kommt als `count` vom Endpunkt).
-  - `openDetailModal()` setzt `aria-labelledby` auf den Titel im Popup (Termine bekommen dort eine ID, Gruppen und Beiträge haben sie) und nimmt es ohne Titel wieder weg.
-  - Nachladen: `aria-disabled` plus Sperre im Skript statt `disabled`; danach Fokus auf den ersten neuen Termin. Bei einem Fehler bleibt er auf dem Knopf.
-  - Eine immer vorhandene, unsichtbare Zeile mit `role="status"` je Einbindung: „12 Termine“, „Keine Termine gefunden“, „8 weitere Termine geladen“; ebenso bei Gruppen. Texte übersetzbar
-    aus PHP, bei der Suche erst nach der Tipppause. Die sichtbare Meldung bleibt, bei Gruppen ohne ihr bisheriges `role="status"`, sonst käme sie doppelt.
-  - Import-Menü: Fokusrahmen in der Buttonfarbe `--ctp-color-button-strong`.
-  - `role="listitem"` an den Zeilen in `event-list-items.php` und `event-upcoming.php`; dort steigt `@version` auf 2.10.0.
-  - *Tests:* Browsertests für Dialogname, Fokus nach dem Nachladen (auch am Ende der Liste und bei einem Fehler) und die Ansagen; PHP-Tests für Rollen und Texte. Gegenprobe: Jeder scheitert ohne die Änderung.
-- [x] **Z2 – Farben und Größen** (2026-12-25). Abweichend: eigene Klasse `Frontend\AccentColor`, gerechnet gegen 18 % (so stark tönt „Warm“), Gelb wird `#876c0d`. Fünf Tag-Farben statt zwei.
-  Dazu gekommen: Schrift auf gewählten hellen Kalenderknöpfen, Randtage im Monat, „Anmelden“ bei ausgebuchten Terminen, dunkle Themes (Knöpfe auf dem Grund statt auf Weiß, hellere Tags).
-  Die Hauptfarbe eines Themes wird nicht nachgerechnet, weil Themes `--ctp-accent` selbst setzen dürfen.
-  - Neu in `CardDesign`: eine reine Funktion, die zu Farbe und Grund die lesbare Schriftfarbe liefert, gerechnet gegen die dunkelste Tönung (14 %). Grund ist die Grundfarbe des Themes, sonst Weiß;
-    auf dunklem Grund wird aufgehellt.
-  - Ausgabe als `--ctp-accent-text` neben `--ctp-accent`, im CSS mit Rückfall auf `--ctp-accent`: Eigene Vorlagenkopien sehen aus wie bisher. Die Variable wird nicht zugesagt.
-  - Tags `amber` und `lime` etwas dunkler, vergangene Termine über die gedämpfte Farbe statt über Deckkraft, Einträge im Monatsraster mindestens 24 px hoch.
-  - Setzt eine überschreibbare Vorlage `--ctp-accent` selbst, steigt ihre `@version`. Vorher prüfen, ob sich das an einer Stelle im Renderer lösen lässt.
-  - *Tests:* Tabelle aus Farben und Gründen mit gerechnetem Kontrast, unveränderte Ausgabe bei ausreichendem Kontrast. Vorher-nachher-Bilder bei 390, 1440 und 1920 px.
-- [x] **Z3 – Absichern und beschreiben** (2026-12-25; dazu eine dunkle Palette im Testtheme).
-  - `axe-core` als eigene Dev-Abhängigkeit (liegt über andere Pakete schon im Lockfile). Ein Browsertest prüft alle Ansichten und je ein Popup auf Verstöße gegen A und AA; `seed.php` bekommt dafür Tags,
-    Anmeldung, einen hellen Kalender und Beiträge.
-  - `docs/GUT-ZU-WISSEN.md` und `readme.txt`: was geprüft ist und was von Theme und Inhalten abhängt, ohne Zusage einer Konformität. `docs/ARCHITECTURE.md` und „Offene Punkte“ nachziehen.
-- [x] **Z4 – Einmal mit VoiceOver durchgehen** (Nutzer, 2026-12-25, Safari auf dem Mac, erfundene Daten): elf Schritte durch Liste, Suche, Nachladen, Popup, Monat und Gruppenfinder, ohne Befund.
-
-**Reihenfolge:** Z1, Z2, Z3, Z4. Z3 kommt nach Z2, weil der Test sonst rot wäre.
-
-**Fertig, wenn:** axe in allen gemessenen Ansichten keinen Verstoß gegen A oder AA meldet, die Handproben oben bestehen, je PR alle Prüfungen und CI-Jobs grün sind und der `pruefer` durch ist.
-Den Zeitpunkt des Releases bestimmt der Nutzer.
-
-## `plan.md` aufteilen (geplant und freigegeben 2026-12-25)
-
-Der offene Rest von Analysebefund T1. Zwei PRs, nur Dokumentation, kein Release. Beides bleibt bei Opus.
-
-**Vorab gemessen (2026-12-25):**
-
-- 450 KB, 1590 Zeilen, davon 60 länger als 1000 Zeichen. Seit dem 1. Dezember haben 68 von 74 Commits die Datei geändert.
-- Nur rund 20 KB sind aktuell: Stand, Rahmendaten, Konventionen, die Fork-Ideen und das laufende Vorhaben. Der Rest ist erledigt. **Acht Kästchen sind noch offen,** davon sind zwei
-  überholt (Hauptversionen der Composer-Pakete: bis auf PHPCS 4 erledigt; Download-Zähler: kein Handlungsbedarf) und eins ist zurückgestellt (signierte Updates).
-- „Was bereits funktioniert“ ist veraltet (nennt sieben Reiter und zwei CI-Jobs). `docs/ARCHITECTURE.md` beschreibt dasselbe aktuell.
-- Rund 20 Kommentare im Code verweisen auf `plan.md`, oft nur mit Kürzel („G3“, „2.5“), drei davon in Vorlagen. `docs/` ist nicht im ZIP, und kein Test liest `plan.md`.
-
-**Danach gibt es:**
-
-| Datei | Inhalt | Größe |
-| --- | --- | --- |
-| `plan.md` | Stand, Rahmendaten, Konventionen, offene Punkte, laufendes Vorhaben, Wegweiser ins Archiv | höchstens 25 KB |
-| `docs/ENTSCHEIDUNGEN.md` | Was gilt und warum, je Entscheidung ein bis drei Sätze mit Datum und Verweis ins Archiv | höchstens 25 KB |
-| `docs/archiv/` | Alles Erledigte im Wortlaut, vier Dateien, vorhandene Einträge werden nicht mehr geändert | rund 430 KB |
-
-- [x] **P1 – Erledigtes ins Archiv, im Wortlaut.** *Umgesetzt 2026-12-25.*
-  - Vier Dateien, Überschriften unverändert: `2026-08-grundlagen.md` („Was bereits funktioniert“ bis „Funktional“), `2026-09-ausbau-und-review.md` („Weiterentwicklung nach 1.9.0“ bis
-    „Gruppen: einzelne hervorheben“, dazu der Umzug des Repositorys), `2.0-bis-2.6.md`, `2.7-bis-2.9.md` (bis einschließlich der Runde T5 bis T7). Jede beginnt mit zwei Sätzen: Archiv, Stand von damals, Aktuelles steht
-    in `plan.md`.
-  - `plan.md` bekommt oben „Offene Punkte“: Kästchen, die noch gelten, und was in erledigten Abschnitten als offen oder zurückgestellt steht (rund 30 Stellen, jede einzeln gegen den heutigen Code
-    prüfen; Erledigtes nicht übernehmen). Unten der Wegweiser: Kürzel wie G1–G4, N4, 5.1, „2.5“ und ihre Archivdatei.
-  - **Kommentare im Code bleiben,** wie sie sind: Der Wegweiser löst sie auf, und Vorlagen müssten sonst ihre `@version` heben.
-  - `CLAUDE.md`: Verweise auf „Konventionen“ und „Review vom 2026-09-14“ prüfen. Neue Regel: Ein erledigtes Vorhaben zieht mit dem Release, das es ausliefert, ins Archiv um.
-  - Per Skript verschieben, nicht abtippen. **Fertig, wenn** jede Zeile des alten Stands in genau einer Datei steht (maschinell verglichen, bewusste Änderungen als Liste), alle relativen Links stimmen und
-    `composer test` grün ist.
-- [x] **P2 – `docs/ENTSCHEIDUNGEN.md`.** *Umgesetzt 2026-12-25.*
-  - Aus dem Archiv ziehen, was heute noch bindet, nach Themen: Datenhaltung, ChurchTools-API und Token, Datenschutz, Darstellung, Backend, Kompatibilität, Verteilung und Updates, Werkzeuge. Dazu „Bewusst nicht“
-    (z. B. WordPress.org, Custom Post Types, anonymer Betrieb, signierte Updates).
-  - Jeder Eintrag wird am heutigen Code geprüft. Überholtes bleibt im Archiv. Was schon in `CLAUDE.md`, `ARCHITECTURE.md` oder `COMPATIBILITY.md` steht, wird verlinkt statt wiederholt.
-  - Unsichere Einträge kommen als Liste zum Nutzer, statt geraten zu werden.
-  - `CLAUDE.md` und die Beschreibung am Anfang von `plan.md`: Neue Entscheidungen kommen künftig dorthin. `docs/analyse.md`: T1 auf erledigt.
-
-**Verworfen:** nur löschen und auf die Git-Geschichte verweisen (Suchen im Projekt und die Verweise im Code liefen ins Leere); ein Archiv je Version (über 40 Dateien); beides in einem PR (Verschieben und
-Umschreiben wären in der Durchsicht nicht zu trennen).
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
@@ -209,6 +105,7 @@ Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. H
 | [`2026-09-ausbau-und-review.md`](docs/archiv/2026-09-ausbau-und-review.md) | Grillrunde 2026-09-01, API-Durchgang (Schritt 1–5), Sicherheits- und Datenschutz-Review (Phase 0–5), hervorgehobene Gruppen, Umzug des Repositorys, alter Wortlaut der Rahmendaten |
 | [`2.0-bis-2.6.md`](docs/archiv/2.0-bis-2.6.md) | „Weg zu 2.0.0“, Gruppenfinder, Umsetzungsplan 2.0.0 (Phase A–F), Grillrunde 2.1, Anmeldung, Tags, Beiträge, Monatsansicht, Dienste im Termintitel |
 | [`2.7-bis-2.9.md`](docs/archiv/2.7-bis-2.9.md) | Verbinden, „Shortcodes überall“, Korrekturen aus der Gesamtanalyse, Browsertests, Linter, Checkliste, Instanzname, Runde T5–T7 |
+| [`2.10.md`](docs/archiv/2.10.md) | Barrierefreiheit (Messung, Z1–Z4), Aufteilung von `plan.md` (P1–P2) |
 
 | Kürzel | Datei |
 | --- | --- |
@@ -218,6 +115,7 @@ Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. H
 | A1–F2 (Phasen von 2.0.0), Q1–Q17 (Grillrunde 2.1) | `2.0-bis-2.6.md` |
 | V1–V5 (Verbinden), S1–S2, K1–K5, N1–N4 | `2.7-bis-2.9.md` |
 | B1–B4 (Browsertests), L1–L4, E1–E2 (Checkliste), V1–V4 (Instanzname), W1–W4 | `2.7-bis-2.9.md` |
+| Z1–Z4 (Barrierefreiheit), P1–P2 (Aufteilung von `plan.md`) | `2.10.md` |
 | B…, C…, T… (Befunde der Gesamtanalyse) | [`docs/analyse.md`](docs/analyse.md) |
 
 Zwei Abschnitte, auf die Kommentare noch zeigen, gab es schon vor dem Aufteilen nicht mehr: „Infrastruktur“ (jetzt „Verteilung“ oben) und „Zusätzlich zur Kalenderfarbe“.
