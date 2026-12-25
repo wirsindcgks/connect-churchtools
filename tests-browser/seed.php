@@ -126,7 +126,9 @@ foreach (
         'bt-zwei' => '[ctp_events layout="list" calendar="Gottesdienst"]' . "\n\n"
             . '[ctp_events layout="list" calendar="Jugend"]',
         'bt-monat' => '[ctp_events layout="month"]',
+        'bt-monat-filter' => '[ctp_events layout="month" filter="1"]',
         'bt-gruppen' => '[ctp_groups finder="1" search="1"]',
+        'bt-ohne-klick' => '[ctp_events layout="list" click="none"]',
     ] as $ctp_slug => $ctp_content
 ) {
     $ctp_page = get_page_by_path($ctp_slug);

@@ -184,6 +184,72 @@
 		updateEmptyMessage(container);
 	}
 
+	/*
+	 * Ansagen für Vorleseprogramme (partials/status.php): eine unsichtbare
+	 * Zeile je Einbindung. Geleert und erst nach einer kurzen Pause neu gesetzt,
+	 * damit auch derselbe Text noch einmal gesagt wird; je Container ein Timer,
+	 * es zählt nur der letzte Stand. Ohne Zeile (Seite aus dem Cache, eigene
+	 * Vorlage) passiert nichts.
+	 */
+	var ANNOUNCE_DELAY = 150;
+	var announceTimers = new WeakMap();
+
+	function announce(container, text, delay) {
+		var status = container.querySelector('.ctp-events__status');
+		if (!status || !text) {
+			return;
+		}
+
+		clearTimeout(announceTimers.get(container));
+		status.textContent = '';
+		announceTimers.set(container, setTimeout(function () {
+			status.textContent = text;
+		}, delay || ANNOUNCE_DELAY));
+	}
+
+	function statusTexts(container) {
+		var status = container.querySelector('.ctp-events__status');
+
+		try {
+			return JSON.parse(status.getAttribute('data-ctp-status-texts') || '{}');
+		} catch (error) {
+			return {};
+		}
+	}
+
+	function formatCount(template, count) {
+		return (template || '').replace('%d', String(count));
+	}
+
+	function countText(container, count) {
+		var texts = statusTexts(container);
+
+		if (count === 0) {
+			return texts.none;
+		}
+
+		return formatCount(count === 1 ? texts.one : texts.many, count);
+	}
+
+	function visibleItems(container) {
+		return Array.prototype.filter.call(container.querySelectorAll('[data-ctp-calendar]'), function (item) {
+			return !item.hidden;
+		});
+	}
+
+	/**
+	 * Sagt, was die Liste nach Filter oder Suche zeigt. Ein Ausblick
+	 * (partials/timeframe-outlook.php) sagt selbst, was los ist - sein Text
+	 * ersetzt die Zahl.
+	 */
+	function announceList(container) {
+		var outlook = container.querySelector('.ctp-events__outlook');
+
+		announce(container, outlook
+			? outlook.textContent.replace(/\s+/g, ' ').trim()
+			: countText(container, visibleItems(container).length));
+	}
+
 	// Written by the server search further down, read by updateEmptyMessage().
 	var pendingRequests = new WeakMap();
 
@@ -290,6 +356,8 @@
 		if (message) {
 			message.hidden = visibleCount !== 0;
 		}
+
+		return visibleCount;
 	}
 
 	document.addEventListener('change', function (event) {
@@ -332,6 +400,15 @@
 	var searchTimers = new WeakMap();
 	var stashedLists = new WeakMap();
 	var requestTokens = new WeakMap();
+	// Zählt, wie oft die Liste ausgetauscht wurde: Ein Nachladen, das davor
+	// begann, gehört zur alten Liste und darf nichts an die neue anhängen.
+	var listVersions = new WeakMap();
+
+	function replaceList(container, list, html) {
+		list.innerHTML = html;
+		listVersions.set(container, (listVersions.get(container) || 0) + 1);
+	}
+
 
 	document.addEventListener('input', function (event) {
 		var input = event.target;
@@ -346,7 +423,8 @@
 		}
 
 		if (isGroupList(container)) {
-			applyGroupFinder(container);
+			// Erst nach der Tipppause ansagen, sonst redet der Vorleser dazwischen.
+			announce(container, countText(container, applyGroupFinder(container)), 500);
 
 			return;
 		}
@@ -397,6 +475,9 @@
 		clearTimeout(searchTimers.get(container));
 
 		if (!config || !list) {
+			// Niemand, den man fragen könnte: Der Durchgang im Browser ist die Antwort.
+			announceList(container);
+
 			return;
 		}
 
@@ -468,11 +549,12 @@
 				if (!payload || !payload.success || !payload.data) {
 					dropOutlook(list);
 					updateEmptyMessage(container);
+					announceList(container);
 
 					return;
 				}
 
-				list.innerHTML = payload.data.html;
+				replaceList(container, list, payload.data.html);
 				updateLiveBadges();
 				setResultsMode(container, true);
 				// A complete answer (next_page: null) retires the button; a
@@ -486,6 +568,7 @@
 					tag: tagId || '',
 				});
 				applyToolbarState(container);
+				announceList(container);
 			})
 			.catch(function () {
 				// Leave the client-side filtered list in place: it is a valid,
@@ -494,6 +577,10 @@
 				clearPending(container, token);
 				dropOutlook(list);
 				updateEmptyMessage(container);
+
+				if (requestTokens.get(container) === token) {
+					announceList(container);
+				}
 			});
 	}
 
@@ -537,7 +624,7 @@
 		var stashed = stashedLists.get(container);
 
 		if (stashed) {
-			list.innerHTML = stashed.html;
+			replaceList(container, list, stashed.html);
 			updateLiveBadges();
 			setPagingState(container, stashed.paging);
 			stashedLists.delete(container);
@@ -549,6 +636,12 @@
 		pendingRequests.delete(container);
 		setResultsMode(container, false);
 		applyToolbarState(container);
+
+		// Nur, wenn wirklich eine Liste zurückkam - nicht schon beim ersten
+		// getippten Buchstaben.
+		if (stashed) {
+			announceList(container);
+		}
 	}
 
 	/**
@@ -612,7 +705,16 @@
 		config.calendar = state.calendar || '';
 		config.tag = state.tag || '';
 		button.setAttribute('data-ctp-paging', JSON.stringify(config));
-		button.disabled = false;
+		releaseButton(button);
+	}
+
+	/**
+	 * Gesperrt wird der Knopf nur mit aria-disabled: `disabled` nähme ihm den
+	 * Fokus, und wer mit der Tastatur arbeitet, begänne von vorn.
+	 */
+	function releaseButton(button) {
+		button.removeAttribute('aria-disabled');
+		button.removeAttribute('disabled');
 		button.removeAttribute('aria-busy');
 	}
 
@@ -651,7 +753,7 @@
 		button.setAttribute('aria-pressed', 'true');
 
 		if (isGroupList(container)) {
-			applyGroupFinder(container);
+			announce(container, countText(container, applyGroupFinder(container)));
 
 			return;
 		}
@@ -901,6 +1003,9 @@
 					if (title) {
 						title.focus();
 					}
+				} else if (typeof payload.data.count === 'number') {
+					// Beim Blättern sagt der Fokus auf dem Monatsnamen genug.
+					announce(container, countText(container, payload.data.count));
 				}
 			})
 			.catch(fail);
@@ -1046,7 +1151,8 @@
 		var list = container ? container.querySelector('.ctp-events__list') : null;
 		var config = readPagingConfig(button);
 
-		if (!list || !config || typeof config.page !== 'number') {
+		if (!list || !config || typeof config.page !== 'number'
+			|| button.getAttribute('aria-disabled') === 'true') {
 			return;
 		}
 
@@ -1055,8 +1161,16 @@
 			errorMessage.hidden = true;
 		}
 
-		button.disabled = true;
+		button.setAttribute('aria-disabled', 'true');
 		button.setAttribute('aria-busy', 'true');
+
+		// Nach einem Austausch hat setPagingState() den Knopf schon neu gestellt,
+		// und ein weiteres Nachladen kann ihn bereits wieder sperren - eine
+		// überholte Antwort fasst ihn deshalb nicht an.
+		var listVersion = listVersions.get(container);
+		var outdated = function () {
+			return listVersions.get(container) !== listVersion;
+		};
 
 		// The month the list currently ends in, so the server can continue the
 		// divider sequence instead of repeating a heading — matters when a
@@ -1094,9 +1208,17 @@
 				return response.json();
 			})
 			.then(function (payload) {
+				if (outdated()) {
+					return;
+				}
+
 				if (!payload || !payload.success || !payload.data) {
 					throw new Error('unexpected response');
 				}
+
+				// Vor allen Änderungen merken: Der Knopf kann gleich verschwinden.
+				var hadFocus = document.activeElement === button;
+				var previousCount = list.querySelectorAll('[data-ctp-calendar]').length;
 
 				list.insertAdjacentHTML('beforeend', payload.data.html);
 				// Wie applyToolbarState() unten: Was gerade dazugekommen ist,
@@ -1120,15 +1242,63 @@
 				// An active filter or search must apply to the freshly
 				// appended items too, not just to what was there on load.
 				applyToolbarState(container);
+
+				var added = Array.prototype.slice.call(list.querySelectorAll('[data-ctp-calendar]'), previousCount)
+					.filter(function (item) {
+						return !item.hidden;
+					});
+
+				if (hadFocus) {
+					focusAfterPaging(container, button, added);
+				}
+
+				var texts = statusTexts(container);
+				if (added.length > 0) {
+					announce(container, formatCount(added.length === 1 ? texts.moreOne : texts.moreMany, added.length));
+				}
 			})
 			.catch(function () {
-				button.disabled = false;
-				button.removeAttribute('aria-busy');
+				if (outdated()) {
+					return;
+				}
+
+				releaseButton(button);
 
 				if (errorMessage) {
 					errorMessage.hidden = false;
 				}
 			});
+	}
+
+	/**
+	 * Nach dem Nachladen geht der Fokus auf den ersten neuen Termin. Hat der
+	 * Filter alle neuen verborgen und der Knopf ist weg, auf den letzten
+	 * sichtbaren; bleibt der Knopf stehen, bleibt auch der Fokus dort.
+	 */
+	function focusAfterPaging(container, button, added) {
+		var target = added[0];
+
+		if (!target) {
+			var more = button.closest('.ctp-events__more');
+			if (!more || !more.hidden) {
+				return;
+			}
+
+			target = visibleItems(container).pop();
+			if (!target) {
+				return;
+			}
+		}
+
+		var trigger = target.querySelector('.ctp-events__card-trigger');
+
+		if (!trigger) {
+			// Ohne Verweis (click="none") die Einheit selbst.
+			target.setAttribute('tabindex', '-1');
+			trigger = target;
+		}
+
+		trigger.focus({ preventScroll: true });
 	}
 
 	/*
@@ -1160,6 +1330,30 @@
 		});
 	}
 
+	var dialogTitleCounter = 0;
+
+	/**
+	 * Benennt den Dialog nach dem Titel im eingesetzten Inhalt, sonst sagt ein
+	 * Vorleseprogramm nur „Dialog". Ohne Titel kein Name - auch keiner vom
+	 * vorigen Öffnen.
+	 */
+	function nameDialog(dialog, body) {
+		var title = body.querySelector('.ctp-events__detail-title');
+
+		if (!title) {
+			dialog.removeAttribute('aria-labelledby');
+
+			return;
+		}
+
+		if (!title.id) {
+			dialogTitleCounter += 1;
+			title.id = 'ctp-dialog-title-' + dialogTitleCounter;
+		}
+
+		dialog.setAttribute('aria-labelledby', title.id);
+	}
+
 	function openDetailModal(trigger) {
 		var unit = trigger.closest('.ctp-events__item, .ctp-events__cell, .ctp-events__hero, .ctp-events__month-entry');
 		var container = trigger.closest('.ctp-events');
@@ -1179,6 +1373,7 @@
 		var content = template.content.cloneNode(true);
 		restoreLazyImages(content);
 		body.appendChild(content);
+		nameDialog(dialog, body);
 		// Im <template> ist die Pille außerhalb des Dokuments und wird von
 		// updateLiveBadges() nicht erfasst - erst der Klon hier ist erreichbar,
 		// und er muss stimmen, bevor der Dialog aufgeht.

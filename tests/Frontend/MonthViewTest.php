@@ -226,6 +226,20 @@ final class MonthViewTest extends TestCase
         $this->assertStringContainsString('Jugendabend', $entry->textContent);
     }
 
+    /** Die Zahl fuer die Ansage nach dem Filtern: mehrtaegige einmal, auch wenn sie hineinlaufen. */
+    public function testTheCountNamesEveryEventOfTheMonthOnce(): void
+    {
+        $GLOBALS['wpdb']->seedEvent(2, '2026-12-30 18:00:00', '2027-01-02 12:00:00', null, null, ['title' => 'Freizeit']);
+        $GLOBALS['wpdb']->query("UPDATE `wp_ctp_events` SET description = ''");
+        $count = static fn (array $calendars, string $month): int =>
+            (new EventListRenderer())->renderMonth(['calendar_ids' => $calendars, 'click' => 'none'], $month)['count'];
+
+        $this->assertSame(8, $count([1, 2], '2026-12'));
+        $this->assertSame(2, $count([2], '2026-12'));
+        $this->assertSame(2, $count([1, 2], '2027-01'));
+        $this->assertSame(0, $count([1, 2], '2027-02'));
+    }
+
     public function testAnAllDayEventSaysAllDayOnItsFirstDayAndContinuationAfterwards(): void
     {
         // Gespeichert wie ein ganztaegiger Termin aus ChurchTools: reines Datum,
@@ -414,7 +428,7 @@ final class MonthViewTest extends TestCase
         $this->assertSame(1, $this->nodes($xpath, $this->cls('ctp-events__month-grid')));
         $this->assertSame(0, $this->nodes($xpath, $this->cls('ctp-events--month')), 'Nur das Partial, nicht der Container');
         $this->assertStringContainsString('Im Januar', $response->data['html']);
-        $this->assertSame(['html', 'month'], array_keys($response->data));
+        $this->assertSame(['html', 'month', 'count'], array_keys($response->data));
     }
 
     #[DataProvider('endpointMonthProvider')]

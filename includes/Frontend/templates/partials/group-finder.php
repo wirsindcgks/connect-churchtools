@@ -101,5 +101,9 @@ $rowTexts = [
         />
     </div>
     <?php endif; ?>
-    <p class="ctp-events__toolbar-empty" role="status" hidden><?php esc_html_e('Keine Gruppen gefunden.', 'churchtools-plugin'); ?></p>
+    <p class="ctp-events__toolbar-empty" hidden><?php esc_html_e('Keine Gruppen gefunden.', 'churchtools-plugin'); ?></p>
+    <?php
+    $ctpStatusKind = 'groups';
+    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/status.php';
+    ?>
 </div>

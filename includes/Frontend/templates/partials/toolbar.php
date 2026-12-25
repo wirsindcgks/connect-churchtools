@@ -56,4 +56,5 @@ if (!defined('ABSPATH')) {
         </select>
     <?php endif; ?>
     <p class="ctp-events__toolbar-empty" hidden><?php esc_html_e('Keine Termine gefunden.', 'churchtools-plugin'); ?></p>
+    <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/status.php'; ?>
 </div>

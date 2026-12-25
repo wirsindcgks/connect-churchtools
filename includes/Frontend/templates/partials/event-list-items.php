@@ -58,6 +58,7 @@ if (!defined('ABSPATH')) {
             id="<?php echo esc_attr($ctpAnchorId); ?>"
         <?php endif; ?>
         class="ctp-events__item<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__item--clickable' : ''; ?>"
+        role="listitem"
         data-ctp-calendar="<?php echo esc_attr($event['ct_calendar_id']); ?>"
         data-ctp-tags="<?php echo esc_attr(implode(' ', array_column($event['tags'] ?? [], 'id'))); ?>"
         data-ctp-search="<?php echo EventFormatter::safeAttr(mb_strtolower($event['title'] . ' ' . $event['subtitle'] . ' ' . $event['location'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr() plus antispambot(), see EventFormatter::safeAttr(). ?>"

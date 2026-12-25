@@ -18,6 +18,10 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
+// Außerhalb von .ctp-events__more: Die Hülle wird nach dem letzten Schritt
+// verborgen, und eine Ansage darin ginge verloren.
+require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/status.php';
 ?>
 <div class="ctp-events__more">
     <button

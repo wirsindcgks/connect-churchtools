@@ -160,7 +160,10 @@ final class EventListRenderer
      * renderItems() for layout="month". Called from EventsEndpoint, which has
      * already clamped the month key and validated the rest of $args.
      *
-     * @return array{html: string, month: string}
+     * `count` ist die Zahl der Termine im Monat fuer die Ansage nach dem
+     * Filtern: ein mehrtaegiger einmal, Randtage der Nachbarmonate nicht.
+     *
+     * @return array{html: string, month: string, count: int}
      */
     public function renderMonth(array $args, string $monthKey): array
     {
@@ -174,6 +177,7 @@ final class EventListRenderer
         return [
             'html' => (string) ob_get_clean(),
             'month' => $args['month_view']['key'],
+            'count' => $args['month_view']['count'],
         ];
     }
 
@@ -207,11 +211,14 @@ final class EventListRenderer
         $last = MonthGrid::clampMonthKey('9999-12', $now);
         $nextKey = substr($range['before'], 0, 7);
         $hasEvents = false;
+        $inMonth = [];
         foreach ($grid['weeks'] as $week) {
             foreach ($week as $day) {
-                if ($day['events'] !== []) {
-                    $hasEvents = true;
-                    break 2;
+                $hasEvents = $hasEvents || $day['events'] !== [];
+                if ($day['in_month']) {
+                    foreach ($day['events'] as $entry) {
+                        $inMonth[(int) $entry['event']['id']] = true;
+                    }
                 }
             }
         }
@@ -228,6 +235,7 @@ final class EventListRenderer
                 : null,
             'today' => $grid['key'] === $current ? null : $current,
             'has_events' => $hasEvents,
+            'count' => count($inMonth),
         ];
 
         return $events;
