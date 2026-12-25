@@ -100,7 +100,7 @@ Voraussetzungen: WordPress ab 6.6, PHP ab 8.3, eine ChurchTools-Instanz und ein 
 | [Termine](docs/TERMINE.md) | Ansichten, Beispiele, Knöpfe, Tags |
 | [Gruppen](docs/GRUPPEN.md) | Homepages, Gruppenfinder, Hervorheben |
 | [Beiträge](docs/BEITRAEGE.md) | Was übernommen wird, Einbinden |
-| [Gut zu wissen](docs/GUT-ZU-WISSEN.md) | Caching, Spaltenzahl, Formatierung |
+| [Gut zu wissen](docs/GUT-ZU-WISSEN.md) | Caching, Spaltenzahl, Formatierung, Barrierefreiheit |
 | [readme.txt](readme.txt) | Referenz aller Optionen, FAQ, Datenschutz – im Backend unter *Plugins → Connect ChurchTools → Details* |
 | [Kompatibilitätszusage](docs/COMPATIBILITY.md) | Was sich nur mit einer Hauptversion ändert, und was mit 2.0 entfallen ist |
 | [Changelog](CHANGELOG.md) | Änderungen je Version |

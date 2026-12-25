@@ -40,7 +40,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
 - [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
-- [ ] **Barrierefreiheit (Z1–Z4):** gemessen und geplant, siehe unten.
+- [ ] **Barrierefreiheit:** Z1–Z3 fertig, offen ist Z4 (VoiceOver), siehe unten.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -110,7 +110,7 @@ Seite abhängt.
   - Tags `amber` und `lime` etwas dunkler, vergangene Termine über die gedämpfte Farbe statt über Deckkraft, Einträge im Monatsraster mindestens 24 px hoch.
   - Setzt eine überschreibbare Vorlage `--ctp-accent` selbst, steigt ihre `@version`. Vorher prüfen, ob sich das an einer Stelle im Renderer lösen lässt.
   - *Tests:* Tabelle aus Farben und Gründen mit gerechnetem Kontrast, unveränderte Ausgabe bei ausreichendem Kontrast. Vorher-nachher-Bilder bei 390, 1440 und 1920 px.
-- [ ] **Z3 – Absichern und beschreiben.**
+- [x] **Z3 – Absichern und beschreiben** (2026-12-25; dazu eine dunkle Palette im Testtheme).
   - `axe-core` als eigene Dev-Abhängigkeit (liegt über andere Pakete schon im Lockfile). Ein Browsertest prüft alle Ansichten und je ein Popup auf Verstöße gegen A und AA; `seed.php` bekommt dafür Tags,
     Anmeldung, einen hellen Kalender und Beiträge.
   - `docs/GUT-ZU-WISSEN.md` und `readme.txt`: was geprüft ist und was von Theme und Inhalten abhängt, ohne Zusage einer Konformität. `docs/ARCHITECTURE.md` und „Offene Punkte“ nachziehen.

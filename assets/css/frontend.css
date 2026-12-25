@@ -6,8 +6,9 @@
  */
 
 .ctp-events {
-    /* Der Ersatzwert ist als Schrift auch auf seiner eigenen Toenung lesbar. */
-    --ctp-accent: var(--wp--preset--color--primary, #225bd8);
+    /* Der Ersatzwert ist als Schrift auch auf seiner eigenen Toenung lesbar;
+       auf dunklem Themegrund setzt AccentColor.php einen helleren. */
+    --ctp-accent: var(--wp--preset--color--primary, var(--ctp-accent-default, #225bd8));
     --ctp-color-text: inherit;
     --ctp-color-muted: color-mix(in srgb, currentColor 64%, transparent);
     /* Weiss statt des frueheren Cremetons (#fdfbf8), Nutzerwunsch 2026-09-18:
