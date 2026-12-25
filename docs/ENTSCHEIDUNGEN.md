@@ -38,7 +38,7 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 ## Darstellung
 
 - **Ein Update ändert keine bestehende Seite.** Neues, das dort sichtbar würde, ist zuerst aus, etwa Teilen, Importieren, Abonnieren, Beiträge im Gruppen-Popup und der Anmeldeknopf in Listen und Kacheln. Ausnahmen brauchen eine eigene Entscheidung. *(2026-12-03, [2.0–2.6][a3])*
-- **Lesbarkeit geht vor Kalenderfarbe.** Ist eine Farbe als Schrift oder Fokusrahmen zu hell, wird sie dort abgedunkelt; Flächen und Ränder behalten die echte Farbe, ausreichend dunkle Farben bleiben. Bewusste Ausnahme von der Regel darüber. *(2026-12-25, geplant für 2.10.0, [`plan.md`](../plan.md), „Barrierefreiheit“)*
+- **Lesbarkeit geht vor Kalenderfarbe.** Ist eine Farbe als Schrift oder Fokusrahmen zu hell, wird sie dort abgedunkelt; Flächen und Ränder behalten die echte Farbe, ausreichend dunkle Farben bleiben. Bewusste Ausnahme von der Regel darüber. *(2.10.0, [2.10][a5])*
 - **Gepflegter Ort vor Raum.** Der gebuchte Raum erscheint nur, wenn am Termin kein Ort steht; sonst schickt eine versehentliche Buchung Besucher an den falschen Ort. Angezeigt wird die Bezeichnung des Raums, nicht seine iCal-Ortsangabe. *(2026-09-11, [Ausbau und Review][a2])*
 - **Welche Räume und Tags erscheinen, wählt das Backend.** Tags sind anfangs alle aus, weil sie in ChurchTools oft interne Markierungen sind. *(2.3.0, [2.0–2.6][a3])*
 - **Eine Gruppenkachel im Raster öffnet das Popup, nach ChurchTools führt der Knopf,** im selben Fenster. So verlässt niemand unangekündigt die Website; nur ohne JavaScript ist auch die Kachel ein Link dorthin. Der Knopf heißt für alle Gruppen „In … ansehen“, denn ob man sich anmelden kann, meldet die API für den API-Benutzer, nicht für Besucher. *(1.28.0 und 1.30.0, [Ausbau und Review][a2], G3, und [`CHANGELOG.md`](../CHANGELOG.md))*
@@ -90,3 +90,4 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 [a2]: archiv/2026-09-ausbau-und-review.md
 [a3]: archiv/2.0-bis-2.6.md
 [a4]: archiv/2.7-bis-2.9.md
+[a5]: archiv/2.10.md

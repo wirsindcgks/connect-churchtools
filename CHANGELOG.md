@@ -5,6 +5,27 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.10.0] - 2026-12-25
+
+Termine und Gruppen lassen sich jetzt auch mit Tastatur und Screenreader gut bedienen, und Schrift ist auf hellen wie dunklen Seiten besser lesbar. Was geprüft ist und was vom Theme abhängt, steht in `docs/GUT-ZU-WISSEN.md` unter „Barrierefreiheit“.
+
+### Added
+
+- **Ansagen für Screenreader.** Nach Filtern, Suchen und „Weitere Termine laden“ hören Besucher, wie viele Termine oder Gruppen zu sehen sind. Das Popup nennt beim Öffnen den Titel des Termins.
+- **Tastatur.** Nach „Weitere Termine laden“ geht es beim ersten neuen Termin weiter, und im Menü „Importieren“ ist zu sehen, welcher Eintrag ausgewählt ist.
+
+### Changed
+
+- **Lesbare Kalenderfarben.** Ist eine Kalenderfarbe als Schrift zu hell, zeigt das Plugin die Schrift in einem dunkleren Ton, zum Beispiel bei Gelb. Flächen und Ränder behalten die echte Farbe, ausreichend dunkle Farben bleiben, wie sie sind.
+- **Dunkle Themes.** Knöpfe standen dort mit heller Schrift auf Weiß. Jetzt passen sie zum Hintergrund, Tags und Kalenderfarben sind heller. Das Plugin erkennt ein dunkles Theme an der Farbe `base` in seiner Farbpalette.
+- **Monatsansicht.** Vergangene Termine und die Tage der Nachbarmonate sind besser lesbar, die Einträge etwas höher und leichter zu treffen.
+- **Kräftigere Farben.** Fünf Tag-Farben (Bernstein, Gelb, Grün, Limette, Orange), das Standardblau und „Anmelden“ bei ausgebuchten Terminen sind etwas kräftiger.
+- Für Entwickler: Die Vorlage `event-upcoming.php` hat sich geändert (`@version` 2.10.0). Wer sie im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+
+### Fixed
+
+- **Filtern während des Nachladens.** Wer den Filter änderte, während „Weitere Termine laden“ noch lief, bekam Termine angehängt, die nicht zum Filter passten.
+
 ## [2.9.1] - 2026-12-24
 
 ### Changed
