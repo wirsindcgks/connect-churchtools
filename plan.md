@@ -40,7 +40,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
 - [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
-- [ ] **Barrierefreiheit systematisch durchgehen:** Tastatur, Vorleseprogramm und Kontraste in Listen, Popup, Monatsansicht und Finder. Bisher nur einzeln geprüft.
+- [ ] **Barrierefreiheit (Z1–Z4):** gemessen und geplant, siehe unten.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -57,6 +57,66 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
+
+## Barrierefreiheit (gemessen, geplant und freigegeben 2026-12-25)
+
+Maßstab ist WCAG 2.2, Stufe AA, für alles, was Besucher sehen. Kommt als eine Minor, 2.10.0, ohne Schema und ohne neue Option.
+
+**Gemessen** in einer Wegwerf-Installation (WordPress 7.2, Twenty Twenty-Five, erfundene Daten samt hellgelbem Kalender `#f5c518`): alle acht Ansichten bei 1440 und
+390 px, die vier Vorlagen, Popups und Terminseite mit axe-core 4.14; dazu Tastatur, Ansagen, 320 px Breite, 200 % Schrift und größere Textabstände mit einem eigenen Skript.
+
+| Befund | Wo | WCAG |
+| --- | --- | --- |
+| **Helle Kalenderfarben sind als Schrift nicht lesbar.** Gelb 1,5:1, Orange 2,5:1, Rot 3,5:1 statt 4,5:1. Auch der Fokusrahmen nimmt die Farbe: Gelb 1,6:1 statt 3:1. | Kalenderetikett, „Ganztägig“, Plätze, Tag `basic`, Knopf im Eventfinder | 1.4.3, 1.4.11 |
+| **Knapp zu wenig Kontrast** schon in der Vorgabe: Plätze an Gruppen 4,24:1, Tags `amber` und `lime` 4,39:1. | Gruppen, Tags | 1.4.3 |
+| **Vergangene Termine** im laufenden Monat stehen mit 55 % Deckkraft (aus dem CSS gelesen, nicht gemessen). | Monatsansicht | 1.4.3 |
+| **Das Popup hat keinen Namen.** Ein Vorleseprogramm sagt nur „Dialog“. | alle Popups | 4.1.2 |
+| **„Weitere Termine laden“ verliert den Fokus.** Der Knopf wird gesperrt, der Fokus fällt auf den Seitenanfang; wer mit der Tastatur arbeitet, beginnt von vorn. | Liste, Kacheln | 2.4.3 |
+| **Filter, Suche und Nachladen bleiben stumm.** Weder die neue Anzahl noch „Keine Termine gefunden“ wird angesagt. | Werkzeugleiste, Eventfinder | 4.1.3 |
+| **Fokus im Import-Menü unsichtbar:** weißer Rahmen auf weißem Grund. | Popup, Terminseite | 2.4.7 |
+| **Zeilen der Liste sind keine Listeneinträge,** obwohl der Behälter eine Liste ist. | Liste, „Nächster Termin“ | 1.3.1 |
+| **Einträge im Monatsraster sind 18 px hoch** statt 24 px, wenn sie keine Uhrzeit tragen. | Monatsansicht | 2.5.8 |
+
+**In Ordnung:** Reihenfolge und Fokus beim Tabben, Popup mit Enter und Escape samt Rückkehr zum Auslöser, Fokus auf den Monatsnamen nach dem Blättern, kein seitliches Scrollen bei
+320 px, 200 % Schrift und größeren Textabständen, erzwungene Farben, reduzierte Bewegung.
+
+**Nicht gemessen:** ein echtes Vorleseprogramm, dunkle Themes, WPBakery, das Backend. Die Überschriften springen von h1 auf h3; das ist kein Verstoß und bleibt, weil die passende Stufe von der
+Seite abhängt.
+
+**Entschieden (Nutzer, 2026-12-25): Schrift in Kalenderfarbe nach a)**
+
+- **a) Nur dunkler, wo es nötig ist.** Farben mit genug Kontrast bleiben unverändert, die übrigen werden für Schrift und Fokusrahmen so weit abgedunkelt, bis 4,5:1 erreicht ist:
+  Gelb wird `#896e0d`, Orange `#a35918`, Rot `#c3302d`. Hintergrund, Rand und Farbstreifen behalten die echte Farbe.
+- *Verworfen:* b) Schrift immer in der Textfarbe der Website, Kalenderfarbe nur noch als Fläche und Rand. Einfacher, ändert aber jede Seite.
+- a) ändert bestehende Seiten ebenfalls sichtbar, wo die Farbe zu hell ist. Das ist eine bewusste Ausnahme von „Ein Update ändert keine bestehende Seite“ und bekommt einen Satz in der Upgrade Notice.
+
+**Pakete,** je ein PR; Z1 und Z3 der Umsetzer, Z2 bleibt bei Opus:
+
+- [ ] **Z1 – Tastatur und Ansagen.**
+  - `openDetailModal()` setzt `aria-labelledby` auf den Titel im Popup (Termine bekommen dort eine ID, Gruppen und Beiträge haben sie) und nimmt es ohne Titel wieder weg.
+  - Nachladen: `aria-disabled` plus Sperre im Skript statt `disabled`; danach Fokus auf den ersten neuen Termin. Bei einem Fehler bleibt er auf dem Knopf.
+  - Eine immer vorhandene, unsichtbare Zeile mit `role="status"` je Einbindung: „12 Termine“, „Keine Termine gefunden“, „8 weitere Termine geladen“; ebenso bei Gruppen. Texte übersetzbar
+    aus PHP, bei der Suche erst nach der Tipppause. Die sichtbare Meldung bleibt, bei Gruppen ohne ihr bisheriges `role="status"`, sonst käme sie doppelt.
+  - Import-Menü: Fokusrahmen in der Buttonfarbe `--ctp-color-button-strong`.
+  - `role="listitem"` an den Zeilen in `event-list-items.php` und `event-upcoming.php`; dort steigt `@version` auf 2.10.0.
+  - *Tests:* Browsertests für Dialogname, Fokus nach dem Nachladen (auch am Ende der Liste und bei einem Fehler) und die Ansagen; PHP-Tests für Rollen und Texte. Gegenprobe: Jeder scheitert ohne die Änderung.
+- [ ] **Z2 – Farben und Größen.**
+  - Neu in `CardDesign`: eine reine Funktion, die zu Farbe und Grund die lesbare Schriftfarbe liefert, gerechnet gegen die dunkelste Tönung (14 %). Grund ist die Grundfarbe des Themes, sonst Weiß;
+    auf dunklem Grund wird aufgehellt.
+  - Ausgabe als `--ctp-accent-text` neben `--ctp-accent`, im CSS mit Rückfall auf `--ctp-accent`: Eigene Vorlagenkopien sehen aus wie bisher. Die Variable wird nicht zugesagt.
+  - Tags `amber` und `lime` etwas dunkler, vergangene Termine über die gedämpfte Farbe statt über Deckkraft, Einträge im Monatsraster mindestens 24 px hoch.
+  - Setzt eine überschreibbare Vorlage `--ctp-accent` selbst, steigt ihre `@version`. Vorher prüfen, ob sich das an einer Stelle im Renderer lösen lässt.
+  - *Tests:* Tabelle aus Farben und Gründen mit gerechnetem Kontrast, unveränderte Ausgabe bei ausreichendem Kontrast. Vorher-nachher-Bilder bei 390, 1440 und 1920 px.
+- [ ] **Z3 – Absichern und beschreiben.**
+  - `axe-core` als eigene Dev-Abhängigkeit (liegt über andere Pakete schon im Lockfile). Ein Browsertest prüft alle Ansichten und je ein Popup auf Verstöße gegen A und AA; `seed.php` bekommt dafür Tags,
+    Anmeldung, einen hellen Kalender und Beiträge.
+  - `docs/GUT-ZU-WISSEN.md` und `readme.txt`: was geprüft ist und was von Theme und Inhalten abhängt, ohne Zusage einer Konformität. `docs/ARCHITECTURE.md` und „Offene Punkte“ nachziehen.
+- [ ] **Z4 – Einmal mit VoiceOver durchgehen** (Nutzer oder gemeinsam, etwa 15 Minuten): Liste, Suche, Popup, Monat. Automatische Prüfungen finden nur einen Teil der Hürden.
+
+**Reihenfolge:** Z1, Z2, Z3, Z4. Z3 kommt nach Z2, weil der Test sonst rot wäre.
+
+**Fertig, wenn:** axe in allen gemessenen Ansichten keinen Verstoß gegen A oder AA meldet, die Handproben oben bestehen, je PR alle Prüfungen und CI-Jobs grün sind und der `pruefer` durch ist.
+Den Zeitpunkt des Releases bestimmt der Nutzer.
 
 ## `plan.md` aufteilen (geplant und freigegeben 2026-12-25)
 
