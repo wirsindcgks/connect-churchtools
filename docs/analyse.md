@@ -18,7 +18,7 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | C8 Kleinere Punkte im Code | behoben in 2.9.1. Berichtigt: `EventFormatter::dateRange()` bleibt, weil kopierte Vorlagen in Themes es aufrufen. |
 | B1 Führung nach dem Verbinden | behoben in 2.9.0. Einbindungen in Widgets und Theme-Vorlagen erkennt die Checkliste nicht. |
 | B2 Sofortlauf bei neuer Kalenderauswahl | behoben in 2.8.2 |
-| B3 Weg zum Login-Token | umgesetzt 2026-12-25, noch ohne Release |
+| B3 Weg zum Login-Token | behoben in 2.10.1 |
 | B4 Installation ohne `vendor/` | behoben in 2.8.3 |
 | B5 Eigene Domains | behoben in 2.9.1: Andere Adressen werden abgelehnt und gemeldet, nicht unterstützt. |
 | B6 Technische Fehlermeldungen | behoben in 2.9.0 |
@@ -122,7 +122,7 @@ Durchgespielt wurden: Installation ohne Verbindung, verbunden ohne Kalender, ers
 - **Auswirkung:** Neue Termine erscheinen scheinbar nicht. Abgewählte bleiben in der Datenbank und wegen C3 im Abo.
 - **Lösung:** Bei geänderter Auswahl einen Sofortlauf planen, wie bei Gruppen und Beiträgen.
 
-#### B3 – Der Weg zum Login-Token fehlt · mittel · Aufwand S · umgesetzt 2026-12-25
+#### B3 – Der Weg zum Login-Token fehlt · mittel · Aufwand S · behoben in 2.10.1
 
 - **Beleg:** [EINRICHTUNG.md:21](https://github.com/wirsindcgks/connect-churchtools/blob/dfc53ea1941a53f211b87fc10dd8cbd1c859836a/docs/EINRICHTUNG.md?plain=1#L21) und der Reiter *Verbindung* verlangen ein Login-Token, erklären aber nicht, wo man es in ChurchTools findet.
 - **Auswirkung:** Das ist die schwierigste Stelle der Einrichtung, und gerade dort endet die Anleitung.
@@ -234,7 +234,7 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 | Entscheidung | Heute anders? | Lohnt der Umstieg? |
 | --- | --- | --- |
 | Eigene Tabelle statt Custom Post Type | Nein. Termine sind eine Kopie, Zeiträume lassen sich so schnell abfragen. | Nein. |
-| Rohantwort in `raw_data` speichern | Ja, weglassen. | Ja. Seit 2.8.2 wird die Spalte nicht mehr mitgeladen, entfernt ist sie seit 2026-12-25 (kommt mit 2.10.1). |
+| Rohantwort in `raw_data` speichern | Ja, weglassen. | Ja. Seit 2.8.2 wird die Spalte nicht mehr mitgeladen, entfernt ist sie seit 2.10.1. |
 | Adresse aus dem Titel ableiten | Ja, eine gespeicherte, eindeutige Adresse. | Vorerst reicht der Zusatz aus C1 (umgesetzt). |
 | Eine Datei je JavaScript und CSS | Ja, Module mit Build. | Ja, schrittweise mit T4. |
 | Eigene AJAX-Adresse statt REST | Ja, REST. | Nein, kein Nutzen für Besucher. |
@@ -264,7 +264,7 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 - 2.9.0: B1 und B6.
 - 2.9.1: B5, C8 und T2.
 - 2026-12-24, ohne eigenes Release: T5, T6 und der Rest von T7.
-- 2026-12-25, wartet auf das nächste Release: B3 und das Entfernen der Spalte `raw_data`.
+- 2.10.1: B3 und das Entfernen der Spalte `raw_data`.
 
 **Später**
 

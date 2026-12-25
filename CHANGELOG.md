@@ -5,6 +5,18 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.10.1] - 2026-12-25
+
+### Added
+
+- **Weg zum API-Key.** Unter „Einstellungen → Verbindung“ steht jetzt, wo in ChurchTools das Login-Token zu finden ist, mit Link zu einer Anleitung mit Bildern.
+
+### Changed
+
+- **Weniger falsche Änderungen im Abo.** Änderte jemand in ChurchTools etwas, das die Website gar nicht zeigt, galt der Termin in abonnierten Kalendern und in der Sitemap trotzdem als geändert. Jetzt zählt nur noch, was das Plugin selbst speichert.
+- **Kleinere Datenbank.** Das Plugin speichert die vollständige Antwort von ChurchTools nicht mehr zu jedem Termin. Beim Update verschwindet die Spalte dafür von selbst, die Termine bleiben unverändert.
+- Für Entwickler: Die Vorlage `event-detail.php` bekommt das Feld `raw_data` nicht mehr in `$event`. Es war nie dokumentiert; Listen, Kacheln und Monatsansicht enthalten es schon seit 2.8.2 nicht mehr.
+
 ## [2.10.0] - 2026-12-25
 
 Termine und Gruppen lassen sich jetzt auch mit Tastatur und Screenreader gut bedienen, und Schrift ist auf hellen wie dunklen Seiten besser lesbar. Was geprüft ist und was vom Theme abhängt, steht in `docs/GUT-ZU-WISSEN.md` unter „Barrierefreiheit“.
