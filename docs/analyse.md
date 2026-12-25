@@ -22,7 +22,7 @@ Geprüft am 2026-12-23: Version 2.8.1, Commit `dfc53ea`. Gegenstand waren Code, 
 | B4 Installation ohne `vendor/` | behoben in 2.8.3 |
 | B5 Eigene Domains | behoben in 2.9.1: Andere Adressen werden abgelehnt und gemeldet, nicht unterstützt. |
 | B6 Technische Fehlermeldungen | behoben in 2.9.0 |
-| T1 Widersprüche in `plan.md` | falsche Zeilen berichtigt mit 2.8.2, Erledigtes seit 2026-12-25 in `docs/archiv/`. Offen: `docs/ENTSCHEIDUNGEN.md` |
+| T1 Widersprüche in `plan.md` | behoben am 2026-12-25: Erledigtes in `docs/archiv/`, Entscheidungen in `docs/ENTSCHEIDUNGEN.md` |
 | T2 CI mit MySQL und Mindestversion | behoben in 2.9.1 |
 | T3 npm-Meldungen | behoben in 2.8.3 |
 | T4 Linter und Verkleinerung | behoben in 2.8.5. `frontend.js` ist weiterhin eine einzige Datei. |
@@ -272,7 +272,7 @@ Mehrere Ideen stammen aus einem Fork und stehen schon in `plan.md`. Dort wartet 
 **Später**
 
 1. C6: große Klassen bei Gelegenheit teilen.
-2. `docs/ENTSCHEIDUNGEN.md` anlegen (Rest von T1), Spalte `raw_data` entfernen.
+2. Spalte `raw_data` entfernen.
 3. Ausgewählte Funktionen aus Abschnitt 3.5.
 
 **Bewusst nicht**

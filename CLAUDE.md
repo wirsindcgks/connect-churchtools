@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 Das Arbeits- und Kontextdokument dieses Repositorys ist [`plan.md`](plan.md) – dort stehen Stand, Konventionen,
-offene Punkte und laufende Vorhaben. Erledigtes liegt im Wortlaut in `docs/archiv/`; der Wegweiser am Ende von `plan.md`
+offene Punkte und laufende Vorhaben. Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md); neue
+Entscheidungen kommen dorthin. Erledigtes liegt im Wortlaut in `docs/archiv/`; der Wegweiser am Ende von `plan.md`
 löst Kürzel wie „G3“ auf. Diese Datei hält nur fest, was ein Agent für wiederkehrende Abläufe braucht.
 
 ## Planen und Umsetzen
