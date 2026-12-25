@@ -948,6 +948,34 @@ final class SettingsPageTest extends TestCase
         $this->assertSame(1000, SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['sync_days_ahead']);
     }
 
+    public function testTheApiKeyFieldLinksToAnExistingStepOfTheGuide(): void
+    {
+        ob_start();
+        (new SettingsPage())->renderApiKeyField();
+        $html = (string) ob_get_clean();
+
+        $this->assertStringContainsString('Login-Token anzeigen', $html);
+        $this->assertStringContainsString('docs/EINRICHTUNG.md#1-verbindung-herstellen"', $html);
+
+        $guide = (string) file_get_contents(dirname(__DIR__, 2) . '/docs/EINRICHTUNG.md');
+        $this->assertStringContainsString("\n### 1. Verbindung herstellen\n", $guide);
+    }
+
+    public function testTheApiKeyFieldHidesTheGuideWhenTheKeyComesFromTheServer(): void
+    {
+        putenv('CTP_API_KEY=aus-der-umgebung');
+        try {
+            ob_start();
+            (new SettingsPage())->renderApiKeyField();
+            $html = (string) ob_get_clean();
+        } finally {
+            putenv('CTP_API_KEY');
+        }
+
+        $this->assertStringContainsString(' disabled', $html);
+        $this->assertStringNotContainsString('Anleitung mit Bildern', $html);
+    }
+
     public function testSyncDaysAheadFieldCarriesTheMaximum(): void
     {
         ob_start();

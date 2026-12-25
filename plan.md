@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2026-12-25)**: Version **2.10.0** veröffentlicht (Release-PR, Minor aus #100 bis #110: Barrierefreiheit, dazu PHPUnit 12, PHPStan Stufe 8, `bin/set-version.php` und die Aufteilung dieser Datei – Details in [`2.10.md`](docs/archiv/2.10.md); DB unverändert 1.14.0). **Live seit 2026-12-25** (Nutzer: „Prod aktualisiert“). `composer test` grün (1313 Tests), Browsertests grün (29), Integrationstests auf SQLite, MariaDB und MySQL (21). ChurchTools 3.140.2 geprüft, nichts Neues. Offen: N4 (Weg zum Login-Token). Davor: Version **2.9.1** veröffentlicht (Release-PR, Patch aus #98: Instanzname, Key an seiner Instanz, CI gegen MariaDB und MySQL – Details unter „Instanzname, echte Datenbank und Kleinigkeiten“ in [`2.7-bis-2.9.md`](docs/archiv/2.7-bis-2.9.md); DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1258 Tests), Integrationstests auf SQLite, MariaDB und MySQL (21), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2026-12-25)**: Version **2.10.0** veröffentlicht (Release-PR, Minor aus #100 bis #110: Barrierefreiheit, dazu PHPUnit 12, PHPStan Stufe 8, `bin/set-version.php` und die Aufteilung dieser Datei – Details in [`2.10.md`](docs/archiv/2.10.md); DB unverändert 1.14.0). **Live seit 2026-12-25** (Nutzer: „Prod aktualisiert“). `composer test` grün (1313 Tests), Browsertests grün (29), Integrationstests auf SQLite, MariaDB und MySQL (21). ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.9.1** veröffentlicht (Release-PR, Patch aus #98: Instanzname, Key an seiner Instanz, CI gegen MariaDB und MySQL – Details unter „Instanzname, echte Datenbank und Kleinigkeiten“ in [`2.7-bis-2.9.md`](docs/archiv/2.7-bis-2.9.md); DB unverändert 1.14.0). **Live seit 2026-12-24** (Nutzer: „Prod aktualisiert“). `composer test` grün (1258 Tests), Integrationstests auf SQLite, MariaDB und MySQL (21), Browsertests grün (8). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -30,10 +30,14 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 **Wartet auf den Nutzer**
 
-- [ ] **N4 – Weg zum Login-Token** (= B3 in `docs/analyse.md`). Zuerst klären: der genaue Klickweg in der aktuellen ChurchTools-Oberfläche und welches Recht er braucht (Bildschirmfoto vom Testsystem). Danach `docs/EINRICHTUNG.md`, Schritt 1 als nummerierter Weg mit Bild ohne echte Namen und ohne sichtbares Token; im Reiter *Verbindung* (`SettingsPage::renderApiKeyField()`) ein Satz mit Link dorthin; `readme.txt` (FAQ) und `.pot` nachziehen. *Fertig, wenn* jemand ohne Vorwissen damit bis „Verbindung testen“ kommt.
+- [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
 - [ ] **Fork-Ideen:** Antwort in Issue #72 steht aus, siehe unten.
+
+**Fertig, wartet auf das nächste Release**
+
+- [x] **N4 – Weg zum Login-Token** (= B3 in `docs/analyse.md`), umgesetzt 2026-12-25: Schritte mit zwei Bildern in `docs/EINRICHTUNG.md`, Hinweis mit Link im Reiter *Verbindung*, FAQ in `readme.txt`. Die Bilder stammen vom Testsystem und sind anonymisiert.
 
 **Technik, bei Gelegenheit**
 
