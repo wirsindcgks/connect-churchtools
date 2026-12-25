@@ -351,77 +351,16 @@ final class SyncEngineTest extends TestCase
     }
 
     /**
-     * Die doppelte Huelle war fast die Haelfte von `raw_data` (49 %, gemessen
-     * an 114 Zeilen) - ohne ein Byte Information.
+     * Die Spalten kommen aus den aktuellen Feldern, auch wenn ChurchTools die
+     * veralteten Namen daneben mitschickt.
      */
-    public function testTheStoredAnswerDropsTheDeprecatedCopyOfTheEnvelope(): void
-    {
-        $raw = $this->mapOccurrence($this->envelopeWithAliases())['raw_data'];
-
-        $this->assertArrayNotHasKey('base', $raw);
-        $this->assertArrayNotHasKey('calculated', $raw);
-        $this->assertSame(123, $raw['appointment']['base']['id']);
-        $this->assertSame('2026-08-16T06:30:00Z', $raw['appointment']['calculated']['startDate']);
-    }
-
-    /**
-     * Und im Termin die Aliase. `note` ist der, der in die Irre gefuehrt hat:
-     * zehn Tage als offene Frage im Plan, ob sie oeffentlich gezeigt werden
-     * duerfe - dabei ist sie der alte Name des Untertitels.
-     */
-    public function testTheStoredAnswerDropsTheAliasesInsideTheAppointment(): void
-    {
-        $base = $this->mapOccurrence($this->envelopeWithAliases())['raw_data']['appointment']['base'];
-
-        foreach (['note', 'caption', 'information', 'additions'] as $alias) {
-            $this->assertArrayNotHasKey($alias, $base, "Alias \"{$alias}\" steht noch in raw_data.");
-        }
-
-        $this->assertSame('Predigt: Max Mustermann', $base['subtitle']);
-        $this->assertArrayHasKey('additionals', $base);
-    }
-
-    /**
-     * Die Spalten kommen weiter aus der unveraenderten Huelle - bereinigt wird
-     * nur, was gespeichert wird. Ohne diesen Test hiesse „raw_data ist
-     * schlanker" womoeglich auch „der Untertitel ist weg".
-     */
-    public function testTheColumnsAreUnaffectedByTheCleanup(): void
+    public function testTheColumnsComeFromTheCurrentFields(): void
     {
         $row = $this->mapOccurrence($this->envelopeWithAliases());
 
         $this->assertSame('Gottesdienst', $row['title']);
         $this->assertSame('Predigt: Max Mustermann', $row['subtitle']);
         $this->assertSame('Herzliche Einladung', $row['description']);
-    }
-
-    /**
-     * Ein alter Schluessel faellt nur weg, wenn sein Ziel auch da ist. Nennt
-     * ChurchTools eine Abbildung und liefert das neue Feld nicht mit, waere
-     * das alte der einzige Traeger des Werts.
-     */
-    public function testAnAliasWithoutItsTargetStays(): void
-    {
-        $envelope = $this->envelope();
-        unset($envelope['appointment']['base']['subtitle']);
-        $envelope['appointment']['base']['note'] = 'Nur hier';
-        $envelope['appointment']['base']['@deprecated'] = ['note' => 'subtitle'];
-
-        $base = $this->mapOccurrence($envelope)['raw_data']['appointment']['base'];
-
-        $this->assertSame('Nur hier', $base['note']);
-    }
-
-    /**
-     * `@deprecated` selbst bleibt: ein paar Dutzend Bytes, die dem naechsten,
-     * der in `raw_data` nachsieht, sagen, wohin `note` gegangen ist.
-     */
-    public function testTheAliasMapItselfStays(): void
-    {
-        $raw = $this->mapOccurrence($this->envelopeWithAliases())['raw_data'];
-
-        $this->assertSame(['base' => 'appointment.base', 'calculated' => 'appointment.calculated'], $raw['@deprecated']);
-        $this->assertSame('subtitle', $raw['appointment']['base']['@deprecated']['note']);
     }
 
     private function mapOccurrence(array $envelope): ?array
@@ -432,53 +371,29 @@ final class SyncEngineTest extends TestCase
     }
 
     /**
-     * Wer einen Termin angelegt oder geaendert hat, hat in der gespeicherten
-     * Rohantwort nichts zu suchen (Sicherheits-Review 2026-09-14) - an jeder
-     * Ebene, an der ChurchTools es mitschickt. Die Zeitstempel daneben bleiben.
+     * Die Antwort selbst wird nicht gespeichert (seit DB 1.15.0). Was die
+     * Website nicht zeigt, macht einen Termin deshalb auch nicht zu einem
+     * geaenderten - sonst meldeten Abo und Sitemap ihn als neu.
      */
-    public function testRawDataCarriesNoPersonReferences(): void
+    public function testWhatTheWebsiteDoesNotShowDoesNotChangeTheRow(): void
     {
-        $meta = ['createdDate' => '2026-01-01T00:00:00Z', 'createdPerson' => ['id' => 17], 'modifiedDate' => '2026-02-01T00:00:00Z', 'modifiedPerson' => ['id' => 18]];
         $envelope = $this->envelope(['appointment' => ['base' => [
-            'meta' => $meta,
+            'meta' => ['modifiedDate' => '2026-02-01T00:00:00Z', 'modifiedPerson' => ['id' => 18]],
             'onBehalfOfPid' => 42,
-            'calendar' => ['id' => 32, 'meta' => $meta],
-            'exceptions' => [['id' => 1, 'meta' => $meta]],
         ]]]);
         $envelope['meetingRequests'] = [['person' => ['id' => 99, 'title' => 'Erika Mustermann']]];
 
         $row = $this->mapOccurrence($envelope);
-        $json = (string) wp_json_encode($row['raw_data']);
 
-        foreach (['createdPerson', 'modifiedPerson', 'onBehalfOfPid', 'meetingRequests', 'Erika'] as $needle) {
-            $this->assertStringNotContainsString($needle, $json);
-        }
-
-        $this->assertSame('2026-02-01T00:00:00Z', $row['raw_data']['appointment']['base']['calendar']['meta']['modifiedDate']);
-        $this->assertSame('Gottesdienst', $row['title'], 'Die Spalten kommen weiter aus der vollstaendigen Antwort.');
-    }
-
-    /**
-     * Eine @-Erwaehnung ist ein Link in die interne Personenansicht samt
-     * Personen-ID. Sie behaelt nur ihren Namen - in der Beschreibung und in
-     * der gespeicherten Rohantwort.
-     */
-    public function testMentionsKeepOnlyTheirTitle(): void
-    {
-        $description = 'Ansprechpartner: [Erika Mustermann](https://musterkirche.church.tools/?q=churchdb\&ctmd_layout=mention#PersonView/searchEntry:%2316/)';
-        $row = $this->mapOccurrence($this->envelope(['appointment' => ['base' => ['description' => $description]]]));
-
-        $json = (string) wp_json_encode($row['raw_data']);
-        $this->assertStringNotContainsString('PersonView', $json);
-        $this->assertStringNotContainsString('ctmd_layout', $json);
-        $this->assertSame('Ansprechpartner: Erika Mustermann', $row['raw_data']['appointment']['base']['description']);
+        $this->assertSame($this->mapOccurrence($this->envelope()), $row);
+        $this->assertArrayNotHasKey('raw_data', $row);
     }
 
     /**
      * Die Anmeldegruppe kommt ueber `include[]=group` oben in der Huelle mit
      * (Form an der Testinstanz am 2026-12-03 gelesen). Uebernommen wird nur
-     * die ID; die Huelle in `raw_data` verliert `group` ganz - darin steht die
-     * Gruppenbeschreibung samt Erwaehnung mit Personen-ID.
+     * die ID - in der Gruppe stehen auch ihre Beschreibung und darin
+     * Erwaehnungen mit Personen-ID.
      */
     public function testTakesOnlyTheIdOfAPublicSignupGroup(): void
     {
@@ -487,15 +402,13 @@ final class SyncEngineTest extends TestCase
         $row = $this->mapOccurrence($envelope);
 
         $this->assertSame(88, $row['signup_group_id']);
-        $this->assertArrayNotHasKey('group', $row['raw_data']);
-        $this->assertStringNotContainsString('PersonView', (string) wp_json_encode($row['raw_data']));
+        $this->assertStringNotContainsString('PersonView', (string) wp_json_encode($row));
     }
 
     /**
      * Die Tags kommen ueber `include[]=tags` oben in der Huelle (Form an der
      * Testinstanz am 2026-12-03 gelesen). Gespeichert werden alle IDs in der
-     * Spaltenform, `raw_data` verliert `tags` - sonst gaelte jede Zeile nach
-     * dem Update als geaendert.
+     * Spaltenform.
      */
     public function testTakesTheIdsOfAllTags(): void
     {
@@ -508,17 +421,12 @@ final class SyncEngineTest extends TestCase
         $row = $this->mapOccurrence($envelope);
 
         $this->assertSame(',4,14,', $row['tag_ids']);
-        $this->assertArrayNotHasKey('tags', $row['raw_data']);
     }
 
     public function testNoTagsMeanAnEmptyColumn(): void
     {
         $this->assertSame('', $this->mapOccurrence($this->envelope())['tag_ids']);
         $this->assertSame('', $this->mapOccurrence($this->envelope() + ['tags' => []])['tag_ids']);
-        $this->assertSame(
-            $this->mapOccurrence($this->envelope())['raw_data'],
-            $this->mapOccurrence($this->envelope() + ['tags' => []])['raw_data']
-        );
     }
 
     public function testNoSignupGroupMeansZero(): void
@@ -537,18 +445,6 @@ final class SyncEngineTest extends TestCase
         $group['domainAttributes']['visibility'] = 'intern';
 
         $this->assertSame(0, $this->mapOccurrence($this->envelope() + ['group' => $group])['signup_group_id']);
-    }
-
-    /**
-     * Ohne Anmeldung muss `raw_data` genau so aussehen wie vor 2.1 - sonst
-     * gaelte jede Zeile beim ersten Lauf nach dem Update als geaendert.
-     */
-    public function testANullGroupLeavesRawDataAsBefore(): void
-    {
-        $this->assertSame(
-            $this->mapOccurrence($this->envelope())['raw_data'],
-            $this->mapOccurrence($this->envelope() + ['group' => null])['raw_data']
-        );
     }
 
     /** @return array<string, mixed> */
@@ -1070,20 +966,6 @@ final class SyncEngineTest extends TestCase
 
         $this->assertSame('', $row['image_url']);
         $this->assertSame('', $row['location']);
-    }
-
-    /**
-     * The full appointment envelope is stored in raw_data — used e.g. for
-     * future debugging/reprocessing without needing to re-fetch from ChurchTools.
-     * Verbatim except for what ChurchTools itself marks as `@deprecated` (see
-     * the tests above): an envelope without such markers, like this one, comes
-     * back byte for byte.
-     */
-    public function testRawDataIsTheEntireEnvelopeWithoutAliases(): void
-    {
-        $envelope = $this->envelope();
-
-        $this->assertSame($envelope, $this->mapOccurrence($envelope)['raw_data']);
     }
 
     /**

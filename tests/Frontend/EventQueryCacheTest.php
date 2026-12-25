@@ -264,15 +264,4 @@ final class EventQueryCacheTest extends TestCase
         EventQueryCache::findUpcoming([1], 11);
         $this->assertCount(count($before) + 1, $GLOBALS['ctp_test_transients']);
     }
-
-    public function testListsDoNotCarryTheRawResponse(): void
-    {
-        ctp_test_set_current_time('2026-08-18 12:00:00');
-        ctp_test_install_wpdb()->seedEvent(1, '2026-09-01 19:00:00', '2026-09-01 21:00:00');
-
-        foreach ([EventQueryCache::findUpcoming([1], 5), EventQueryCache::findInRange([1], '2026-09-01', '2026-10-01')] as $events) {
-            $this->assertCount(1, $events);
-            $this->assertArrayNotHasKey('raw_data', $events[0]);
-        }
-    }
 }

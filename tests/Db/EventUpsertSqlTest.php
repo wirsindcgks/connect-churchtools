@@ -177,7 +177,6 @@ final class EventUpsertSqlTest extends TestCase
             'location' => 'Saal 1',
             'location_at_church' => true,
             'image_url' => '',
-            'raw_data' => [],
         ], $overrides);
     }
 

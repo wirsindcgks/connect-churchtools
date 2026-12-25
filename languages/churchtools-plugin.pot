@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T20:22:00+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:37:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: churchtools-plugin\n"
@@ -3399,28 +3399,28 @@ msgstr ""
 msgid "Die ChurchTools-API hat keine Termine zurückgeliefert, obwohl für diesen Zeitraum welche gespeichert sind (%d. Lauf ohne Ergebnis). Es wurde nichts gelöscht – bitte Verbindung und Kalender-Berechtigungen prüfen. Bleibt die Antwort über mehrere planmäßige Läufe hinweg leer, gilt sie als richtig und die gespeicherten Termine werden entfernt."
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1171
+#: includes/Sync/SyncEngine.php:1039
 msgid "Zeitlimit für Bilder erreicht"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1211
+#: includes/Sync/SyncEngine.php:1079
 msgid "Die Antwort ist kein Bild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1254
+#: includes/Sync/SyncEngine.php:1122
 msgid "Gruppenbild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1256
+#: includes/Sync/SyncEngine.php:1124
 msgid "Beitragsbild"
 msgstr ""
 
-#: includes/Sync/SyncEngine.php:1258
+#: includes/Sync/SyncEngine.php:1126
 msgid "Terminbild"
 msgstr ""
 
 #. translators: 1: "Terminbild", "Gruppenbild" or "Beitragsbild", 2: the underlying error reason
-#: includes/Sync/SyncEngine.php:1263
+#: includes/Sync/SyncEngine.php:1131
 #, php-format
 msgid "%1$s konnte nicht importiert werden: %2$s"
 msgstr ""

@@ -59,16 +59,6 @@ final class MarkdownTest extends TestCase
         $this->assertSame($text, Markdown::withoutMentionLinks($text));
     }
 
-    public function testMentionsDeepInsideAnAnswerKeepOnlyTheirTitle(): void
-    {
-        $node = ['a' => ['b' => ['description' => 'Mit ' . self::PERSON]], 'n' => 3];
-
-        $this->assertSame(
-            ['a' => ['b' => ['description' => 'Mit Erika Mustermann']], 'n' => 3],
-            Markdown::withoutMentionLinksIn($node)
-        );
-    }
-
     public function testConvertsAllTextsInOneCallAndEachTextOnlyOnce(): void
     {
         $series = "Bitte **pünktlich** mit " . self::PERSON;

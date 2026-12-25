@@ -26,8 +26,8 @@ use Throwable;
  * Erwaehnungen (@Person, @Gruppe, @Lied, @Wiki) sind Links mit dem Parameter
  * `ctmd_layout` in interne Ansichten, die Besucher nicht oeffnen koennen. Von
  * ihnen bleibt nur der Titel (Nutzerentscheidung 2026-12-03) - schon im
- * Markdown, damit weder der Konverter noch `raw_data` noch der Rueckfall ohne
- * Konverter die Adresse samt Personen-ID behalten.
+ * Markdown, damit weder der Konverter noch der Rueckfall ohne Konverter die
+ * Adresse samt Personen-ID behalten.
  */
 final class Markdown
 {
@@ -58,27 +58,6 @@ final class Markdown
     public static function withoutMentionLinks(string $markdown): string
     {
         return (string) preg_replace(self::MENTION_PATTERN, '$1', $markdown);
-    }
-
-    /**
-     * Erwaehnungen in allen Zeichenketten einer Antwort zu ihrem Titel - fuer
-     * `raw_data`, das sonst die Adresse samt Personen-ID behielte.
-     *
-     * @param array<mixed> $node
-     *
-     * @return array<mixed>
-     */
-    public static function withoutMentionLinksIn(array $node): array
-    {
-        foreach ($node as $key => $value) {
-            if (is_string($value) && str_contains($value, 'ctmd_layout=')) {
-                $node[$key] = self::withoutMentionLinks($value);
-            } elseif (is_array($value)) {
-                $node[$key] = self::withoutMentionLinksIn($value);
-            }
-        }
-
-        return $node;
     }
 
     public static function looksLikeHtml(string $text): bool
