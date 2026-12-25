@@ -12,6 +12,7 @@
  * @var array $args Mit $args['month_view'] aus EventListRenderer::prepareMonth().
  */
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\ClickTrigger;
 
 if (!defined('ABSPATH')) {
@@ -86,7 +87,7 @@ foreach ($ctpMonth['weeks'][0] ?? [] as $ctpFirstWeekDay) {
                                         data-ctp-calendar="<?php echo esc_attr($ctpEvent['ct_calendar_id']); ?>"
                                         data-ctp-tags="<?php echo esc_attr(implode(' ', array_column($ctpEvent['tags'] ?? [], 'id'))); ?>"
                                         <?php if (($ctpEvent['calendar_color'] ?? '') !== '') : ?>
-                                            style="--ctp-accent:<?php echo esc_attr($ctpEvent['calendar_color']); ?>;"
+                                            style="<?php echo esc_attr(AccentColor::style($ctpEvent['calendar_color'])); ?>"
                                         <?php endif; ?>
                                     >
                                         <span class="ctp-events__month-time">

@@ -6,7 +6,8 @@
  */
 
 .ctp-events {
-    --ctp-accent: var(--wp--preset--color--primary, #2563eb);
+    /* Der Ersatzwert ist als Schrift auch auf seiner eigenen Toenung lesbar. */
+    --ctp-accent: var(--wp--preset--color--primary, #225bd8);
     --ctp-color-text: inherit;
     --ctp-color-muted: color-mix(in srgb, currentColor 64%, transparent);
     /* Weiss statt des frueheren Cremetons (#fdfbf8), Nutzerwunsch 2026-09-18:
@@ -37,8 +38,9 @@
     /* Weiss statt Kachelgrund, und der Rand in der eingestellten Buttonfarbe
        (--ctp-color-button-strong) statt in einem grauen Haarstrich: Der Knopf
        soll sich als Bedienelement zu erkennen geben, ohne gefuellt zu sein -
-       gefuellt ist er erst im gewaehlten Zustand. */
-    --ctp-color-button: #fff;
+       gefuellt ist er erst im gewaehlten Zustand. Auf dunklem Themegrund setzt
+       AccentColor.php --ctp-button-ground, denn dort ist die Schrift hell. */
+    --ctp-color-button: var(--ctp-button-ground, #fff);
     --ctp-color-button-text: var(--wp--preset--color--contrast, #111827);
     --ctp-color-button-border: var(--ctp-color-button-strong);
     --ctp-color-button-strong: var(--wp--preset--color--contrast, #111827);
@@ -105,6 +107,17 @@
     color: var(--ctp-color-text);
     font-size: var(--ctp-font-md);
     line-height: 1.5;
+}
+
+/* Schrift und Fokusrahmen nehmen --ctp-accent-text, das AccentColor.php inline
+   neben --ctp-accent setzt, wenn die Farbe als Schrift zu schwach ist, sonst
+   --ctp-accent selbst. Der Rueckfall steht an jeder Verwendung statt einmal am
+   Container: Dort waere er schon aufgeloest, und ein Theme, das --ctp-accent an
+   einem inneren Element setzt, erreichte die Schrift nicht mehr.
+   Wer inline nur --ctp-accent setzt (Farbe reicht, oder eine Vorlagenkopie im
+   Theme), soll die Schriftfarbe des Containers nicht erben. */
+.ctp-events [style*="--ctp-accent:"]:not([style*="--ctp-accent-text:"]) {
+    --ctp-accent-text: initial;
 }
 
 .ctp-events__empty {
@@ -191,7 +204,7 @@
 .ctp-events__filter:focus-visible,
 .ctp-events__filter-tag:focus-visible,
 .ctp-events__search-input:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 1px;
 }
 
@@ -410,7 +423,7 @@
 }
 
 .ctp-events__finder-scroll:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 1px;
 }
 
@@ -557,7 +570,7 @@
    state below is the button tokens' own strong color, and a ring in that same
    color would be invisible exactly when a keyboard user needs it most. */
 .ctp-events__finder-btn:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 1px;
 }
 
@@ -576,7 +589,7 @@
  */
 .ctp-events__finder-btn--calendar {
     border-color: color-mix(in srgb, var(--ctp-accent) 55%, transparent);
-    color: var(--ctp-accent);
+    color: var(--ctp-accent-text, var(--ctp-accent));
 }
 
 .ctp-events__finder-btn--calendar:hover {
@@ -587,7 +600,7 @@
 .ctp-events__finder-btn--calendar.ctp-events__finder-btn--active {
     border-color: var(--ctp-accent);
     background-color: var(--ctp-accent);
-    color: var(--ctp-color-surface);
+    color: var(--ctp-accent-on, var(--ctp-button-ground, #fff));
 }
 
 /* ---------- Buttons: ein Farb- und Zustandssystem fuer alle Bedienelemente ---------- */
@@ -715,7 +728,7 @@
 }
 
 .ctp-events__load-more:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -882,7 +895,7 @@
     border-radius: var(--ctp-radius-pill);
     border: 1px solid color-mix(in srgb, var(--ctp-accent) 40%, transparent);
     background: color-mix(in srgb, var(--ctp-accent) 8%, transparent);
-    color: var(--ctp-accent);
+    color: var(--ctp-accent-text, var(--ctp-accent));
     font-size: var(--ctp-font-xs);
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -991,7 +1004,7 @@
     padding: 0.18em 0.6em;
     border-radius: var(--ctp-radius-pill);
     background: color-mix(in srgb, var(--ctp-accent) 14%, transparent);
-    color: var(--ctp-accent);
+    color: var(--ctp-accent-text, var(--ctp-accent));
     font-size: var(--ctp-font-2xs);
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -1820,7 +1833,7 @@
 }
 
 .ctp-events__card-trigger:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
     border-radius: 2px;
 }
@@ -1978,7 +1991,7 @@
 }
 
 .ctp-events__modal-close:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -2335,7 +2348,7 @@
 
 /* Zustaende und Theme-Schutz: .ctp-button (siehe „Buttons" weiter oben). */
 .ctp-events .ctp-events__back:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -2596,7 +2609,7 @@
 
 /* Im Zugriff deutlich, aber nicht laut: .ctp-button--quiet (siehe „Buttons"). */
 .ctp-events .ctp-events__share-btn:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -2817,7 +2830,7 @@
 }
 
 .ctp-events--detail .ctp-events__detail-text .ctp-events__icon {
-    color: var(--ctp-accent);
+    color: var(--ctp-accent-text, var(--ctp-accent));
 }
 
 /* Unbeschnitten wie in der Hero-Kachel - Hochkant-Flyer sind bei diesen
@@ -3086,7 +3099,7 @@
 }
 
 .ctp-events .ctp-events__cta:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -3129,7 +3142,8 @@
 
 /* Ausgebucht ohne Warteliste: sichtbar, aber ohne Ziel - der Badge sagt warum. */
 .ctp-events .ctp-events__cta--disabled {
-    opacity: 0.5;
+    /* Der Text ist die Auskunft und muss lesbar bleiben. */
+    opacity: 0.65;
     cursor: not-allowed;
 }
 
@@ -3263,20 +3277,27 @@
  * Die Farbe eines Tags kommt aus ChurchTools als Name (Sync\TagList::COLORS)
  * und wird hier zu einem Farbwert. Die Toene sind die dunkle Stufe der
  * jeweiligen Farbe, damit Schrift in dieser Farbe auf der leicht getoenten
- * Pille lesbar bleibt (mindestens 4.5:1 gegen Weiss). Die semantischen Namen
+ * Pille lesbar bleibt (mindestens 4.5:1 auf der getoenten Pille ueber Weiss). Die semantischen Namen
  * von ChurchTools (success, warning, …) fallen auf die naheliegende Farbe.
  *
  * „basic" (keine eigene Farbe in ChurchTools) und „accent" nehmen
  * --ctp-accent - am Termin ist das die Kalenderfarbe, wie bei „Ganztaegig".
  */
+.ctp-events__tag,
+.ctp-events__finder-btn--tag {
+    /* Schrift: der Ton selbst, auf dunklem Themegrund aufgehellt (AccentColor.php). */
+    --ctp-tag-ink: color-mix(in srgb, #fff var(--ctp-tag-lift, 0%), var(--ctp-tag-color, var(--ctp-accent-text, var(--ctp-accent))));
+}
+
 .ctp-events__tag--basic,
 .ctp-events__tag--accent {
     --ctp-tag-color: var(--ctp-accent);
+    --ctp-tag-ink: var(--ctp-accent-text, var(--ctp-accent));
 }
 
 .ctp-events__tag--amber,
 .ctp-events__tag--warning {
-    --ctp-tag-color: #b45309;
+    --ctp-tag-color: #a94e08;
 }
 
 .ctp-events__tag--blue,
@@ -3303,7 +3324,7 @@
 .ctp-events__tag--green,
 .ctp-events__tag--constructive,
 .ctp-events__tag--success {
-    --ctp-tag-color: #15803d;
+    --ctp-tag-color: #137638;
 }
 
 .ctp-events__tag--indigo {
@@ -3311,11 +3332,11 @@
 }
 
 .ctp-events__tag--lime {
-    --ctp-tag-color: #4d7c0f;
+    --ctp-tag-color: #4a770e;
 }
 
 .ctp-events__tag--orange {
-    --ctp-tag-color: #c2410c;
+    --ctp-tag-color: #bb3e0c;
 }
 
 .ctp-events__tag--pink {
@@ -3351,7 +3372,7 @@
 }
 
 .ctp-events__tag--yellow {
-    --ctp-tag-color: #a16207;
+    --ctp-tag-color: #995d07;
 }
 
 /*
@@ -3381,7 +3402,7 @@
     border: 1px solid color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 35%, transparent);
     border-radius: var(--ctp-radius-pill);
     background: color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 10%, transparent);
-    color: var(--ctp-tag-color, var(--ctp-accent));
+    color: var(--ctp-tag-ink);
     font-size: var(--ctp-font-xs);
     font-weight: 600;
     line-height: 1.5;
@@ -3395,7 +3416,7 @@
  */
 .ctp-events__finder-btn--tag {
     border-color: color-mix(in srgb, var(--ctp-tag-color, var(--ctp-accent)) 55%, transparent);
-    color: var(--ctp-tag-color, var(--ctp-accent));
+    color: var(--ctp-tag-ink);
 }
 
 .ctp-events__finder-btn--tag:hover {
@@ -3404,9 +3425,9 @@
 }
 
 .ctp-events__finder-btn--tag.ctp-events__finder-btn--active {
-    border-color: var(--ctp-tag-color, var(--ctp-accent));
-    background-color: var(--ctp-tag-color, var(--ctp-accent));
-    color: var(--ctp-color-surface);
+    border-color: var(--ctp-tag-ink);
+    background-color: var(--ctp-tag-ink);
+    color: var(--ctp-button-ground, #fff);
 }
 
 /* ---------- Monatsansicht (2.5, event-month.php und partials/event-month-grid.php) ---------- */
@@ -3509,15 +3530,27 @@
 
 .ctp-events__month-cell--outside .ctp-events__month-day {
     color: var(--ctp-color-muted);
-    opacity: .6;
+}
+
+/* Die vergangene Zelle ist schon gedaempft, zweimal waere zu blass. */
+.ctp-events__month-cell--outside.ctp-events__month-cell--past .ctp-events__month-day {
+    color: inherit;
 }
 
 .ctp-events__month-cell--past {
     color: var(--ctp-color-muted);
 }
 
+/* Gedaempft ueber die Farbe der Zelle, nicht ueber Deckkraft: Die Schrift muss
+   lesbar bleiben. Zuruecknehmen darf sich der Farbstreifen. */
 .ctp-events__month-cell--past .ctp-events__month-entry {
-    opacity: .55;
+    border-left-color: color-mix(in srgb, var(--ctp-accent) 45%, transparent);
+}
+
+/* --ctp-color-muted rechnet mit currentColor und daempfte hier ein zweites Mal. */
+.ctp-events__month-cell--past .ctp-events__month-time,
+.ctp-events__month-cell--past .ctp-events__month-more {
+    color: inherit;
 }
 
 .ctp-events__month-grid td.ctp-events__month-cell--today {
@@ -3526,7 +3559,7 @@
 }
 
 .ctp-events__month-cell--today .ctp-events__month-day {
-    color: var(--ctp-accent);
+    color: var(--ctp-accent-text, var(--ctp-accent));
     font-weight: 700;
 }
 
@@ -3536,6 +3569,8 @@
 }
 
 .ctp-events__month-cell--selected .ctp-events__month-day {
+    /* Auch heute: Auf der staerkeren Toenung reicht die Akzentfarbe nicht sicher. */
+    color: inherit;
     text-decoration: underline;
     text-underline-offset: .2em;
 }
@@ -3571,7 +3606,7 @@ button.ctp-events__month-day:hover {
 
 button.ctp-events__month-day:focus-visible,
 .ctp-events__month-more:focus-visible {
-    outline: 2px solid var(--ctp-accent);
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
     outline-offset: 2px;
 }
 
@@ -3605,7 +3640,6 @@ button.ctp-events__month-day:focus-visible,
 
 .ctp-events__month-entry--continued {
     border-left-style: dashed;
-    opacity: .8;
 }
 
 .ctp-events__month-time {
@@ -3617,7 +3651,16 @@ button.ctp-events__month-day:focus-visible,
    Silbentrennung) und endet nach zwei Zeilen mit „…" - so bleibt mehr vom
    Namen als ein Wortanfang, und die Zeilenhoehe bleibt berechenbar. */
 .ctp-events__month-grid .ctp-events__month-entry {
+    /* Klickflaeche mindestens 24px hoch (WCAG 2.5.8), auch ohne Uhrzeit. */
+    box-sizing: border-box;
+    min-height: 24px;
     white-space: normal;
+}
+
+.ctp-events__month-grid .ctp-events__month-entry--all-day,
+.ctp-events__month-grid .ctp-events__month-entry--continued {
+    /* Oben mehr: Abstand zum Knopf mit der Tageszahl darueber. */
+    padding-block: 5px 2px;
 }
 
 .ctp-events__month-grid .ctp-events__month-time {
@@ -3666,6 +3709,7 @@ button.ctp-events__month-day:focus-visible,
 
 .ctp-events__month-more {
     display: none;
+    min-height: 24px;
     margin: 0;
     padding: 0 .25rem;
     border: 0;
@@ -3729,11 +3773,16 @@ button.ctp-events__month-day:focus-visible,
         width: .5em;
         height: .5em;
         min-width: 0;
+        min-height: 0;
         margin: 0;
         padding: 0;
         border: 0;
         border-radius: 50%;
         background: var(--ctp-accent);
+    }
+
+    .ctp-events--js .ctp-events__month-grid .ctp-events__month-cell--past .ctp-events__month-entry {
+        background: color-mix(in srgb, var(--ctp-accent) 55%, transparent);
     }
 
     /* Nichts Unsichtbares soll fokussierbar bleiben. */

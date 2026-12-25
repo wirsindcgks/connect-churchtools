@@ -101,7 +101,9 @@ Seite abhängt.
   - Import-Menü: Fokusrahmen in der Buttonfarbe `--ctp-color-button-strong`.
   - `role="listitem"` an den Zeilen in `event-list-items.php` und `event-upcoming.php`; dort steigt `@version` auf 2.10.0.
   - *Tests:* Browsertests für Dialogname, Fokus nach dem Nachladen (auch am Ende der Liste und bei einem Fehler) und die Ansagen; PHP-Tests für Rollen und Texte. Gegenprobe: Jeder scheitert ohne die Änderung.
-- [ ] **Z2 – Farben und Größen.**
+- [x] **Z2 – Farben und Größen** (2026-12-25). Abweichend: eigene Klasse `Frontend\AccentColor`, gerechnet gegen 18 % (so stark tönt „Warm“), Gelb wird `#876c0d`. Fünf Tag-Farben statt zwei.
+  Dazu gekommen: Schrift auf gewählten hellen Kalenderknöpfen, Randtage im Monat, „Anmelden“ bei ausgebuchten Terminen, dunkle Themes (Knöpfe auf dem Grund statt auf Weiß, hellere Tags).
+  Die Hauptfarbe eines Themes wird nicht nachgerechnet, weil Themes `--ctp-accent` selbst setzen dürfen.
   - Neu in `CardDesign`: eine reine Funktion, die zu Farbe und Grund die lesbare Schriftfarbe liefert, gerechnet gegen die dunkelste Tönung (14 %). Grund ist die Grundfarbe des Themes, sonst Weiß;
     auf dunklem Grund wird aufgehellt.
   - Ausgabe als `--ctp-accent-text` neben `--ctp-accent`, im CSS mit Rückfall auf `--ctp-accent`: Eigene Vorlagenkopien sehen aus wie bisher. Die Variable wird nicht zugesagt.
