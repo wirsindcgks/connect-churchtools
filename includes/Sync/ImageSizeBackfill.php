@@ -6,10 +6,13 @@ namespace ChurchToolsPlugin\Sync;
 
 use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Frontend\CardImage;
+use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSync;
 
 /**
  * Erzeugt die Zusatzgroessen aus CardImage::SIZES fuer Bilder, die vor deren
- * Einfuehrung importiert wurden.
+ * Einfuehrung importiert wurden - Bilder von Terminen, Gruppen und Beitraegen,
+ * fremde der Mediathek nicht.
  *
  * Ohne diesen Durchlauf brachte die Umstellung auf `srcset` fuer den Bestand gar
  * nichts: `wp_calculate_image_srcset()` baut die Kandidatenliste aus den
@@ -49,6 +52,7 @@ final class ImageSizeBackfill
     public static function run(): void
     {
         $ids = (new EventRepository())->attachmentIdsMissingSizes(
+            [SyncEngine::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY],
             CardImage::SIZES_VERSION,
             CardImage::VERSION_META_KEY,
             self::BATCH

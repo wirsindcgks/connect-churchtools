@@ -60,6 +60,12 @@ final class SyncEngine
     /** Name der Sperre dieses Abgleichs, siehe RunLock. */
     public const LOCK = 'events';
 
+    /**
+     * Merker der Terminbilder. Gruppen und Beitraege haben eigene - warum, steht
+     * an importImage().
+     */
+    public const IMAGE_META_KEY = '_ctp_source_image_url';
+
     /** Groesse, in der Termin- und Gruppenbilder abgerufen werden - siehe sizedImageUrl(). */
     public const IMAGE_QUERY = 'w=1600&h=1600&fit=max';
 
@@ -960,7 +966,7 @@ final class SyncEngine
         }
 
         $importedUrl = $previousAttachmentId !== null
-            ? get_post_meta($previousAttachmentId, '_ctp_source_image_url', true)
+            ? get_post_meta($previousAttachmentId, self::IMAGE_META_KEY, true)
             : null;
 
         if ($importedUrl === $newImageUrl) {
@@ -976,7 +982,7 @@ final class SyncEngine
             return;
         }
 
-        $newAttachmentId = self::importImage($newImageUrl, '_ctp_source_image_url', 'churchtools-event-', $failures, $budget);
+        $newAttachmentId = self::importImage($newImageUrl, self::IMAGE_META_KEY, 'churchtools-event-', $failures, $budget);
 
         if ($newAttachmentId === null) {
             // Das alte Bild gilt weiter, auch fuer Zeilen aus diesem Lauf: Bei
@@ -1029,7 +1035,7 @@ final class SyncEngine
      */
     public static function importImage(
         string $url,
-        string $sourceMetaKey = '_ctp_source_image_url',
+        string $sourceMetaKey = self::IMAGE_META_KEY,
         string $filePrefix = 'churchtools-event-',
         ?ImageImportFailures $failures = null,
         ?ImageImportBudget $budget = null

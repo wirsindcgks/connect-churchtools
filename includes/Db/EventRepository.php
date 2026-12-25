@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Db;
 
+use ChurchToolsPlugin\Sync\SyncEngine;
 use DateTimeInterface;
 
 /**
@@ -1064,7 +1065,7 @@ class EventRepository
                 LIMIT %d";
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see above.
-        $ids = $wpdb->get_col($wpdb->prepare($sql, '_ctp_source_image_url', $this->table, max(1, $limit)));
+        $ids = $wpdb->get_col($wpdb->prepare($sql, SyncEngine::IMAGE_META_KEY, $this->table, max(1, $limit)));
 
         return array_map('intval', $ids ?: []);
     }
@@ -1225,29 +1226,37 @@ class EventRepository
      * Frage "ist ueberhaupt noch etwas zu tun?", und wenn nichts mehr offen ist,
      * kostet der Durchlauf genau diese eine Abfrage.
      *
-     * Wie orphanedAttachmentIds() ueber '_ctp_source_image_url' auf die Bilder
-     * begrenzt, die dieses Plugin selbst angelegt hat - fremde Anhaenge der
-     * Mediathek gehen es nichts an. Und wie dort gedeckelt, damit ein grosser
-     * Rueckstand ueber mehrere Laeufe abgearbeitet wird statt einen Cron-Lauf in
-     * hunderte Bildskalierungen zu verwandeln.
+     * Ueber die Merker in $sourceMetaKeys (Termine, Gruppen, Beitraege) auf die
+     * Bilder begrenzt, die dieses Plugin selbst angelegt hat - fremde Anhaenge
+     * der Mediathek gehen es nichts an. Und wie orphanedAttachmentIds()
+     * gedeckelt, damit ein grosser Rueckstand ueber mehrere Laeufe abgearbeitet
+     * wird statt einen Cron-Lauf in hunderte Bildskalierungen zu verwandeln.
      *
+     * @param list<string> $sourceMetaKeys
      * @return int[]
      */
-    public function attachmentIdsMissingSizes(string $sizesVersion, string $versionMetaKey, int $limit = 10): array
+    public function attachmentIdsMissingSizes(array $sourceMetaKeys, string $sizesVersion, string $versionMetaKey, int $limit = 10): array
     {
         global $wpdb;
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wpdb->postmeta is a WordPress-provided table name, not request input; every value below goes through prepare().
-        $sql = "SELECT src.post_id FROM {$wpdb->postmeta} src
+        if ($sourceMetaKeys === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($sourceMetaKeys), '%s'));
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wpdb->postmeta is a WordPress-provided table name, $placeholders only contains %s; every value below goes through prepare().
+        $sql = "SELECT DISTINCT src.post_id FROM {$wpdb->postmeta} src
                 LEFT JOIN {$wpdb->postmeta} done
                   ON done.post_id = src.post_id
                  AND done.meta_key = %s
                  AND done.meta_value = %s
-                WHERE src.meta_key = %s
+                WHERE src.meta_key IN ({$placeholders})
                   AND done.post_id IS NULL
+                ORDER BY src.post_id
                 LIMIT %d";
 
-        $params = [$versionMetaKey, $sizesVersion, '_ctp_source_image_url', max(1, $limit)];
+        $params = [$versionMetaKey, $sizesVersion, ...array_values($sourceMetaKeys), max(1, $limit)];
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see above.
         $ids = $wpdb->get_col($wpdb->prepare($sql, ...$params));
