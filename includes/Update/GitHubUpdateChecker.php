@@ -34,7 +34,7 @@ final class GitHubUpdateChecker
     /**
      * Der Zweig, aus dem die Metadatendatei gelesen wird, ist der
      * Standardzweig dieses Repos - das Repo selbst steht auch in
-     * SettingsPage::REPO_URL, wo der Tab „Updates“ dieselbe Quelle verlinkt.
+     * UpdatesTab::REPO_URL, wo der Tab „Updates“ dieselbe Quelle verlinkt.
      * Wer das Plugin aus einem Fork verteilt, aendert beide.
      */
     private const METADATA_URL = 'https://raw.githubusercontent.com/wirsindcgks/connect-churchtools/main/update.json';

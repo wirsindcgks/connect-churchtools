@@ -182,6 +182,10 @@ Neuer Name „Connect ChurchTools“, Mindestversionen PHP 8.3 und WordPress 6.6
 
 Seitdem ändern sich Shortcodes, Blöcke, Vorlagen, CSS-Klassen und Adressen nur mit einer neuen Hauptversion. Einzelheiten: `docs/COMPATIBILITY.md` im Repository.
 
+= Wo finde ich den API-Key? =
+
+In ChurchTools mit dem Benutzer für die Website anmelden, oben rechts auf das Profilbild klicken, „Mein Profil“ wählen und ganz unten „Login-Token anzeigen“. Das Token unter „Einstellungen → Verbindung“ als API-Key einfügen. Mit Bildern: https://github.com/wirsindcgks/connect-churchtools/blob/main/docs/EINRICHTUNG.md#1-verbindung-herstellen
+
 = Welche Rechte braucht der API-Key? =
 
 Nur Leserechte auf die gewünschten Kalender und, falls Räume angezeigt werden, „Ressource sehen“ für diese Räume. „Verbindung testen“ zeigt, was der Key sieht. Der Key ist ein Login-Token, läuft nicht ab und darf alles, was seine Person darf – deshalb am besten einen eigenen ChurchTools-Benutzer nur für die Website anlegen. Ihn nicht in Gruppen aufnehmen: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.

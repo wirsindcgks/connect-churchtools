@@ -20,11 +20,26 @@ Die **Übersicht** zeigt die ersten vier Schritte als Checkliste; sie verschwind
 
 ### 1. Verbindung herstellen
 
-*Einstellungen → Verbindung*: den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und den API-Key, ein Login-Token aus ChurchTools. Wer später eine andere Instanz einträgt, gibt deren API-Key gleich mit ein: Der gespeicherte Key wird an keine andere Adresse geschickt.
+Das Plugin braucht den Namen der ChurchTools-Instanz und einen API-Key. Der API-Key ist ein Login-Token aus ChurchTools, und zwar das der Person, die dort gerade angemeldet ist.
 
-Der Key darf alles, was seine Person darf, und läuft nicht ab. Am besten legt man deshalb in ChurchTools einen eigenen Benutzer nur für die Website an, der die gewünschten Kalender und Räume sehen darf und sonst nichts. Ihn **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.
+1. In ChurchTools einen eigenen Benutzer nur für die Website anlegen, der die gewünschten Kalender und Räume sehen darf und sonst nichts. Fehlen dir die Rechte dafür, macht das eure ChurchTools-Administration.
+2. Mit diesem Benutzer in ChurchTools anmelden, am einfachsten in einem privaten Browserfenster. Mit dem eigenen Konto bekäme die Website alle eigenen Rechte.
+3. Oben rechts auf das Profilbild klicken und „Mein Profil“ wählen.
 
-**Verbindung testen** prüft beides, auch ungespeichert, und zeigt seit 2.7, was der Key sieht: Kalender, Räume, Homepages, Tags und Beiträge. Steht dort „keine sichtbar“, fehlt das Recht in ChurchTools.
+   <img src="screenshots/login-token-menue.png" width="294" alt="Geöffnetes Menü unter dem Profilbild in ChurchTools, oberster Eintrag „Mein Profil“">
+
+4. Ganz unten auf der Seite im Abschnitt „Login-Token“ auf „Login-Token anzeigen“ klicken und das Token kopieren.
+
+   <img src="screenshots/login-token-anzeigen.png" width="540" alt="Abschnitt „Login-Token“ in „Mein Profil“ mit dem Knopf „Login-Token anzeigen“">
+
+5. In WordPress unter *Einstellungen → Verbindung* den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und das Token als API-Key einfügen.
+6. **Verbindung testen** klicken und danach speichern.
+
+Das Token ist so vertraulich wie ein Passwort: nicht per E-Mail oder Chat verschicken und auf Bildschirmfotos abdecken. Wer später eine andere Instanz einträgt, gibt deren API-Key gleich mit ein: Der gespeicherte Key wird an keine andere Adresse geschickt.
+
+Der Key darf alles, was seine Person darf, und läuft nicht ab, daher der eigene Benutzer. Ihn **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.
+
+**Verbindung testen** prüft Instanz-Namen und API-Key, auch ungespeichert, und zeigt seit 2.7, was der Key sieht: Kalender, Räume, Homepages, Tags und Beiträge. Steht dort „keine sichtbar“, fehlt das Recht in ChurchTools.
 
 ### 2. Kalender auswählen
 

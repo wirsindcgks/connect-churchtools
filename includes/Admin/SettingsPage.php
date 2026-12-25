@@ -975,9 +975,16 @@ final class SettingsPage
         $hasKey = ApiKey::isConfigured();
 
         if ($fromConfig) {
+            $help = '';
             $placeholder = __('Aus der Serverkonfiguration (CTP_API_KEY)', 'churchtools-plugin');
             $description = __('Der Key kommt aus wp-config.php oder einer Umgebungsvariable und lässt sich nur dort ändern. Der Test prüft ihn mit der Instanz oben.', 'churchtools-plugin');
         } else {
+            $help = sprintf(
+                '<p class="description">%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a></p>',
+                esc_html__('Der API-Key ist ein Login-Token aus ChurchTools: dort oben rechts auf das Profilbild, dann „Mein Profil“ und ganz unten „Login-Token anzeigen“.', 'churchtools-plugin'),
+                esc_url(UpdatesTab::REPO_URL . 'blob/main/docs/EINRICHTUNG.md#1-verbindung-herstellen'),
+                esc_html__('Anleitung mit Bildern', 'churchtools-plugin')
+            );
             $placeholder = $hasKey ? __('Hinterlegt – zum Ändern neuen Key eingeben', 'churchtools-plugin') : '';
             $description = __('Der Test nimmt die Werte aus den Feldern, auch ungespeichert; ohne Eingabe den gespeicherten Key, aber nur für die gespeicherte Instanz. Empfohlen: ein eigener ChurchTools-Benutzer, der nur die übernommenen Kalender und Räume sieht. Statt in der Datenbank kann der Key als CTP_API_KEY in wp-config.php stehen.', 'churchtools-plugin');
         }
@@ -995,12 +1002,13 @@ final class SettingsPage
             . '<span class="ctp-inline-status" id="ctp-test-connection-result" role="status" aria-live="polite"></span>'
             . '</span>'
             . '<ul id="ctp-connection-checks" class="ctp-connection-checks" aria-live="polite" hidden></ul>'
-            . '<p class="description">%4$s</p>',
+            . '%6$s<p class="description">%4$s</p>',
             esc_attr(self::OPTION_KEY),
             esc_attr($placeholder),
             esc_html__('Verbindung testen', 'churchtools-plugin'),
             esc_html($description),
-            $fromConfig ? ' disabled' : ''
+            $fromConfig ? ' disabled' : '',
+            wp_kses($help, ['p' => ['class' => []], 'a' => ['href' => [], 'target' => [], 'rel' => []]])
         );
     }
 

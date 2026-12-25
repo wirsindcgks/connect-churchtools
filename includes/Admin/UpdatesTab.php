@@ -20,7 +20,7 @@ final class UpdatesTab
      * beide. Der abschliessende Schraegstrich gehoert dazu, die Links haengen
      * ihre Pfade direkt an.
      */
-    private const REPO_URL = 'https://github.com/wirsindcgks/connect-churchtools/';
+    public const REPO_URL = 'https://github.com/wirsindcgks/connect-churchtools/';
 
     /**
      * Liest die von WordPress selbst gepflegte Update-Pruefung (befuellt vom
