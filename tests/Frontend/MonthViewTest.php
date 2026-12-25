@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Frontend;
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\EventListRenderer;
 use ChurchToolsPlugin\Frontend\EventSchema;
 use ChurchToolsPlugin\Frontend\EventQueryCache;
@@ -55,6 +56,8 @@ final class MonthViewTest extends TestCase
 
     protected function tearDown(): void
     {
+        unset($GLOBALS['ctp_test_palette']);
+        AccentColor::reset();
         $_GET = [];
         ctp_test_reset_options();
     }
@@ -224,6 +227,38 @@ final class MonthViewTest extends TestCase
         $this->assertStringContainsString('--ctp-accent:#aa3300', $entry->getAttribute('style'));
         $this->assertStringContainsString('18:00', $entry->textContent);
         $this->assertStringContainsString('Jugendabend', $entry->textContent);
+    }
+
+    /**
+     * Jede Ansicht gibt neben einer hellen Kalenderfarbe die lesbare Schriftfarbe
+     * aus, und jede richtet sich nach dem Grund des Themes.
+     */
+    public function testEveryLayoutNamesTheReadableTextColour(): void
+    {
+        $settings = get_option('ctp_settings');
+        $settings['calendars'][1]['color'] = '#f5c518';
+        ctp_test_set_option('ctp_settings', $settings);
+        $finder = $this->render(['layout' => 'list', 'eventfinder' => true, 'calendar_ids' => [1, 2]]);
+        $this->assertStringContainsString('--ctp-accent:#f5c518;--ctp-accent-text:#876c0d;--ctp-accent-on:#111827;', $finder);
+
+        // „Nächster Termin" beginnt mit einem Termin von heute an, alle hier im gelben Kalender.
+        $GLOBALS['wpdb']->query('DELETE FROM `wp_ctp_events` WHERE ct_calendar_id = 2');
+
+        foreach (['list', 'grid', 'upcoming', 'month'] as $layout) {
+            $html = $this->render(['layout' => $layout, 'click' => 'popup', 'limit' => 3]);
+            $all = substr_count($html, '--ctp-accent:#f5c518;');
+            $this->assertGreaterThan(2, $all, $layout);
+            $this->assertSame($all, substr_count($html, '--ctp-accent:#f5c518;--ctp-accent-text:#876c0d;'), $layout);
+            $this->assertStringNotContainsString('--ctp-button-ground', $html, $layout);
+        }
+
+        $GLOBALS['ctp_test_palette'] = ['theme' => [['slug' => 'base', 'color' => '#111111']]];
+        AccentColor::reset();
+        foreach (['list', 'grid', 'upcoming', 'month'] as $layout) {
+            $html = $this->render(['layout' => $layout, 'click' => 'popup', 'limit' => 3]);
+            $this->assertStringContainsString('--ctp-button-ground:#111111;--ctp-tag-lift:50%;', $html, $layout);
+            $this->assertStringNotContainsString('--ctp-accent-text', $html, 'Gelb ist auf Dunkel lesbar: ' . $layout);
+        }
     }
 
     /** Die Zahl fuer die Ansage nach dem Filtern: mehrtaegige einmal, auch wenn sie hineinlaufen. */

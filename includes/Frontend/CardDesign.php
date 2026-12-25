@@ -110,6 +110,7 @@ final class CardDesign
      * @param string $buttonColor A '#rrggbb' hex color for the filled state of
      *                             the interactive controls, or '' to leave
      *                             frontend.css's neutral default in place.
+     * @param string $ground Grund, auf dem Schrift in der Akzentfarbe steht (AccentColor::ground()).
      *
      * @return array<string, int|string>
      */
@@ -118,7 +119,8 @@ final class CardDesign
         string $cornerStyle,
         string $mediaAspectRatio = 'wide',
         string $accentColor = '',
-        string $buttonColor = ''
+        string $buttonColor = '',
+        string $ground = '#ffffff'
     ): array {
         // Defensive fallback: sanitizeSettings() already guarantees a valid
         // order gets stored, but this method has no access to that guarantee
@@ -177,6 +179,12 @@ final class CardDesign
         // against a stale/foreign value, same role isValidOrder() plays above.
         if ((bool) preg_match('/^#[0-9a-f]{6}$/i', $accentColor)) {
             $variables['--ctp-accent'] = $accentColor;
+
+            // Als Schrift nur, wenn die Farbe selbst zu schwach waere.
+            $accentText = AccentColor::textOn($accentColor, $ground);
+            if ($accentText !== $accentColor) {
+                $variables['--ctp-accent-text'] = $accentText;
+            }
         }
 
         // The button color only drives the *filled* state (hover, and the
@@ -190,7 +198,7 @@ final class CardDesign
             $variables['--ctp-color-button-strong-text'] = self::readableTextOn($buttonColor);
         }
 
-        return $variables;
+        return $variables + AccentColor::groundVariables($ground);
     }
 
     /**
@@ -220,11 +228,12 @@ final class CardDesign
         string $cornerStyle,
         string $mediaAspectRatio = 'wide',
         string $accentColor = '',
-        string $buttonColor = ''
+        string $buttonColor = '',
+        string $ground = '#ffffff'
     ): string {
         $declarations = '';
 
-        $variables = self::cssVariables($elementOrder, $cornerStyle, $mediaAspectRatio, $accentColor, $buttonColor);
+        $variables = self::cssVariables($elementOrder, $cornerStyle, $mediaAspectRatio, $accentColor, $buttonColor, $ground);
 
         foreach ($variables as $name => $value) {
             $declarations .= $name . ':' . $value . ';';

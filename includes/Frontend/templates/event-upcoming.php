@@ -18,6 +18,7 @@
  * @var array $args
  */
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\CardImage;
 use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\EventFormatter;
@@ -54,7 +55,7 @@ $heroHasMedia = $hero !== null
             <?php endif; ?>
             class="ctp-events__hero<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__hero--clickable' : ''; ?><?php echo $heroHasMedia ? '' : ' ctp-events__hero--no-media'; ?>"
             <?php if ($hero['calendar_color'] !== '') : ?>
-                style="--ctp-accent:<?php echo esc_attr($hero['calendar_color']); ?>;"
+                style="<?php echo esc_attr(AccentColor::style($hero['calendar_color'])); ?>"
             <?php endif; ?>
         >
             <?php if ($heroHasMedia) : ?>
@@ -199,7 +200,7 @@ $heroHasMedia = $hero !== null
                         class="ctp-events__item<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__item--clickable' : ''; ?>"
                         role="listitem"
                         <?php if ($event['calendar_color'] !== '') : ?>
-                            style="--ctp-accent:<?php echo esc_attr($event['calendar_color']); ?>;"
+                            style="<?php echo esc_attr(AccentColor::style($event['calendar_color'])); ?>"
                         <?php endif; ?>
                     >
                         <?php if (!in_array('media', $args['hidden_elements'], true)) : ?>

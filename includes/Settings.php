@@ -93,7 +93,7 @@ final class Settings
             'hidden_elements' => [],
             'media_aspect_ratio' => 'wide',
             'accent_color_enabled' => false,
-            // Matches frontend.css's own --ctp-accent fallback, so the color
+            // Practically frontend.css's own --ctp-accent fallback (#225bd8), so the color
             // picker starts on the value that's already visually in effect
             // rather than on an arbitrary, surprising default.
             'accent_color' => '#2563eb',

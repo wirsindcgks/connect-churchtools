@@ -49,6 +49,7 @@
  * @var string $liveLabel     Einstellung `live_label` (Wort fuer laufende Termine), ebenso.
  */
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\DetailDesign;
 
 if (!defined('ABSPATH')) {
@@ -176,7 +177,7 @@ $ctpKeysOutside = static fn (array $group): array => array_values(
 <div
     class="ctp-events__detail<?php echo $event['image_url'] === '' ? ' ctp-events__detail--no-media' : ''; ?>"
     <?php if ($event['calendar_color'] !== '') : ?>
-        style="--ctp-accent:<?php echo esc_attr($event['calendar_color']); ?>;"
+        style="<?php echo esc_attr(AccentColor::style($event['calendar_color'])); ?>"
     <?php endif; ?>
 >
     <?php

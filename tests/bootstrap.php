@@ -592,6 +592,12 @@ function get_bloginfo(string $show = '', string $filter = 'raw'): string
  *
  * @return string|false
  */
+/** Nur die Palette, die AccentColor::ground() liest; ein Test setzt sie über die Variable. */
+function wp_get_global_settings(array $path = []): array
+{
+    return $path === ['color', 'palette'] ? ($GLOBALS['ctp_test_palette'] ?? []) : [];
+}
+
 function wp_json_encode($data, int $options = 0, int $depth = 512)
 {
     return json_encode($data, $options, $depth);

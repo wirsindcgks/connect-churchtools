@@ -17,6 +17,7 @@
  * @var string|null $currentMonthKey Divider bookkeeping, carried in from the caller.
  */
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\EventFormatter;
 use ChurchToolsPlugin\Frontend\Icons;
@@ -64,7 +65,7 @@ if (!defined('ABSPATH')) {
         data-ctp-search="<?php echo EventFormatter::safeAttr(mb_strtolower($event['title'] . ' ' . $event['subtitle'] . ' ' . $event['location'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr() plus antispambot(), see EventFormatter::safeAttr(). ?>"
         data-ctp-start="<?php echo esc_attr(EventFormatter::dateKey($event['start_date'])); ?>"
         <?php if ($event['calendar_color'] !== '') : ?>
-            style="--ctp-accent:<?php echo esc_attr($event['calendar_color']); ?>;"
+            style="<?php echo esc_attr(AccentColor::style($event['calendar_color'])); ?>"
         <?php endif; ?>
     >
         <?php if (!in_array('media', $args['hidden_elements'], true)) : ?>

@@ -10,6 +10,7 @@
  * @var string|null $currentMonthKey Divider bookkeeping, carried in from the caller.
  */
 
+use ChurchToolsPlugin\Frontend\AccentColor;
 use ChurchToolsPlugin\Frontend\CardImage;
 use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\EventFormatter;
@@ -44,7 +45,7 @@ if (!defined('ABSPATH')) {
         <article
             class="ctp-events__card<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__card--clickable' : ''; ?>"
             <?php if ($event['calendar_color'] !== '') : ?>
-                style="--ctp-accent:<?php echo esc_attr($event['calendar_color']); ?>;"
+                style="<?php echo esc_attr(AccentColor::style($event['calendar_color'])); ?>"
             <?php endif; ?>
         >
             <?php if (!in_array('media', $args['hidden_elements'], true)) : ?>

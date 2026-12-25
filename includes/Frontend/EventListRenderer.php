@@ -450,7 +450,8 @@ final class EventListRenderer
                 $designSettings['corner_style'],
                 $designSettings['media_aspect_ratio'],
                 $designSettings['accent_color_enabled'] ? $designSettings['accent_color'] : '',
-                $designSettings['button_color_enabled'] ? $designSettings['button_color'] : ''
+                $designSettings['button_color_enabled'] ? $designSettings['button_color'] : '',
+                AccentColor::ground()
             ),
             // Same value for every card in the loop (element order is a global
             // design setting, not per-event), so it's computed once here rather
@@ -674,7 +675,8 @@ final class EventListRenderer
             $designSettings['corner_style'],
             $designSettings['media_aspect_ratio'],
             $designSettings['accent_color_enabled'] ? $designSettings['accent_color'] : '',
-            $designSettings['button_color_enabled'] ? $designSettings['button_color'] : ''
+            $designSettings['button_color_enabled'] ? $designSettings['button_color'] : '',
+            AccentColor::ground()
         );
 
         // Wird bis in partials/event-detail-content.php durchgereicht: Die

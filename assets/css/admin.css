@@ -1136,6 +1136,7 @@
  */
 .ctp-preset-swatch {
     --ctp-accent: #2563eb;
+    --ctp-accent-text: #225bd8;
     display: block;
     padding: 14px;
     border-radius: 4px;
@@ -1221,6 +1222,7 @@
 
 #ctp-design-detail-preview {
     --ctp-accent: #2563eb;
+    --ctp-accent-text: #225bd8;
     /* Ankerpunkt fuer das Schliessen-Kreuz der Popup-Fassung, das wie im
        Frontend absolut in der oberen rechten Ecke sitzt (dort ist der Anker
        der <dialog>, hier dessen Stellvertreter). */
@@ -1247,6 +1249,7 @@
 
 #ctp-design-preview .ctp-events__card {
     --ctp-accent: #2563eb;
+    --ctp-accent-text: #225bd8;
 }
 
 /*

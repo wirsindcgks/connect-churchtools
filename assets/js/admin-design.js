@@ -546,8 +546,10 @@
 		}
 		if (accentEnabledInput && accentEnabledInput.checked && accentColorInput) {
 			preview.style.setProperty('--ctp-accent', accentColorInput.value);
+			preview.style.setProperty('--ctp-accent-text', accentTextOnWhite(accentColorInput.value));
 		} else {
 			preview.style.removeProperty('--ctp-accent');
+			preview.style.removeProperty('--ctp-accent-text');
 		}
 	}
 
@@ -557,14 +559,47 @@
 	 * wrong side for exactly the mid-range colors brand palettes live in.
 	 */
 	function readableTextOn(hexColor) {
-		var channels = [1, 3, 5].map(function (offset) {
-			var value = parseInt(hexColor.substr(offset, 2), 16) / 255;
+		return luminance(hexToChannels(hexColor)) > 0.179 ? '#111827' : '#ffffff';
+	}
+
+	function hexToChannels(hexColor) {
+		return [1, 3, 5].map(function (offset) {
+			return parseInt(hexColor.substr(offset, 2), 16);
+		});
+	}
+
+	function luminance(channels) {
+		var linear = channels.map(function (channel) {
+			var value = channel / 255;
 
 			return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
 		});
-		var luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 
-		return luminance > 0.179 ? '#111827' : '#ffffff';
+		return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+	}
+
+	/**
+	 * Mirrors AccentColor::textOn() for the preview's white ground: the color
+	 * itself, or as much darker as text on its 18 % tint needs for 4.5:1.
+	 */
+	function accentTextOnWhite(hexColor) {
+		var color = hexToChannels(hexColor);
+		// The tint is darker than white, so passing on it means passing on both.
+		var tint = luminance(color.map(function (channel) {
+			return Math.round(channel * 0.18 + 255 * 0.82);
+		}));
+
+		for (var percent = 0; percent < 100; percent++) {
+			var candidate = color.map(function (channel) {
+				return Math.round(channel * (1 - percent / 100));
+			});
+
+			if ((tint + 0.05) / (luminance(candidate) + 0.05) >= 4.5) {
+				return 'rgb(' + candidate.join(', ') + ')';
+			}
+		}
+
+		return '#000000';
 	}
 
 	function updateButtonColor() {
