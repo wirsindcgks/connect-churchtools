@@ -41,9 +41,8 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 **Technik, bei Gelegenheit**
 
-- [ ] **Spalte `raw_data` entfernen.** Sie wird geschrieben, aber nirgends angezeigt; braucht eine neue `DB_VERSION`.
+- [ ] **Spalte `raw_data` entfernen** und **Bildgrößen für Gruppen und Beiträge:** geplant, siehe „`raw_data` und Bildgrößen“ unten (R1, R2).
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2197 Zeilen), `SyncEngine` (1545), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
-- [ ] **`ImageSizeBackfill` kennt nur Terminbilder.** Hebt jemand `CardImage::SIZES_VERSION` an, bekommen Bilder von Gruppen und Beiträgen die neuen Größen nicht.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -60,6 +59,50 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
+
+## `raw_data` und Bildgrößen (geplant und freigegeben 2026-12-25)
+
+Zwei kleine Aufräumarbeiten, zwei PRs. Besucher sehen keinen Unterschied. Kommt als Patch 2.10.1, zusammen mit dem Hinweis zum Login-Token (N4).
+
+**Vorab geprüft (2026-12-25, am Code und an einer Kopie der Wegwerf-Installation mit WordPress 7.2 und SQLite):**
+
+- `raw_data` liest nur noch eine Stelle: `EventRepository::unchangedSince()` vergleicht damit, ob sich ein Termin geändert hat. Ändert jemand in ChurchTools etwas, das die Website gar nicht zeigt, gilt der Termin
+  heute trotzdem als geändert, und Abo (`LAST-MODIFIED`, `SEQUENCE`) und Sitemap (`lastmod`) melden das weiter. Ohne die Spalte zählt nur noch, was gespeichert und angezeigt wird.
+- Der erste Abgleich nach dem Update hält dadurch **nicht** alle Termine für geändert: Der Vergleich verliert eine Spalte, die übrigen Werte bleiben gleich.
+- `dbDelta()` entfernt keine Spalten, es braucht ein eigenes `ALTER TABLE … DROP COLUMN`. Unter SQLite geht das: 24 Zeilen, Inhalt und Indizes unverändert. MariaDB und MySQL prüft die CI.
+- **Rückweg:** Eine ältere Plugin-Version legt die Spalte über `dbDelta()` leer wieder an (nachgestellt). Ihr erster Abgleich füllt sie und meldet dabei einmal alle kommenden Termine als geändert.
+- Bilder von Gruppen und Beiträgen haben eigene Merker (`_ctp_group_source_image_url`, `_ctp_post_source_image_url`), die Abfrage kennt nur den der Termine. **Heute fehlt dadurch nichts:** Der Import schreibt den
+  Größen-Vermerk für alle drei, seit es Gruppenbilder gibt. Die Lücke wirkt erst, wenn `CardImage::SIZES_VERSION` steigt. Mit allen drei Merkern findet dieselbe Abfrage alle drei Bilder.
+
+**Aufgaben**
+
+- [ ] **R1 – Spalte `raw_data` entfernen** (Opus, weil Schema). `DB_VERSION` 1.15.0.
+  - `Db\Installer`: Spalte aus dem `CREATE TABLE`; neue private Methode `dropRawDataColumnIfPresent()` neben `dropLegacyUniqueKeyIfPresent()`, aufgerufen in `createTables()`, damit sie auch beim Aktivieren läuft. Erst
+    `SHOW COLUMNS … LIKE`, dann `ALTER TABLE %i DROP COLUMN %i`. `stripPersonReferencesFromRawData()` entfällt: Mit der Spalte verschwinden auch die Verweise.
+  - Scheitert das Entfernen, etwa ohne `ALTER`-Recht, läuft das Plugin weiter; die Spalte darf leer sein und wird nicht mehr beschrieben. Ein Eintrag im Protokoll genügt.
+  - `Db\EventRepository`: `raw_data` aus `upsert()` und `contentValues()`; Kommentar an `LIST_COLUMNS` anpassen. Die vier `SELECT *` bleiben.
+  - `Sync\SyncEngine`: `raw_data` aus `mapOccurrence()`. Damit entfallen `withoutDeprecated()`, `hasPath()`, `withoutTags()`, `withoutSignupGroup()` und `Markdown::withoutMentionLinksIn()`.
+    `withoutPersonReferences()` samt `PERSON_REFERENCE_KEYS` zieht nach `Log` um, dem einzigen verbleibenden Nutzer; **der Schutz im Protokoll bleibt unverändert.**
+  - Tests: die reinen `raw_data`-Tests in `SyncEngineTest` und `MarkdownTest` entfallen. Was darin **Spalten** prüft (Aliase lassen Spalten unberührt, Erwähnungen in der Beschreibung, Tags, Anmeldegruppe), bleibt. `tests/Support/SqliteWpdb.php`
+    und die Testdaten ohne die Spalte. Neu in `tests-integration`, statt `testTheUpgradeStripsPersonReferencesFromStoredRows()`: alte Tabelle mit Spalte und einer Zeile, danach `maybeUpgrade()` – Spalte weg, Zeile, Bild und
+    `updated_at` unverändert, zweiter Aufruf ohne Fehler. Neu in `EventUnchangedSinceTest`: Eine Änderung nur in nicht gespeicherten Feldern lässt `updated_at` stehen.
+  - Doku: `docs/ARCHITECTURE.md` (Zeilen zu `Markdown` und `SyncEngine`), `docs/ENTSCHEIDUNGEN.md` (Satz zu veralteten Feldern; neu: „Die Rohantwort wird nicht gespeichert“), `docs/analyse.md`.
+    Changelog: Zeile für Entwickler, denn `event-detail.php` bekam `raw_data` bisher noch in `$event`. Es war nie dokumentiert und steht nicht in `docs/COMPATIBILITY.md`.
+- [ ] **R2 – Bildgrößen auch für Gruppen und Beiträge** (Sonnet, `umsetzer`).
+  - `EventRepository::attachmentIdsMissingSizes()` bekommt die Liste der Merker als Parameter: `SELECT DISTINCT`, `src.meta_key IN (…)` mit Platzhaltern, `ORDER BY src.post_id`. `ImageSizeBackfill::run()` übergibt alle drei; für den der Termine
+    kommt eine Konstante `SyncEngine::IMAGE_META_KEY` wie in `GroupSync` und `PostSync`, die auch die festen Zeichenketten im Code ersetzt. Die zehn Bilder je Lauf gelten für alle zusammen.
+  - Kommentare in `ImageSizeBackfill` und am Repository nachziehen. `SIZES_VERSION` bleibt `1`, es wird also nichts neu berechnet.
+  - Test in `tests-integration/EventRepositoryTest.php`: je ein Bild mit jedem Merker wird gefunden, eins mit aktuellem Vermerk und ein fremdes aus der Mediathek nicht; die Obergrenze gilt.
+
+**Nicht Teil der Runde**
+
+- **Standardbilder der Kalender:** Sie kommen aus der Mediathek des Nutzers, und fremde Dateien rechnet das Plugin nicht neu. Wurde so ein Bild vor der Installation des Plugins hochgeladen, fehlen ihm die beiden Zusatzgrößen; es wird dann etwas größer geladen als nötig.
+- **Alte Dateien beim Entfernen einer Größe:** Fällt später eine Größe aus `CardImage::SIZES` weg, bleiben ihre Dateien liegen. Das ist erst dann zu lösen.
+
+**Reihenfolge:** R1, dann R2; beide sind unabhängig.
+
+**Fertig, wenn:** `grep raw_data` in `includes/` nur noch das Entfernen der Spalte findet, je PR `composer lint`, `analyse`, `test`, `npm run lint`, die Browsertests und alle CI-Jobs (auch MariaDB und MySQL) grün sind und der `pruefer` durch ist.
+Den Zeitpunkt des Releases bestimmt der Nutzer.
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
 
