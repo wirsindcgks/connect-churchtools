@@ -33,7 +33,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
-- [ ] **Fork-Ideen:** Antwort in Issue #72 steht aus, siehe unten.
+- [ ] **Fork-Ideen:** Antwort in Issue #72 steht aus (nachgefragt 2026-12-28). Wir warten noch eine Weile; wann wir selbst bauen, entscheidet der Nutzer, siehe unten.
 
 **Technik, bei Gelegenheit**
 
@@ -55,43 +55,48 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
 
-## Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08)
+## Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08, ergänzt 2026-12-28)
 
-**Stand: Erlaubnis beim Autor angefragt (2026-12-08, Issue #72), noch nichts übernommen.** Der Fork zweigt bei 1.38.0 ab (2026-10-07) und
-hat bis 2026-11-29 die Releases `1.38.0-kbg.1` bis `.25` (30 Commits, ein Autor: GitHub `@jannes-it`, Commits
-nicht mit dem Konto verknüpft; Issues und Diskussionen im Fork abgeschaltet, Kontakt daher per Issue bei uns). Ihm fehlen unsere 54 Commits ab 1.38.1, er holt Updates aus dem eigenen
-Repository. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus Anstand trotzdem. Cherry-Picks gehen wegen
-2.0 nicht: **neu bauen**, nach „drei Wege, ein Verhalten“ (der Fork ergänzt Block und WPBakery nur teilweise), mit
-`Co-authored-by: jannes-it <87732187+jannes-it@users.noreply.github.com>` im umsetzenden Commit.
+**Stand: Wir warten noch eine Weile auf Antwort in Issue #72, bevor wir etwas davon selbst bauen** (Nutzerentscheidung 2026-12-28).
+Angefragt am 2026-12-08, nachgefragt am 2026-12-28. Wann es losgeht, bestimmt der Nutzer.
 
-**Bei uns schon anders gelöst** – nicht übernehmen:
-- Markdown in Beschreibungen per Regex (kbg.5–13) – bei uns seit 2.0.1 aus der Formatierung von ChurchTools.
-- Tag-Filter je Kalender `tags="Kalender:Tag|Tag;12:Tag"` (kbg.15) – unser `tags` (2.3.0) hat eine andere, zugesagte Syntax.
-- Änderungsdatum nicht bei jedem Abgleich (kbg.19) – bei uns seit 2.0.1.
-- Avada-Titel und Flex-Breite (kbg.16/17), Eventfinder ohne Zeitraum (kbg.10) – zu speziell für die Seite des Forks.
+Gesichtet bis `1.38.0-kbg.26` (2026-12-23). Der Fork zweigt bei 1.38.0 ab, ein Autor: GitHub `@jannes-it`; Issues und Diskussionen
+sind dort abgeschaltet, Kontakt daher per Issue bei uns. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus
+Anstand trotzdem. **Ideen übernehmen, Code nicht:** neu bauen, nach „drei Wege, ein Verhalten“, mit
+`Co-authored-by: jannes-it <87732187+jannes-it@users.noreply.github.com>` im umsetzenden Commit. Neue Attribute in
+`docs/COMPATIBILITY.md`; was bestehende Seiten sichtbar ändern würde, ist zuerst aus.
 
-**Kandidaten, nach Nutzen geordnet:**
-1. **Vollständiger Host als Instanz** (kbg.1). Manche Instanzen antworten unter `<name>.church.tools` mit 302 auf einen
-   anderen Host (z. B. `*.krz.tools`); wegen `'redirection' => 0` scheitern dann Verbindungstest und Abgleich ganz.
-   Der Fork nimmt jeden Host mit Punkt – **bei uns Allowlist** (`*.church.tools`, `*.krz.tools`, ggf. weitere nach
-   Messung), damit der Key keinen beliebigen Host erreicht. Vorher an einer solchen Instanz messen.
-2. *(erledigt mit 2.7.1 und 2.8.0, siehe „Shortcodes überall“ im Archiv)* **Shortcodes außerhalb von `post_content`** (kbg.23): Widget, Theme-Vorlage, Page-Builder-Code-Block – damals ohne CSS
-   und Popup (bewusste Lücke, `Frontend/Assets::currentRequestUsesShortcode()`). Fork: beim Rendern nachladen, Schutz
-   gegen doppelte Skript-Initialisierung, gemeinsame Handles für Block und Shortcode.
-3. **Bilddownload-Timeout** (kbg.23): 60 s statt WP-Standard, damit ein Lauf nicht länger als die Sync-Sperre läuft.
-   *Erledigt mit 2.8.4: Zeitlimit je Bild, siehe „Browsertests und Zeitlimit für Bilder“ im Archiv.*
-4. **Ort bei Gruppen** aus `information.groupPlaces` (kbg.3/4), **Google-Maps-Link** am Ort in Termin- und Gruppen-Popup
-   (kbg.11). Datenschutz: Link führt zu Google erst beim Klick – im Text sagen.
-5. **Link-Feld des Termins** als Knopf „Weitere Informationen“ (kbg.6–8, 14) – nutzen wir bisher nicht. Am 2026-09-01 verworfen, seit 2026-12-25 wieder offen.
-6. **Schalter:** `show_calendar_name="0"` (kbg.10/12), Gruppenknopf „In … ansehen“ abschaltbar (kbg.2),
-   `[ctp_groups]` ohne `homepage` = alle aktiven Homepages (kbg.5; heute prüfen, was wir tun), Farbe je Homepage im
-   Gruppenfinder (kbg.25). Neue Attribute in `docs/COMPATIBILITY.md`.
-7. **Terminseiten je Kalender abschaltbar, eigene Gruppenseiten** `/churchtools-gruppe/…/` mit Gruppen-Sitemap
-   (kbg.18/19) – größer, eigene Planung.
-8. **iFrame-Seiten** `/churchtools-embed/…/` ohne Theme, mit Resizer und `frame-ancestors` (kbg.24) – größtes Stück,
-   eigene Sicherheitsprüfung (CSP, Clickjacking, `postMessage`-Herkunft im Resizer).
+**Passt zu unserem Konzept** – vorgesehene Reihenfolge:
 
-**Reihenfolge, wenn er zustimmt:** 1 als kleines Release zuerst, 4–6 gesammelt, 7 und 8 nur nach eigener Planung.
+1. **Beiträge ausbauen** (kbg.26): Finder nach Gruppe, weitere Beiträge nachladen, Zahl der vorgehaltenen Beiträge einstellbar
+   (heute fest 30, im Fork 1 bis 100). Benennung nach dem Gegenstück bei Terminen und Gruppen. Steht nicht in der Liste von Issue #72.
+2. **Kleine Ergänzungen, gesammelt:**
+   - Link-Feld des Termins als Knopf „Weitere Informationen“ (kbg.6–8, 14). Am 2026-09-01 verworfen, seit 2026-12-25 wieder offen.
+   - Treffpunkt der Gruppe aus `information.groupPlaces` (kbg.3/4). Vorher klären, welche Adressen öffentlich sein dürfen
+     (Hauskreise treffen sich oft privat).
+   - Google-Maps-Link am Ort in Termin- und Gruppen-Popup (kbg.11). Der Link führt erst beim Klick zu Google – im Text sagen.
+   - Kalendername (kbg.10/12) und Gruppenknopf „In … ansehen“ (kbg.2) abschaltbar.
+   - `[ctp_groups]` ohne `homepage` zeigt alle angehakten Homepages (kbg.5). Heute klappt das nur, wenn genau eine angehakt ist;
+     bei mehreren löst `GroupSettings::resolveHomepageId()` nichts auf.
+3. **Weiterleitende Instanzen** (kbg.1): Manche Instanzen antworten unter `<name>.church.tools` mit 302 auf einen anderen Host
+   (z. B. `*.krz.tools`); wegen `'redirection' => 0` scheitern dann Verbindungstest und Abgleich ganz. Der Fork nimmt jeden
+   Host mit Punkt – **bei uns Allowlist** (`*.church.tools`, `*.krz.tools`, ggf. weitere nach Messung), damit der Key keinen
+   beliebigen Host erreicht. **Braucht einen Testzugang zu einer solchen Instanz;** sobald es ihn gibt, zuerst.
+4. **Eigene Seiten für Gruppen und Beiträge** (kbg.18/19, kbg.26), samt Sitemap; dazu Terminseiten je Kalender abschaltbar.
+   Größer, nur nach eigener Planung und für beide zusammen.
+
+**Passt nicht** – nicht übernehmen:
+
+- **Beiträge interner Gruppen** (kbg.26): Der Fork prüft nur noch die Sichtbarkeit des Beitrags, nicht mehr die der Gruppe. Bei uns
+  bleibt es bei öffentlichen Gruppen (`docs/ENTSCHEIDUNGEN.md`).
+- **iFrame-Seiten** `/churchtools-embed/…/` (kbg.24): viel Aufwand, eigene Angriffsfläche (Clickjacking, `postMessage`), bisher kein Bedarf.
+- **Alias und Farbe je Gruppe, Farbe je Homepage** (kbg.25/26): erst, wenn es jemand wünscht.
+- **Markdown in Beschreibungen per Regex** (kbg.5–13): bei uns seit 2.0.1 aus der Formatierung von ChurchTools.
+- **Tag-Filter je Kalender** `tags="Kalender:Tag|Tag;12:Tag"` (kbg.15): unser `tags` (2.3.0) hat eine andere, zugesagte Syntax.
+- **Avada-Titel und Flex-Breite** (kbg.16/17), **Eventfinder ohne Zeitraum** (kbg.10): zu speziell für die Seite des Forks.
+
+**Bei uns schon gelöst:** Shortcodes außerhalb von `post_content` (kbg.23; 2.7.1 und 2.8.0), Zeitlimit für den Bilddownload
+(kbg.23; 2.8.4), Änderungsdatum nicht bei jedem Abgleich (kbg.19; 2.0.1).
 
 ## Wegweiser ins Archiv
 
