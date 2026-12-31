@@ -142,7 +142,7 @@ final class SettingsPageTest extends TestCase
         // Raeume und Tags (2.3) gibt es nur bei den Terminen.
         $events = array_values(array_diff($areaTabs['events'], ['rooms', 'tags']));
         $this->assertSame(['events', 'calendars', 'sync', 'embed'], $events);
-        $this->assertSame(['group_list', 'groups', 'group_sync', 'group_embed'], $areaTabs['groups']);
+        $this->assertSame(['group_list', 'groups', 'group_sync', 'group_pages', 'group_embed'], $areaTabs['groups']);
         $this->assertSame($labels['sync'], $labels['group_sync']);
         $this->assertSame($labels['embed'], $labels['group_embed']);
     }

@@ -424,4 +424,12 @@ final class RealWordPressTest extends TestCase
 
         throw new RuntimeException('Testserver auf Port ' . $port . ' startet nicht.');
     }
+
+    /** WordPress kodiert nichtlateinische Zeichen als %xx; der Slug bleibt reines ASCII. */
+    public function testDetailSlugsAreAsciiWithRealSanitizeTitle(): void
+    {
+        $this->assertSame('jugend-fur-alle-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Jugend für alle', 5, 'gruppe'));
+        $this->assertSame('nord-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Хор Nord', 5, 'gruppe'));
+        $this->assertSame('gruppe-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Хор', 5, 'gruppe'));
+    }
 }

@@ -102,6 +102,7 @@ final class GroupListBlock
             'columns' => (int) ($attributes['columns'] ?? 3),
             'finder' => !empty($attributes['finder']),
             'search' => !empty($attributes['search']),
+            'click' => (string) ($attributes['click'] ?? 'default'),
         ]));
     }
 }

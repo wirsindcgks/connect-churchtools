@@ -11,6 +11,7 @@ use ChurchToolsPlugin\Frontend\CardDesign;
 use ChurchToolsPlugin\Frontend\DesignPreset;
 use ChurchToolsPlugin\Frontend\DetailDesign;
 use ChurchToolsPlugin\Frontend\EventWindow;
+use ChurchToolsPlugin\Frontend\HostedPage;
 use ChurchToolsPlugin\Frontend\LiveBadge;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Posts\PostSettings;
@@ -139,7 +140,7 @@ final class SettingsPage
     private const AREA_TABS = [
         'overview' => ['status'],
         'events' => ['events', 'calendars', 'tags', 'rooms', 'sync', 'embed'],
-        'groups' => ['group_list', 'groups', 'group_sync', 'group_embed'],
+        'groups' => ['group_list', 'groups', 'group_sync', 'group_pages', 'group_embed'],
         // Ohne Auswahl-Reiter: Was oeffentlich ist, entscheidet ChurchTools,
         // der Schalter steht unter „Synchronisation" (siehe PostsTab).
         'posts' => ['post_list', 'post_sync', 'post_embed'],
@@ -250,6 +251,7 @@ final class SettingsPage
             'group_list' => __('Gruppenliste', 'churchtools-plugin'),
             'groups' => __('Homepages', 'churchtools-plugin'),
             'group_sync' => __('Synchronisation', 'churchtools-plugin'),
+            'group_pages' => __('Eigene Seiten', 'churchtools-plugin'),
             'group_embed' => __('Einbinden', 'churchtools-plugin'),
             'post_list' => __('Beitragsliste', 'churchtools-plugin'),
             'post_sync' => __('Synchronisation', 'churchtools-plugin'),
@@ -295,6 +297,7 @@ final class SettingsPage
             'group_list' => 'list-view',
             'groups' => 'groups',
             'group_sync' => 'update',
+            'group_pages' => 'admin-links',
             'group_embed' => 'editor-code',
             'post_list' => 'list-view',
             'post_sync' => 'update',
@@ -556,23 +559,17 @@ final class SettingsPage
             $clickBehavior = $input['click_behavior'];
         }
 
-        // Muss eine veroeffentlichte Seite sein, sonst 0: Ein Entwurf oder ein
-        // Beitrag haette entweder gar keine oeffentliche Adresse oder eine, die
-        // WordPress schon selbst belegt. Die Pruefung steht hier und nicht erst
-        // beim Rendern, damit die Einstellung nicht still etwas anderes
-        // bedeutet, als sie anzeigt.
+        // Die Pruefung steht hier und nicht erst beim Rendern, damit die
+        // Einstellung nicht still etwas anderes bedeutet, als sie anzeigt
+        // (Frontend\HostedPage::chosenPageId()).
         $detailPageId = $existing['detail_page_id'];
         if (array_key_exists('detail_page_id', $input)) {
-            $candidate = (int) $input['detail_page_id'];
-            $usable = $candidate > 0
-                && get_post_type($candidate) === 'page'
-                && get_post_status($candidate) === 'publish'
-                // Startseite und Beitragsseite scheiden aus: Ihre
-                // Rewrite-Regel laege ueber der halben Website
-                // (Frontend\HostedPage::isUsablePage()).
-                && $candidate !== (int) get_option('page_on_front')
-                && $candidate !== (int) get_option('page_for_posts');
-            $detailPageId = $usable ? $candidate : 0;
+            $detailPageId = HostedPage::chosenPageId(
+                (int) $input['detail_page_id'],
+                (int) $detailPageId,
+                GroupSettings::get()['page_id'],
+                __('Diese Seite ist schon die Elternseite der Gruppen. Termine brauchen eine eigene.', 'churchtools-plugin')
+            );
         }
 
         $mediaAspectRatio = $existing['media_aspect_ratio'];
@@ -1928,6 +1925,8 @@ final class SettingsPage
                 <?php GroupsTab::render(); ?>
             <?php elseif ($tab === 'group_sync') : ?>
                 <?php GroupsTab::renderSync(); ?>
+            <?php elseif ($tab === 'group_pages') : ?>
+                <?php GroupsTab::renderPages(); ?>
             <?php elseif ($tab === 'group_embed') : ?>
                 <?php GroupsTab::renderEmbed(); ?>
             <?php elseif ($tab === 'post_list') : ?>

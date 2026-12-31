@@ -10,8 +10,13 @@
  * Die Kennung des Titels bekommt einen Zusatz: Das Template landet als Kopie
  * im Dialog, waehrend die Kachel mit ihrer eigenen Kennung stehen bleibt.
  *
+ * Seit 2.12 auch der Inhalt der Gruppenseite (group-page.php) mit
+ * $detailContext = 'page': Titel als h1, und die Angaben neben dem Bild in
+ * einer Huelle wie auf der Terminseite.
+ *
  * @var array  $group
  * @var string $titleId
+ * @var string $detailContext 'page' oder 'popup' (Vorgabe).
  */
 
 use ChurchToolsPlugin\Frontend\CardImage;
@@ -23,6 +28,9 @@ if (!defined('ABSPATH')) {
 
 $ctpCardTitleId = $titleId;
 $titleId = $titleId . '-detail';
+$ctpOnPage = ($detailContext ?? 'popup') === 'page';
+$ctpTitleTag = $ctpOnPage ? 'h1' : 'h2';
+$ctpPostsTag = $ctpOnPage ? 'h2' : 'h3';
 ?>
 <div class="ctp-events__detail ctp-groups__detail<?php echo $group['image_src'] === '' ? ' ctp-events__detail--no-media' : ''; ?>">
     <?php if ($group['image_src'] !== '') : ?>
@@ -42,13 +50,16 @@ $titleId = $titleId . '-detail';
             </div>
         </div>
     <?php endif; ?>
+<?php if ($ctpOnPage) : ?>
+    <div class="ctp-events__detail-text">
+<?php endif; ?>
     <div class="ctp-events__detail-heading">
-        <h2 class="ctp-events__detail-title" id="<?php echo esc_attr($titleId); ?>">
+        <<?php echo $ctpTitleTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed 'h1' or 'h2'. ?> class="ctp-events__detail-title" id="<?php echo esc_attr($titleId); ?>">
             <?php echo esc_html($group['name']); ?>
             <?php if ($group['places_label'] !== '') : ?>
                 <span class="ctp-events__badge"><?php echo esc_html($group['places_label']); ?></span>
             <?php endif; ?>
-        </h2>
+        </<?php echo $ctpTitleTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>>
     </div>
     <?php if ($group['schedule'] !== '') : ?>
         <p class="ctp-events__meta-item ctp-events__meta-item--time">
@@ -82,6 +93,9 @@ $titleId = $titleId . '-detail';
             <?php echo esc_html($group['target_group_label']); ?>
         </p>
     <?php endif; ?>
+<?php if ($ctpOnPage) : ?>
+    </div>
+<?php endif; ?>
     <?php if ($group['description_html'] !== '') : ?>
         <div class="ctp-events__detail-description">
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EventFormatter::descriptionHtml() runs the raw value through wp_kses() with its own allowlist before adding any markup of its own (see its docblock). ?>
@@ -90,7 +104,7 @@ $titleId = $titleId . '-detail';
     <?php endif; ?>
     <?php if (!empty($group['posts'])) : ?>
         <section class="ctp-groups__posts">
-            <h3 class="ctp-groups__posts-title"><?php esc_html_e('Neuigkeiten', 'churchtools-plugin'); ?></h3>
+            <<?php echo $ctpPostsTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed 'h2' or 'h3'. ?> class="ctp-groups__posts-title"><?php esc_html_e('Neuigkeiten', 'churchtools-plugin'); ?></<?php echo $ctpPostsTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>>
             <?php foreach ($group['posts'] as $ctpGroupPost) : ?>
                 <details class="ctp-groups__post">
                     <summary>

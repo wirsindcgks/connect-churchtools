@@ -16,7 +16,8 @@ use ChurchToolsPlugin\Signup\Signup;
  * Gruppen als Kacheln, fuer [ctp_groups], den Block und das WPBakery-Element -
  * entweder alle Gruppen einer Homepage oder einzeln ausgewaehlte.
  *
- * Kein Paging und keine eigene Detailseite. Der Weg nach ChurchTools ist ein
+ * Kein Paging. Seit 2.12 auf Wunsch eine eigene Seite je Gruppe
+ * (GroupDetailPage, renderDetail()). Der Weg nach ChurchTools ist ein
  * sichtbarer Button „In ChurchTools ansehen".
  *
  * Seit 1.31.0 auf Wunsch mit Gruppenfinder (`finder`: Knoepfe fuer
@@ -86,13 +87,13 @@ final class GroupListRenderer
     private const TARGET_EVERYONE = 'everyone';
 
     /**
-     * @param array{source?: string, homepage?: string, groups?: string, layout?: string, columns?: int|string, finder?: bool|int|string, search?: bool|int|string} $args
+     * @param array{source?: string, homepage?: string, groups?: string, layout?: string, columns?: int|string, finder?: bool|int|string, search?: bool|int|string, click?: string} $args
      */
     public function render(array $args): string
     {
         Assets::enqueue();
 
-        $args = wp_parse_args($args, ['source' => '', 'homepage' => '', 'groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'finder' => false, 'search' => false]);
+        $args = wp_parse_args($args, ['source' => '', 'homepage' => '', 'groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'finder' => false, 'search' => false, 'click' => 'default']);
 
         // `source` sagt ausdruecklich, welche Angabe gilt - die andere kann in
         // Block und WPBakery noch gespeichert sein, nachdem umgeschaltet wurde.
@@ -113,6 +114,10 @@ final class GroupListRenderer
         // Fuer partials/group-cta.php. Aus den Einstellungen, nicht aus dem
         // Shortcode: Ein Attribut dafuer gibt es nicht.
         $args['cta'] = $settings['cta'];
+        // Unbekanntes wie „default": die Einstellung. „Eigene Seite" ohne
+        // Elternseite gibt es nicht, dann bleibt es beim Popup.
+        $click = in_array($args['click'], GroupSettings::CLICK_MODES, true) ? $args['click'] : $settings['click'];
+        $args['click_behavior'] = $click === 'page' && !GroupDetailPage::hasPages() ? 'popup' : $click;
 
         $selected = self::selectGroups((string) $args['homepage'], (string) $args['groups'], (string) $args['source']);
         $groups = self::prepareGroups(
@@ -123,6 +128,14 @@ final class GroupListRenderer
             $settings['show_places'],
             $designSettings['map_link_enabled']
         );
+
+        // Wohin die Kachel verweist: auf die Gruppenseite, ohne sie nach
+        // ChurchTools.
+        $groups = array_map(static function (array $group): array {
+            $group['detail_url'] = GroupDetailPage::urlForGroup($group) ?: (string) ($group['url'] ?? '');
+
+            return $group;
+        }, $groups);
 
         // Die Beitraege je Gruppe fuer das Popup: aus dem gespeicherten
         // Bestand, ein Abruf je Seitenaufbau (Nutzerentscheidung 2026-12-03).
@@ -143,6 +156,60 @@ final class GroupListRenderer
         $template = locate_template('churchtools-plugin/' . $file);
         if ($template === '') {
             $template = CTP_PLUGIN_DIR . 'includes/Frontend/templates/' . $file;
+        }
+
+        ob_start();
+        include $template;
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Eine Gruppe aufbereitet wie im Popup, fuer ihre eigene Seite und deren
+     * Kopfzeilen.
+     */
+    public function prepareDetail(array $group): array
+    {
+        $designSettings = Settings::get();
+
+        return self::prepareGroups(
+            [$group],
+            GroupSync::imageMap(),
+            $designSettings['hidden_elements'],
+            false,
+            GroupSettings::get()['show_places'],
+            $designSettings['map_link_enabled']
+        )[0];
+    }
+
+    /** Die eigene Seite einer Gruppe (seit 2.12), siehe GroupDetailPage. */
+    public function renderDetail(array $group): string
+    {
+        Assets::enqueue();
+
+        $designSettings = Settings::get();
+        $settings = GroupSettings::get();
+        $args = EventListRenderer::designArgs($designSettings);
+        $args['cta'] = $settings['cta'];
+        $args['instance'] = wp_unique_id('ctp-groups-');
+
+        $group = $this->prepareDetail($group);
+        // Die Beitraege sind fuer Suchmaschinen selbst nicht freigegeben, also
+        // stehen sie auch nicht auf einer freigegebenen Gruppenseite.
+        $group = PostSettings::showInGroupPopup() && !$settings['page_index']
+            ? self::attachPosts([$group], PostSync::visiblePosts(), PostSync::imageMap(), $args['hidden_elements'])[0]
+            : array_merge($group, ['posts' => []]);
+
+        // Wie bei den Terminen: der Verweis, sonst die Seite mit der Liste.
+        $backUrl = wp_get_referer();
+        $backUrl = $backUrl !== false && $backUrl !== '' ? $backUrl : GroupDetailPage::listUrl();
+        $designClass = trim($args['design_class'] . ' ctp-events--hosted');
+        $designStyle = $args['design_style'];
+        $detailContext = 'page';
+
+        $template = locate_template('churchtools-plugin/group-page.php');
+        if ($template === '') {
+            $template = CTP_PLUGIN_DIR . 'includes/Frontend/templates/group-page.php';
         }
 
         ob_start();

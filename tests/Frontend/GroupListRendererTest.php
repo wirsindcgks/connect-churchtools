@@ -9,6 +9,7 @@ use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class GroupListRendererTest extends TestCase
@@ -16,6 +17,8 @@ final class GroupListRendererTest extends TestCase
     protected function setUp(): void
     {
         ctp_test_reset_options();
+        \ChurchToolsPlugin\Frontend\GroupDetailPage::reset();
+        $GLOBALS['ctp_test_posts'] = [];
         ctp_test_reset_attachments();
         ctp_test_set_current_time('2026-10-07 12:00:00');
         ctp_test_set_option('date_format', 'd.m.Y');
@@ -427,6 +430,116 @@ final class GroupListRendererTest extends TestCase
             'group_name' => 'Gruppe ' . $groupId,
             'images' => [],
         ];
+    }
+
+    /** Ohne Elternseite verhaelt sich „Eigene Seite" wie das Popup, und die Kachel verweist nach ChurchTools. */
+    public function testPageWithoutAHostPageActsLikeThePopup(): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+
+        $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'click' => 'page']);
+
+        $this->assertStringContainsString('data-ctp-modal="1" href="https://musterkirche.church.tools/publicgroup/269"', $html);
+        $this->assertStringContainsString('<dialog', $html);
+    }
+
+    /** Ein Update aendert nichts: ohne Einstellung das Popup, der Verweis nach ChurchTools. */
+    #[DataProvider('layouts')]
+    public function testWithoutSettingsTheListStaysAsItWas(string $layout): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+        $args = ['homepage' => 'Kleingruppen', 'layout' => $layout];
+
+        $html = (new GroupListRenderer())->render($args);
+
+        $this->assertStringContainsString('<a class="ctp-events__card-trigger" data-ctp-modal="1" href="https://musterkirche.church.tools/publicgroup/269">', $html);
+        $this->assertStringContainsString('<template class="ctp-events__detail-template"><div class="ctp-events__detail ctp-groups__detail', $html);
+        $this->assertSame(1, substr_count($html, '<dialog'));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function layouts(): array
+    {
+        return ['Raster' => ['grid'], 'hervorgehoben' => ['featured']];
+    }
+
+    #[DataProvider('layouts')]
+    public function testTheClickBehaviourDecidesLinkPopupOrNothing(string $layout): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+        $this->withHostPage();
+        $render = static fn (string $click): string => (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'layout' => $layout, 'click' => $click]);
+
+        $page = $render('page');
+        $this->assertStringContainsString('<a class="ctp-events__card-trigger" href="https://beispiel.test/gruppen/gruppe-269-269/', $page);
+        $this->assertStringNotContainsString('<template', $page);
+        $this->assertStringNotContainsString('<dialog', $page);
+
+        $popup = $render('popup');
+        $this->assertStringContainsString('data-ctp-modal="1" href="https://beispiel.test/gruppen/gruppe-269-269/', $popup);
+        $this->assertStringContainsString('<dialog', $popup);
+        $this->assertStringContainsString('--clickable', $popup);
+
+        $none = $render('none');
+        $this->assertStringNotContainsString('ctp-events__card-trigger', $none);
+        $this->assertStringNotContainsString('--clickable', $none);
+        $this->assertStringNotContainsString('<template', $none);
+        $this->assertStringNotContainsString('<dialog', $none);
+        $this->assertStringContainsString('class="ctp-events__cta ctp-button"', $none);
+    }
+
+    public function testAnUnknownClickValueFollowsTheSetting(): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['click' => 'none'] + get_option(GroupSettings::OPTION_KEY));
+
+        $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'click' => 'quatsch']);
+
+        $this->assertStringNotContainsString('ctp-events__card-trigger', $html);
+    }
+
+    public function testThePageHasAnH1AndThePopupAnH2(): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+
+        $page = (new GroupListRenderer())->renderDetail($this->group(269, ''));
+        $popup = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']);
+
+        $this->assertStringContainsString('<h1 class="ctp-events__detail-title"', $page);
+        $this->assertStringContainsString('ctp-events__detail-text', $page);
+        $this->assertStringContainsString('ctp-events--hosted', $page);
+        $this->assertStringContainsString('<h2 class="ctp-events__detail-title"', $popup);
+        $this->assertStringNotContainsString('ctp-events__detail-text', $popup);
+    }
+
+    public function testThePageNamesPlacesOnlyWithShowPlaces(): void
+    {
+        $group = $this->group(269, '') + ['places' => [['street' => 'Beispielweg 1', 'zip' => '12345', 'city' => 'Musterstadt']]];
+
+        $this->assertStringNotContainsString('Beispielweg', (new GroupListRenderer())->renderDetail($group));
+
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['show_places' => true]);
+
+        $this->assertStringContainsString('Beispielweg', (new GroupListRenderer())->renderDetail($group));
+    }
+
+    public function testNewsStandOnThePageOnlyWhileItIsNotReleased(): void
+    {
+        $this->homepageWith([$this->group(269, '')]);
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'group_popup' => true]);
+        ctp_test_set_option(PostSync::DATA_OPTION, ['fetched' => '', 'empty_runs' => 0, 'posts' => [$this->post(1, 'Ausflug', 269)]]);
+
+        $this->assertStringContainsString('ctp-groups__posts', (new GroupListRenderer())->renderDetail($this->group(269, '')));
+
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['page_index' => true] + get_option(GroupSettings::OPTION_KEY));
+
+        $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->renderDetail($this->group(269, '')));
+    }
+
+    private function withHostPage(): void
+    {
+        ctp_test_set_post(50, 'page', 'publish', 'gruppen');
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['page_id' => 50] + get_option(GroupSettings::OPTION_KEY));
     }
 
     private function homepageWith(array $groups, array $settings = []): void

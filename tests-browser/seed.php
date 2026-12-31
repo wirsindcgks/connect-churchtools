@@ -234,6 +234,7 @@ foreach (
         'bt-raster' => '[ctp_events layout="grid" finder="1" search="1"]',
         'bt-naechster' => '[ctp_events layout="upcoming"]',
         'bt-gruppen-gross' => '[ctp_groups layout="featured"]',
+        'bt-gruppenseiten' => '[ctp_groups]',
         'bt-beitraege' => '[ctp_posts]',
         'bt-beitraege-gross' => '[ctp_posts layout="featured"]',
         'bt-beitraege-finder' => '[ctp_posts finder="1" search="1" paging="1" limit="2"]',
@@ -250,6 +251,22 @@ foreach (
     ]);
     $ctp_check($ctp_pages[$ctp_slug] > 0, "Seite {$ctp_slug} anlegen");
 }
+
+// Eine echte Unterseite, deren Pfad wie die Adresse einer Gruppe aussieht.
+$ctp_page = get_page_by_path('bt-gruppenseiten/hauskreis-sued-12');
+$ctp_check((int) wp_insert_post([
+    'ID' => $ctp_page ? $ctp_page->ID : 0,
+    'post_type' => 'page',
+    'post_status' => 'publish',
+    'post_parent' => $ctp_pages['bt-gruppenseiten'],
+    'post_name' => 'hauskreis-sued-12',
+    'post_title' => 'Echte Unterseite',
+    'post_content' => 'Nur eine Unterseite.',
+]) > 0, 'Unterseite anlegen');
+
+update_option(GroupSettings::OPTION_KEY, array_merge(GroupSettings::get(), [
+    'page_id' => $ctp_pages['bt-gruppenseiten'],
+]));
 
 // Erst nach den Seiten: Die Terminseiten haengen unter der Liste.
 Settings::writeUnsanitized(array_merge(Settings::defaults(), [

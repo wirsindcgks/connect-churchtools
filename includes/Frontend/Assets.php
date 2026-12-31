@@ -70,7 +70,7 @@ final class Assets
      */
     private function currentRequestUsesShortcode(): bool
     {
-        if (EventDetailPage::isDetailRequest()) {
+        if (EventDetailPage::isDetailRequest() || GroupDetailPage::isDetailRequest()) {
             return true;
         }
 

@@ -12,17 +12,18 @@
  * Klasse mit drei Zeilen): So bestimmt wie dort das Bild die Kachelhoehe
  * (Nutzerwunsch 2026-09-18), der ganze Text steht im Popup.
  *
- * Ein Klick auf die Kachel oeffnet das Popup wie bei der Hero-Kachel der
- * Termine und im Raster (partials/group-detail.php, partials/modal.php); nach
+ * Was ein Klick auf die Kachel tut, sagt $args['click_behavior'] wie im Raster
+ * (partials/group-detail.php, partials/modal.php beim Popup); nach
  * ChurchTools fuehrt der Button (partials/group-cta.php). Die Zelle um die
  * Kachel ist die Einheit, in der frontend.js das <template> sucht.
  *
- * @version 2.11.0
+ * @version 2.12.0
  *
  * @var array $groups
  * @var array $args
  */
 
+use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -40,7 +41,7 @@ if (!defined('ABSPATH')) {
             <?php foreach ($groups as $index => $group) : ?>
                 <?php $titleId = $args['instance'] . '-' . (int) $index; ?>
                 <div class="ctp-events__cell" role="listitem">
-                <article class="ctp-events__card ctp-events__hero--clickable ctp-groups__feature<?php echo $group['image_src'] === '' ? ' ctp-groups__feature--no-media' : ''; ?>">
+                <article class="ctp-events__card<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__hero--clickable' : ''; ?> ctp-groups__feature<?php echo $group['image_src'] === '' ? ' ctp-groups__feature--no-media' : ''; ?>">
                     <?php if ($group['image_src'] !== '') : ?>
                         <div class="ctp-events__media ctp-groups__feature-media">
                             <img
@@ -56,10 +57,10 @@ if (!defined('ABSPATH')) {
                     <?php endif; ?>
                     <div class="ctp-events__content ctp-groups__feature-content">
                         <h3 class="ctp-events__title ctp-groups__feature-title">
-                            <?php // Ein Verweis und kein Knopf: Ohne JavaScript fuehrt er nach ChurchTools, wie der Button unten. ?>
-                            <a class="ctp-events__card-trigger" data-ctp-modal="1" href="<?php echo esc_url($group['url']); ?>">
+                            <?php // Ein Verweis und kein Knopf: Ohne JavaScript fuehrt er auf die Gruppenseite, ohne sie nach ChurchTools. ?>
+                            <?php echo ClickTrigger::open($group, $args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                                 <span id="<?php echo esc_attr($titleId); ?>"><?php echo esc_html($group['name']); ?></span>
-                            </a>
+                            <?php echo ClickTrigger::close($args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                             <?php if ($group['places_label'] !== '') : ?>
                                 <span class="ctp-events__badge"><?php echo esc_html($group['places_label']); ?></span>
                             <?php endif; ?>
@@ -92,10 +93,20 @@ if (!defined('ABSPATH')) {
                         <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-cta.php'; ?>
                     </div>
                 </article>
-                <template class="ctp-events__detail-template"><?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-detail.php'; ?></template>
+                <?php
+                if ($args['click_behavior'] === 'popup') {
+                    echo '<template class="ctp-events__detail-template">';
+                    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-detail.php';
+                    echo "</template>\n";
+                }
+                ?>
                 </div>
             <?php endforeach; ?>
         </div>
-        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php'; ?>
+        <?php
+        if ($args['click_behavior'] === 'popup') {
+            require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php';
+        }
+        ?>
     <?php endif; ?>
 </div>

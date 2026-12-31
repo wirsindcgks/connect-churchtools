@@ -458,3 +458,32 @@ test('Beitraege: Filtern und Nachladen zaehlen die Treffer', async ({ page }) =>
 	await expect(postCells(page)).toHaveCount(2);
 	await expect(morePosts(page)).toBeVisible();
 });
+
+test('Gruppenseite: eigene Adresse, nicht fuer Suchmaschinen', async ({ page }) => {
+	const response = await page.goto('/bt-gruppenseiten/hauskreis-nord-11/');
+
+	expect(response.status()).toBe(200);
+	expect(response.headers()['x-robots-tag']).toContain('noindex');
+	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Hauskreis Nord' })).toBeVisible();
+});
+
+test('Gruppenseite: alter Name leitet weiter, echte Unterseite bleibt, unbekannte Nummer 404', async ({ page }) => {
+	await page.goto('/bt-gruppenseiten/alter-name-11/');
+	await expect(page).toHaveURL(/\/bt-gruppenseiten\/hauskreis-nord-11\/$/);
+
+	await page.goto('/bt-gruppenseiten/hauskreis-sued-12/');
+	await expect(page.getByText('Nur eine Unterseite.')).toBeVisible();
+
+	const missing = await page.goto('/bt-gruppenseiten/gibt-es-nicht-999/');
+	expect(missing.status()).toBe(404);
+});
+
+test('Gruppenseiten: Die Kachel oeffnet weiter das Popup', async ({ page }) => {
+	await page.goto('/bt-gruppenseiten/');
+	const trigger = page.locator('.ctp-events__card-trigger').first();
+
+	await expect(trigger).toHaveAttribute('href', /\/bt-gruppenseiten\/hauskreis-nord-11\/$/);
+	await trigger.click();
+	await expect(openModal(page)).toContainText('Hauskreis Nord');
+});

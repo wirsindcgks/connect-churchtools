@@ -149,6 +149,14 @@ test('axe: dunkler Grund', async ({ page }) => {
 	expect(found).toEqual([]);
 });
 
+test('axe: Gruppenseite', async ({ page }) => {
+	await page.goto('/bt-gruppenseiten/hauskreis-nord-11/');
+	await expect(page.getByRole('heading', { level: 1, name: 'Hauskreis Nord' })).toBeVisible();
+	await expect(page.locator('.ctp-groups__posts-title')).toBeVisible();
+
+	expect(await violations(page, 'Gruppenseite')).toEqual([]);
+});
+
 test('axe: Terminseite', async ({ page }) => {
 	await page.goto('/bt-liste/');
 	await page.goto(await page.locator(TRIGGER).first().getAttribute('href'));

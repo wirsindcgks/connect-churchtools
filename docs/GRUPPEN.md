@@ -32,6 +32,20 @@ Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages, jed
 
 `groups` zeigt einzelne Gruppen in der angegebenen Reihenfolge; die IDs stehen unter *Gruppen → Gruppenliste*. Wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, und der Block zeigt sie als „nicht mehr verfügbar“. Alle Optionen und fertige Beispiele stehen unter *Gruppen → Einbinden*.
 
+## Eigene Seiten
+
+Seit 2.12 kann jede Gruppe eine eigene Adresse haben, zum Verschicken mit eigener Vorschau: `/<elternseite>/<name>-<nummer>/`. Ab Werk aus, ein Update ändert nichts.
+
+1. Unter *ChurchTools → Gruppen → Eigene Seiten* bei „Adresse der Gruppenseiten“ eine Seite wählen, am besten die mit der Gruppenliste. Die Elternseite der Termine geht nicht.
+2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click` (`popup`, `page`, `none`).
+
+Gut zu wissen:
+
+- **Umbenennungen:** Wird eine Gruppe umbenannt, leitet die alte Adresse weiter. Wird die Elternseite umbenannt, laufen schon verschickte Links ins Leere.
+- **Suchmaschinen:** Die Seiten sind ab Werk nicht freigegeben, weil Gruppennamen oft Personen nennen. Mit der Freigabe sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar; Neuigkeiten stehen dann nicht auf der Seite.
+- **Nur freigegebene Gruppen:** Eine Gruppe, die auf keiner aktiven Homepage mehr steht, hat keine Seite (404).
+- Eine echte Unterseite der Elternseite geht vor, auch wenn ihre Adresse wie die einer Gruppe aussieht.
+
 ## Gruppenfinder
 
 Knöpfe für Kategorie, Wochentag und Zielgruppe über dem Raster, dazu auf Wunsch die Suche. Mehrere Knöpfe greifen zusammen: Musik und Sonntag zeigt die Musikgruppen am Sonntag. Gruppen für „Jeder“ passen zu jeder Zielgruppe.
@@ -55,7 +69,7 @@ Knöpfe für Kategorie, Wochentag und Zielgruppe über dem Raster, dazu auf Wuns
 - **Freie Plätze** sind so alt wie der letzte Abgleich (ab Werk täglich, *Gruppen → Synchronisation*). Die Anmeldung in ChurchTools zeigt den echten Stand.
 - **Aussehen:** Es gilt *Einstellungen → Design*. Wer dort unter *Kachel* den Kalendernamen ausblendet, blendet hier die Zielgruppe aus.
 - **Treffpunkt:** Mit „Treffpunkt der Gruppen übernehmen und anzeigen“ (*Gruppen → Synchronisation*, ab Werk aus) stehen die Treffpunkte aus ChurchTools auf Kachel (der erste) und im Popup (alle, höchstens fünf), und die Suche findet sie. Sie sind dann öffentlich sichtbar – Hauskreise treffen sich oft privat. Ob die Straße dabei ist, bestimmt „Straße anzeigen“ an der Gruppen-Homepage in ChurchTools. Ausschalten löscht sie sofort; ein Seiten-Cache folgt mit dem nächsten Abgleich. Wer unter *Design* den Ort ausblendet, blendet sie ebenfalls aus. Mit dem „Kartenlink“ (*Einstellungen → Design → Detailansicht*, ab Werk aus) steht im Popup hinter jedem Treffpunkt mit Straße ein Link zu Google Maps.
-- **Button nach ChurchTools:** auf Kachel und im Popup (Standard), nur im Popup oder nirgends (*Gruppen → Synchronisation*). Ohne ihn kommen Besucher nicht zur Anmeldung; nur ohne JavaScript bleibt der Gruppenname ein Link nach ChurchTools.
+- **Button nach ChurchTools:** auf Kachel und im Popup (Standard), nur im Popup oder nirgends (*Gruppen → Synchronisation*). Ohne ihn kommen Besucher nicht zur Anmeldung; nur ohne JavaScript bleibt der Gruppenname ein Link nach ChurchTools, solange es keine [eigenen Seiten](#eigene-seiten) gibt.
 - **Name im Button:** Hat die Gemeinde ChurchTools umbenannt, steht dieser Name im Button („In … ansehen“).
 - **Neuigkeiten im Popup:** Mit „Neueste Beiträge im Gruppen-Popup zeigen“ stehen unter der Beschreibung bis zu drei [Beiträge](BEITRAEGE.md) der Gruppe zum Aufklappen (ab Werk aus).
 

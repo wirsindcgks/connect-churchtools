@@ -18,7 +18,7 @@ const parseIds = (value) =>
 
 registerBlockType(metadata.name, {
 	edit: ({ attributes, setAttributes }) => {
-		const { source, homepage, groups, layout, columns, finder, search } = attributes;
+		const { source, homepage, groups, layout, columns, finder, search, click } = attributes;
 		const blockProps = useBlockProps();
 		const selectedIds = parseIds(groups);
 		const groupsById = new Map(knownGroups.map((group) => [group.id, group]));
@@ -134,6 +134,17 @@ registerBlockType(metadata.name, {
 							]}
 							help={__('„Hervorgehoben“ zeigt je Gruppe eine große Kachel mit dem ganzen Text – gedacht für wenige Gruppen.', 'churchtools-plugin')}
 							onChange={(value) => setAttributes({ layout: value })}
+						/>
+						<SelectControl
+							label={__('Klickverhalten', 'churchtools-plugin')}
+							value={click}
+							options={[
+								{ label: __('Standard (Einstellung)', 'churchtools-plugin'), value: 'default' },
+								{ label: __('Keine', 'churchtools-plugin'), value: 'none' },
+								{ label: __('Popup', 'churchtools-plugin'), value: 'popup' },
+								{ label: __('Eigene Seite', 'churchtools-plugin'), value: 'page' },
+							]}
+							onChange={(value) => setAttributes({ click: value })}
 						/>
 						{layout === 'grid' && (
 							<RangeControl

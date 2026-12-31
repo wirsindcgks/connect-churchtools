@@ -134,8 +134,8 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 
 - Dateien: `Frontend/EventDetailPage.php`, `Frontend/DetailSeo.php`, neue gemeinsame Klasse, `tests/Frontend/`
 - Fertig, wenn:
-  - [ ] Adressen, Titel, Canonical und Weiterleitungen der Terminseiten sind unverändert; die bestehenden Tests laufen ohne Anpassung ihrer Erwartungen.
-  - [ ] Echte Unterseiten einer Elternseite bleiben erreichbar (Test).
+  - [x] Adressen, Titel, Canonical und Weiterleitungen der Terminseiten sind unverändert; die bestehenden Tests laufen ohne Anpassung ihrer Erwartungen.
+  - [x] Echte Unterseiten einer Elternseite bleiben erreichbar (Test).
 - Nur echt prüfbar: Terminseite auf einer Website mit Seitenbaukasten
 
 **B. Gruppenseiten** – hängt ab von: A
@@ -143,11 +143,11 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 - Dateien: `Groups/GroupSettings.php`, `Frontend/GroupListRenderer.php`, neue Seitenklasse, Vorlagen `group-*`, Block, WPBakery, `docs/GRUPPEN.md`,
   `docs/COMPATIBILITY.md`
 - Fertig, wenn:
-  - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_groups]` unverändert (Test).
-  - [ ] Umbenannte Gruppe: Die alte Adresse leitet auf die neue weiter. Nicht mehr freigegebene Gruppe: 404 (Test).
-  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist, auch mit Yoast und Rank Math (Test).
-  - [ ] Einen Treffpunkt nennt sie nur mit `show_places` (Test).
-  - [ ] Dieselbe Elternseite zweimal zu wählen, wird mit einer Meldung abgelehnt (Test).
+  - [x] Ohne Einstellung ist die Ausgabe von `[ctp_groups]` unverändert (Test).
+  - [x] Umbenannte Gruppe: Die alte Adresse leitet auf die neue weiter. Nicht mehr freigegebene Gruppe: 404 (Test).
+  - [x] Die Seite trägt `noindex`, bis sie freigegeben ist (Test). Yoast und Rank Math nur über ihre Filter geprüft, nicht installiert.
+  - [x] Einen Treffpunkt nennt sie nur mit `show_places` (Test).
+  - [x] Dieselbe Elternseite zweimal zu wählen, wird mit einer Meldung abgelehnt (Test).
 - Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
 
 **C. Sitemap der Gruppen** – hängt ab von: B

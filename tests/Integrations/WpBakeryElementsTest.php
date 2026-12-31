@@ -34,6 +34,7 @@ namespace ChurchToolsPlugin\Tests\Integrations {
     use ChurchToolsPlugin\Posts\PostSettings;
     use ChurchToolsPlugin\Posts\PostSync;
     use ChurchToolsPlugin\Settings;
+    use ChurchToolsPlugin\Blocks\GroupListBlock;
     use PHPUnit\Framework\TestCase;
 
     /**
@@ -63,6 +64,27 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $this->assertSame('Gruppenfinder anzeigen', $params['finder']['heading']);
             $this->assertSame(['Anzeigen' => '1'], $params['finder']['value']);
             $this->assertSame(['element' => 'layout', 'value' => 'grid'], $params['finder']['dependency']);
+        }
+
+        /** `click` in allen drei Wegen mit denselben Werten und derselben Vorgabe. */
+        public function testTheClickOptionExistsInAllThreeWays(): void
+        {
+            (new WpBakeryIntegration())->mapShortcode();
+            $param = array_column($GLOBALS['ctp_test_vc_map']['ctp_groups']['params'], null, 'param_name')['click'];
+            $block = json_decode((string) file_get_contents(CTP_PLUGIN_DIR . 'blocks/group-list/block.json'), true);
+
+            $this->assertSame(['default', 'none', 'popup', 'page'], array_values($param['value']));
+            $this->assertSame('default', $block['attributes']['click']['default']);
+
+            $shortcode = static fn (string $click): string => (new Shortcode())->renderGroups(['groups' => '269', 'click' => $click]);
+            $viaBlock = static fn (string $click): string => (new GroupListBlock())->render(['source' => 'groups', 'groups' => '269', 'click' => $click]);
+            ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => [9 => ['name' => 'K', 'hash' => 'a', 'enabled' => true]]]);
+            ctp_test_set_option(GroupSync::DATA_OPTION, [9 => ['groups' => [['id' => 269, 'name' => 'Chor', 'url' => 'https://musterkirche.example.test/publicgroup/269', 'image_url' => '']]]]);
+
+            foreach ([$shortcode, $viaBlock] as $render) {
+                $this->assertStringContainsString('ctp-events__card-trigger', $render('default'));
+                $this->assertStringNotContainsString('ctp-events__card-trigger', $render('none'));
+            }
         }
 
         /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Frontend;
 
+use ChurchToolsPlugin\Settings;
+
 /**
  * Die Technik einer Einzelansicht unter einer Elternseite, ohne Wissen davon,
  * was sie zeigt: `/<pfad-der-seite>/<slug>/` wird zum *Inhalt* dieser Seite.
@@ -69,6 +71,35 @@ final class HostedPage
             && get_post_status($pageId) === 'publish'
             && $pageId !== (int) get_option('page_on_front')
             && $pageId !== (int) get_option('page_for_posts');
+    }
+
+    /**
+     * Was aus dem Formular als Elternseite gespeichert wird: eine nutzbare
+     * Seite, sonst 0 - ein Entwurf oder Beitrag haette keine oder eine schon
+     * belegte Adresse. Die Elternseite der anderen Art lehnt sie ab und
+     * behaelt den bisherigen Wert. Der Sanitizer kann zweimal laufen: Die
+     * Ausgabe des ersten Laufs ist der bisherige Wert und meldet nichts mehr.
+     *
+     * @param int    $takenBy  Die Elternseite der anderen Art, 0 ohne.
+     * @param string $conflict Die Meldung, wenn $candidate genau diese ist.
+     */
+    public static function chosenPageId(int $candidate, int $current, int $takenBy, string $conflict): int
+    {
+        if ($candidate <= 0 || get_post_type($candidate) !== 'page' || !self::isUsablePage($candidate)) {
+            return 0;
+        }
+
+        if ($candidate !== $takenBy) {
+            return $candidate;
+        }
+
+        // Ausserhalb des Backends (WP-CLI, Cron) gibt es add_settings_error()
+        // nicht.
+        if ($candidate !== $current && function_exists('add_settings_error')) {
+            add_settings_error(Settings::OPTION_KEY, 'ctp_page_taken', esc_html($conflict), 'error');
+        }
+
+        return $current;
     }
 
     /**

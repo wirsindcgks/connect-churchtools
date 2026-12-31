@@ -8,11 +8,15 @@ Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt sei
 
 `[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`, `month` – seit 2.5), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
 
-`[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`. Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages (seit 2.11; davor blieb die Liste bei mehreren aktiven Homepages leer).
+`[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`, `click` (`default`, `popup`, `page`, `none`; seit 2.12). Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages (seit 2.11; davor blieb die Liste bei mehreren aktiven Homepages leer).
 
 `[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten); seit 2.11 `finder`, `search`, `paging` (ab Werk `0`).
 
 Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue können jederzeit dazukommen; Standardwerte ändern sich nur, wenn bestehende Seiten gleich bleiben. Beschreibung: [readme.txt](../readme.txt).
+
+### Adressen
+
+Die Seiten der Gruppen liegen seit 2.12 unter `/<elternseite>/<name>-<id>/` mit der Gruppen-ID aus ChurchTools; ein alter Name leitet mit 301 weiter.
 
 ### Blöcke und WPBakery-Elemente
 
@@ -29,8 +33,9 @@ Ein Theme kann diese Dateien unter `wp-content/themes/<theme>/churchtools-plugin
 | `event-upcoming.php` | `$events`, `$args` | – |
 | `event-month.php` (seit 2.5) | `$events`, `$args`, `$filterCalendars` | `partials/event-month-grid.php` (sonst bekommt sie nach dem Blättern das Standard-Markup); für das Popup einmal `partials/modal.php` |
 | `event-detail.php` | `$event`, `$order`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/event-detail-content.php` |
-| `group-grid.php` | `$groups`, `$args` | `partials/group-cta.php` für den Button nach ChurchTools; für das Popup je Kachel `partials/group-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
-| `group-featured.php` | `$groups`, `$args` | `partials/group-cta.php` |
+| `group-grid.php` | `$groups`, `$args` | `partials/group-cta.php` für den Button nach ChurchTools; für das Popup je Kachel `partials/group-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php`; `$args['click_behavior']` für `click` und `$group['detail_url']` für den Verweis (seit 2.12, eine ältere Kopie öffnet immer das Popup) |
+| `group-featured.php` | `$groups`, `$args` | wie `group-grid.php` |
+| `group-page.php` (seit 2.12) | `$group`, `$args`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/group-detail.php` mit `$titleId` |
 | `post-grid.php` | `$posts`, `$args` | `partials/post-finder.php` für `finder` und `search`, `partials/post-more.php` und `hidden` ab der Kachel nach `limit` für `paging` (sonst `paging="0"`; seit 2.11); für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
 | `post-featured.php` | `$posts`, `$args` | wie `post-grid.php` |
 
