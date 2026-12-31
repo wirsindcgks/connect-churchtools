@@ -25,7 +25,7 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Zwei Abrufe gehen bewusst ohne Key,** weil er dort nicht gebraucht wird: Bilder und der öffentliche iCal-Feed für die Dienste im Titel. *([2.0–2.6][a3])*
 - **Der Key lässt sich aus der Datenbank heraushalten:** `CTP_API_KEY` als Konstante oder Umgebungsvariable hat Vorrang. *(1.27.0, [Ausbau und Review][a2])*
 - **Beim Deinstallieren wird der Key immer gelöscht,** auch mit „Daten behalten“. Behalten heißt Termine und Einstellungen, nicht das Geheimnis. *(1.27.0, [Ausbau und Review][a2])*
-- **Nur `name.church.tools`.** Weitere Hosts höchstens über eine feste Liste, damit der Key keinen beliebigen Host erreicht. *(2.9.1, [2.7–2.9][a4], „Instanzname“)*
+- **Nur `name.church.tools` und `name.krz.tools`.** Weitere Hosts höchstens über diese feste Liste (`Settings::INSTANCE_DOMAINS`), damit der Key keinen beliebigen Host erreicht. Weiterleitungen folgt das Plugin nie; führt eine zu einem Host der Liste, nennt die Fehlermeldung ihn. Derselbe Name auf einem anderen Host gilt als andere Instanz und braucht den Key neu. *(2.9.1, [2.7–2.9][a4], „Instanzname“; `krz.tools` seit 2026-12-31)*
 
 ## Datenschutz
 

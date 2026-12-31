@@ -181,7 +181,9 @@ final class Command
      */
     private static function redact(string $message): string
     {
-        $instance = (string) Settings::get()['instance'];
+        // Nur der Name: Unter krz.tools ist die Instanz der ganze Host, und
+        // abgeschnitten stuende er sonst doch da.
+        $instance = explode('.', (string) Settings::get()['instance'])[0];
 
         return $instance === '' ? $message : (string) preg_replace('/' . preg_quote($instance, '/') . '\.[a-z.]*/i', '…', $message);
     }

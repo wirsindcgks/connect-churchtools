@@ -60,6 +60,18 @@ final class EffectiveConnectionTest extends TestCase
         $this->assertSame('https://fremde-gemeinde.church.tools', $connection['base_url']);
     }
 
+    /** Gleicher Name, anderer Host: fuer den gespeicherten Key trotzdem fremd. */
+    public function testTheStoredKeyIsNotSentToTheSameNameOnAnotherHost(): void
+    {
+        $_POST['instance'] = 'musterkirche.krz.tools';
+
+        $this->assertSame('', $this->effectiveConnection()['api_key']);
+
+        $_POST['api_key'] = 'eigener-token';
+
+        $this->assertSame('https://musterkirche.krz.tools', $this->effectiveConnection()['base_url']);
+    }
+
     /** Dieselbe Instanz, nur anders geschrieben, ist keine andere. */
     public function testTheStoredInstanceTypedAsAFullAddressStillGetsTheStoredKey(): void
     {

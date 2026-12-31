@@ -11,6 +11,7 @@ use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Sync\RunLock;
 use CtpCliExit;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use WP_CLI;
 
@@ -102,10 +103,13 @@ final class CommandTest extends TestCase
     }
 
     /** Lange Meldungen kommen gekuerzt an, der Host darin also womoeglich halbiert. */
-    public function testStatusHidesACutOffHostToo(): void
+    #[TestWith(['musterkirche', ' musterkirche.church.tools'])]
+    #[TestWith(['musterkirche.krz.tools', ' musterkirche.krz.tools'])]
+    #[TestWith(['musterkirche.krz.tools', ' musterkirche.kr'])]
+    public function testStatusHidesACutOffHostToo(string $instance, string $end): void
     {
-        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('cli-token'), 'calendars' => [3 => ['enabled' => true]]]);
-        ctp_test_set_option('ctp_last_sync_error', ['time' => '2026-12-01 08:00:00', 'message' => str_repeat('x', 183) . ' musterkirche.church.tools']);
+        ctp_test_set_option('ctp_settings', ['instance' => $instance, 'api_key' => Crypto::encrypt('cli-token'), 'calendars' => [3 => ['enabled' => true]]]);
+        ctp_test_set_option('ctp_last_sync_error', ['time' => '2026-12-01 08:00:00', 'message' => str_repeat('x', 183) . $end]);
 
         try {
             (new Command())->status();

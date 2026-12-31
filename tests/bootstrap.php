@@ -917,9 +917,9 @@ function ctp_test_queue_http(array $data, int $code = 200): void
 }
 
 /** Rohe Antwort, für alles, was nicht die Form `{"data": …}` hat. */
-function ctp_test_queue_raw_http(string $body, int $code = 200): void
+function ctp_test_queue_raw_http(string $body, int $code = 200, array $headers = []): void
 {
-    $GLOBALS['ctp_test_http'][] = ['code' => $code, 'body' => $body];
+    $GLOBALS['ctp_test_http'][] = ['code' => $code, 'body' => $body, 'headers' => $headers];
 }
 
 function ctp_test_reset_http(): void
@@ -1137,6 +1137,11 @@ function is_wp_error($thing): bool
 function wp_remote_retrieve_response_code($response): int
 {
     return (int) ($response['code'] ?? 0);
+}
+
+function wp_remote_retrieve_header($response, string $header): string
+{
+    return (string) ($response['headers'][$header] ?? '');
 }
 
 function wp_remote_retrieve_body($response): string

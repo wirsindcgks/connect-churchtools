@@ -33,7 +33,8 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
-- [ ] **Fork-Ideen:** Antwort in Issue #72 steht aus (nachgefragt 2026-12-28). Wir warten noch eine Weile; wann wir selbst bauen, entscheidet der Nutzer, siehe unten.
+- [ ] **Fork-Ideen:** zugesagt am 2026-12-30 (Issue #72), Umsetzung läuft seit 2026-12-31, siehe unten. Offen beim Nutzer: Antwort im Issue samt Testbitte
+  für `krz.tools`, Reihenfolge und Umfang der eigenen Seiten (Punkt 4).
 
 **Technik, bei Gelegenheit**
 
@@ -49,7 +50,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Admin-Ausnahme im Ruleset für `main` streichen:** nur auf ausdrücklichen Wunsch des Nutzers.
 - **Sicherheits-PRs gruppieren** (`applies-to: security-updates` in `dependabot.yml`): wenn einzelne PRs je Warnung stören.
 - **Freie Plätze öfter abfragen** (eigener Cron alle 15 Minuten): wenn der Stand aus dem Termin-Abgleich nicht mehr genügt.
-- **Beiträge je Gruppe eigens abrufen:** wenn die 30 neuesten Beiträge nicht mehr reichen.
+- **Beiträge je Gruppe eigens abrufen:** wenn die neuesten Beiträge (ab #123 bis zu 100) nicht mehr reichen.
 - **Farbe der Kategorie an den Knöpfen des Gruppenfinders:** wenn es jemand wünscht; ChurchTools liefert sie, der Finder zeigt sie nicht.
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
@@ -57,8 +58,17 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools` (Sichtung 2026-12-08, ergänzt 2026-12-28)
 
-**Stand: Wir warten noch eine Weile auf Antwort in Issue #72, bevor wir etwas davon selbst bauen** (Nutzerentscheidung 2026-12-28).
-Angefragt am 2026-12-08, nachgefragt am 2026-12-28. Wann es losgeht, bestimmt der Nutzer.
+**Stand: `@jannes-it` ist einverstanden (Issue #72, 2026-12-30) und testet gern mit seiner `krz.tools`-Instanz.** Angefragt am 2026-12-08,
+nachgefragt am 2026-12-28. Auftrag des Nutzers vom 2026-12-31: eigenständig umsetzen. Der Fork ist seit `kbg.26` unverändert (geprüft 2026-12-31).
+
+- **Punkt 3, weiterleitende Instanzen:** gebaut 2026-12-31. Gemessen: `<name>.church.tools/api/info` antwortet mit 302 auf `<name>.krz.tools`,
+  dahinter ein gewöhnliches ChurchTools 3.140.2. **Offen, nur mit so einer Instanz zu klären:** ob Bildadressen und `instance.siteUrl` der
+  Beiträge den Host unter `krz.tools` nennen – `PostSync` verwirft Bilder und Beiträge von anderen Hosts.
+- **Punkt 1, Beiträge:** gebaut 2026-12-31, PR #123. `limit` nimmt ChurchTools bis 200 an (gemessen).
+- **Punkt 2, kleine Ergänzungen:** gebaut 2026-12-31, PR #121 (Link am Termin, Kartenlink) und #122 (Treffpunkt, Knopf, alle Homepages).
+  Treffpunkte ab Werk aus und dann auch nicht gespeichert. **Noch offen:** Kartenlink am Treffpunkt der Gruppe
+  (`MapLink::forAddress()`, sobald #121 und #122 in `main` sind); Kalendername je Einbindung abschaltbar. Beides sowie Link und
+  Treffpunkt noch nicht mit echten Daten geprüft: Im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
 
 Gesichtet bis `1.38.0-kbg.26` (2026-12-23). Der Fork zweigt bei 1.38.0 ab, ein Autor: GitHub `@jannes-it`; Issues und Diskussionen
 sind dort abgeschaltet, Kontakt daher per Issue bei uns. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus
@@ -66,7 +76,7 @@ Anstand trotzdem. **Ideen übernehmen, Code nicht:** neu bauen, nach „drei Weg
 `Co-authored-by: jannes-it <87732187+jannes-it@users.noreply.github.com>` im umsetzenden Commit. Neue Attribute in
 `docs/COMPATIBILITY.md`; was bestehende Seiten sichtbar ändern würde, ist zuerst aus.
 
-**Passt zu unserem Konzept** – vorgesehene Reihenfolge:
+**Passt zu unserem Konzept** – vorgesehene Reihenfolge (Punkt 3 vorgezogen, weil es nun jemanden zum Testen gibt):
 
 1. **Beiträge ausbauen** (kbg.26): Finder nach Gruppe, weitere Beiträge nachladen, Zahl der vorgehaltenen Beiträge einstellbar
    (heute fest 30, im Fork 1 bis 100). Benennung nach dem Gegenstück bei Terminen und Gruppen. Steht nicht in der Liste von Issue #72.
@@ -80,8 +90,8 @@ Anstand trotzdem. **Ideen übernehmen, Code nicht:** neu bauen, nach „drei Weg
      bei mehreren löst `GroupSettings::resolveHomepageId()` nichts auf.
 3. **Weiterleitende Instanzen** (kbg.1): Manche Instanzen antworten unter `<name>.church.tools` mit 302 auf einen anderen Host
    (z. B. `*.krz.tools`); wegen `'redirection' => 0` scheitern dann Verbindungstest und Abgleich ganz. Der Fork nimmt jeden
-   Host mit Punkt – **bei uns Allowlist** (`*.church.tools`, `*.krz.tools`, ggf. weitere nach Messung), damit der Key keinen
-   beliebigen Host erreicht. **Braucht einen Testzugang zu einer solchen Instanz;** sobald es ihn gibt, zuerst.
+   Host mit Punkt – **bei uns Allowlist** (`Settings::INSTANCE_DOMAINS`: `church.tools`, `krz.tools`), damit der Key keinen
+   beliebigen Host erreicht.
 4. **Eigene Seiten für Gruppen und Beiträge** (kbg.18/19, kbg.26), samt Sitemap; dazu Terminseiten je Kalender abschaltbar.
    Größer, nur nach eigener Planung und für beide zusammen.
 

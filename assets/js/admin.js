@@ -94,6 +94,16 @@
 		list.hidden = list.children.length === 0;
 	}
 
+	// Mit ganzem Host im Feld ("musterkirche.krz.tools") waere die feste
+	// Endung dahinter falsch.
+	document.getElementById('ctp-instance')?.addEventListener('input', function () {
+		var suffix = document.getElementById('ctp-instance-suffix');
+
+		if (suffix) {
+			suffix.hidden = this.value.indexOf('.') !== -1;
+		}
+	});
+
 	document.getElementById('ctp-test-connection')?.addEventListener('click', function () {
 		var result = document.getElementById('ctp-test-connection-result');
 		var checks = document.getElementById('ctp-connection-checks');

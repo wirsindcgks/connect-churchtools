@@ -643,6 +643,8 @@ final class SettingsPageTest extends TestCase
             'Anfrage' => ['musterkirche.church.tools?q=churchcal', 'musterkirche'],
             'Anker' => ['musterkirche.church.tools#/calendar', 'musterkirche'],
             'Bindestrich' => ['muster-kirche-2', 'muster-kirche-2'],
+            'anderer Host' => ['musterkirche.krz.tools', 'musterkirche.krz.tools'],
+            'anderer Host als Adresse' => ['https://Musterkirche.KRZ.tools/calendar?x=1', 'musterkirche.krz.tools'],
             '63 Zeichen' => [str_repeat('a', 63), str_repeat('a', 63)],
         ];
     }
@@ -658,6 +660,13 @@ final class SettingsPageTest extends TestCase
         return [
             'Leerzeichen' => ['muster kirche!'],
             'fremde Domain' => ['example.org'],
+            'anderer Host, Domain dahinter' => ['musterkirche.krz.tools.example.org'],
+            'anderer Host, Domain davor' => ['musterkirche.evil-krz.tools'],
+            'anderer Host, Unterdomain' => ['a.musterkirche.krz.tools'],
+            'anderer Host, Benutzer davor' => ['musterkirche.krz.tools@example.org'],
+            'anderer Host, Port' => ['musterkirche.krz.tools:8443'],
+            'anderer Host, Punkt am Ende' => ['musterkirche.krz.tools.'],
+            'nur die andere Domain' => ['krz.tools'],
             'Domain dahinter' => ['musterkirche.church.tools.example.org'],
             'Benutzer davor' => ['user@musterkirche.church.tools'],
             'Port' => ['musterkirche.church.tools:8443'],
@@ -669,6 +678,31 @@ final class SettingsPageTest extends TestCase
             '64 Zeichen' => [str_repeat('a', 64)],
             'Zeilenumbruch im Pfad' => ["musterkirche.church.tools/a\nb"],
         ];
+    }
+
+    public function testAFullHostIsStoredAsItIs(): void
+    {
+        $first = SettingsPage::sanitizeSettings(['instance' => 'https://musterkirche.krz.tools/', 'api_key' => 'token']);
+        $second = SettingsPage::sanitizeSettings($first);
+
+        $this->assertSame('musterkirche.krz.tools', $second['instance']);
+        $this->assertSame([], ctp_test_settings_errors());
+    }
+
+    /** Hinter einem ganzen Host waere „.church.tools" eine falsche Adresse. */
+    public function testTheSuffixIsHiddenBehindAFullHost(): void
+    {
+        $this->assertStringContainsString('<code id="ctp-instance-suffix">', $this->instanceField('musterkirche'));
+        $this->assertStringContainsString('<code id="ctp-instance-suffix" hidden>', $this->instanceField('musterkirche.krz.tools'));
+    }
+
+    private function instanceField(string $instance): string
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => $instance]);
+        ob_start();
+        (new SettingsPage())->renderInstanceField();
+
+        return (string) ob_get_clean();
     }
 
     public function testAnInvalidInstanceKeepsTheStoredOneAndReportsItOnce(): void
