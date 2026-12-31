@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.11.0
+Stable tag: 2.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -290,6 +290,10 @@ Ja, als Vorschlag unter Einstellungen → Datenschutz → „Richtlinien-Leitfad
 
 == Upgrade Notice ==
 
+= 2.11.1 =
+
+Sicherheitskorrektur für die Terminseiten, das Update wird allen empfohlen. Einstellen muss niemand etwas.
+
 = 2.11.0 =
 
 Neue Möglichkeiten für Beiträge, Gruppen und Termine, fast alle zunächst ausgeschaltet. Einzige Änderung ohne Zutun: `[ctp_groups]` ohne `homepage` zeigt bei mehreren aktiven Homepages jetzt alle Gruppen statt nichts. Wer `post-grid.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
@@ -307,6 +311,10 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.11.1 =
+
+* Behoben: Sicherheit – Spitze Klammern im Titel eines Termins gelangten unverändert in den Seitentitel der Terminseite. Wer in ChurchTools Termine anlegen darf, konnte so Skripte ausführen.
 
 = 2.11.0 =
 
