@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Frontend;
 
+use ChurchToolsPlugin\Address;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Posts\PostSettings;
@@ -107,12 +108,18 @@ final class GroupListRenderer
         $args['instance'] = wp_unique_id('ctp-groups-');
         $args = array_merge($args, EventListRenderer::designArgs(Settings::get()));
 
-        $selected = self::selectGroups((string) $args['homepage'], (string) $args['groups']);
+        $settings = GroupSettings::get();
+        // Fuer partials/group-cta.php. Aus den Einstellungen, nicht aus dem
+        // Shortcode: Ein Attribut dafuer gibt es nicht.
+        $args['cta'] = $settings['cta'];
+
+        $selected = self::selectGroups((string) $args['homepage'], (string) $args['groups'], (string) $args['source']);
         $groups = self::prepareGroups(
             $selected,
             GroupSync::imageMap(),
             $args['hidden_elements'],
-            $args['layout'] === 'featured'
+            $args['layout'] === 'featured',
+            $settings['show_places']
         );
 
         // Die Beitraege je Gruppe fuer das Popup: aus dem gespeicherten
@@ -146,9 +153,14 @@ final class GroupListRenderer
      * Einzelne Gruppen vor der Homepage: Wer beides angibt, hat mit `groups`
      * die genauere Auswahl getroffen.
      *
+     * Ohne beides alle Gruppen aller angehakten Homepages (seit 2.11), jede
+     * einmal; steht eine auf zweien, gilt ihr erster Eintrag. Wer dagegen
+     * „einzelne Gruppen“ gewaehlt und keine angehakt hat, bekommt bei mehreren
+     * Homepages weiterhin nichts statt alles.
+     *
      * @return list<array>
      */
-    public static function selectGroups(string $homepage, string $groups): array
+    public static function selectGroups(string $homepage, string $groups, string $source = ''): array
     {
         $ids = GroupSync::parseIds($groups);
 
@@ -162,15 +174,28 @@ final class GroupListRenderer
             return [];
         }
 
-        $homepageId = GroupSettings::resolveHomepageId($homepage);
+        $homepageIds = GroupSettings::resolveHomepageIds($homepage);
 
-        return $homepageId !== null ? GroupSync::groupsFor($homepageId) : [];
+        if ($source === 'groups' && count($homepageIds) > 1) {
+            return [];
+        }
+
+        $selected = [];
+
+        foreach ($homepageIds as $homepageId) {
+            foreach (GroupSync::groupsFor($homepageId) as $group) {
+                $selected[(int) ($group['id'] ?? 0)] ??= $group;
+            }
+        }
+
+        return array_values($selected);
     }
 
     /**
      * Die Homepages, deren Filter-Freigaben fuer diese Liste gelten: die eine
-     * gewaehlte Homepage, oder bei einzelnen Gruppen alle angehakten, auf denen
-     * eine davon steht - dieselbe Unterscheidung wie selectGroups().
+     * gewaehlte Homepage, oder bei einzelnen Gruppen und ohne Angabe alle
+     * angehakten, auf denen eine davon steht - dieselbe Unterscheidung wie
+     * selectGroups().
      *
      * @param list<array> $selected
      *
@@ -178,13 +203,13 @@ final class GroupListRenderer
      */
     private static function sourceHomepages(string $homepage, string $groupIds, array $selected): array
     {
-        if (GroupSync::parseIds($groupIds) !== []) {
-            return GroupSync::homepagesContaining(array_map(static fn (array $group): int => (int) ($group['id'] ?? 0), $selected));
+        $homepageIds = GroupSettings::resolveHomepageIds($homepage);
+
+        if (GroupSync::parseIds($groupIds) === [] && count($homepageIds) <= 1) {
+            return $homepageIds;
         }
 
-        $homepageId = GroupSettings::resolveHomepageId($homepage);
-
-        return $homepageId !== null ? [$homepageId] : [];
+        return GroupSync::homepagesContaining(array_map(static fn (array $group): int => (int) ($group['id'] ?? 0), $selected));
     }
 
     /**
@@ -296,7 +321,7 @@ final class GroupListRenderer
      *
      * @return list<array>
      */
-    public static function prepareGroups(array $groups, array $imageMap, array $hiddenElements = [], bool $withDescription = false): array
+    public static function prepareGroups(array $groups, array $imageMap, array $hiddenElements = [], bool $withDescription = false, bool $showPlaces = false): array
     {
         $prepared = [];
 
@@ -317,6 +342,15 @@ final class GroupListRenderer
                 ? ''
                 : trim((string) ($group['target_group'] ?? ''));
             $group['places_label'] = self::placesLabel($group);
+            // Die Treffpunkte als sichtbare Zeilen. Ausgeschaltet zaehlt auch
+            // nichts, was noch gespeichert ist - auch nicht fuer Vorlagen im
+            // Theme, die `places` selbst lesen.
+            if (!$showPlaces) {
+                unset($group['places']);
+            }
+            $group['place_labels'] = in_array('location', $hiddenElements, true)
+                ? []
+                : self::placeLabels($group);
             $group['excerpt'] = in_array('excerpt', $hiddenElements, true) || (string) ($group['note'] ?? '') === ''
                 ? ''
                 : EventFormatter::excerpt((string) $group['note'], self::EXCERPT_WORDS);
@@ -354,6 +388,7 @@ final class GroupListRenderer
                 $group['finder_category'],
                 $group['finder_weekday'],
                 trim((string) ($group['target_group'] ?? '')),
+                ...$group['place_labels'],
                 EventFormatter::plainText((string) ($group['note'] ?? '')),
             ])));
 
@@ -447,6 +482,18 @@ final class GroupListRenderer
         $line = EventFormatter::excerpt(EventFormatter::plainText(wp_kses($note, EventFormatter::DESCRIPTION_TAGS)));
 
         return (string) preg_replace('#^<p>(.*)</p>$#s', '$1', trim(EventFormatter::descriptionHtml($line)));
+    }
+
+    /** @return list<string> */
+    private static function placeLabels(array $group): array
+    {
+        $places = is_array($group['places'] ?? null) ? $group['places'] : [];
+        $labels = array_map(
+            static fn ($place): string => is_array($place) ? Address::line($place) : '',
+            $places
+        );
+
+        return array_values(array_filter($labels, static fn (string $label): bool => $label !== ''));
     }
 
     /**

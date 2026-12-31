@@ -26,7 +26,13 @@ registerBlockType(metadata.name, {
 		// Eine gespeicherte, inzwischen abgewählte Homepage bleibt sichtbar
 		// ausgewählt, statt still auf „keine“ zu springen.
 		const homepageOptions = [
-			{ label: __('— Homepage wählen —', 'churchtools-plugin'), value: '' },
+			{
+				label:
+					knownHomepages.length > 1
+						? __('Alle aktiven Homepages', 'churchtools-plugin')
+						: __('— Homepage wählen —', 'churchtools-plugin'),
+				value: '',
+			},
 			...knownHomepages.map((entry) => ({ label: entry.name, value: String(entry.id) })),
 		];
 		if (homepage !== '' && !homepageOptions.some((option) => option.value === homepage)) {

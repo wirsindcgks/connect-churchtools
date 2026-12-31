@@ -43,7 +43,7 @@ final class GroupSettingsTest extends TestCase
     public function testSanitizeKeepsWhatWasNotSubmitted(): void
     {
         $this->assertSame(
-            ['homepages' => self::HOMEPAGES, 'sync_interval' => 'daily'],
+            ['homepages' => self::HOMEPAGES, 'sync_interval' => 'daily', 'show_places' => false, 'cta' => 'both'],
             GroupSettings::sanitize(null)
         );
     }
@@ -179,5 +179,58 @@ final class GroupSettingsTest extends TestCase
         } finally {
             $this->assertSame([], ctp_test_http_calls());
         }
+    }
+
+    public function testPlacesAreOffAndTheButtonIsEverywhereByDefault(): void
+    {
+        $settings = GroupSettings::get();
+
+        $this->assertFalse($settings['show_places']);
+        $this->assertSame('both', $settings['cta']);
+    }
+
+    /** Versteckte „0“ plus Kaestchen; ein fehlender Schluessel laesst den Bestand. */
+    public function testPlacesAndButtonAreSanitizedAsAnAllowlist(): void
+    {
+        $on = GroupSettings::sanitize(['show_places' => '1', 'cta' => 'popup']);
+        $this->assertTrue($on['show_places']);
+        $this->assertSame('popup', $on['cta']);
+
+        ctp_test_set_option(GroupSettings::OPTION_KEY, $on);
+        $kept = GroupSettings::sanitize(['sync_interval' => 'weekly']);
+        $this->assertTrue($kept['show_places']);
+        $this->assertSame('popup', $kept['cta']);
+        $this->assertSame('popup', GroupSettings::sanitize(['cta' => '<script>'])['cta']);
+        $this->assertFalse(GroupSettings::sanitize(['show_places' => '0'])['show_places']);
+
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['cta' => 'quatsch']);
+        $this->assertSame('both', GroupSettings::get()['cta']);
+    }
+
+    /** Ohne Angabe alle angehakten in gespeicherter Reihenfolge, Unbekanntes bleibt leer. */
+    public function testResolvingSeveralHomepages(): void
+    {
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => [
+            9 => ['name' => 'Kleingruppen', 'hash' => 'a', 'enabled' => true],
+            1 => ['name' => 'Alt', 'hash' => 'b', 'enabled' => false],
+            6 => ['name' => 'Mitarbeit', 'hash' => 'c', 'enabled' => true],
+        ]]);
+
+        $this->assertSame([9, 6], GroupSettings::resolveHomepageIds(''));
+        $this->assertSame([6], GroupSettings::resolveHomepageIds('mitarbeit'));
+        $this->assertSame([], GroupSettings::resolveHomepageIds('Alt'));
+    }
+
+    /** Treffpunkte ein- oder ausschalten laeuft sofort, ohne neu zu planen. */
+    public function testSwitchingPlacesSyncsNow(): void
+    {
+        $base = ['homepages' => [9 => ['enabled' => true]], 'sync_interval' => 'daily'];
+        $off = $base + ['show_places' => false];
+        $on = $base + ['show_places' => true];
+
+        $this->assertSame(['reschedule' => false, 'sync_now' => true], Installer::groupSettingsChange($off, $on));
+        $this->assertSame(['reschedule' => false, 'sync_now' => true], Installer::groupSettingsChange($on, $off));
+        $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::groupSettingsChange($base, $off));
+        $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::groupSettingsChange($on, $on + ['cta' => 'none']));
     }
 }

@@ -31,8 +31,8 @@ final class Shortcode
 
     /**
      * [ctp_groups homepage="Kleingruppen" columns="3"] - die Homepage als Name
-     * oder ID, wie `calendar` bei den Terminen. Ohne Angabe gilt die einzige
-     * angehakte Homepage (siehe GroupSettings::resolveHomepageId()).
+     * oder ID, wie `calendar` bei den Terminen. Ohne Angabe gelten alle
+     * angehakten Homepages (siehe GroupSettings::resolveHomepageIds()).
      *
      * [ctp_groups groups="514,269" layout="featured"] - einzelne Gruppen nach
      * ID, in dieser Reihenfolge, statt einer Homepage (plan.md, G1/G2). IDs und

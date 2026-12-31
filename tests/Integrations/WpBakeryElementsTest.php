@@ -185,6 +185,21 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $this->assertSame('&lt;b&gt;', $integration->adminLabelValue('<b>', ['param_name' => 'calendar', 'ctp_choices' => []], $GLOBALS['ctp_test_vc_map']['ctp_events']));
         }
 
+        public function testTheEmptyHomepageEntryNamesAllWhenThereAreSeveral(): void
+        {
+            $label = function (array $homepages): string {
+                ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => $homepages]);
+                (new WpBakeryIntegration())->mapShortcode();
+                $params = array_column($GLOBALS['ctp_test_vc_map']['ctp_groups']['params'], null, 'param_name');
+
+                return (string) array_search('', $params['homepage']['value'], true);
+            };
+            $one = [9 => ['name' => 'A', 'hash' => 'a', 'enabled' => true]];
+
+            $this->assertSame('— Homepage wählen —', $label($one));
+            $this->assertSame('Alle aktiven Homepages', $label($one + [6 => ['name' => 'B', 'hash' => 'b', 'enabled' => true]]));
+        }
+
         /** Die Gruppenauswahl behaelt ihre Reihenfolge. */
         public function testTheGroupPickerStaysOrdered(): void
         {

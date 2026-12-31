@@ -39,6 +39,12 @@ final class GroupSettings
 
     public const DEFAULT_INTERVAL = 'daily';
 
+    /**
+     * Wo der Button nach ChurchTools steht: auf Kachel und im Popup, nur im
+     * Popup oder nirgends (seit 2.11).
+     */
+    public const CTA_MODES = ['both', 'popup', 'none'];
+
     public static function defaults(): array
     {
         return [
@@ -48,6 +54,13 @@ final class GroupSettings
              */
             'homepages' => [],
             'sync_interval' => self::DEFAULT_INTERVAL,
+            /**
+             * Treffpunkte uebernehmen und anzeigen (seit 2.11). Ab Werk aus:
+             * Hauskreise treffen sich oft privat, und ChurchTools liefert die
+             * Orte auch, wenn die Karte dort ausgeschaltet ist.
+             */
+            'show_places' => false,
+            'cta' => 'both',
         ];
     }
 
@@ -76,6 +89,11 @@ final class GroupSettings
         }
 
         $settings['homepages'] = $homepages;
+        $settings['show_places'] = !empty($settings['show_places']);
+
+        if (!in_array($settings['cta'], self::CTA_MODES, true)) {
+            $settings['cta'] = 'both';
+        }
 
         if (!in_array($settings['sync_interval'], self::INTERVALS, true)) {
             $settings['sync_interval'] = self::DEFAULT_INTERVAL;
@@ -106,6 +124,16 @@ final class GroupSettings
             $interval = $input['sync_interval'];
         }
 
+        $showPlaces = $existing['show_places'];
+        if (array_key_exists('show_places', $input)) {
+            $showPlaces = !empty($input['show_places']);
+        }
+
+        $cta = $existing['cta'];
+        if (array_key_exists('cta', $input) && in_array($input['cta'], self::CTA_MODES, true)) {
+            $cta = $input['cta'];
+        }
+
         $homepages = $existing['homepages'];
         if (array_key_exists('homepages', $input) && is_array($input['homepages'])) {
             foreach ($homepages as $id => $homepage) {
@@ -120,6 +148,8 @@ final class GroupSettings
         return [
             'homepages' => $homepages,
             'sync_interval' => $interval,
+            'show_places' => $showPlaces,
+            'cta' => $cta,
         ];
     }
 
@@ -183,5 +213,23 @@ final class GroupSettings
         }
 
         return null;
+    }
+
+    /**
+     * Die Homepages einer Liste: ohne Angabe alle angehakten in gespeicherter
+     * Reihenfolge, sonst die eine genannte - oder keine, wenn es sie nicht
+     * (mehr) gibt.
+     *
+     * @return list<int>
+     */
+    public static function resolveHomepageIds(string $ref, ?array $settings = null): array
+    {
+        if (trim($ref) === '') {
+            return array_map('intval', array_keys(self::enabledHomepages($settings)));
+        }
+
+        $id = self::resolveHomepageId($ref, $settings);
+
+        return $id !== null ? [$id] : [];
     }
 }

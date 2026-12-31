@@ -658,9 +658,13 @@ final class WpBakeryIntegration
      */
     private static function homepageOptions(): array
     {
-        $options = [__('— Homepage wählen —', 'churchtools-plugin') => ''];
+        $enabled = GroupSettings::enabledHomepages();
+        $empty = count($enabled) > 1
+            ? __('Alle aktiven Homepages', 'churchtools-plugin')
+            : __('— Homepage wählen —', 'churchtools-plugin');
+        $options = [$empty => ''];
 
-        foreach (GroupSettings::enabledHomepages() as $id => $homepage) {
+        foreach ($enabled as $id => $homepage) {
             $name = $homepage['name'] !== '' ? $homepage['name'] : (string) $id;
             $options[$name] = $name;
         }
