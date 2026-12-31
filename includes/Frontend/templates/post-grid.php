@@ -10,21 +10,23 @@
  * show_media, date_label, group_label, excerpt_html, description_html,
  * gallery) rechnet PostListRenderer::preparePosts() vor.
  *
- * Ein Klick auf die Kachel oeffnet den ganzen Beitrag im Popup
- * (partials/post-detail.php, partials/modal.php).
+ * Was ein Klick auf die Kachel tut, sagt $args['click_behavior'] (seit 2.12):
+ * popup oeffnet den ganzen Beitrag (partials/post-detail.php,
+ * partials/modal.php), page fuehrt auf die Beitragsseite, none nirgends hin.
  *
  * Mit `finder` und/oder `search` steht die Werkzeugleiste darueber
  * (partials/post-finder.php), mit `paging` der Knopf darunter
  * (partials/post-more.php). Beide arbeiten ueber die data-ctp-group-*-Attribute
  * der Zellen, wie bei den Gruppen.
  *
- * @version 2.11.0
+ * @version 2.12.0
  *
  * @var array $posts
  * @var array $args
  */
 
 use ChurchToolsPlugin\Frontend\CardImage;
+use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\EventFormatter;
 use ChurchToolsPlugin\Frontend\Icons;
 
@@ -56,7 +58,7 @@ if (!defined('ABSPATH')) {
                         hidden
                     <?php endif; ?>
                 >
-                    <article class="ctp-events__card ctp-events__card--clickable ctp-groups__card ctp-posts__card">
+                    <article class="ctp-events__card<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__card--clickable' : ''; ?> ctp-groups__card ctp-posts__card">
                         <?php if ($ctpPost['show_media']) : ?>
                             <div class="ctp-events__media">
                                 <?php if ($ctpPost['image_src'] !== '') : ?>
@@ -75,13 +77,14 @@ if (!defined('ABSPATH')) {
                         <div class="ctp-events__content">
                             <span class="ctp-events__title">
                                 <?php
-                                // Ausloeser des Popups ueber die ganze Kachel. Ein Verweis und kein
-                                // Knopf, wie bei den Gruppen: Ohne JavaScript fuehrt er zur Gruppe in
-                                // ChurchTools - der Beitrag selbst hat dort keine oeffentliche Seite.
+                                // Ausloeser ueber die ganze Kachel. Ein Verweis und kein Knopf, wie
+                                // bei den Gruppen: Ohne JavaScript fuehrt er auf die Beitragsseite,
+                                // ohne sie zur Gruppe in ChurchTools - der Beitrag selbst hat dort
+                                // keine oeffentliche Seite.
                                 ?>
-                                <a class="ctp-events__card-trigger" data-ctp-modal="1" href="<?php echo esc_url($ctpPost['group_url']); ?>">
+                                <?php echo ClickTrigger::open($ctpPost, $args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                                     <span id="<?php echo esc_attr($titleId); ?>"><?php echo esc_html($ctpPost['title']); ?></span>
-                                </a>
+                                <?php echo ClickTrigger::close($args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                             </span>
                             <?php if ($ctpPost['date_label'] !== '') : ?>
                                 <span class="ctp-events__meta-item ctp-events__meta-item--date">
@@ -107,13 +110,23 @@ if (!defined('ABSPATH')) {
                             <?php echo $args['design_separators']; ?>
                         </div>
                     </article>
-                    <template class="ctp-events__detail-template"><?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-detail.php'; ?></template>
+                    <?php
+                    if ($args['click_behavior'] === 'popup') {
+                        echo '<template class="ctp-events__detail-template">';
+                        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-detail.php';
+                        echo "</template>\n";
+                    }
+                    ?>
                 </div>
             <?php endforeach; ?>
         </div>
         <?php if (!empty($args['paging'])) : ?>
             <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-more.php'; ?>
         <?php endif; ?>
-        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php'; ?>
+        <?php
+        if ($args['click_behavior'] === 'popup') {
+            require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php';
+        }
+        ?>
     <?php endif; ?>
 </div>

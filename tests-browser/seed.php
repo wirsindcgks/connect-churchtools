@@ -195,7 +195,7 @@ foreach ([21 => 'Rueckblick auf den Ausflug', 22 => 'Neuer Treffpunkt'] as $ctp_
         'groupVisibility' => 'public',
         'publishedDate' => '2026-01-15T10:00:00Z',
         'group' => ['domainIdentifier' => 11, 'title' => 'Hauskreis Nord'],
-        'images' => $ctp_id === 21 ? ['https://musterkirche.example.test/beitrag.jpg'] : [],
+        'images' => $ctp_id === 21 ? ['https://musterkirche.example.test/beitrag.jpg', 'https://musterkirche.example.test/beitrag2.jpg'] : [],
     ], 'https://musterkirche.example.test', time());
 }
 
@@ -238,6 +238,7 @@ foreach (
         'bt-beitraege' => '[ctp_posts]',
         'bt-beitraege-gross' => '[ctp_posts layout="featured"]',
         'bt-beitraege-finder' => '[ctp_posts finder="1" search="1" paging="1" limit="2"]',
+        'bt-beitraege-ohne-klick' => '[ctp_posts click="none" paging="1" limit="2"]',
     ] as $ctp_slug => $ctp_content
 ) {
     $ctp_page = get_page_by_path($ctp_slug);
@@ -266,6 +267,10 @@ $ctp_check((int) wp_insert_post([
 
 update_option(GroupSettings::OPTION_KEY, array_merge(GroupSettings::get(), [
     'page_id' => $ctp_pages['bt-gruppenseiten'],
+]));
+
+update_option(PostSettings::OPTION_KEY, array_merge(PostSettings::get(), [
+    'page_id' => $ctp_pages['bt-beitraege'],
 ]));
 
 // Erst nach den Seiten: Die Terminseiten haengen unter der Liste.

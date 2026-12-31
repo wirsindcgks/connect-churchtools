@@ -99,7 +99,7 @@ final class HostedPageTest extends TestCase
         $devices = $this->page(8, 'ctp_device_slug');
 
         $rooms->resolveRequest(
-            ['ctp_room_slug' => 'saal-1'],
+            ['page_id' => 7, 'ctp_room_slug' => 'saal-1'],
             static fn (string $slug): ?array => ['name' => $slug]
         );
 

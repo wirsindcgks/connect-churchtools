@@ -9,8 +9,13 @@
  * Die Kennung des Titels bekommt einen Zusatz: Das Template landet als Kopie
  * im Dialog, waehrend die Kachel mit ihrer eigenen Kennung stehen bleibt.
  *
+ * Seit 2.12 auch der Inhalt der Beitragsseite (post-page.php) mit
+ * $detailContext = 'page': Titel als h1, und die Angaben neben dem Bild in
+ * einer Huelle wie auf der Terminseite.
+ *
  * @var array  $ctpPost
  * @var string $titleId
+ * @var string $detailContext 'page' oder 'popup' (Vorgabe).
  */
 
 use ChurchToolsPlugin\Frontend\CardImage;
@@ -21,6 +26,8 @@ if (!defined('ABSPATH')) {
 }
 
 $ctpDetailTitleId = $titleId . '-detail';
+$ctpOnPage = ($detailContext ?? 'popup') === 'page';
+$ctpTitleTag = $ctpOnPage ? 'h1' : 'h2';
 ?>
 <div class="ctp-events__detail ctp-groups__detail ctp-posts__detail<?php echo $ctpPost['image_src'] === '' ? ' ctp-events__detail--no-media' : ''; ?>">
     <?php if ($ctpPost['image_src'] !== '') : ?>
@@ -40,10 +47,13 @@ $ctpDetailTitleId = $titleId . '-detail';
             </div>
         </div>
     <?php endif; ?>
+<?php if ($ctpOnPage) : ?>
+    <div class="ctp-events__detail-text">
+<?php endif; ?>
     <div class="ctp-events__detail-heading">
-        <h2 class="ctp-events__detail-title" id="<?php echo esc_attr($ctpDetailTitleId); ?>">
+        <<?php echo $ctpTitleTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed 'h1' or 'h2'. ?> class="ctp-events__detail-title" id="<?php echo esc_attr($ctpDetailTitleId); ?>">
             <?php echo esc_html($ctpPost['title']); ?>
-        </h2>
+        </<?php echo $ctpTitleTag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>>
     </div>
     <?php if ($ctpPost['date_label'] !== '') : ?>
         <p class="ctp-events__meta-item ctp-events__meta-item--date">
@@ -59,6 +69,9 @@ $ctpDetailTitleId = $titleId . '-detail';
             <?php echo esc_html($ctpPost['group_label']); ?>
         </p>
     <?php endif; ?>
+<?php if ($ctpOnPage) : ?>
+    </div>
+<?php endif; ?>
     <?php if ($ctpPost['description_html'] !== '') : ?>
         <div class="ctp-events__detail-description">
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EventFormatter::descriptionHtml() runs the raw value through wp_kses() with its own allowlist before adding any markup of its own (see its docblock). ?>

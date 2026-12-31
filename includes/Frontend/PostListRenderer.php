@@ -15,7 +15,8 @@ use ChurchToolsPlugin\Settings;
  * das Design der Gruppenkacheln"): dieselben Klassen, damit Vorlage, Farben,
  * Ecken, Bildformat und Reihenfolge aus „Einstellungen → Design" ohne eigene
  * Einstellungen greifen, dieselben zwei Darstellungen (`grid`, `featured`),
- * derselbe Weg zum ganzen Text (Klick auf die Kachel oeffnet das Popup).
+ * derselbe Weg zum ganzen Text (Klick auf die Kachel oeffnet das Popup, seit
+ * 2.12 auf Wunsch eine eigene Seite je Beitrag, siehe PostDetailPage).
  *
  * Von den ausblendbaren Feldern gelten die, die es an einem Beitrag gibt:
  * Bild, Datum (das Veroeffentlichungsdatum), Auszug - und „Kalendername"
@@ -24,8 +25,8 @@ use ChurchToolsPlugin\Settings;
  *
  * Einen Absprung nach ChurchTools gibt es als Button nicht: Ein Beitrag hat
  * dort keine oeffentliche Seite, die Beitragsansicht verlangt eine Anmeldung.
- * Ohne JavaScript fuehrt der Ausloeser der Kachel deshalb zur oeffentlichen
- * Seite der Gruppe, aus der der Beitrag stammt.
+ * Ohne JavaScript fuehrt der Ausloeser der Kachel deshalb auf die eigene Seite
+ * des Beitrags, ohne sie zur oeffentlichen Seite seiner Gruppe.
  *
  * Seit 2.11 auf Wunsch mit Gruppenfinder (`finder`), Suchleiste (`search`) und
  * Nachladen (`paging`), alle nur im Raster und ohne Anfrage an den Server: Die
@@ -51,19 +52,24 @@ final class PostListRenderer
     public const LAYOUTS = ['grid', 'featured'];
 
     /**
-     * @param array{groups?: string, layout?: string, columns?: int|string, limit?: int|string, finder?: bool|string, search?: bool|string, paging?: bool|string} $args
+     * @param array{groups?: string, layout?: string, columns?: int|string, limit?: int|string, finder?: bool|string, search?: bool|string, paging?: bool|string, click?: string} $args
      */
     public function render(array $args): string
     {
         Assets::enqueue();
 
-        $args = wp_parse_args($args, ['groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'limit' => self::DEFAULT_LIMIT, 'finder' => false, 'search' => false, 'paging' => false]);
+        $args = wp_parse_args($args, ['groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'limit' => self::DEFAULT_LIMIT, 'finder' => false, 'search' => false, 'paging' => false, 'click' => 'default']);
 
         $args['columns'] = min(self::MAX_COLUMNS, max(self::MIN_COLUMNS, (int) $args['columns']));
         $args['layout'] = in_array($args['layout'], self::LAYOUTS, true) ? $args['layout'] : 'grid';
         $args['limit'] = self::normalizeLimit($args['limit']);
         $args['instance'] = wp_unique_id('ctp-posts-');
         $args = array_merge($args, EventListRenderer::designArgs(Settings::get()));
+
+        // Unbekanntes wie „default": die Einstellung. „Eigene Seite" ohne
+        // Elternseite gibt es nicht, dann bleibt es beim Popup.
+        $click = in_array($args['click'], PostSettings::CLICK_MODES, true) ? $args['click'] : PostSettings::get()['click'];
+        $args['click_behavior'] = $click === 'page' && !PostDetailPage::hasPages() ? 'popup' : $click;
 
         $isGrid = $args['layout'] === 'grid';
         $paging = $isGrid && $args['limit'] > 0 && filter_var($args['paging'], FILTER_VALIDATE_BOOLEAN);
@@ -74,6 +80,14 @@ final class PostListRenderer
             $args['hidden_elements'],
             $args['layout'] === 'featured'
         );
+
+        // Wohin die Kachel verweist: auf die Beitragsseite, ohne sie zur
+        // Gruppe in ChurchTools.
+        $posts = array_map(static function (array $post): array {
+            $post['detail_url'] = PostDetailPage::urlForPost($post) ?: (string) ($post['group_url'] ?? '');
+
+            return $post;
+        }, $posts);
 
         // Ein Knopf erst, wenn nach den ersten `limit` noch etwas folgt. Eine
         // Vorlagen-Kopie im Theme von vor 2.11 zeigt dann alle Beitraege.
@@ -89,6 +103,46 @@ final class PostListRenderer
         $template = locate_template('churchtools-plugin/' . $file);
         if ($template === '') {
             $template = CTP_PLUGIN_DIR . 'includes/Frontend/templates/' . $file;
+        }
+
+        ob_start();
+        include $template;
+
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Ein Beitrag aufbereitet wie im Popup, fuer seine eigene Seite und deren
+     * Kopfzeilen. In ChurchTools darf der Titel fehlen, eine Seite braucht einen.
+     */
+    public function prepareDetail(array $post): array
+    {
+        if (trim((string) ($post['title'] ?? '')) === '') {
+            $post['title'] = __('Beitrag', 'churchtools-plugin');
+        }
+
+        return self::preparePosts([$post], PostSync::imageMap(), Settings::get()['hidden_elements'])[0];
+    }
+
+    /** Die eigene Seite eines Beitrags (seit 2.12), siehe PostDetailPage. */
+    public function renderDetail(array $post): string
+    {
+        Assets::enqueue();
+
+        $args = EventListRenderer::designArgs(Settings::get());
+        $args['instance'] = wp_unique_id('ctp-posts-');
+        $ctpPost = $this->prepareDetail($post);
+
+        // Wie bei den Terminen: der Verweis, sonst die Seite mit der Liste.
+        $backUrl = wp_get_referer();
+        $backUrl = $backUrl !== false && $backUrl !== '' ? $backUrl : PostDetailPage::listUrl();
+        $designClass = trim($args['design_class'] . ' ctp-events--hosted');
+        $designStyle = $args['design_style'];
+        $detailContext = 'page';
+
+        $template = locate_template('churchtools-plugin/post-page.php');
+        if ($template === '') {
+            $template = CTP_PLUGIN_DIR . 'includes/Frontend/templates/post-page.php';
         }
 
         ob_start();

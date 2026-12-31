@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Frontend;
 
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
+use ChurchToolsPlugin\Frontend\PostDetailPage;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Posts\PostSettings;
@@ -534,6 +535,24 @@ final class GroupListRendererTest extends TestCase
         ctp_test_set_option(GroupSettings::OPTION_KEY, ['page_index' => true] + get_option(GroupSettings::OPTION_KEY));
 
         $this->assertStringNotContainsString('ctp-groups__posts', (new GroupListRenderer())->renderDetail($this->group(269, '')));
+    }
+
+    public function testNewsStandOnAReleasedGroupPageOnceThePostsAreReleasedToo(): void
+    {
+        $this->homepageWith([$this->group(269, '')], ['page_index' => true]);
+        ctp_test_set_post(60, 'page', 'publish', 'neues');
+        ctp_test_set_option(PostSync::DATA_OPTION, ['fetched' => '', 'empty_runs' => 0, 'posts' => [$this->post(1, 'Ausflug', 269)]]);
+
+        foreach ([[60, false, false], [0, true, false], [60, true, true]] as [$pageId, $released, $shown]) {
+            ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'group_popup' => true, 'page_id' => $pageId, 'page_index' => $released]);
+            PostDetailPage::reset();
+
+            $html = (new GroupListRenderer())->renderDetail($this->group(269, ''));
+
+            $this->assertSame($shown, str_contains($html, 'ctp-groups__posts'), $pageId . '/' . (int) $released);
+        }
+
+        PostDetailPage::reset();
     }
 
     private function withHostPage(): void

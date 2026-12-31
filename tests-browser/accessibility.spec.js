@@ -157,6 +157,13 @@ test('axe: Gruppenseite', async ({ page }) => {
 	expect(await violations(page, 'Gruppenseite')).toEqual([]);
 });
 
+test('axe: Beitragsseite', async ({ page }) => {
+	await page.goto('/bt-beitraege/rueckblick-auf-den-ausflug-21/');
+	await expect(page.getByRole('heading', { level: 1, name: 'Rueckblick auf den Ausflug' })).toBeVisible();
+
+	expect(await violations(page, 'Beitragsseite')).toEqual([]);
+});
+
 test('axe: Terminseite', async ({ page }) => {
 	await page.goto('/bt-liste/');
 	await page.goto(await page.locator(TRIGGER).first().getAttribute('href'));

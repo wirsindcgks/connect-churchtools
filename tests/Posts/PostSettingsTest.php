@@ -10,6 +10,8 @@ use PHPUnit\Framework\TestCase;
 
 final class PostSettingsTest extends TestCase
 {
+    private const PAGE_DEFAULTS = ['click' => 'popup', 'page_id' => 0, 'page_index' => false];
+
     protected function setUp(): void
     {
         ctp_test_reset_options();
@@ -19,7 +21,7 @@ final class PostSettingsTest extends TestCase
     public function testSwitchedOffByDefault(): void
     {
         $this->assertFalse(PostSettings::isEnabled());
-        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30], PostSettings::get());
+        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30] + self::PAGE_DEFAULTS, PostSettings::get());
     }
 
     /** Das versteckte Feld vor dem Kaestchen: „0" allein heisst aus, „0" und „1" heisst an. */
@@ -36,15 +38,15 @@ final class PostSettingsTest extends TestCase
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'sync_interval' => 'daily']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30], PostSettings::sanitize([]));
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30], PostSettings::sanitize(['sync_interval' => 'minutely']));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30] + self::PAGE_DEFAULTS, PostSettings::sanitize([]));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30] + self::PAGE_DEFAULTS, PostSettings::sanitize(['sync_interval' => 'minutely']));
     }
 
     public function testAnUnknownStoredIntervalFallsBackToTheDefault(): void
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => '1', 'sync_interval' => 'yearly', 'fremd' => 'x']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30], PostSettings::get());
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30] + self::PAGE_DEFAULTS, PostSettings::get());
     }
 
     /**

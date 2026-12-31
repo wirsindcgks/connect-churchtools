@@ -35,6 +35,7 @@ namespace ChurchToolsPlugin\Tests\Integrations {
     use ChurchToolsPlugin\Posts\PostSync;
     use ChurchToolsPlugin\Settings;
     use ChurchToolsPlugin\Blocks\GroupListBlock;
+    use ChurchToolsPlugin\Blocks\PostListBlock;
     use PHPUnit\Framework\TestCase;
 
     /**
@@ -168,7 +169,7 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $settings = $GLOBALS['ctp_test_vc_map']['ctp_posts'];
             $params = array_column($settings['params'], null, 'param_name');
 
-            $this->assertSame(['groups', 'layout', 'columns', 'limit', 'finder', 'search', 'paging'], array_keys($params));
+            $this->assertSame(['groups', 'layout', 'columns', 'limit', 'click', 'finder', 'search', 'paging'], array_keys($params));
             $this->assertSame(WpBakeryIntegration::POST_GROUP_PICKER_TYPE, $params['groups']['type']);
             $this->assertSame(['Jugend' => '31', 'Seniorenarbeit' => '44'], $params['groups']['ctp_choices']);
             $this->assertSame('Seniorenarbeit, Jugend', (new WpBakeryIntegration())->adminLabelValue('44,31', $params['groups'], $settings));
@@ -177,6 +178,30 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $html = WpBakeryIntegration::renderPostGroupPicker(['param_name' => 'groups'], '44,99');
             $this->assertStringContainsString('ctp-wpb-picker--unordered', $html);
             $this->assertStringContainsString('#99 (nicht mehr verfügbar)', $html);
+        }
+
+        /** `click` der Beitraege in allen drei Wegen mit denselben Werten und derselben Vorgabe. */
+        public function testTheClickOptionOfPostsExistsInAllThreeWays(): void
+        {
+            (new WpBakeryIntegration())->mapShortcode();
+            $param = array_column($GLOBALS['ctp_test_vc_map']['ctp_posts']['params'], null, 'param_name')['click'];
+            $block = json_decode((string) file_get_contents(CTP_PLUGIN_DIR . 'blocks/post-list/block.json'), true);
+
+            $this->assertSame(['default', 'none', 'popup', 'page'], array_values($param['value']));
+            $this->assertSame('default', $block['attributes']['click']['default']);
+
+            ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true]);
+            ctp_test_set_option(PostSync::DATA_OPTION, ['posts' => [
+                ['id' => 1, 'title' => 'A', 'group_id' => 44, 'group_url' => 'https://musterkirche.example.test/publicgroup/44', 'expires' => null],
+            ]]);
+
+            $shortcode = static fn (string $click): string => (new Shortcode())->renderPosts(['click' => $click]);
+            $viaBlock = static fn (string $click): string => (new PostListBlock())->render(['click' => $click]);
+
+            foreach ([$shortcode, $viaBlock] as $render) {
+                $this->assertStringContainsString('ctp-events__card-trigger', $render('default'));
+                $this->assertStringNotContainsString('ctp-events__card-trigger', $render('none'));
+            }
         }
 
         /** So speichert WPBakery die angekreuzten Felder des Beitrags-Elements. */

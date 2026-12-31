@@ -64,6 +64,7 @@ final class PostListBlock
             'finder' => !empty($attributes['finder']),
             'search' => !empty($attributes['search']),
             'paging' => !empty($attributes['paging']),
+            'click' => (string) ($attributes['click'] ?? 'default'),
         ]));
     }
 }

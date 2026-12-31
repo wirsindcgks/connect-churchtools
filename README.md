@@ -17,10 +17,10 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 
 - **Termine** als Liste, Raster, „Nächster Termin“ oder Monat, mit Eventfinder, Suche und Tags. Serien kommen als einzelne Termine an, abgesagte verschwinden wieder. Was gerade läuft, trägt ein „Jetzt“.
 - **Termindetails** als Popup oder eigene Seite, mit Anmeldung und freien Plätzen, auf Wunsch zum Teilen, als Kalenderdatei oder Abo.
-- **Gruppen statt iframe,** mit Treffzeit, freien Plätzen und Gruppenfinder.
-- **Beiträge als Neuigkeiten,** auf Wunsch auch im Popup ihrer Gruppe.
+- **Gruppen statt iframe,** mit Treffzeit, freien Plätzen und Gruppenfinder, auf Wunsch mit eigener Seite je Gruppe.
+- **Beiträge als Neuigkeiten,** auf Wunsch auch im Popup ihrer Gruppe oder mit eigener Seite.
 - **Drei Wege zum Einbinden:** Gutenberg-Block, WPBakery-Element oder Shortcode, dazu fertige Vorlagen für ganze Seiten.
-- **Gut für Suchmaschinen:** eigene Adresse je Termin, strukturierte Daten und Sitemap, verträglich mit Yoast SEO und Rank Math.
+- **Gut für Suchmaschinen:** eigene Adresse je Termin, auf Wunsch auch je Gruppe und Beitrag, strukturierte Daten und Sitemaps, verträglich mit Yoast SEO und Rank Math.
 - **Datensparsam:** Besucher laden nichts von ChurchTools oder Drittanbietern.
 - **Im Blick:** Verbindungsprüfung, Protokoll, Website-Zustand und WP-CLI zeigen, ob der Abgleich läuft.
 

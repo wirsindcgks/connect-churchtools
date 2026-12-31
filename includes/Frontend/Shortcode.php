@@ -93,6 +93,7 @@ final class Shortcode
             // Wie bei [ctp_events] benannt, dort aber ab Werk an; hier aus,
             // damit bestehende Seiten bleiben, wie sie sind.
             'paging' => '0',
+            'click' => 'default',
         ], $atts, 'ctp_posts');
 
         return (new PostListRenderer())->render([
@@ -103,6 +104,7 @@ final class Shortcode
             'finder' => $atts['finder'],
             'search' => $atts['search'],
             'paging' => $atts['paging'],
+            'click' => (string) $atts['click'],
         ]);
     }
 

@@ -59,11 +59,12 @@ Eine dritte Tabelle, `{prefix}ctp_log`, ist kein Datenbestand wie die beiden obe
 | `Frontend\EventWindow` / `EventPager` | Monatsfenster-Paging: welcher Zeitraum eine „Seite" ist und wie „Weitere Termine laden" weiterschaltet. |
 | `Frontend\EventQueryCache` | Transient-Cache vor den Lese-Queries, invalidiert per Versionszähler nach jedem Sync. |
 | `Frontend\EventSchema` | Strukturierte Daten (schema.org/Event als JSON-LD) neben dem Markup – eine `ItemList` je Ansicht, ein `Event` auf der Terminseite. |
-| `Frontend\HostedPage` | Einzelansicht unter einer Elternseite, ohne Wissen über den Inhalt: Rewrite-Regel, Rückgabe echter Unterseiten an WordPress, Austausch von Inhalt und Überschrift, Canonical. Eine Instanz je Art; die Terminseite (`Frontend\EventDetailPage`) und die Gruppenseite nutzen sie. |
+| `Frontend\HostedPage` | Einzelansicht unter einer Elternseite, ohne Wissen über den Inhalt: Rewrite-Regel, Rückgabe echter Unterseiten an WordPress, Austausch von Inhalt und Überschrift, Canonical. Eine Instanz je Art; die Terminseite (`Frontend\EventDetailPage`), die Gruppen- und die Beitragsseite nutzen sie. |
 | `Frontend\GroupDetailPage` / `DetailSlug` | Die eigene Seite je Gruppe (`/<elternseite>/<name>-<id>/`, seit 2.12): nur Gruppen angehakter Homepages, alter Name per 301, ab Werk `noindex`; Markup aus `GroupListRenderer::renderDetail()` und der Vorlage `group-page.php`. |
+| `Frontend\PostDetailPage` | Die eigene Seite je Beitrag (seit 2.12): nur sichtbare, gespeicherte Beiträge, alter Titel per 301, ab Werk `noindex`; Markup aus `PostListRenderer::renderDetail()` und der Vorlage `post-page.php`. |
 | `Frontend\DetailSeo` | Titel, Kurzbeschreibung, Vorschaubild, Canonical und auf Wunsch `noindex` einer solchen Seite – selbst geschrieben oder, wo Yoast/Rank Math im Haus sind, in deren Filter gereicht. |
 | `Frontend\EventSitemap` | Eigene XML-Sitemap der Termine unter `/churchtools-termine-sitemap.xml`, angekündigt in der robots.txt. |
-| `Frontend\DetailSitemaps` | Sitemaps der eigenen Seiten (`/churchtools-gruppen-sitemap.xml`, seit 2.12), nur nach Freigabe für Suchmaschinen. |
+| `Frontend\DetailSitemaps` | Sitemaps der eigenen Seiten (`/churchtools-gruppen-sitemap.xml`, `/churchtools-beitraege-sitemap.xml`, seit 2.12), nur nach Freigabe für Suchmaschinen. |
 | `Frontend\EventsEndpoint` | Öffentlicher, lesender AJAX-Endpunkt hinter dem Nachladen-Button (bewusst ohne Nonce, siehe Klassen-Docblock). |
 | `Frontend\CardDesign` / `DetailDesign` | Übersetzen die Design-Tab-Einstellungen in CSS-Custom-Properties bzw. eine Feld-Reihenfolge. |
 | `Frontend\AccentColor` | Macht aus einer Kalenderfarbe eine lesbare Schriftfarbe (4,5:1 auf ihrer stärksten Tönung) und liest den Grund aus der Palettenfarbe `base`. Wer in `frontend.css` stärker als 18 % tönt, zieht den Wert dort mit. |
@@ -79,7 +80,7 @@ Shortcode, Gutenberg-Block und WPBakery-Element rufen alle `EventListRenderer::r
 
 ## Theme-Overrides
 
-`yourtheme/churchtools-plugin/event-{list|grid|upcoming|month|detail}.php`, für die Gruppen `group-grid.php`, `group-featured.php` und `group-page.php` (der Button nach ChurchTools liegt in `partials/group-cta.php`), für die Beiträge `post-grid.php` und `post-featured.php` (das Popup in `partials/post-detail.php`). Die Zeile `@version` im Kopf jeder Vorlage sagt, mit welcher Plugin-Version sie zuletzt nachgezogen werden musste (siehe `Admin\TemplateVersions`). Die einzelnen Zeilen/Karten liegen in `partials/` und werden vom Nachlade-Endpunkt separat gerendert – ein eigenes Layout-Template sollte diese Partials weiterhin einbinden oder `paging="0"` setzen. Für die Monatsansicht gilt dasselbe mit `partials/event-month-grid.php`, das der Endpunkt beim Blättern und Filtern neu ausliefert.
+`yourtheme/churchtools-plugin/event-{list|grid|upcoming|month|detail}.php`, für die Gruppen `group-grid.php`, `group-featured.php` und `group-page.php` (der Button nach ChurchTools liegt in `partials/group-cta.php`), für die Beiträge `post-grid.php`, `post-featured.php` und `post-page.php` (das Popup in `partials/post-detail.php`). Die Zeile `@version` im Kopf jeder Vorlage sagt, mit welcher Plugin-Version sie zuletzt nachgezogen werden musste (siehe `Admin\TemplateVersions`). Die einzelnen Zeilen/Karten liegen in `partials/` und werden vom Nachlade-Endpunkt separat gerendert – ein eigenes Layout-Template sollte diese Partials weiterhin einbinden oder `paging="0"` setzen. Für die Monatsansicht gilt dasselbe mit `partials/event-month-grid.php`, das der Endpunkt beim Blättern und Filtern neu ausliefert.
 
 ## Auffindbarkeit
 

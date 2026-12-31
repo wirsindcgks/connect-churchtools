@@ -48,19 +48,20 @@ final class RewriteRulesTest extends TestCase
         $regexes = array_column(ctp_test_rewrite_rules(), 'regex');
 
         $this->assertCount(
-            4,
+            5,
             $regexes,
             'Neue Route? Dann auch EventDetailPage::REWRITE_VERSION hochzählen, sonst 404 auf Bestandsseiten.'
         );
         $this->assertContains('^churchtools\-termine\-sitemap\.xml$', $regexes);
         $this->assertContains('^churchtools\-termine\.ics$', $regexes);
         $this->assertContains('^churchtools\-gruppen\-sitemap\.xml$', $regexes);
+        $this->assertContains('^churchtools\-beitraege\-sitemap\.xml$', $regexes);
     }
 
     /**
      * Die Gegenprobe zur Zahl oben: Der Stempel, gegen den verglichen wird,
-     * muss den aktuellen Stand tragen. „5" ist die Gruppen-Sitemap; wäre er beim
-     * Hinzufügen der Route auf „4" stehen geblieben, hätte sich am
+     * muss den aktuellen Stand tragen. „6" ist die Beitrags-Sitemap; wäre er beim
+     * Hinzufügen der Route auf „5" stehen geblieben, hätte sich am
      * gespeicherten Wert nichts geändert und der Regelsatz wäre nie neu
      * geschrieben worden.
      */
@@ -69,9 +70,9 @@ final class RewriteRulesTest extends TestCase
         $version = (new ReflectionClass(EventDetailPage::class))->getConstant('REWRITE_VERSION');
 
         $this->assertGreaterThanOrEqual(
-            5,
+            6,
             (int) $version,
-            'Die Gruppen-Sitemap ist Version 5 des Regelsatzes.'
+            'Die Beitrags-Sitemap ist Version 6 des Regelsatzes.'
         );
     }
 

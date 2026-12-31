@@ -76,27 +76,27 @@ final class HostedPage
     /**
      * Was aus dem Formular als Elternseite gespeichert wird: eine nutzbare
      * Seite, sonst 0 - ein Entwurf oder Beitrag haette keine oder eine schon
-     * belegte Adresse. Die Elternseite der anderen Art lehnt sie ab und
+     * belegte Adresse. Die Elternseite einer anderen Art lehnt sie ab und
      * behaelt den bisherigen Wert. Der Sanitizer kann zweimal laufen: Die
      * Ausgabe des ersten Laufs ist der bisherige Wert und meldet nichts mehr.
      *
-     * @param int    $takenBy  Die Elternseite der anderen Art, 0 ohne.
-     * @param string $conflict Die Meldung, wenn $candidate genau diese ist.
+     * @param array<int, string> $taken Die belegten Elternseiten der anderen
+     *                                  Arten, je ID die Meldung; 0 = keine.
      */
-    public static function chosenPageId(int $candidate, int $current, int $takenBy, string $conflict): int
+    public static function chosenPageId(int $candidate, int $current, array $taken): int
     {
         if ($candidate <= 0 || get_post_type($candidate) !== 'page' || !self::isUsablePage($candidate)) {
             return 0;
         }
 
-        if ($candidate !== $takenBy) {
+        if (!isset($taken[$candidate])) {
             return $candidate;
         }
 
         // Ausserhalb des Backends (WP-CLI, Cron) gibt es add_settings_error()
         // nicht.
         if ($candidate !== $current && function_exists('add_settings_error')) {
-            add_settings_error(Settings::OPTION_KEY, 'ctp_page_taken', esc_html($conflict), 'error');
+            add_settings_error(Settings::OPTION_KEY, 'ctp_page_taken', esc_html($taken[$candidate]), 'error');
         }
 
         return $current;
@@ -111,6 +111,17 @@ final class HostedPage
         $pageId = ($this->configuredPageId)();
 
         return self::isUsablePage($pageId) ? $pageId : 0;
+    }
+
+    /**
+     * Ob unter dem Slug eine veroeffentlichte Unterseite der Elternseite liegt.
+     * Eine, deren Pfad nur zufaellig auf eine Nummer endet, geht vor.
+     */
+    public function isRealSubpage(string $slug): bool
+    {
+        $subpage = get_page_by_path((string) get_page_uri($this->pageId()) . '/' . $slug);
+
+        return $subpage !== null && get_post_status($subpage->ID) === 'publish';
     }
 
     /** Die Adresse der Elternseite, ohne eine die Startseite. */
@@ -188,6 +199,13 @@ final class HostedPage
     {
         $slug = (string) ($vars[$this->slugVar] ?? '');
         if ($slug === '' || $this->pageId() <= 0) {
+            return $vars;
+        }
+
+        // Von Hand an eine andere Adresse gehaengt, gilt die Variable nichts.
+        if ((int) ($vars['page_id'] ?? 0) !== $this->pageId()) {
+            unset($vars[$this->slugVar]);
+
             return $vars;
         }
 

@@ -173,15 +173,8 @@ final class GroupDetailPage
         }
 
         $group = GroupSync::selectableGroups()[$parsed['id']] ?? null;
-        if ($group === null) {
-            return null;
-        }
 
-        // Eine echte Unterseite, deren Pfad nur zufaellig auf eine Nummer
-        // endet, geht vor.
-        $subpage = get_page_by_path((string) get_page_uri(self::page()->pageId()) . '/' . $slug);
-
-        return $subpage !== null && get_post_status($subpage->ID) === 'publish' ? null : $group;
+        return $group !== null && !self::page()->isRealSubpage($slug) ? $group : null;
     }
 
     /**

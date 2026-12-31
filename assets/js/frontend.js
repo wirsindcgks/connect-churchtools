@@ -401,8 +401,13 @@
 		}
 
 		// Bleibt der Knopf stehen, bleibt auch der Fokus dort.
-		var trigger = added[0].querySelector('.ctp-events__card-trigger');
-		if (button.hidden && trigger) {
+		// Ohne Klickziel (click="none") nimmt die Zelle selbst den Fokus.
+		if (button.hidden) {
+			var trigger = added[0].querySelector('.ctp-events__card-trigger');
+			if (!trigger) {
+				added[0].setAttribute('tabindex', '-1');
+				trigger = added[0];
+			}
 			trigger.focus({ preventScroll: true });
 		}
 

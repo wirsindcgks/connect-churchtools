@@ -143,7 +143,7 @@ final class SettingsPage
         'groups' => ['group_list', 'groups', 'group_sync', 'group_pages', 'group_embed'],
         // Ohne Auswahl-Reiter: Was oeffentlich ist, entscheidet ChurchTools,
         // der Schalter steht unter „Synchronisation" (siehe PostsTab).
-        'posts' => ['post_list', 'post_sync', 'post_embed'],
+        'posts' => ['post_list', 'post_sync', 'post_pages', 'post_embed'],
         'settings' => ['connection', 'design', 'updates', 'log'],
     ];
 
@@ -255,6 +255,7 @@ final class SettingsPage
             'group_embed' => __('Einbinden', 'churchtools-plugin'),
             'post_list' => __('Beitragsliste', 'churchtools-plugin'),
             'post_sync' => __('Synchronisation', 'churchtools-plugin'),
+            'post_pages' => __('Eigene Seiten', 'churchtools-plugin'),
             'post_embed' => __('Einbinden', 'churchtools-plugin'),
             'sync' => __('Synchronisation', 'churchtools-plugin'),
             'design' => __('Design', 'churchtools-plugin'),
@@ -301,6 +302,7 @@ final class SettingsPage
             'group_embed' => 'editor-code',
             'post_list' => 'list-view',
             'post_sync' => 'update',
+            'post_pages' => 'admin-links',
             'post_embed' => 'editor-code',
             'sync' => 'update',
             'design' => 'admin-appearance',
@@ -564,12 +566,10 @@ final class SettingsPage
         // (Frontend\HostedPage::chosenPageId()).
         $detailPageId = $existing['detail_page_id'];
         if (array_key_exists('detail_page_id', $input)) {
-            $detailPageId = HostedPage::chosenPageId(
-                (int) $input['detail_page_id'],
-                (int) $detailPageId,
-                GroupSettings::get()['page_id'],
-                __('Diese Seite ist schon die Elternseite der Gruppen. Termine brauchen eine eigene.', 'churchtools-plugin')
-            );
+            $detailPageId = HostedPage::chosenPageId((int) $input['detail_page_id'], (int) $detailPageId, [
+                GroupSettings::get()['page_id'] => __('Diese Seite ist schon die Elternseite der Gruppen. Termine brauchen eine eigene.', 'churchtools-plugin'),
+                PostSettings::get()['page_id'] => __('Diese Seite ist schon die Elternseite der Beiträge. Termine brauchen eine eigene.', 'churchtools-plugin'),
+            ]);
         }
 
         $mediaAspectRatio = $existing['media_aspect_ratio'];
@@ -1933,6 +1933,8 @@ final class SettingsPage
                 <?php PostsTab::renderList(); ?>
             <?php elseif ($tab === 'post_sync') : ?>
                 <?php PostsTab::renderSync(); ?>
+            <?php elseif ($tab === 'post_pages') : ?>
+                <?php PostsTab::renderPages(); ?>
             <?php elseif ($tab === 'post_embed') : ?>
                 <?php PostsTab::renderEmbed(); ?>
             <?php elseif ($tab === 'updates') : ?>
