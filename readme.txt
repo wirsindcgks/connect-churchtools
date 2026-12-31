@@ -31,7 +31,7 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 
 1. Unter https://github.com/wirsindcgks/connect-churchtools/releases/latest die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen – nicht „Source code (zip)“, darin fehlen die gebauten Bestandteile.
 2. Unter Plugins → Installieren → Plugin hochladen installieren und aktivieren. Im Menü erscheint „ChurchTools“.
-3. Einstellungen → Verbindung: Instanz-Namen (`musterkirche` für https://musterkirche.church.tools) und API-Key eintragen, dann „Verbindung testen“.
+3. Einstellungen → Verbindung: Instanz-Namen (`musterkirche` für https://musterkirche.church.tools, bei Instanzen unter krz.tools die ganze Adresse `musterkirche.krz.tools`) und API-Key eintragen, dann „Verbindung testen“.
 4. Termine → Kalender: „Kalender von ChurchTools laden“ und die gewünschten anhaken, optional mit Farbe und Standardbild.
 5. Übersicht: einmal „Jetzt synchronisieren“. Danach läuft der Abgleich von selbst.
 6. Den Block „Termine (ChurchTools)“, das WPBakery-Element oder einen Shortcode einfügen. Fertige Beispiele stehen je Bereich unter „Einbinden“.
@@ -105,7 +105,7 @@ Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewü
 `[ctp_groups homepage="Kleingruppen" finder="1" search="1"]`
 `[ctp_groups groups="514,269" layout="featured"]`
 
-* `homepage` – Name oder ID der Homepage. Leer = die einzige aktive; bei mehreren aktiven bleibt die Liste leer.
+* `homepage` – Name oder ID der Homepage. Leer = alle aktiven Homepages, jede Gruppe einmal (seit 2.11).
 * `groups` – einzelne Gruppen nach ID, in dieser Reihenfolge, statt `homepage`. Die IDs stehen unter Gruppen → Gruppenliste; wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, der Block zeigt sie als „nicht mehr verfügbar“.
 * `source` – `homepage` oder `groups`: welche Angabe gilt. Leer = `groups`, sobald Gruppen angegeben sind. Das WPBakery-Element setzt es selbst.
 * `layout` – `grid` (Standard) oder `featured` (je Gruppe eine große Kachel, Bild neben dem Auszug).
@@ -113,7 +113,7 @@ Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewü
 * `finder` – `1` zeigt Knöpfe für Kategorie, Wochentag und Zielgruppe. Nur `grid`.
 * `search` – `1` zeigt das Suchfeld (Name, Kategorie, Wochentag, Zielgruppe, Beschreibung). Nur `grid`.
 
-Ein Klick auf die Kachel öffnet die Gruppe im Popup mit dem ganzen Text; nach ChurchTools führt nur der Button „In ChurchTools ansehen“. Hat die Gruppe eine Höchstzahl, stehen die freien Plätze dabei. Ein Knopf im Gruppenfinder erscheint nur, wenn er die Liste eingrenzt; Gruppen für „Jeder“ und solche ohne Zielgruppe passen zu jeder gewählten Zielgruppe.
+Ein Klick auf die Kachel öffnet die Gruppe im Popup mit dem ganzen Text; nach ChurchTools führt nur der Button „In ChurchTools ansehen“. Unter Gruppen → Synchronisation lässt er sich auf das Popup beschränken oder ausblenden; dort lässt sich auch der Treffpunkt der Gruppen übernehmen und anzeigen (ab Werk aus, öffentlich sichtbar). Hat die Gruppe eine Höchstzahl, stehen die freien Plätze dabei. Ein Knopf im Gruppenfinder erscheint nur, wenn er die Liste eingrenzt; Gruppen für „Jeder“ und solche ohne Zielgruppe passen zu jeder gewählten Zielgruppe.
 
 Das „Sync-Intervall“ steht unter Gruppen → Synchronisation (Standard: täglich). Beim Deaktivieren einer Homepage entfernt der nächste Lauf ihre Gruppen samt Bildern.
 
@@ -153,6 +153,8 @@ Voraussetzung sind Permalinks (Einstellungen → Permalinks, alles außer „Ein
 Alle Knöpfe schaltet und platziert man unter „Einstellungen → Design“, Bereich „Detailansicht“, bei „Aufbau der Detailansicht“. Im Popup passen zwei bis drei nebeneinander. Keiner lädt ein Skript von Drittanbietern oder ein Zählpixel.
 
 **Anmelden** (ab Werk an) erscheint bei Terminen mit Anmeldung und führt auf die Anmeldeseite in ChurchTools; die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze („Noch 3 Plätze frei“); ausgebucht ohne Warteliste ist der Knopf ausgegraut. **Die Anmeldegruppe muss in ChurchTools sichtbar geschaltet sein** – ChurchTools legt sie unveröffentlicht an und meldet dem Plugin bis dahin keine Anmeldung. Bei geschlossener Anmeldung erscheint nichts. Mit „Auch in Liste und Kacheln anzeigen“ (ab Werk aus) steht der Knopf auch dort und in „Nächster Termin“.
+
+**Weitere Informationen** (ab Werk aus) führt zur Adresse aus dem Feld „Link“ des Termins. Interne ChurchTools-Seiten entfallen, weil Besucher dort nur die Anmeldung sähen. **Kartenlink** (ab Werk aus): „Auf Google Maps ansehen“ hinter dem Ort, wenn Straße oder Koordinaten bekannt sind; eingebettet wird keine Karte.
 
 **Teilen** (ab Werk aus) öffnet auf dem Telefon das Teilen-Menü. Am Rechner kopiert er die Adresse und meldet „Link kopiert“; ohne HTTPS zeigt er sie zum Markieren. In Messengern erscheint der Termin mit eigenem Titel und Bild.
 
@@ -270,9 +272,9 @@ Beide tragen die Plugin-Version in der Adresse, ein Update lädt sie also neu. I
 
 Auf dem eigenen Server, Bilder in der Mediathek. Besucher laden nichts von ChurchTools, und das Plugin setzt keine Cookies:
 
-* **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender und die übrige Antwort von ChurchTools ohne Verweise auf Personen. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
+* **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender, Tags und der Link am Termin. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
 * **Anmeldungen**: nur, ob man sich anmelden kann, die freien Plätze und ob es eine Warteliste gibt.
-* **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl. Keine Namen von Mitgliedern oder Leitern.
+* **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl, auf Wunsch der Treffpunkt. Keine Namen von Mitgliedern oder Leitern.
 * **Beiträge**, nur wenn eingeschaltet: die neuesten (ab Werk 30) mit Titel, Text, Datum, Ablaufdatum, Gruppe und bis zu vier Bildern. Keine Verfasser, Kommentare oder Reaktionen.
 * **Protokoll**: höchstens 30 Tage oder 1000 Einträge, ohne Key und Personendaten.
 

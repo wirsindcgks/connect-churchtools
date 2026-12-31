@@ -17,7 +17,7 @@
  * ChurchTools fuehrt der Button (partials/group-cta.php). Die Zelle um die
  * Kachel ist die Einheit, in der frontend.js das <template> sucht.
  *
- * @version 2.1.0
+ * @version 2.11.0
  *
  * @var array $groups
  * @var array $args
@@ -69,6 +69,13 @@ if (!defined('ABSPATH')) {
                                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons:: returns fixed, hard-coded SVG markup with no request input (see Icons.php docblock). ?>
                                 <?php echo Icons::clock(); ?>
                                 <?php echo esc_html($group['schedule']); ?>
+                            </span>
+                        <?php endif; ?>
+                        <?php if (!empty($group['place_labels'])) : ?>
+                            <span class="ctp-events__meta-item ctp-events__meta-item--location">
+                                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
+                                <?php echo Icons::location(); ?>
+                                <?php echo esc_html($group['place_labels'][0]); ?>
                             </span>
                         <?php endif; ?>
                         <?php if ($group['target_group_label'] !== '') : ?>

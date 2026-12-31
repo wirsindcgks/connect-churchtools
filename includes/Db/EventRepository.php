@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Db;
 
+use ChurchToolsPlugin\Sync\EventLink;
 use ChurchToolsPlugin\Sync\SyncEngine;
 use DateTimeInterface;
 
@@ -23,7 +24,7 @@ class EventRepository
      */
     private const LIST_COLUMNS = 'id, ct_event_id, ct_calendar_id, title, base_title, subtitle, description, '
         . 'start_date, end_date, all_day, location, location_at_church, location_data, image_url, '
-        . 'signup_group_id, tag_ids, attachment_id, created_at, updated_at';
+        . 'signup_group_id, tag_ids, link_url, attachment_id, created_at, updated_at';
 
     /** Spaltenbreiten in Zeichen (Db\Installer), siehe contentValues(). */
     private const VARCHAR_LENGTH = 255;
@@ -58,8 +59,8 @@ class EventRepository
 
         $result = $wpdb->query($wpdb->prepare(
             'INSERT INTO %i
-                (ct_event_id, ct_calendar_id, title, base_title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, updated_at)
-             VALUES (%d, %d, %s, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s)
+                (ct_event_id, ct_calendar_id, title, base_title, subtitle, description, start_date, end_date, all_day, location, location_at_church, location_data, image_url, signup_group_id, tag_ids, link_url, updated_at)
+             VALUES (%d, %d, %s, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, %d, %s, %s, %s)
              ON DUPLICATE KEY UPDATE
                 ct_calendar_id = VALUES(ct_calendar_id),
                 title = VALUES(title),
@@ -74,6 +75,7 @@ class EventRepository
                 image_url = VALUES(image_url),
                 signup_group_id = VALUES(signup_group_id),
                 tag_ids = VALUES(tag_ids),
+                link_url = VALUES(link_url),
                 updated_at = VALUES(updated_at)',
             $this->table,
             $event['ct_event_id'],
@@ -91,6 +93,7 @@ class EventRepository
             $content['image_url'],
             $content['signup_group_id'],
             $content['tag_ids'],
+            $content['link_url'],
             is_string($event['updated_at'] ?? null) && $event['updated_at'] !== ''
                 ? $event['updated_at']
                 : current_time('mysql')
@@ -222,6 +225,7 @@ class EventRepository
             'image_url' => self::fit($event['image_url'] ?? '', self::IMAGE_URL_LENGTH),
             'signup_group_id' => max(0, (int) ($event['signup_group_id'] ?? 0)),
             'tag_ids' => self::fit($event['tag_ids'] ?? '', self::VARCHAR_LENGTH),
+            'link_url' => self::fit($event['link_url'] ?? '', EventLink::MAX_LENGTH),
         ];
     }
 

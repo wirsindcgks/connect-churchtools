@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Groups;
 
+use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
@@ -643,5 +644,97 @@ final class GroupSyncTest extends TestCase
             'requestedSeatsCount' => 0,
             'canSignUp' => true,
         ], $overrides);
+    }
+
+    public function testPlacesAreNotStoredUnlessAskedFor(): void
+    {
+        $raw = $this->group(44, 'Hauskreis');
+        $raw['information']['groupPlaces'] = [['name' => 'Wohnzimmer', 'street' => 'Musterweg 1', 'city' => 'Musterstadt']];
+
+        $this->assertArrayNotHasKey('places', GroupSync::normalizeGroup($raw, self::BASE));
+    }
+
+    /** Nur benannte Felder, nie die ungenauen Koordinaten, keine Dubletten, hoechstens fuenf. */
+    public function testPlacesAreTakenAsAnAllowlist(): void
+    {
+        $full = [
+            'id' => 7, 'name' => 'Wohnzimmer', 'street' => ' Musterweg 1 ', 'addition' => 'Hinterhaus',
+            'zip' => 12345, 'city' => 'Musterstadt', 'district' => '', 'country' => 'DE',
+            'latitude' => 49.5, 'longitude' => '8.5', 'latitudeLoose' => 49.1, 'longitudeLoose' => 8.1,
+            'personId' => 4711, 'meetingAt' => 'x',
+        ];
+        $raw = $this->group(44, 'Hauskreis');
+        $raw['information']['groupPlaces'] = [
+            'Muell', ['latitude' => '49', 'longitude' => '8'], ['name' => ['x']], $full, $full,
+            ['city' => 'A'], ['city' => 'B'], ['city' => 'C'], ['city' => 'D'], ['city' => 'E'],
+        ];
+
+        $places = GroupSync::normalizeGroup($raw, self::BASE, true)['places'];
+
+        $this->assertSame([
+            'name' => 'Wohnzimmer', 'street' => 'Musterweg 1', 'addition' => 'Hinterhaus',
+            'zip' => '12345', 'city' => 'Musterstadt', 'latitude' => '49.5', 'longitude' => '8.5',
+        ], $places[0]);
+        $this->assertCount(5, $places);
+        $this->assertSame(['Musterstadt', 'A', 'B', 'C', 'D'], array_column($places, 'city'));
+    }
+
+    /** Ohne „Straße anzeigen“ liefert ChurchTools nur den Ort - mehr wird nicht daraus. */
+    public function testAPlaceWithoutStreetAndARubbishList(): void
+    {
+        $raw = $this->group(44, 'Hauskreis');
+        $raw['information']['groupPlaces'] = [['city' => 'Musterstadt', 'latitudeLoose' => 49.1, 'longitudeLoose' => 8.1]];
+        $this->assertSame([['city' => 'Musterstadt']], GroupSync::normalizeGroup($raw, self::BASE, true)['places']);
+
+        $raw['information']['groupPlaces'] = 'kaputt';
+        $this->assertSame([], GroupSync::normalizeGroup($raw, self::BASE, true)['places']);
+    }
+
+    public function testRunTakesPlacesOnlyWhenSwitchedOnAndDropsStoredOnesWhenOff(): void
+    {
+        $homepages = [9 => ['name' => 'Kleingruppen', 'hash' => 'AbC123', 'enabled' => true]];
+        $raw = $this->group(44, 'Hauskreis', [], false);
+        $raw['information']['groupPlaces'] = [['city' => 'Musterstadt']];
+
+        $this->configure($homepages);
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => $homepages, 'show_places' => true]);
+        ctp_test_queue_http([$this->listEntry('9', 'Kleingruppen', 'AbC123')]);
+        ctp_test_queue_http(['id' => 9, 'groups' => [$raw]]);
+        ctp_test_queue_http(['sources' => []]);
+        ctp_test_queue_raw_http((string) wp_json_encode(['brand' => 'ChurchTools']));
+
+        GroupSync::run();
+
+        $this->assertSame([['city' => 'Musterstadt']], GroupSync::groupsFor(9)[0]['places']);
+
+        // Ausgeschaltet und der Abruf scheitert: Der Bestand bleibt, die Orte nicht.
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => $homepages, 'show_places' => false]);
+        ctp_test_reset_http();
+        ctp_test_queue_http([$this->listEntry('9', 'Kleingruppen', 'AbC123')]);
+        ctp_test_queue_raw_http('Not Found', 404);
+        ctp_test_queue_raw_http((string) wp_json_encode(['brand' => 'ChurchTools']));
+
+        GroupSync::run();
+
+        $this->assertSame('Hauskreis', GroupSync::groupsFor(9)[0]['name']);
+        $this->assertArrayNotHasKey('places', GroupSync::groupsFor(9)[0]);
+    }
+
+    /** Beim Ausschalten sofort, nicht erst mit einem Lauf, der auch ausfallen kann. */
+    public function testSwitchingPlacesOffForgetsThemWithoutARun(): void
+    {
+        $homepages = [9 => ['name' => 'Kleingruppen', 'hash' => 'AbC123', 'enabled' => true]];
+        $settings = ['homepages' => $homepages, 'sync_interval' => 'daily', 'show_places' => true];
+        ctp_test_set_option(GroupSettings::OPTION_KEY, $settings);
+        ctp_test_set_option(GroupSync::DATA_OPTION, [9 => ['groups' => [['id' => 1, 'name' => 'A', 'places' => [['city' => 'Musterstadt']]]]]]);
+
+        Installer::onGroupSettingsUpdated($settings, $settings);
+        $this->assertStringContainsString('Musterstadt', (string) wp_json_encode(get_option(GroupSync::DATA_OPTION)));
+
+        Installer::onGroupSettingsUpdated($settings, ['show_places' => false] + $settings);
+
+        $stored = get_option(GroupSync::DATA_OPTION);
+        $this->assertStringNotContainsString('Musterstadt', (string) wp_json_encode($stored));
+        $this->assertSame('A', $stored[9]['groups'][0]['name']);
     }
 }

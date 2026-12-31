@@ -8,7 +8,7 @@ Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt sei
 
 `[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`, `month` – seit 2.5), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
 
-`[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`.
+`[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`. Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages (seit 2.11; davor blieb die Liste bei mehreren aktiven Homepages leer).
 
 `[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten); seit 2.11 `finder`, `search`, `paging` (ab Werk `0`).
 

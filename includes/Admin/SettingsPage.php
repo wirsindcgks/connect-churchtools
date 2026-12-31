@@ -434,7 +434,7 @@ final class SettingsPage
      * Mit einer Ausnahme (Sicherheits-Review 2026-09-14): Der gespeicherte Key
      * geht nur an die gespeicherte Instanz. Vorher liess sich eine andere
      * Instanz eintippen und der gespeicherte Key dazunehmen - er ging dann an
-     * einen fremden `*.church.tools`-Host, und wer dort mitliest, hatte ihn.
+     * einen fremden ChurchTools-Host, und wer dort mitliest, hatte ihn.
      * Wer eine andere Instanz testen will, tippt deren Key mit ein.
      *
      * @return array{instance: string, api_key: string, base_url: string, error: string}
@@ -677,6 +677,12 @@ final class SettingsPage
             'card_signup_enabled' => array_key_exists('card_signup_enabled', $input)
                 ? (bool) $input['card_signup_enabled']
                 : $existing['card_signup_enabled'],
+            'detail_link_enabled' => array_key_exists('detail_link_enabled', $input)
+                ? (bool) $input['detail_link_enabled']
+                : $existing['detail_link_enabled'],
+            'map_link_enabled' => array_key_exists('map_link_enabled', $input)
+                ? (bool) $input['map_link_enabled']
+                : $existing['map_link_enabled'],
             'detail_tags_enabled' => array_key_exists('detail_tags_enabled', $input)
                 ? (bool) $input['detail_tags_enabled']
                 : $existing['detail_tags_enabled'],
@@ -762,7 +768,9 @@ final class SettingsPage
     /**
      * Accepts either a bare instance name ("musterkirche") or a full URL a user
      * might paste by habit ("https://musterkirche.church.tools/") and normalizes
-     * both to "musterkirche".
+     * both to "musterkirche". Unter den uebrigen Domains aus
+     * Settings::INSTANCE_DOMAINS bleibt der ganze Host stehen
+     * ("musterkirche.krz.tools").
      *
      * Alles andere wird abgelehnt statt zurechtgestutzt: Aus "example.org"
      * machte das Streichen unpassender Zeichen die Instanz "exampleorg", und
@@ -779,16 +787,20 @@ final class SettingsPage
 
         // Ein Pfad darf nur hinter der vollen Adresse stehen, ein nackter Name
         // hoechstens einen Schraegstrich am Ende tragen.
-        $pattern = '~^(?:https?://)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.church\.tools(?:[/?#].*)?|/)?\z~iD';
+        if (preg_match('~^(?:https?://)?([a-z0-9-]+)/?\z~i', $raw, $matches) === 1) {
+            return Settings::instanceFromHost($matches[1] . '.church.tools');
+        }
 
-        return preg_match($pattern, $raw, $matches) === 1 ? strtolower($matches[1]) : null;
+        return preg_match('~^(?:https?://)?([a-z0-9.-]+)(?:[/?#].*)?\z~i', $raw, $matches) === 1
+            ? Settings::instanceFromHost($matches[1])
+            : null;
     }
 
     private static function invalidInstanceMessage(string $raw): string
     {
         return sprintf(
             /* translators: %s: what was typed into the instance field */
-            __('„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen der Form name.church.tools; eingetragen wird der Teil davor.', 'churchtools-plugin'),
+            __('„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen der Form name.church.tools oder name.krz.tools.', 'churchtools-plugin'),
             mb_substr(sanitize_text_field($raw), 0, 100)
         );
     }
@@ -956,16 +968,21 @@ final class SettingsPage
 
     public function renderInstanceField(): void
     {
+        $instance = (string) Settings::get()['instance'];
+
+        // Steht der ganze Host im Feld, waere die Endung dahinter falsch;
+        // beim Tippen schaltet admin.js sie um.
         printf(
             '<span class="ctp-instance-row">'
             . '<code>https://</code>'
             . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" />'
-            . '<code>.church.tools</code>'
+            . '<code id="ctp-instance-suffix"%4$s>.church.tools</code>'
             . '</span>'
             . '<p class="description">%3$s</p>',
             esc_attr(self::OPTION_KEY),
-            esc_attr(Settings::get()['instance']),
-            esc_html__('Nur den Instanz-Namen, z. B. „musterkirche“ für https://musterkirche.church.tools', 'churchtools-plugin')
+            esc_attr($instance),
+            esc_html__('Nur den Instanz-Namen, z. B. „musterkirche“ für https://musterkirche.church.tools. Leitet ChurchTools auf krz.tools weiter, die ganze Adresse: „musterkirche.krz.tools“.', 'churchtools-plugin'),
+            str_contains($instance, '.') ? ' hidden' : ''
         );
     }
 

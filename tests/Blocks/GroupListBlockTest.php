@@ -49,6 +49,14 @@ final class GroupListBlockTest extends TestCase
         $this->assertSame(2, substr_count($byGroups, 'class="ctp-events__cta ctp-button"'));
     }
 
+    /** Ohne Homepage zeigt der Block alle aktiven, jede Gruppe einmal. */
+    public function testWithoutAHomepageTheBlockShowsAllActiveOnes(): void
+    {
+        $html = (new GroupListBlock())->render(['source' => 'homepage', 'homepage' => '']);
+
+        $this->assertSame(3, substr_count($html, 'role="listitem"'));
+    }
+
     /** Im WPBakery-Baustein stehen die Namen der gewaehlten Gruppen, nicht ihre IDs. */
     public function testWpBakeryShowsGroupNamesInTheElement(): void
     {

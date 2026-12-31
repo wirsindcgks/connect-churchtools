@@ -26,6 +26,14 @@ final class Settings
     /** Obergrenze des Sync-Zeitraums: so weit sucht auch das Nachladen in einem Zug (Frontend\EventPager). */
     public const MAX_SYNC_DAYS_AHEAD = 730;
 
+    /**
+     * Unter diesen Domains liegen ChurchTools-Instanzen, und nur dorthin geht
+     * der API-Key. Eine feste Liste statt eines freien Feldes: Ein beliebiger
+     * Host bekaeme sonst durch einen Tippfehler den Key. `krz.tools` betreibt
+     * das Kirchliche Rechenzentrum; `<name>.church.tools` leitet dort nur um.
+     */
+    public const INSTANCE_DOMAINS = ['church.tools', 'krz.tools'];
+
     /** Siehe writeUnsanitized(). */
     private static bool $writingUnsanitized = false;
 
@@ -156,6 +164,13 @@ final class Settings
             'detail_signup_enabled' => true,
             'card_signup_enabled' => false,
             /*
+             * „Weitere Informationen" und der Kartenlink am Ort (2.11) aus,
+             * wie Teilen und Importieren: Beide waeren auf einer bestehenden
+             * Website neu, und beide fuehren von ihr weg.
+             */
+            'detail_link_enabled' => false,
+            'map_link_enabled' => false,
+            /*
              * Die Tags am Termin (2.3) ueberall an: Sie erscheinen ohnehin erst,
              * wenn im Reiter „Tags" einer angehakt ist - das Bestellen passiert
              * dort.
@@ -201,9 +216,38 @@ final class Settings
         return self::buildBaseUrl(self::get()['instance']);
     }
 
+    /**
+     * Ein Name ohne Punkt liegt unter church.tools, sonst steht der ganze
+     * Host im Feld. Er wird auch hier noch einmal geprueft: An diese Adresse
+     * geht der API-Key, und die Option kann am Formular vorbei geschrieben sein.
+     */
     public static function buildBaseUrl(string $instance): string
     {
-        return $instance === '' ? '' : "https://{$instance}.church.tools";
+        if ($instance === '') {
+            return '';
+        }
+
+        $host = str_contains($instance, '.') ? $instance : $instance . '.church.tools';
+
+        return self::instanceFromHost($host) !== null ? 'https://' . $host : '';
+    }
+
+    /**
+     * Die Instanz zu einem Host, so wie sie gespeichert wird: nur der Name
+     * unter church.tools, unter den uebrigen INSTANCE_DOMAINS der ganze Host.
+     *
+     * @return string|null null fuer jeden Host ausserhalb der Liste.
+     */
+    public static function instanceFromHost(string $host): ?string
+    {
+        $host = strtolower($host);
+        [$name, $domain] = explode('.', $host, 2) + ['', ''];
+
+        if (!in_array($domain, self::INSTANCE_DOMAINS, true) || preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/', $name) !== 1) {
+            return null;
+        }
+
+        return $domain === 'church.tools' ? $name : $host;
     }
 
     public static function getEnabledCalendarIds(): array

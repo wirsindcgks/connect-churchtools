@@ -20,13 +20,57 @@ namespace ChurchToolsPlugin;
  *   fremden Ort, sind sie am meisten wert.
  *
  * Eigene Klasse also nicht nur der Wiederverwendung wegen, sondern weil die
- * Regel fuer Stadt und Ortsteil damit an *einer* Stelle liegt:
- * SyncEngine::formatAddress() baut die sichtbare Ortszeile nach derselben
+ * Regel fuer Stadt und Ortsteil damit an *einer* Stelle liegt: line() baut die
+ * sichtbare Ortszeile (Termine und Treffpunkte der Gruppen) nach derselben
  * Regel, und zwei Kopien davon waeren zwei Stellen, an denen sich ein Teilort
  * unterschiedlich verhaelt.
  */
 final class Address
 {
+    /*
+     * ChurchTools liefert die Adresse als Objekt mit getrennten Feldern und setzt
+     * die Zeile erst in seiner eigenen Oberflaeche zusammen. Wir setzen sie hier,
+     * und zwar bewusst nicht genau wie ChurchTools:
+     *
+     * - `addition` (UI: "Zusatz") kommt mit. Es benennt Gebaeude oder Halle und
+     *   ist die einzige Angabe, die vor Ort gebraucht wird und sich aus der
+     *   Adresse nicht erraten laesst.
+     * - `district` (UI: "Stadtteil") kommt mit, haengt aber an der Stadt statt
+     *   ein eigenes Glied zu sein. Ein Teilort ist haeufig der Name, unter dem
+     *   Ortsfremde den Ort ueberhaupt einordnen, waehrend die politische
+     *   Gemeinde in der PLZ-Zeile ihnen nichts sagt (Nutzerhinweis 2026-09-02).
+     *   "75038 Musterstadt-Musterdorf" ist zugleich die postalisch uebliche
+     *   Schreibweise und bleibt kuerzer als ein weiteres Komma-Glied.
+     * - `country` bleibt weg: Die API liefert den Laendercode ("DE"), und ein
+     *   Code in einer Adresszeile ist schlechter als gar nichts. Eine
+     *   Uebersetzungstabelle waere Aufwand fuer einen Fall, den es hier nicht
+     *   gibt - eine Gemeinde traegt Termine im eigenen Land ein.
+     * - `meetingAt` bleibt weg, weil es kein eigenes Feld ist: Die Antwort fuehrt
+     *   es in ihrem eigenen `@deprecated`-Verzeichnis als Altnamen von `name`.
+     */
+    public static function line(array $address): string
+    {
+        // Dieselbe Regel wie fuer die Anschrift der Gemeinde, und bewusst
+        // nicht noch einmal hier: Zwei Kopien waeren zwei Stellen, an denen
+        // sich ein Teilort unterschiedlich verhaelt.
+        $cityLine = self::cityLine($address);
+
+        $parts = array_filter(
+            array_map(
+                static fn ($value): string => trim((string) $value),
+                [
+                    $address['name'] ?? '',
+                    $address['street'] ?? '',
+                    $address['addition'] ?? '',
+                    $cityLine,
+                ]
+            ),
+            static fn (string $value): bool => $value !== ''
+        );
+
+        return implode(', ', $parts);
+    }
+
     /**
      * „Hauptstrasse 1, 75015 Musterstadt-Musterdorf" - die Anschrift ohne
      * ihren Namen. Den Namen stellt an dieser Stelle der Raum: In der `.ics`

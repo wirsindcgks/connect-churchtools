@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Admin;
 
+use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Posts\PostSettings;
+use ChurchToolsPlugin\Settings;
 
 /**
  * Ein Textvorschlag fuer die Datenschutzerklaerung, dort, wo WordPress solche
@@ -48,6 +50,16 @@ final class PrivacyPolicy
         // Website gar nicht tut, gehoert nicht in ihre Datenschutzerklaerung.
         if (PostSettings::isEnabled()) {
             $paragraphs[] = __('Neuigkeiten auf dieser Website stammen aus Beiträgen öffentlicher Gruppen in ChurchTools. Übernommen werden Titel, Text, Datum, Gruppe und Bilder eines Beitrags, keine Verfasser, Kommentare oder Reaktionen. Beiträge, die in ChurchTools ablaufen oder nicht mehr öffentlich sind, verschwinden beim nächsten Abgleich.', 'churchtools-plugin');
+        }
+
+        // Ebenso nur, wenn Treffpunkte uebernommen werden.
+        if (GroupSettings::get()['show_places']) {
+            $paragraphs[] = __('Von den Gruppen wird auch der Treffpunkt übernommen und angezeigt, so wie er in ChurchTools für die Gruppe eingetragen ist.', 'churchtools-plugin');
+        }
+
+        // Ebenso nur, wenn der Kartenlink eingeschaltet ist.
+        if (Settings::get()['map_link_enabled']) {
+            $paragraphs[] = __('Beim Ort eines Termins kann ein Link zu Google Maps stehen. Eine Karte ist nicht eingebettet: Erst wer den Link anklickt, ruft die Seite von Google auf; dort gilt die Datenschutzerklärung von Google.', 'churchtools-plugin');
         }
 
         $paragraphs = array_merge($paragraphs, [

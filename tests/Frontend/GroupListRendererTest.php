@@ -429,11 +429,11 @@ final class GroupListRendererTest extends TestCase
         ];
     }
 
-    private function homepageWith(array $groups): void
+    private function homepageWith(array $groups, array $settings = []): void
     {
         ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => [
             9 => ['name' => 'Kleingruppen', 'hash' => 'AbC123', 'enabled' => true],
-        ]]);
+        ]] + $settings);
         ctp_test_set_option(GroupSync::DATA_OPTION, [9 => ['fetched' => '', 'empty_runs' => 0, 'groups' => $groups]]);
     }
 
@@ -452,5 +452,128 @@ final class GroupListRendererTest extends TestCase
             'waitinglist' => false,
             'url' => 'https://musterkirche.church.tools/publicgroup/' . $id,
         ];
+    }
+
+    /** Ab Werk steht nichts Neues da, auch wenn noch Treffpunkte gespeichert sind. */
+    public function testStoredPlacesStayHiddenWhileSwitchedOff(): void
+    {
+        $this->homepageWith([$this->groupWithPlaces(269)]);
+
+        $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'search' => true]);
+
+        $this->assertStringNotContainsString('meta-item--location', $html);
+        $this->assertStringNotContainsString('Musterweg', $html);
+        $this->assertStringNotContainsString('musterweg', $html);
+        $this->assertSame(2, substr_count($html, 'class="ctp-events__cta ctp-button"'), 'Button auf Kachel und im Popup.');
+    }
+
+    public function testTheCardShowsTheFirstPlaceAndThePopupAll(): void
+    {
+        foreach (['grid', 'featured'] as $layout) {
+            $this->homepageWith([$this->groupWithPlaces(269)], ['show_places' => true]);
+
+            $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'layout' => $layout, 'search' => true]);
+            preg_match('#<template class="ctp-events__detail-template">.*?</template>#s', $html, $popup);
+            $card = str_replace($popup[0], '', $html);
+
+            $this->assertSame(1, substr_count($card, 'meta-item--location'), $layout);
+            $this->assertStringContainsString('Musterweg 1 &lt;b&gt;', $card, $layout);
+            $this->assertStringNotContainsString('<b>', $html, $layout);
+            $this->assertStringNotContainsString('Zweiter Ort', (string) preg_replace('#data-ctp-group-search="[^"]*"#', '', $card), $layout);
+            $this->assertSame(2, substr_count($popup[0], 'meta-item--location'), $layout);
+            $this->assertStringContainsString('Zweiter Ort', $popup[0], $layout);
+
+            if ($layout === 'grid') {
+                $this->assertMatchesRegularExpression('#data-ctp-group-search="[^"]*zweiter ort#', $card);
+            }
+        }
+    }
+
+    public function testHidingTheLocationInTheDesignHidesThePlaces(): void
+    {
+        $group = GroupListRenderer::prepareGroups([$this->groupWithPlaces(269)], [], ['location'], false, true)[0];
+
+        $this->assertSame([], $group['place_labels']);
+        $this->assertStringNotContainsString('musterweg', $group['finder_search']);
+    }
+
+    public function testTheButtonFollowsTheSettingInBothLayouts(): void
+    {
+        foreach (['grid', 'featured'] as $layout) {
+            foreach (['both' => [1, 1], 'popup' => [0, 1], 'none' => [0, 0]] as $mode => [$onCard, $inPopup]) {
+                $this->homepageWith([$this->group(269, '')], ['cta' => $mode]);
+
+                $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen', 'layout' => $layout]);
+                preg_match('#<template class="ctp-events__detail-template">.*?</template>#s', $html, $popup);
+                $card = str_replace($popup[0], '', $html);
+
+                $this->assertSame($onCard, substr_count($card, 'ctp-events__cta ctp-button'), "$layout $mode Kachel");
+                $this->assertSame($inPopup, substr_count($popup[0], 'ctp-events__cta ctp-button'), "$layout $mode Popup");
+                $this->assertStringContainsString('href="https://musterkirche.church.tools/publicgroup/269"', $card, 'Ohne JavaScript bleibt der Verweis.');
+            }
+        }
+    }
+
+    /** Eine Vorlage im Theme, die das Partial ohne $args['cta'] einbindet, bekommt den Button. */
+    public function testTheButtonPartialDefaultsToShown(): void
+    {
+        $group = $this->group(269, '');
+        $titleId = 't';
+        $args = [];
+
+        ob_start();
+        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-cta.php';
+
+        $this->assertStringContainsString('ctp-button', (string) ob_get_clean());
+    }
+
+    public function testWithoutHomepageAllEnabledHomepagesAreListedOnce(): void
+    {
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => [
+            9 => ['name' => 'Kleingruppen', 'hash' => 'a', 'enabled' => true],
+            6 => ['name' => 'Mitarbeit', 'hash' => 'b', 'enabled' => true],
+            1 => ['name' => 'Alt', 'hash' => 'c', 'enabled' => false],
+        ]]);
+        ctp_test_set_option(GroupSync::DATA_OPTION, [
+            6 => ['groups' => [$this->group(514, 'https://ct/514'), $this->group(83, '')]],
+            9 => ['groups' => [$this->group(269, ''), $this->group(514, '')]],
+            1 => ['groups' => [$this->group(999, '')]],
+        ]);
+
+        $groups = GroupListRenderer::selectGroups('', '');
+
+        $this->assertSame([269, 514, 83], array_column($groups, 'id'));
+        $this->assertSame('', $groups[1]['image_url'], 'Der erste Eintrag gilt, nicht mischen.');
+        $this->assertSame([], GroupListRenderer::selectGroups('Gibt es nicht', ''));
+        $this->assertSame([], GroupListRenderer::selectGroups('Alt', ''));
+        $this->assertSame([], GroupListRenderer::selectGroups('', '', 'groups'), '„Einzelne Gruppen“ ohne Haken zeigt nicht alles.');
+
+        $html = (new GroupListRenderer())->render([]);
+        $this->assertSame(3, substr_count($html, 'role="listitem"'));
+    }
+
+    /** Die Filterfreigaben aller beteiligten Homepages gelten. */
+    public function testTheFinderOfAllHomepagesUsesTheirFilters(): void
+    {
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => [
+            9 => ['name' => 'A', 'hash' => 'a', 'enabled' => true],
+            6 => ['name' => 'B', 'hash' => 'b', 'enabled' => true],
+        ]]);
+        ctp_test_set_option(GroupSync::DATA_OPTION, [
+            9 => ['filters' => [], 'groups' => [$this->group(269, '')]],
+            6 => ['filters' => ['weekday'], 'groups' => [array_merge($this->group(514, ''), ['weekday' => 'Freitag'])]],
+        ]);
+
+        $html = (new GroupListRenderer())->render(['finder' => true]);
+
+        $this->assertStringContainsString('data-ctp-group-value="Freitag"', $html);
+    }
+
+    private function groupWithPlaces(int $id): array
+    {
+        return array_merge($this->group($id, ''), ['places' => [
+            ['street' => 'Musterweg 1 <b>', 'city' => 'Musterstadt'],
+            ['name' => 'Zweiter Ort'],
+        ]]);
     }
 }

@@ -228,7 +228,7 @@ final class Ics
             /*
              * Die Anschrift kommt nur beim Raum im eigenen Haus dazu — trägt
              * der Termin eine eigene Adresse, steht sie schon in der Zeile
-             * (SyncEngine::formatAddress() hat sie zusammengesetzt), und ein
+             * (Address::line() hat sie zusammengesetzt), und ein
              * zweites Mal wäre sie eine Wiederholung.
              */
             $postalLine = $atChurch && $address !== [] ? Address::postalLine($address) : '';

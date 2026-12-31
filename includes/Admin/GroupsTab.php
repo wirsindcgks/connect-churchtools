@@ -224,7 +224,7 @@ final class GroupsTab
                 <h2><?php esc_html_e('Homepage-Auswahl', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('Ersetzt den iframe einer Gruppen-Homepage. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools. Übernommen werden Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, Plätze und Bild – keine Leiter und nichts über Personen.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Ersetzt den iframe einer Gruppen-Homepage. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools. Übernommen werden Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, Plätze und Bild, auf Wunsch auch der Treffpunkt (Gruppen → Synchronisation) – keine Leiter und nichts über Personen.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php
@@ -310,6 +310,12 @@ final class GroupsTab
     public static function renderSync(): void
     {
         $settings = GroupSettings::get();
+        $placesFieldName = GroupSettings::OPTION_KEY . '[show_places]';
+        $ctaLabels = [
+            'both' => __('Auf Kachel und im Popup', 'churchtools-plugin'),
+            'popup' => __('Nur im Popup', 'churchtools-plugin'),
+            'none' => __('Nirgends', 'churchtools-plugin'),
+        ];
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
             <div class="ctp-panel">
@@ -326,6 +332,33 @@ final class GroupsTab
                 ?>
 
                 <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Treffpunkt', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist (siehe Reiter „Räume"). ?>
+                            <input type="hidden" name="<?php echo esc_attr($placesFieldName); ?>" value="0">
+                            <label for="ctp-group-show-places">
+                                <input type="checkbox" id="ctp-group-show-places" name="<?php echo esc_attr($placesFieldName); ?>" value="1" <?php checked($settings['show_places']); ?>>
+                                <?php esc_html_e('Treffpunkt der Gruppen übernehmen und anzeigen', 'churchtools-plugin'); ?>
+                            </label>
+                            <p class="description">
+                                <?php esc_html_e('Der Treffpunkt ist dann öffentlich auf der Website sichtbar; Hauskreise treffen sich oft privat. Ob die Straße dabei ist, bestimmt ChurchTools an der Gruppen-Homepage.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="ctp-group-cta"><?php esc_html_e('Button nach ChurchTools', 'churchtools-plugin'); ?></label></th>
+                        <td>
+                            <select id="ctp-group-cta" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[cta]'); ?>">
+                                <?php foreach (GroupSettings::CTA_MODES as $mode) : ?>
+                                    <option value="<?php echo esc_attr($mode); ?>" <?php selected($settings['cta'], $mode); ?>><?php echo esc_html($ctaLabels[$mode]); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="description">
+                                <?php esc_html_e('Ohne den Button kommen Besucher nicht zur Anmeldung in ChurchTools.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
                     <tr>
                         <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
                         <td>
@@ -592,7 +625,7 @@ final class GroupsTab
                 <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Gruppen (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“; wo er steht, wählt man unter „Synchronisation“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
                 <?php esc_html_e('Wählbar sind nur Gruppen der aktiven Homepages, denn was öffentlich ist, entscheidet ChurchTools.', 'churchtools-plugin'); ?>
@@ -644,7 +677,7 @@ final class GroupsTab
                 <tbody>
                     <tr>
                         <td><code>homepage</code></td>
-                        <td><?php esc_html_e('Name oder ID der Gruppen-Homepage. Leer = die einzige aktive Homepage.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Name oder ID der Gruppen-Homepage. Leer = alle aktiven Homepages.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>

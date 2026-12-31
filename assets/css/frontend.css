@@ -3109,7 +3109,8 @@
  * „In ChurchTools ansehen" an der Gruppe, daneben die Plaetze als Badge wie
  * auf der Gruppenkachel.
  */
-.ctp-events__signup {
+.ctp-events__signup,
+.ctp-events__link {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3139,6 +3140,40 @@
     order: 0;
     margin: 0 auto 0 0;
     padding: 0;
+}
+
+/*
+ * „Weitere Informationen" (2.11) steht wie „Anmelden" links. Stehen beide da,
+ * bleiben sie zusammen und der freie Platz kommt erst hinter dem zweiten.
+ */
+.ctp-events__actions > .ctp-events__link {
+    order: 0;
+    margin: 0 auto 0 0;
+    padding: 0;
+}
+
+.ctp-events__actions > .ctp-events__signup:has(+ .ctp-events__link),
+.ctp-events__actions > .ctp-events__link:has(+ .ctp-events__signup) {
+    margin-inline-end: 0;
+}
+
+/* Im Design-Tab auseinandergezogen: Der freie Platz bleibt hinter dem ersten. */
+.ctp-events__actions > .ctp-events__signup ~ :not(.ctp-events__link) ~ .ctp-events__link,
+.ctp-events__actions > .ctp-events__link ~ :not(.ctp-events__signup) ~ .ctp-events__signup {
+    margin-inline-end: 0;
+}
+
+/* Der Kartenlink hinter dem Ort (2.11, partials/map-link.php). */
+.ctp-events .ctp-events__map-link {
+    display: inline-block;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.ctp-events .ctp-events__map-link:focus-visible {
+    outline: 2px solid var(--ctp-accent-text, var(--ctp-accent));
+    outline-offset: 2px;
 }
 
 /* Ausgebucht ohne Warteliste: sichtbar, aber ohne Ziel - der Badge sagt warum. */

@@ -14,7 +14,7 @@ use ChurchToolsPlugin\Settings;
 
 final class Installer
 {
-    public const DB_VERSION = '1.15.0';
+    public const DB_VERSION = '1.16.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -165,6 +165,12 @@ final class Installer
             self::ensureSchedules();
         }
 
+        // Nicht erst der Lauf: Er kann ausfallen, und die Treffpunkte privater
+        // Hauskreise laegen dann weiter in der Datenbank.
+        if (!is_array($newValue) || empty($newValue['show_places'])) {
+            GroupSync::forgetPlaces();
+        }
+
         // Ein Lauf gleich nach dem Speichern, aus demselben Grund wie bei den
         // Raeumen: Beim Standardintervall „taeglich" saehe man einen neuen
         // Haken sonst erst am naechsten Tag. Auch beim Abwaehlen - dann raeumt
@@ -244,7 +250,9 @@ final class Installer
     /**
      * Neu planen, wenn sich das Intervall aendert oder ob ueberhaupt eine
      * Homepage angehakt ist (davon haengt ab, ob es einen Zeitplan gibt, siehe
-     * ensureSchedules()); sofort laufen, wenn sich die Auswahl aendert.
+     * ensureSchedules()); sofort laufen, wenn sich die Auswahl aendert - oder
+     * ob Treffpunkte uebernommen werden, damit sie gleich kommen bzw.
+     * verschwinden.
      *
      * @param mixed $oldValue
      * @param mixed $newValue
@@ -264,12 +272,14 @@ final class Installer
         };
         $interval = static fn ($settings): string => is_array($settings) ? (string) ($settings['sync_interval'] ?? '') : '';
 
+        $places = static fn ($settings): bool => is_array($settings) && !empty($settings['show_places']);
+
         $old = $enabledIds($oldValue);
         $new = $enabledIds($newValue);
 
         return [
             'reschedule' => $interval($oldValue) !== $interval($newValue) || ($old === []) !== ($new === []),
-            'sync_now' => $old !== $new,
+            'sync_now' => $old !== $new || $places($oldValue) !== $places($newValue),
         ];
     }
 
@@ -661,6 +671,10 @@ final class Installer
         // API, immer ohne die Ergaenzung aus dem Dienstplan; `title` traegt
         // den angezeigten. Bei Zeilen von vor dem Update leer - dort gilt
         // `title`, bis der naechste Lauf die Spalte fuellt.
+        //
+        // link_url (DB 1.16.0, 2.11): der Link des Termins, soweit Besucher
+        // ihn oeffnen koennen (Sync\EventLink), sonst leer - NOT NULL DEFAULT ''
+        // aus demselben Grund wie oben.
         $sql = "CREATE TABLE {$tableName} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             ct_event_id BIGINT UNSIGNED NOT NULL,
@@ -678,6 +692,7 @@ final class Installer
             image_url VARCHAR(1000) NULL,
             signup_group_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             tag_ids VARCHAR(255) NOT NULL DEFAULT '',
+            link_url VARCHAR(1000) NOT NULL DEFAULT '',
             attachment_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
