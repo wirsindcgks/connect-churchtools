@@ -49,6 +49,21 @@ final class DetailSeoTest extends TestCase
     }
 
     /**
+     * WordPress maskiert den Wert aus `pre_get_document_title` nicht mehr:
+     * Ein Titel aus ChurchTools darf das <title> nicht schließen können.
+     */
+    public function testTheTitleCannotLeaveTheTitleElement(): void
+    {
+        DetailSeo::registerForEvent($this->event(['title' => 'Q & A</title><script>x</script>']));
+
+        $title = DetailSeo::title();
+
+        $this->assertStringNotContainsString('<', $title);
+        $this->assertStringNotContainsString('>', $title);
+        $this->assertStringStartsWith('Q & A', $title);
+    }
+
+    /**
      * Ohne registrierten Termin bleibt jeder Wert der, den der Aufrufer
      * mitgebracht hat. Die Filter dieser Klasse hängen einen ganzen Request
      * lang im System, auch auf Seiten, die gar kein Termin sind — dort dürfen

@@ -123,6 +123,10 @@ final class DetailSeo
      * „Gottesdienst – Musterkirche". Der Seitenname gehört dazu: In einer
      * Trefferliste steht ein blanker „Gottesdienst" ohne jeden Hinweis
      * darauf, wessen Gottesdienst gemeint ist.
+     *
+     * Spitze Klammern werden ersetzt statt maskiert: WordPress gibt den Wert
+     * aus `pre_get_document_title` unverändert ins <title>, SEO-Plugins
+     * maskieren ihren selbst - mit esc_html() stünde dort „&amp;lt;".
      */
     public static function title(string $title = ''): string
     {
@@ -131,7 +135,7 @@ final class DetailSeo
         }
 
         $siteName = trim((string) get_bloginfo('name'));
-        $eventTitle = (string) self::$event['title'];
+        $eventTitle = str_replace(['<', '>'], ['‹', '›'], (string) self::$event['title']);
 
         return $siteName === '' ? $eventTitle : sprintf('%s – %s', $eventTitle, $siteName);
     }
