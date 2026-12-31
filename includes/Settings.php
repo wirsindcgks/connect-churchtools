@@ -164,6 +164,13 @@ final class Settings
             'detail_signup_enabled' => true,
             'card_signup_enabled' => false,
             /*
+             * „Weitere Informationen" und der Kartenlink am Ort (2.11) aus,
+             * wie Teilen und Importieren: Beide waeren auf einer bestehenden
+             * Website neu, und beide fuehren von ihr weg.
+             */
+            'detail_link_enabled' => false,
+            'map_link_enabled' => false,
+            /*
              * Die Tags am Termin (2.3) ueberall an: Sie erscheinen ohnehin erst,
              * wenn im Reiter „Tags" einer angehakt ist - das Bestellen passiert
              * dort.

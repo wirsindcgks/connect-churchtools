@@ -14,7 +14,7 @@ use ChurchToolsPlugin\Settings;
 
 final class Installer
 {
-    public const DB_VERSION = '1.15.0';
+    public const DB_VERSION = '1.16.0';
 
     /**
      * The recurrences the "Sync-Intervall" select offers — kept here
@@ -656,6 +656,10 @@ final class Installer
         // API, immer ohne die Ergaenzung aus dem Dienstplan; `title` traegt
         // den angezeigten. Bei Zeilen von vor dem Update leer - dort gilt
         // `title`, bis der naechste Lauf die Spalte fuellt.
+        //
+        // link_url (DB 1.16.0, 2.11): der Link des Termins, soweit Besucher
+        // ihn oeffnen koennen (Sync\EventLink), sonst leer - NOT NULL DEFAULT ''
+        // aus demselben Grund wie oben.
         $sql = "CREATE TABLE {$tableName} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             ct_event_id BIGINT UNSIGNED NOT NULL,
@@ -673,6 +677,7 @@ final class Installer
             image_url VARCHAR(1000) NULL,
             signup_group_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             tag_ids VARCHAR(255) NOT NULL DEFAULT '',
+            link_url VARCHAR(1000) NOT NULL DEFAULT '',
             attachment_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

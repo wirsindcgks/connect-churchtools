@@ -45,6 +45,8 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Eine Gruppenkachel im Raster öffnet das Popup, nach ChurchTools führt der Knopf,** im selben Fenster. So verlässt niemand unangekündigt die Website; nur ohne JavaScript ist auch die Kachel ein Link dorthin. Der Knopf heißt für alle Gruppen „In … ansehen“, denn ob man sich anmelden kann, meldet die API für den API-Benutzer, nicht für Besucher. *(1.28.0 und 1.30.0, [Ausbau und Review][a2], G3, und [`CHANGELOG.md`](../CHANGELOG.md))*
 - **Freie Plätze genau bis 10, darüber „10+“.** Eine große Zahl liest sich wie eine leere Gruppe. *(2026-09-14, [Ausbau und Review][a2], G5)*
 - **Anmeldeknopf am Termin nur bei öffentlicher Anmeldegruppe.** In den strukturierten Daten steht kein Preis, denn `0` hieße „kostenlos“. *(2.1.0, [2.0–2.6][a3])*
+- **Der Link am Termin erscheint nur, wenn Besucher ihn öffnen können.** Oft steht dort eine interne Adresse aus ChurchTools, die zur Anmeldemaske führt; deshalb war das Feld bis 2.10 ganz verworfen. Von ChurchTools-Adressen gelten jetzt nur öffentliche Gruppen und Gruppen-Homepages, umgeschrieben wird nichts. *(2.11, Idee aus einem Fork)*
+- **Karten nur als Link, nie eingebettet,** und nur bei Straße oder Koordinaten. Ein bloßer Ortsname fände irgendeinen Ort. *(2.11, Idee aus einem Fork)*
 - **Monatsansicht:** nicht vor den laufenden Monat zurück, mehrtägige Termine stehen in jedem ihrer Tage, Filter nur nach Kalender und Tags. *(2.5.0, [2.0–2.6][a3])*
 - **Teilen über das Menü des Geräts,** sonst Link kopieren. Keine Knöpfe für einzelne Netzwerke. *([Grundlagen][a1])*
 - **Kalenderdateien ohne Erinnerung, Teilnehmer und Serienregel.** Erinnerungen setzt, wem der Kalender gehört; jedes Vorkommnis ist ein eigener Eintrag. *(1.18.0, [Grundlagen][a1])*

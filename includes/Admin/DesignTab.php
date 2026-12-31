@@ -117,6 +117,8 @@ final class DesignTab
         // darüber: „Gibt es den Knopf überhaupt?" ist die Frage vor „wo steht
         // er?". In der Liste darunter lässt er sich danach frei verschieben.
         add_settings_field('detail_signup_enabled', __('Anmelde-Button', 'churchtools-plugin'), [self::class, 'renderDetailSignupField'], $designDetailPage, 'ctp_design_detail_order');
+        add_settings_field('detail_link_enabled', __('Link-Button', 'churchtools-plugin'), [self::class, 'renderDetailLinkField'], $designDetailPage, 'ctp_design_detail_order');
+        add_settings_field('map_link_enabled', __('Kartenlink', 'churchtools-plugin'), [self::class, 'renderMapLinkField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_tags_enabled', __('Tags', 'churchtools-plugin'), [self::class, 'renderDetailTagsField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_share_enabled', __('Teilen-Button', 'churchtools-plugin'), [self::class, 'renderDetailShareField'], $designDetailPage, 'ctp_design_detail_order');
         add_settings_field('detail_ics_enabled', __('Kalender-Button', 'churchtools-plugin'), [self::class, 'renderDetailIcsField'], $designDetailPage, 'ctp_design_detail_order');
@@ -806,6 +808,36 @@ final class DesignTab
             . '</p>';
     }
 
+    /** Das Häkchen für „Weitere Informationen", den Link des Termins (siehe Sync\EventLink). */
+    public static function renderDetailLinkField(): void
+    {
+        printf('<input type="hidden" name="%1$s[detail_link_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-detail-link" name="%1$s[detail_link_enabled]" value="1" %2$s /> %3$s</label>',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty(Settings::get()['detail_link_enabled']), true, false),
+            esc_html__('„Weitere Informationen“-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
+        );
+        echo '<p class="description">'
+            . esc_html__('Führt zur Adresse im Feld „Link“ des Termins. Interne ChurchTools-Seiten lässt das Plugin weg, Besucher sähen dort nur die Anmeldung.', 'churchtools-plugin')
+            . '</p>';
+    }
+
+    /** Das Häkchen für den Kartenlink am Ort (siehe Frontend\MapLink). */
+    public static function renderMapLinkField(): void
+    {
+        printf('<input type="hidden" name="%1$s[map_link_enabled]" value="0" />', esc_attr(SettingsPage::OPTION_KEY));
+        printf(
+            '<label><input type="checkbox" id="ctp-design-map-link" name="%1$s[map_link_enabled]" value="1" %2$s /> %3$s</label>',
+            esc_attr(SettingsPage::OPTION_KEY),
+            checked(!empty(Settings::get()['map_link_enabled']), true, false),
+            esc_html__('Beim Ort einen Link zu Google Maps anzeigen', 'churchtools-plugin')
+        );
+        echo '<p class="description">'
+            . esc_html__('Nur, wenn ChurchTools eine Straße oder Koordinaten kennt. Es wird keine Karte eingebettet: Daten gehen erst beim Klick an Google.', 'churchtools-plugin')
+            . '</p>';
+    }
+
     /**
      * Das Häkchen für „Importieren". Getrennt vom Teilen-Knopf,
      * weil es eine andere Frage beantwortet: Teilen richtet sich an andere,
@@ -875,6 +907,7 @@ final class DesignTab
             'location' => __('Ort', 'churchtools-plugin'),
             'description' => __('Beschreibung', 'churchtools-plugin'),
             'signup' => __('Anmelde-Button', 'churchtools-plugin'),
+            'link' => __('Link-Button', 'churchtools-plugin'),
             'share' => __('Teilen-Button', 'churchtools-plugin'),
             'ics' => __('Kalender-Button', 'churchtools-plugin'),
             'subscribe' => __('Abo-Button', 'churchtools-plugin'),
@@ -1050,6 +1083,8 @@ final class DesignTab
             'signup' => '<div class="ctp-events__cta-row ctp-events__signup"><span class="ctp-events__cta ctp-button">'
                 . esc_html__('Anmelden', 'churchtools-plugin') . ' ' . Icons::external() . '</span>'
                 . '<span class="ctp-events__badge ctp-events__signup-places">' . esc_html__('Noch 3 Plätze frei', 'churchtools-plugin') . '</span></div>',
+            'link' => '<div class="ctp-events__cta-row ctp-events__link"><span class="ctp-events__cta ctp-button">'
+                . esc_html__('Weitere Informationen', 'churchtools-plugin') . ' ' . Icons::external() . '</span></div>',
             'share' => '<div class="ctp-events__share"><button type="button" class="ctp-events__share-btn ctp-button ctp-button--quiet">'
                 . Icons::share() . esc_html__('Teilen', 'churchtools-plugin') . '</button></div>',
             'ics' => '<div class="ctp-events__share"><span class="ctp-events__share-btn ctp-button ctp-button--quiet">'
@@ -1063,6 +1098,7 @@ final class DesignTab
         $icsEnabled = !empty($settings['detail_ics_enabled']);
         $subscribeEnabled = !empty($settings['detail_subscribe_enabled']);
         $signupEnabled = !empty($settings['detail_signup_enabled']);
+        $linkEnabled = !empty($settings['detail_link_enabled']);
         $tagsEnabled = !empty($settings['detail_tags_enabled']);
         /*
          * Die Rahmung des Termins - und der einzige sichtbare Unterschied
@@ -1104,7 +1140,7 @@ final class DesignTab
                         <?php echo $clickBehavior === 'page' ? '' : 'hidden'; ?>
                     >&larr; <?php esc_html_e('Zurück', 'churchtools-plugin'); ?></span>
                     <?php foreach ($order as $key) : ?>
-                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled, $signupEnabled, $tagsEnabled) ? 'hidden' : ''; ?>>
+                        <div data-key="<?php echo esc_attr($key); ?>" <?php echo self::previewBlockHidden($key, $shareEnabled, $icsEnabled, $subscribeEnabled, $signupEnabled, $tagsEnabled, $linkEnabled) ? 'hidden' : ''; ?>>
                             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $blocks entries are built above from esc_html()/esc_html__()-wrapped strings plus Icons::, same trust boundary as the rest of this admin-only preview markup. ?>
                             <?php echo $blocks[$key] ?? ''; ?>
                         </div>
@@ -1126,9 +1162,11 @@ final class DesignTab
         bool $icsEnabled,
         bool $subscribeEnabled,
         bool $signupEnabled = true,
-        bool $tagsEnabled = true
+        bool $tagsEnabled = true,
+        bool $linkEnabled = false
     ): bool {
-        return ($key === DetailDesign::SIGNUP_KEY && !$signupEnabled)
+        return ($key === DetailDesign::LINK_KEY && !$linkEnabled)
+            || ($key === DetailDesign::SIGNUP_KEY && !$signupEnabled)
             || ($key === DetailDesign::TAGS_KEY && !$tagsEnabled)
             || ($key === DetailDesign::SHARE_KEY && !$shareEnabled)
             || ($key === DetailDesign::ICS_KEY && !$icsEnabled)

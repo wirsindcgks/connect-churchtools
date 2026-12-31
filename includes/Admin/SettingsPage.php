@@ -677,6 +677,12 @@ final class SettingsPage
             'card_signup_enabled' => array_key_exists('card_signup_enabled', $input)
                 ? (bool) $input['card_signup_enabled']
                 : $existing['card_signup_enabled'],
+            'detail_link_enabled' => array_key_exists('detail_link_enabled', $input)
+                ? (bool) $input['detail_link_enabled']
+                : $existing['detail_link_enabled'],
+            'map_link_enabled' => array_key_exists('map_link_enabled', $input)
+                ? (bool) $input['map_link_enabled']
+                : $existing['map_link_enabled'],
             'detail_tags_enabled' => array_key_exists('detail_tags_enabled', $input)
                 ? (bool) $input['detail_tags_enabled']
                 : $existing['detail_tags_enabled'],

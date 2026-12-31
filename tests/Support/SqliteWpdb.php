@@ -105,6 +105,7 @@ final class SqliteWpdb
                 image_url TEXT NULL,
                 signup_group_id INTEGER NOT NULL DEFAULT 0,
                 tag_ids TEXT NOT NULL DEFAULT \'\',
+                link_url TEXT NOT NULL DEFAULT \'\',
                 created_at TEXT NOT NULL DEFAULT \'\',
                 updated_at TEXT NOT NULL DEFAULT \'\'
             )'

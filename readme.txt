@@ -150,6 +150,8 @@ Alle Knöpfe schaltet und platziert man unter „Einstellungen → Design“, Be
 
 **Anmelden** (ab Werk an) erscheint bei Terminen mit Anmeldung und führt auf die Anmeldeseite in ChurchTools; die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze („Noch 3 Plätze frei“); ausgebucht ohne Warteliste ist der Knopf ausgegraut. **Die Anmeldegruppe muss in ChurchTools sichtbar geschaltet sein** – ChurchTools legt sie unveröffentlicht an und meldet dem Plugin bis dahin keine Anmeldung. Bei geschlossener Anmeldung erscheint nichts. Mit „Auch in Liste und Kacheln anzeigen“ (ab Werk aus) steht der Knopf auch dort und in „Nächster Termin“.
 
+**Weitere Informationen** (ab Werk aus) führt zur Adresse aus dem Feld „Link“ des Termins. Interne ChurchTools-Seiten entfallen, weil Besucher dort nur die Anmeldung sähen. **Kartenlink** (ab Werk aus): „Auf Google Maps ansehen“ hinter dem Ort, wenn Straße oder Koordinaten bekannt sind; eingebettet wird keine Karte.
+
 **Teilen** (ab Werk aus) öffnet auf dem Telefon das Teilen-Menü. Am Rechner kopiert er die Adresse und meldet „Link kopiert“; ohne HTTPS zeigt er sie zum Markieren. In Messengern erscheint der Termin mit eigenem Titel und Bild.
 
 **Importieren** (ab Werk aus) legt den Termin als Kalenderdatei (.ics) ab, mit Titel, Zeit, Ort, Beschreibung, Kalendername und Bild, dazu Anschrift und Koordinaten, wo ChurchTools sie kennt. Bei einer Serie fragt er „Nur dieser Termin“ oder „Alle N Termine“ (alle künftigen synchronisierten). Spätere Änderungen erreichen die Datei nicht; erneutes Herunterladen aktualisiert den Eintrag.
@@ -266,7 +268,7 @@ Beide tragen die Plugin-Version in der Adresse, ein Update lädt sie also neu. I
 
 Auf dem eigenen Server, Bilder in der Mediathek. Besucher laden nichts von ChurchTools, und das Plugin setzt keine Cookies:
 
-* **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender und die übrige Antwort von ChurchTools ohne Verweise auf Personen. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
+* **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender, Tags und der Link am Termin. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
 * **Anmeldungen**: nur, ob man sich anmelden kann, die freien Plätze und ob es eine Warteliste gibt.
 * **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl. Keine Namen von Mitgliedern oder Leitern.
 * **Beiträge**, nur wenn eingeschaltet: die neuesten 30 mit Titel, Text, Datum, Ablaufdatum, Gruppe und bis zu vier Bildern. Keine Verfasser, Kommentare oder Reaktionen.

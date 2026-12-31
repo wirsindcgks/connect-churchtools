@@ -819,6 +819,7 @@ final class SyncEngine
             'image_url' => $imageUrl,
             'signup_group_id' => self::signupGroupId($envelope),
             'tag_ids' => self::tagIds($envelope),
+            'link_url' => EventLink::forVisitors($base['link'] ?? null),
         ];
     }
 

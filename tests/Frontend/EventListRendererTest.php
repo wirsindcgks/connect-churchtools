@@ -76,4 +76,40 @@ final class EventListRendererTest extends TestCase
         $this->assertSame('', $events[0]['image_url']);
         $this->assertSame('', $events[0]['image_srcset']);
     }
+
+    /**
+     * Ob „Weitere Informationen" und der Kartenlink erscheinen, entscheidet
+     * sich hier: Ausgeschaltet bekommt keine Vorlage eine Adresse.
+     */
+    public function testLinkAndMapAddressAreEmptyUntilSwitchedOn(): void
+    {
+        $method = new ReflectionMethod(EventListRenderer::class, 'withCalendarMeta');
+        $event = [
+            'id' => 1,
+            'ct_event_id' => 6781,
+            'ct_calendar_id' => 32,
+            'title' => 'Freizeit',
+            'subtitle' => '',
+            'description' => '',
+            'start_date' => '2026-09-06 10:30:00',
+            'end_date' => '2026-09-06 12:00:00',
+            'all_day' => 0,
+            'location' => 'Freibad',
+            'location_data' => '{"street":"Badstraße 1"}',
+            'link_url' => 'https://example.test/mehr',
+            'image_url' => '',
+            'attachment_id' => 0,
+        ];
+
+        ctp_test_set_option('ctp_settings', []);
+        $off = $method->invoke(new EventListRenderer(), [$event], 'none', [])[0];
+        $this->assertSame(['', ''], [$off['link_url'], $off['map_url']]);
+
+        ctp_test_set_option('ctp_settings', ['detail_link_enabled' => true, 'map_link_enabled' => true]);
+        $on = $method->invoke(new EventListRenderer(), [$event], 'none', [])[0];
+        ctp_test_reset_options();
+
+        $this->assertSame('https://example.test/mehr', $on['link_url']);
+        $this->assertStringEndsWith(rawurlencode('Badstraße 1'), $on['map_url']);
+    }
 }
