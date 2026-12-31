@@ -33,9 +33,9 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
-- [ ] **Fork-Ideen:** Umfang der eigenen Seiten für Gruppen und Beiträge entscheiden, siehe unten. Jannes ist in Issue #72 eine Meldung nach dem Release
-  zugesagt, mit der Bitte um einen Test an seiner `krz.tools`-Instanz: ob die Verbindung klappt und ob Bilder und Beiträge ankommen (`PostSync` verwirft
-  andere Hosts als den der Instanz).
+- [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test von 2.11.0 an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
+  Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und wofür er die eigenen Seiten nutzt, siehe
+  „Eigene Seiten für Gruppen und Beiträge“.
 
 **Technik, bei Gelegenheit**
 
@@ -68,8 +68,8 @@ Co-Autoren).
 
 **Noch offen:**
 
-- **Eigene Seiten für Gruppen und Beiträge** (kbg.18/19, kbg.26), samt Sitemap; dazu Terminseiten je Kalender abschaltbar.
-  Größer, nur nach eigener Planung und für beide zusammen.
+- **Eigene Seiten für Gruppen und Beiträge** (kbg.18/19, kbg.26), samt Sitemap: geplant, siehe nächster Abschnitt.
+- **Terminseiten je Kalender abschaltbar** (kbg.18): eigener kleiner Punkt, erst, wenn es jemand wünscht.
 
 **Passt nicht** – nicht übernehmen:
 
@@ -83,6 +83,76 @@ Co-Autoren).
 
 **Bei uns schon gelöst:** Shortcodes außerhalb von `post_content` (kbg.23; 2.7.1 und 2.8.0), Zeitlimit für den Bilddownload
 (kbg.23; 2.8.4), Änderungsdatum nicht bei jedem Abgleich (kbg.19; 2.0.1).
+
+## Eigene Seiten für Gruppen und Beiträge
+
+*Geplant am 2026-12-31. **Wartet auf Jannes** (Issue #72): Seine Antwort entscheidet, ob es alle vier Stücke braucht und womit es losgeht. Vorher wird
+nichts gebaut.*
+
+**Zweck:** Gruppen und Beiträge bekommen wie Termine eine eigene Adresse, zum Verschicken mit eigener Vorschau und auf Wunsch für Suchmaschinen. Die
+eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, also kann es auch anderen fehlen *(Nutzer, 2026-12-31)*.
+**Nicht dabei:** interne Gruppen, Anmeldeformular, Terminseiten je Kalender, ein Direktlink zum Popup.
+
+**Riskanteste Annahmen**
+
+- *Jemand braucht die Seiten wirklich* – **vermutet.** Belegt ist nur, dass der Fork sie hat, nicht, wie sie genutzt werden.
+- *Beiträge bleiben lange genug gespeichert.* Das Plugin hält nur die neuesten 30 (höchstens 100); fällt einer heraus, ist seine Seite weg.
+  **Gemessen** an einer Gemeinde: elf Beiträge in gut zwei Jahren (2026-09), dort reicht es. Für aktivere Gemeinden **vermutet.**
+- *Die Technik mit Elternseite trägt auch für Gruppen und Beiträge.* Bei den Terminen im Einsatz (`EventDetailPage`), für die anderen **vermutet;**
+  das klärt Stück A.
+
+**Entscheidungen** – alle *Vorschlag, noch nicht bestätigt*, sofern nichts anderes dasteht
+
+- Ab Werk aus, ein Klick öffnet weiter das Popup, weil ein Update keine bestehende Seite ändert.
+- Seiten tragen `noindex`, bis der Betreiber sie freigibt, je ein Schalter für Gruppen und Beiträge: Gruppennamen nennen oft Personen, viele Texte sind
+  sehr kurz, und Beiträge richten sich meist an die eigene Gruppe.
+- Adresse `/<elternseite>/<name>-<id>/` mit der ID aus ChurchTools. So bleibt sie nach einer Umbenennung gültig; ein alter Name leitet mit 301 weiter.
+- Gruppen und Beiträge brauchen je eine eigene Elternseite, eine andere als die der Termine. Ohne sie gibt es keine Seiten; eine Notlösung wie
+  `/churchtools-termin/<id>/` kommt nicht dazu, weil sie auf Block-Themes nicht ins Theme passt.
+- Bedienung wie bei den Terminen: Einstellung und Attribut `click` (`default`, `popup`, `page`, `none`) in Shortcode, Block und WPBakery.
+- Treffpunkte aus dem eigenen Feld stehen nur im Popup, nicht auf der Seite. Steht einer im Beschreibungstext, erscheint er; darauf weist die
+  Einstellung hin.
+- Eine Seite gibt es nur, solange die Gruppe auf einer angehakten Homepage steht bzw. der Beitrag öffentlich, gespeichert und nicht abgelaufen ist, sonst 404.
+
+**A. Technik der Terminseite für alle drei** – hängt ab von: Antwort von Jannes
+
+- Dateien: `Frontend/EventDetailPage.php`, `Frontend/DetailSeo.php`, neue gemeinsame Klasse, `tests/Frontend/`
+- Fertig, wenn:
+  - [ ] Adressen, Titel, Canonical und Weiterleitungen der Terminseiten sind unverändert; die bestehenden Tests laufen ohne Anpassung ihrer Erwartungen.
+  - [ ] Echte Unterseiten einer Elternseite bleiben erreichbar (Test).
+- Nur echt prüfbar: Terminseite auf einer Website mit Seitenbaukasten
+
+**B. Gruppenseiten** – hängt ab von: A
+
+- Dateien: `Groups/GroupSettings.php`, `Frontend/GroupListRenderer.php`, neue Seitenklasse, Vorlagen `group-*`, Block, WPBakery, `docs/GRUPPEN.md`,
+  `docs/COMPATIBILITY.md`
+- Fertig, wenn:
+  - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_groups]` unverändert (Test).
+  - [ ] Umbenannte Gruppe: Die alte Adresse leitet auf die neue weiter. Nicht mehr freigegebene Gruppe: 404 (Test).
+  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist, auch mit Yoast und Rank Math (Test), und nennt keinen Treffpunkt aus dem eigenen Feld (Test).
+  - [ ] Dieselbe Elternseite zweimal zu wählen, wird mit einer Meldung abgelehnt (Test).
+- Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
+
+**C. Beitragsseiten** – hängt ab von: A
+
+- Dateien: `Posts/PostSettings.php`, `Frontend/PostListRenderer.php`, neue Seitenklasse, Vorlagen `post-*`, Block, WPBakery, `docs/BEITRAEGE.md`,
+  `docs/COMPATIBILITY.md`
+- Fertig, wenn:
+  - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_posts]` unverändert (Test).
+  - [ ] Ein abgelaufener oder herausgefallener Beitrag und ein ausgeschalteter Abgleich ergeben 404 (Test).
+  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist (Test), und nennt keinen Verfasser.
+  - [ ] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
+- Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
+
+**D. Sitemaps** – hängt ab von: B und C
+
+- Dateien: `Frontend/EventSitemap.php`, neue Klassen für Gruppen und Beiträge, `docs/COMPATIBILITY.md`
+- Fertig, wenn:
+  - [ ] Nur freigegebene Seiten stehen darin, Gruppen nur mit Beschreibung; sonst ist die Datei leer und fehlt in der `robots.txt` (Test).
+  - [ ] Ein Änderungsdatum steht nur dort, wo das Plugin eins kennt.
+- Nur echt prüfbar: Einlesen in der Search Console
+
+**Offen:** Antwort von Jannes; danach bestätigt der Nutzer die Vorschläge.
 
 ## Wegweiser ins Archiv
 
