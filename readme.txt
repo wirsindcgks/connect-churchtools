@@ -154,7 +154,7 @@ Alle Knöpfe schaltet und platziert man unter „Einstellungen → Design“, Be
 
 **Anmelden** (ab Werk an) erscheint bei Terminen mit Anmeldung und führt auf die Anmeldeseite in ChurchTools; die Website speichert keine Anmeldungen. Daneben stehen die freien Plätze („Noch 3 Plätze frei“); ausgebucht ohne Warteliste ist der Knopf ausgegraut. **Die Anmeldegruppe muss in ChurchTools sichtbar geschaltet sein** – ChurchTools legt sie unveröffentlicht an und meldet dem Plugin bis dahin keine Anmeldung. Bei geschlossener Anmeldung erscheint nichts. Mit „Auch in Liste und Kacheln anzeigen“ (ab Werk aus) steht der Knopf auch dort und in „Nächster Termin“.
 
-**Weitere Informationen** (ab Werk aus) führt zur Adresse aus dem Feld „Link“ des Termins. Interne ChurchTools-Seiten entfallen, weil Besucher dort nur die Anmeldung sähen. **Kartenlink** (ab Werk aus): „Auf Google Maps ansehen“ hinter dem Ort, wenn Straße oder Koordinaten bekannt sind; eingebettet wird keine Karte.
+**Weitere Informationen** (ab Werk aus) führt zur Adresse aus dem Feld „Link“ des Termins. Interne ChurchTools-Seiten entfallen, weil Besucher dort nur die Anmeldung sähen. **Kartenlink** (ab Werk aus): „Auf Google Maps ansehen“ hinter dem Ort eines Termins und dem Treffpunkt einer Gruppe, wenn Straße oder Koordinaten bekannt sind; eingebettet wird keine Karte.
 
 **Teilen** (ab Werk aus) öffnet auf dem Telefon das Teilen-Menü. Am Rechner kopiert er die Adresse und meldet „Link kopiert“; ohne HTTPS zeigt er sie zum Markieren. In Messengern erscheint der Termin mit eigenem Titel und Bild.
 

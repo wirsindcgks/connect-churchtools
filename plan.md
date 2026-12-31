@@ -66,9 +66,9 @@ nachgefragt am 2026-12-28. Auftrag des Nutzers vom 2026-12-31: eigenständig ums
   Beiträge den Host unter `krz.tools` nennen – `PostSync` verwirft Bilder und Beiträge von anderen Hosts.
 - **Punkt 1, Beiträge:** gebaut 2026-12-31, PR #123. `limit` nimmt ChurchTools bis 200 an (gemessen).
 - **Punkt 2, kleine Ergänzungen:** gebaut 2026-12-31, PR #121 (Link am Termin, Kartenlink) und #122 (Treffpunkt, Knopf, alle Homepages).
-  Treffpunkte ab Werk aus und dann auch nicht gespeichert. **Noch offen:** Kartenlink am Treffpunkt der Gruppe
-  (`MapLink::forAddress()`, sobald #121 und #122 in `main` sind); Kalendername je Einbindung abschaltbar. Beides sowie Link und
-  Treffpunkt noch nicht mit echten Daten geprüft: Im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
+  Treffpunkte ab Werk aus und dann auch nicht gespeichert. Der Kartenlink gilt seit demselben Tag
+  auch für die Treffpunkte im Gruppen-Popup. **Noch offen:** Kalendername je Einbindung abschaltbar; Link und Treffpunkt sind noch
+  nicht mit echten Daten geprüft, im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
 
 Gesichtet bis `1.38.0-kbg.26` (2026-12-23). Der Fork zweigt bei 1.38.0 ab, ein Autor: GitHub `@jannes-it`; Issues und Diskussionen
 sind dort abgeschaltet, Kontakt daher per Issue bei uns. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus

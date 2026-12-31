@@ -168,7 +168,11 @@ if (!defined('ABSPATH')) {
                 <?php if (($event['map_url'] ?? '') !== '') : ?>
                     <span>
                         <?php echo esc_html($event['location']); ?>
-                        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/map-link.php'; ?>
+                        <?php
+                        $ctpMapUrl = (string) $event['map_url'];
+                        $ctpMapPlace = (string) $event['location'];
+                        require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/map-link.php';
+                        ?>
                     </span>
                 <?php else : ?>
                     <?php echo esc_html($event['location']); ?>

@@ -106,7 +106,8 @@ final class GroupListRenderer
         $args['columns'] = min(self::MAX_COLUMNS, max(self::MIN_COLUMNS, (int) $args['columns']));
         $args['layout'] = in_array($args['layout'], self::LAYOUTS, true) ? $args['layout'] : 'grid';
         $args['instance'] = wp_unique_id('ctp-groups-');
-        $args = array_merge($args, EventListRenderer::designArgs(Settings::get()));
+        $designSettings = Settings::get();
+        $args = array_merge($args, EventListRenderer::designArgs($designSettings));
 
         $settings = GroupSettings::get();
         // Fuer partials/group-cta.php. Aus den Einstellungen, nicht aus dem
@@ -119,7 +120,8 @@ final class GroupListRenderer
             GroupSync::imageMap(),
             $args['hidden_elements'],
             $args['layout'] === 'featured',
-            $settings['show_places']
+            $settings['show_places'],
+            $designSettings['map_link_enabled']
         );
 
         // Die Beitraege je Gruppe fuer das Popup: aus dem gespeicherten
@@ -321,7 +323,7 @@ final class GroupListRenderer
      *
      * @return list<array>
      */
-    public static function prepareGroups(array $groups, array $imageMap, array $hiddenElements = [], bool $withDescription = false, bool $showPlaces = false): array
+    public static function prepareGroups(array $groups, array $imageMap, array $hiddenElements = [], bool $withDescription = false, bool $showPlaces = false, bool $mapLinks = false): array
     {
         $prepared = [];
 
@@ -348,9 +350,11 @@ final class GroupListRenderer
             if (!$showPlaces) {
                 unset($group['places']);
             }
-            $group['place_labels'] = in_array('location', $hiddenElements, true)
-                ? []
-                : self::placeLabels($group);
+            $places = in_array('location', $hiddenElements, true) ? [] : self::visiblePlaces($group);
+            $group['place_labels'] = array_map([Address::class, 'line'], $places);
+            // Je Zeile die Adresse des Kartenlinks oder '' (nur im Popup, die
+            // Kachel ist selbst schon anklickbar).
+            $group['place_map_urls'] = $mapLinks ? array_map([MapLink::class, 'forAddress'], $places) : [];
             $group['excerpt'] = in_array('excerpt', $hiddenElements, true) || (string) ($group['note'] ?? '') === ''
                 ? ''
                 : EventFormatter::excerpt((string) $group['note'], self::EXCERPT_WORDS);
@@ -484,16 +488,17 @@ final class GroupListRenderer
         return (string) preg_replace('#^<p>(.*)</p>$#s', '$1', trim(EventFormatter::descriptionHtml($line)));
     }
 
-    /** @return list<string> */
-    private static function placeLabels(array $group): array
+    /**
+     * Die Treffpunkte, von denen etwas zu lesen ist.
+     *
+     * @return list<array>
+     */
+    private static function visiblePlaces(array $group): array
     {
-        $places = is_array($group['places'] ?? null) ? $group['places'] : [];
-        $labels = array_map(
-            static fn ($place): string => is_array($place) ? Address::line($place) : '',
-            $places
-        );
-
-        return array_values(array_filter($labels, static fn (string $label): bool => $label !== ''));
+        return array_values(array_filter(
+            is_array($group['places'] ?? null) ? $group['places'] : [],
+            static fn ($place): bool => is_array($place) && Address::line($place) !== ''
+        ));
     }
 
     /**

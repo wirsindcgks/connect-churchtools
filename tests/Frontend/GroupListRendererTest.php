@@ -489,6 +489,25 @@ final class GroupListRendererTest extends TestCase
         }
     }
 
+    /** Nur im Popup, nur mit Strasse, und nur, wenn beide Schalter an sind. */
+    public function testTheMapLinkFollowsTheStreetInThePopup(): void
+    {
+        $this->homepageWith([$this->groupWithPlaces(269)], ['show_places' => true]);
+        $this->assertStringNotContainsString('ctp-events__map-link', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+
+        ctp_test_set_option('ctp_settings', ['map_link_enabled' => true]);
+        $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']);
+        preg_match('#<template class="ctp-events__detail-template">.*?</template>#s', $html, $popup);
+
+        $this->assertSame(1, substr_count($popup[0], 'ctp-events__map-link'), 'der zweite Ort hat keine Strasse');
+        $this->assertStringContainsString(rawurlencode('Musterweg 1 <b>'), $popup[0]);
+        $this->assertStringNotContainsString('<b>', $html);
+        $this->assertStringNotContainsString('ctp-events__map-link', str_replace($popup[0], '', $html));
+
+        $this->homepageWith([$this->groupWithPlaces(269)], ['show_places' => false]);
+        $this->assertStringNotContainsString('ctp-events__map-link', (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']));
+    }
+
     public function testHidingTheLocationInTheDesignHidesThePlaces(): void
     {
         $group = GroupListRenderer::prepareGroups([$this->groupWithPlaces(269)], [], ['location'], false, true)[0];
