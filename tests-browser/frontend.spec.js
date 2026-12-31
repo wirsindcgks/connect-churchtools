@@ -479,6 +479,16 @@ test('Gruppenseite: alter Name leitet weiter, echte Unterseite bleibt, unbekannt
 	expect(missing.status()).toBe(404);
 });
 
+test('Gruppen-Sitemap: ohne Weiterleitung als XML, ohne Freigabe leer', async ({ request }) => {
+	const response = await request.get('/churchtools-gruppen-sitemap.xml', { maxRedirects: 0 });
+
+	expect(response.status()).toBe(200);
+	expect(response.headers()['content-type']).toContain('application/xml');
+	const xml = await response.text();
+	expect(xml).toContain('<urlset');
+	expect(xml).not.toContain('<loc>');
+});
+
 test('Gruppenseiten: Die Kachel oeffnet weiter das Popup', async ({ page }) => {
 	await page.goto('/bt-gruppenseiten/');
 	const trigger = page.locator('.ctp-events__card-trigger').first();

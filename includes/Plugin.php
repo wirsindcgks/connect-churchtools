@@ -20,6 +20,7 @@ use ChurchToolsPlugin\Cli\Command;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Frontend\Assets;
 use ChurchToolsPlugin\Frontend\CardImage;
+use ChurchToolsPlugin\Frontend\DetailSitemaps;
 use ChurchToolsPlugin\Frontend\EventDetailPage;
 use ChurchToolsPlugin\Frontend\EventFeed;
 use ChurchToolsPlugin\Frontend\EventIcs;
@@ -88,6 +89,7 @@ final class Plugin
         EventDetailPage::registerHooks();
         GroupDetailPage::registerHooks();
         EventSitemap::registerHooks();
+        DetailSitemaps::registerHooks();
         EventIcs::registerHooks();
         EventFeed::registerHooks();
         CardImage::registerHooks();

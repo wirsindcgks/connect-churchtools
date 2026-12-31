@@ -42,7 +42,7 @@ Seit 2.12 kann jede Gruppe eine eigene Adresse haben, zum Verschicken mit eigene
 Gut zu wissen:
 
 - **Umbenennungen:** Wird eine Gruppe umbenannt, leitet die alte Adresse weiter. Wird die Elternseite umbenannt, laufen schon verschickte Links ins Leere.
-- **Suchmaschinen:** Die Seiten sind ab Werk nicht freigegeben, weil Gruppennamen oft Personen nennen. Mit der Freigabe sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar; Neuigkeiten stehen dann nicht auf der Seite.
+- **Suchmaschinen:** Die Seiten sind ab Werk nicht freigegeben, weil Gruppennamen oft Personen nennen. Mit der Freigabe sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar; Neuigkeiten stehen dann nicht auf der Seite. Freigegebene Gruppen mit Beschreibung, Zeit oder Treffpunkt stehen dann auch in `/churchtools-gruppen-sitemap.xml`, angekündigt in der `robots.txt`.
 - **Nur freigegebene Gruppen:** Eine Gruppe, die auf keiner aktiven Homepage mehr steht, hat keine Seite (404).
 - Eine echte Unterseite der Elternseite geht vor, auch wenn ihre Adresse wie die einer Gruppe aussieht.
 

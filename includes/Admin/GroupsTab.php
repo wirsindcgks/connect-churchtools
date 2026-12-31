@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Admin;
 
 use ChurchToolsPlugin\Api\Client;
+use ChurchToolsPlugin\Frontend\DetailSitemaps;
 use ChurchToolsPlugin\Frontend\GroupDetailPage;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
@@ -437,6 +438,12 @@ final class GroupsTab
                                     <?php esc_html_e('Gruppen liegen dann unter:', 'churchtools-plugin'); ?>
                                     <code><?php echo esc_html($example); ?></code>
                                 </p>
+                                <?php if ($settings['page_index']) : ?>
+                                    <p class="description">
+                                        <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
+                                        <a href="<?php echo esc_url(DetailSitemaps::url('gruppen')); ?>"><?php echo esc_html(DetailSitemaps::url('gruppen')); ?></a>
+                                    </p>
+                                <?php endif; ?>
                             <?php endif; ?>
                             <p class="description">
                                 <?php esc_html_e('Am besten die Seite mit der Gruppenliste wählen. Wird sie später umbenannt, laufen schon verschickte Links ins Leere. Ohne Seite öffnet „Eigene Seite“ das Popup.', 'churchtools-plugin'); ?>

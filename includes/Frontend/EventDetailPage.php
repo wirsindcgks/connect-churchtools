@@ -58,9 +58,10 @@ final class EventDetailPage
      * also vorher). „3" ist die Sitemap-Adresse aus 1.16.0, „4" die des
      * Abo-Feeds (Frontend\EventFeed) — ohne das Hochzählen antwortete sie auf
      * jeder bestehenden Installation mit 404, bis jemand die Permalinks von
-     * Hand speichert.
+     * Hand speichert. „5“ ist die Sitemap der Gruppen
+     * (Frontend\DetailSitemaps).
      */
-    private const REWRITE_VERSION = '4';
+    private const REWRITE_VERSION = '5';
 
     /** Die Elternseiten-Ausführung, siehe page(). */
     private static ?HostedPage $page = null;

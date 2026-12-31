@@ -154,9 +154,9 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 
 - Dateien: `Frontend/EventSitemap.php`, neue Klasse für die Gruppen, `docs/COMPATIBILITY.md`
 - Fertig, wenn:
-  - [ ] Nur freigegebene Gruppen mit Beschreibung, Zeit oder Ort stehen darin, der Ort zählt nur mit `show_places` (Test).
-  - [ ] Ohne Freigabe ist die Datei leer und fehlt in der `robots.txt` (Test).
-  - [ ] Sie nennt kein Änderungsdatum, weil das Plugin für Gruppen keins kennt.
+  - [x] Nur freigegebene Gruppen mit Beschreibung, Zeit oder Ort stehen darin, der Ort zählt nur mit `show_places` (Test).
+  - [x] Ohne Freigabe ist die Datei leer und fehlt in der `robots.txt` (Test).
+  - [x] Sie nennt kein Änderungsdatum, weil das Plugin für Gruppen keins kennt.
 - Nur echt prüfbar: Einlesen in der Search Console
 
 **D. Beitragsseiten** – hängt ab von: C
