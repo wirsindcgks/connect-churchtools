@@ -31,7 +31,7 @@ Ein Theme kann diese Dateien unter `wp-content/themes/<theme>/churchtools-plugin
 | `event-detail.php` | `$event`, `$order`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/event-detail-content.php` |
 | `group-grid.php` | `$groups`, `$args` | `partials/group-cta.php` für den Button nach ChurchTools; für das Popup je Kachel `partials/group-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
 | `group-featured.php` | `$groups`, `$args` | `partials/group-cta.php` |
-| `post-grid.php` | `$posts`, `$args` | für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
+| `post-grid.php` | `$posts`, `$args` | `partials/post-finder.php` für `finder` und `search`, `partials/post-more.php` und `hidden` ab der Kachel nach `limit` für `paging` (sonst `paging="0"`; seit 2.11); für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
 | `post-featured.php` | `$posts`, `$args` | wie `post-grid.php` |
 
 Zugesagt sind die Dateinamen, die Variablen und die Schlüssel, die in den mitgelieferten Vorlagen gelesen werden. Neue Schlüssel können dazukommen, und die mitgelieferten Vorlagen selbst können sich jederzeit ändern. Ihre Zeile `@version x.y.z` nennt die Version, ab der Kopien nachziehen sollten. Ist eine Kopie älter oder fehlt ihr die Zeile, nennt das Backend die Datei: mit dem Original abgleichen und die Zeile anheben.

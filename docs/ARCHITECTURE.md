@@ -21,7 +21,7 @@ Eindeutig ist eine Zeile über `(ct_event_id, start_date)` – eine Terminserie 
 
 Die **Gruppen** (seit dem Reiter „Gruppen") liegen nicht in einer Tabelle, sondern in Optionen ohne Autoload: `ctp_group_settings` (Homepage-Auswahl, Intervall), `ctp_groups` (Gruppen je Homepage) und `ctp_group_images` (Gruppe → Anhang). Eine Homepage hat an der Referenzinstanz höchstens zwölf Gruppen, und es gibt weder Zeitfenster noch Paging, für die sich eine Tabelle lohnen würde. Ihre Bilder tragen den Merker `_ctp_group_source_image_url` statt `_ctp_source_image_url` – unter dem Merker der Terminbilder hielte `EventRepository::orphanedAttachmentIds()` sie für verwaist und löschte sie beim nächsten Termin-Sync.
 
-Die **Beiträge** liegen ebenso in Optionen ohne Autoload: `ctp_post_settings` (Schalter, Intervall), `ctp_posts` (die neuesten 30 Beiträge öffentlicher Gruppen) und `ctp_post_images` (Bildadresse → Anhang – nach Adresse, weil ein Beitrag mehrere Bilder trägt). Ihre Bilder tragen den Merker `_ctp_post_source_image_url`, aus demselben Grund wie die Gruppenbilder.
+Die **Beiträge** liegen ebenso in Optionen ohne Autoload: `ctp_post_settings` (Schalter, Intervall, Anzahl), `ctp_posts` (die neuesten Beiträge öffentlicher Gruppen, ab Werk 30, höchstens 100) und `ctp_post_images` (Bildadresse → Anhang – nach Adresse, weil ein Beitrag mehrere Bilder trägt). Ihre Bilder tragen den Merker `_ctp_post_source_image_url`, aus demselben Grund wie die Gruppenbilder.
 
 Das Schema wird über `dbDelta()` gepflegt; `Db\Installer::DB_VERSION` löst das Upgrade beim nächsten Seitenaufruf aus, eine Reaktivierung ist nicht nötig.
 

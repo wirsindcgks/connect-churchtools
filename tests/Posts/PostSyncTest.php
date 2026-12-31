@@ -216,6 +216,22 @@ final class PostSyncTest extends TestCase
         $this->assertSame(['Erste Seite', 'Zweite Seite'], array_column(PostSync::visiblePosts(self::NOW), 'title'));
     }
 
+    /** Die eingestellte Anzahl begrenzt Abruf und Bestand, auch wenn ChurchTools mehr liefert. */
+    public function testTheConfiguredNumberLimitsRequestAndStock(): void
+    {
+        $this->configure(true);
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['max_posts' => 2] + (array) get_option(PostSettings::OPTION_KEY));
+        ctp_test_queue_http(array_map(
+            fn (int $id): array => $this->post($id, "Beitrag {$id}", ['images' => [], 'imagesMeta' => []]),
+            [9, 8, 7]
+        ));
+
+        PostSync::run();
+
+        $this->assertStringContainsString('limit=2', ctp_test_http_calls()[0]['url']);
+        $this->assertCount(2, PostSync::visiblePosts(self::NOW));
+    }
+
     /** Ein ausgefallener Abruf nimmt der Website nicht die Beitraege. */
     public function testAFailedRequestKeepsTheStoredPostsAndRecordsTheError(): void
     {
