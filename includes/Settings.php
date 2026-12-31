@@ -211,7 +211,8 @@ final class Settings
 
     /**
      * Ein Name ohne Punkt liegt unter church.tools, sonst steht der ganze
-     * Host im Feld - welche das sein duerfen, entscheidet instanceFromHost().
+     * Host im Feld. Er wird auch hier noch einmal geprueft: An diese Adresse
+     * geht der API-Key, und die Option kann am Formular vorbei geschrieben sein.
      */
     public static function buildBaseUrl(string $instance): string
     {
@@ -219,7 +220,9 @@ final class Settings
             return '';
         }
 
-        return 'https://' . (str_contains($instance, '.') ? $instance : $instance . '.church.tools');
+        $host = str_contains($instance, '.') ? $instance : $instance . '.church.tools';
+
+        return self::instanceFromHost($host) !== null ? 'https://' . $host : '';
     }
 
     /**
