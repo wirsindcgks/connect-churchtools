@@ -169,6 +169,7 @@ foreach ([
         'id' => $i + 1,
         'name' => $name,
         'url' => '#',
+        'detail_url' => '#',
         'image_src' => $bild !== '' ? $assets . '/' . $bild : '',
         'image_srcset' => '',
         'show_media' => true,
@@ -224,6 +225,19 @@ $abschnitte['gruppen-hervorgehoben'] = (static function (array $groups): string 
     return str_replace('loading="lazy"', 'loading="eager"', (string) ob_get_clean());
 })(array_slice($gruppen, 0, 2));
 
+// Die eigene Seite einer Gruppe (seit 2.12), wie sie im Inhalt der Elternseite steht.
+$abschnitte['gruppenseite'] = (static function (array $group): string {
+    $args = ctp_demo_args();
+    $backUrl = '#';
+    $designClass = '';
+    $designStyle = '';
+    $detailContext = 'page';
+    ob_start();
+    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/group-page.php';
+
+    return (string) ob_get_clean();
+})($gruppen[0]);
+
 /*
  * Beitraege ([ctp_posts]) mit den Feldern, die PostListRenderer::preparePosts()
  * ans Template reicht - ausgedachte Beitraege aus ausgedachten Gruppen, einer
@@ -240,6 +254,7 @@ foreach ([
         'id' => $i + 1,
         'title' => $titel,
         'group_url' => '#',
+        'detail_url' => '#',
         'image_src' => $bild !== '' ? $assets . '/' . $bild : '',
         'image_srcset' => '',
         'image_srcset_full' => '',

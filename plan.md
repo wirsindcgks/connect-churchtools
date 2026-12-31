@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2026-12-31)**: Version **2.11.1** veröffentlicht (Release-PR, Patch aus #132: spitze Klammern im Seitentitel der Terminseite, Sicherheitskorrektur; DB 1.16.0). `composer test` grün (1404 Tests). ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.11.0** veröffentlicht (Release-PR, Minor aus #120 bis #124: Ideen aus dem Fork von `@jannes-it` – Details in [`2.11.md`](docs/archiv/2.11.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Prod ist aktualisiert“). `composer test` grün (1403 Tests), Browsertests grün (32), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2026-12-31)**: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.11.1** veröffentlicht (Release-PR, Patch aus #132: spitze Klammern im Seitentitel der Terminseite, Sicherheitskorrektur; DB 1.16.0). `composer test` grün (1404 Tests). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -35,7 +35,9 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
 - [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test von 2.11.0 an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
   Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und wofür er die eigenen Seiten nutzt (hilft, hält aber nichts auf), siehe
-  „Eigene Seiten für Gruppen und Beiträge“.
+  [`2.12.md`](docs/archiv/2.12.md).
+- [ ] **Eigene Seiten auf einer echten Website prüfen** (2.12.0): Vorschau beim Teilen in einem Messenger, Sperre für Suchmaschinen mit installiertem
+  Yoast oder Rank Math, Elternseite mit Seitenbaukasten, `click` im echten WPBakery-Builder, Sitemaps in der Search Console.
 
 **Technik, bei Gelegenheit**
 
@@ -62,13 +64,12 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools`
 
 Gesichtet bis `1.38.0-kbg.26` (2026-12-23), Autor GitHub `@jannes-it`, einverstanden seit 2026-12-30 (Issue #72). Punkt 1 bis 3 sind mit 2.11.0
-erschienen ([`2.11.md`](docs/archiv/2.11.md)). **Ideen übernehmen, Code nicht;** im umsetzenden Commit
+erschienen ([`2.11.md`](docs/archiv/2.11.md)), eigene Seiten für Gruppen und Beiträge mit 2.12.0 ([`2.12.md`](docs/archiv/2.12.md)). **Ideen übernehmen, Code nicht;** im umsetzenden Commit
 `Co-authored-by: jannes-it <87732187+jannes-it@users.noreply.github.com>`, die Organisation `ev-kbg` nur im Text (GitHub kennt nur Benutzer als
 Co-Autoren).
 
 **Noch offen:**
 
-- **Eigene Seiten für Gruppen und Beiträge** (kbg.18/19, kbg.26), samt Sitemap: geplant, siehe nächster Abschnitt.
 - **Terminseiten je Kalender abschaltbar** (kbg.18): eigener kleiner Punkt, erst, wenn es jemand wünscht.
 
 **Passt nicht** – nicht übernehmen:
@@ -84,97 +85,6 @@ Co-Autoren).
 **Bei uns schon gelöst:** Shortcodes außerhalb von `post_content` (kbg.23; 2.7.1 und 2.8.0), Zeitlimit für den Bilddownload
 (kbg.23; 2.8.4), Änderungsdatum nicht bei jedem Abgleich (kbg.19; 2.0.1).
 
-## Eigene Seiten für Gruppen und Beiträge
-
-*Geplant am 2026-12-31, am selben Tag nach einem Blick auf eine Website mit dem Fork geändert: **zuerst die Gruppen,** Beiträge zurückgestellt.
-Auftrag des Nutzers vom 2026-12-31: **alle vier Stücke planen und bauen,** also auch die Beiträge. Ein PR je Stück, aufeinander aufbauend; gemergt wird
-erst nach seinem OK. Die Antwort von Jannes (Issue #72) kann den Plan noch verfeinern.*
-
-**Zweck:** Gruppen und Beiträge bekommen wie Termine eine eigene Adresse, zum Verschicken mit eigener Vorschau und auf Wunsch für Suchmaschinen. Die
-eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, also kann es auch anderen fehlen *(Nutzer, 2026-12-31)*.
-**Nicht dabei:** interne Gruppen, Anmeldeformular, Terminseiten je Kalender, ein Direktlink zum Popup.
-
-**Riskanteste Annahmen**
-
-- *Jemand braucht die Seiten wirklich.* Für Gruppen **gemessen** (2026-12-31, öffentliche Website mit Fork `kbg.25`): 22 Gruppenseiten, für
-  Suchmaschinen offen, in eigener Sitemap. Die Kacheln öffnen dort das Popup, und auf den 24 normalen Seiten führt sonst kein Link zu ihnen; der Zweck
-  ist also wohl die Auffindbarkeit (**vermutet**). Meist rund 20 Zeichen Text, 21 von 22 nennen einen Ort, überwiegend öffentliche Gebäude. Für Beiträge
-  **vermutet:** Ihre Seiten kamen erst mit `kbg.26`, und auf den 24 Seiten steht keine Beitragsliste.
-- *Beiträge bleiben lange genug gespeichert.* Das Plugin hält nur die neuesten 30 (höchstens 100); fällt einer heraus, ist seine Seite weg.
-  **Gemessen** an einer Gemeinde: elf Beiträge in gut zwei Jahren (2026-09), dort reicht es. Für aktivere Gemeinden **vermutet.**
-- *Die Technik mit Elternseite trägt auch für Gruppen und Beiträge.* Bei den Terminen im Einsatz (`EventDetailPage`), für die anderen **vermutet;**
-  das klärt Stück A.
-
-**Entscheidungen**
-
-- Ab Werk aus, ein Klick öffnet weiter das Popup, weil ein Update keine bestehende Seite ändert. *(Nutzer, 2026-12-31)*
-- Seiten tragen `noindex`, bis der Betreiber sie freigibt, je ein Schalter für Gruppen und Beiträge: Gruppennamen nennen oft Personen, viele Texte sind
-  sehr kurz, und Beiträge richten sich meist an die eigene Gruppe. *(Nutzer, 2026-12-31)*
-- Reihenfolge: Gruppen samt Sitemap, dann Beiträge. *(Nutzer, 2026-12-31)*
-- Adresse `/<elternseite>/<name>-<id>/` mit der ID aus ChurchTools. So bleibt sie nach einer Umbenennung gültig; ein alter Name leitet mit 301 weiter.
-  *(Nutzer, 2026-12-31)*
-- Gruppen und Beiträge brauchen je eine eigene Elternseite, eine andere als die der Termine. Ohne sie gibt es keine Seiten; eine Notlösung wie
-  `/churchtools-termin/<id>/` kommt nicht dazu, weil sie auf Block-Themes nicht ins Theme passt. Der Pfad der gewählten Seite bestimmt die Adresse,
-  am Feld steht ein Beispiel; ein freies Textfeld für den Pfad gibt es nicht. *(Nutzer, 2026-12-31)*
-- Bedienung wie bei den Terminen: Einstellung und Attribut `click` (`default`, `popup`, `page`, `none`) in Shortcode, Block und WPBakery. *(Nutzer, 2026-12-31)*
-- Treffpunkte stehen auf der Seite, wenn `show_places` an ist: Der Schalter ist ab Werk aus, wer ihn einschaltet, will sie zeigen. An der Freigabe für
-  Suchmaschinen steht der Hinweis, dass sie dann auch dort zu finden sind. *(Nutzer, 2026-12-31)*
-- In die Sitemap kommen freigegebene Gruppen mit Beschreibung, Zeit oder Ort; ganz leere Seiten nicht. *(Nutzer, 2026-12-31)*
-- Eine Seite gibt es nur, solange die Gruppe auf einer angehakten Homepage steht bzw. der Beitrag öffentlich, gespeichert und nicht abgelaufen ist, sonst 404.
-  *(Nutzer, 2026-12-31)*
-- Die folgenden Punkte fielen beim Bauplan, *Vorschlag, noch nicht bestätigt*:
-  - Mit gewählter Elternseite gibt es die Seiten auch beim Klickverhalten „Popup“: Der Verweis der Kachel führt dann dorthin statt nach ChurchTools
-    (neuer Tab, ohne JavaScript). „Eigene Seite“ ohne Elternseite verhält sich wie „Popup“.
-  - `noindex` auf drei Wegen: `wp_robots` (nach Yoast), `rank_math/frontend/robots` und der Kopf `X-Robots-Tag`, der von keinem SEO-Plugin abhängt.
-  - Die Einstellungen stehen in einem eigenen Reiter „Eigene Seiten“ je Bereich.
-  - Die Neuigkeiten einer Gruppe stehen nicht auf einer für Suchmaschinen freigegebenen Gruppenseite, solange Beiträge selbst nicht freigegeben sind.
-  - Eine echte Unterseite der Elternseite geht vor, wenn ihr Pfad nur zufällig auf eine Nummer endet.
-  - Ein Beitrag ohne Titel heißt auf seiner Seite „Beitrag“; die Kachel bleibt, wie sie ist.
-  - Beitrags-Sitemap ohne Änderungsdatum, weil das Plugin nur das der Veröffentlichung kennt.
-
-**A. Technik der Terminseite für alle drei** – hängt ab von: –
-
-- Dateien: `Frontend/EventDetailPage.php`, `Frontend/DetailSeo.php`, neue gemeinsame Klasse, `tests/Frontend/`
-- Fertig, wenn:
-  - [x] Adressen, Titel, Canonical und Weiterleitungen der Terminseiten sind unverändert; die bestehenden Tests laufen ohne Anpassung ihrer Erwartungen.
-  - [x] Echte Unterseiten einer Elternseite bleiben erreichbar (Test).
-- Nur echt prüfbar: Terminseite auf einer Website mit Seitenbaukasten
-
-**B. Gruppenseiten** – hängt ab von: A
-
-- Dateien: `Groups/GroupSettings.php`, `Frontend/GroupListRenderer.php`, neue Seitenklasse, Vorlagen `group-*`, Block, WPBakery, `docs/GRUPPEN.md`,
-  `docs/COMPATIBILITY.md`
-- Fertig, wenn:
-  - [x] Ohne Einstellung ist die Ausgabe von `[ctp_groups]` unverändert (Test).
-  - [x] Umbenannte Gruppe: Die alte Adresse leitet auf die neue weiter. Nicht mehr freigegebene Gruppe: 404 (Test).
-  - [x] Die Seite trägt `noindex`, bis sie freigegeben ist (Test). Yoast und Rank Math nur über ihre Filter geprüft, nicht installiert.
-  - [x] Einen Treffpunkt nennt sie nur mit `show_places` (Test).
-  - [x] Dieselbe Elternseite zweimal zu wählen, wird mit einer Meldung abgelehnt (Test).
-- Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
-
-**C. Sitemap der Gruppen** – hängt ab von: B
-
-- Dateien: `Frontend/EventSitemap.php`, neue Klasse für die Gruppen, `docs/COMPATIBILITY.md`
-- Fertig, wenn:
-  - [x] Nur freigegebene Gruppen mit Beschreibung, Zeit oder Ort stehen darin, der Ort zählt nur mit `show_places` (Test).
-  - [x] Ohne Freigabe ist die Datei leer und fehlt in der `robots.txt` (Test).
-  - [x] Sie nennt kein Änderungsdatum, weil das Plugin für Gruppen keins kennt.
-- Nur echt prüfbar: Einlesen in der Search Console
-
-**D. Beitragsseiten** – hängt ab von: C
-
-- Dateien: `Posts/PostSettings.php`, `Frontend/PostListRenderer.php`, neue Seitenklasse, Vorlagen `post-*`, Block, WPBakery, `docs/BEITRAEGE.md`,
-  `docs/COMPATIBILITY.md`
-- Fertig, wenn:
-  - [x] Ohne Einstellung ist die Ausgabe von `[ctp_posts]` unverändert (Test).
-  - [x] Ein abgelaufener oder herausgefallener Beitrag und ein ausgeschalteter Abgleich ergeben 404 (Test).
-  - [x] Die Seite trägt `noindex`, bis sie freigegeben ist (Test), und nennt keinen Verfasser.
-  - [x] Freigegebene Beiträge stehen in einer eigenen Sitemap (Test).
-  - [x] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
-- Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
-
-**Offen:** Die Vorschläge aus dem Bauplan bestätigt der Nutzer mit den PRs.
-
 ## Wegweiser ins Archiv
 
 Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. Hier steht, wo es heute liegt.
@@ -187,6 +97,7 @@ Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. H
 | [`2.7-bis-2.9.md`](docs/archiv/2.7-bis-2.9.md) | Verbinden, „Shortcodes überall“, Korrekturen aus der Gesamtanalyse, Browsertests, Linter, Checkliste, Instanzname, Runde T5–T7 |
 | [`2.10.md`](docs/archiv/2.10.md) | Barrierefreiheit (Messung, Z1–Z4), Aufteilung von `plan.md` (P1–P2), `raw_data` und Bildgrößen (R1–R2), Weg zum Login-Token (N4, umgesetzt) |
 | [`2.11.md`](docs/archiv/2.11.md) | Ideen aus dem Fork: Beiträge ausbauen, Link und Karte am Termin, Treffpunkt der Gruppen, weiterleitende Instanzen (`krz.tools`) |
+| [`2.12.md`](docs/archiv/2.12.md) | Eigene Seiten für Gruppen und Beiträge samt Sitemaps (Stücke A–D) |
 
 | Kürzel | Datei |
 | --- | --- |

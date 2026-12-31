@@ -5,6 +5,25 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.12.0] - 2026-12-31
+
+Gruppen und Beiträge können jetzt wie Termine eigene Seiten haben. Nach dem Update ist das zunächst aus, bestehende Seiten bleiben, wie sie sind.
+
+### Added
+
+- **Eigene Seite je Gruppe,** zum Verschicken mit eigener Vorschau. Unter „Gruppen → Eigene Seiten“ eine Seite als Adresse wählen, dann liegt jede Gruppe darunter, zum Beispiel `/gruppen/posaunenchor-123/`. Wird die Gruppe umbenannt, leitet die alte Adresse weiter.
+- **Eigene Seite je Beitrag,** genauso unter „Beiträge → Eigene Seiten“. Seiten gibt es nur für die gespeicherten Beiträge; fällt ein älterer heraus, verschwindet auch seine Seite.
+- **Klickverhalten wählbar.** `[ctp_groups]`, `[ctp_posts]`, die Blöcke und die WPBakery-Elemente haben neu `click`: Popup, eigene Seite oder nicht klickbar.
+- **Freigabe für Suchmaschinen.** Die neuen Seiten sind für Suchmaschinen gesperrt, bis du sie freigibst, getrennt für Gruppen und Beiträge. Bedenke dabei, dass Gruppennamen oft Personen nennen. Freigegebene Seiten stehen in eigenen Sitemaps.
+
+### Changed
+
+- Für Entwickler: Die Vorlagen `group-grid.php`, `group-featured.php`, `post-grid.php` und `post-featured.php` haben sich geändert (`@version` 2.12.0), neu sind `group-page.php` und `post-page.php`. Eine ältere Kopie im Theme läuft weiter, öffnet aber immer das Popup.
+
+### Fixed
+
+- **Fremde Adressen mit Termin-Parameter.** Von Hand an eine andere Seite gehängt, gab `?ctp_event_slug=…` ihr Titel und Vorschau eines Termins. Der Parameter gilt jetzt nur noch auf der Terminseite.
+
 ## [2.11.1] - 2026-12-31
 
 ### Fixed

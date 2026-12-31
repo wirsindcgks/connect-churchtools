@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.11.1
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -292,6 +292,10 @@ Ja, als Vorschlag unter Einstellungen → Datenschutz → „Richtlinien-Leitfad
 
 == Upgrade Notice ==
 
+= 2.12.0 =
+
+Gruppen und Beiträge können eigene Seiten haben, nach dem Update zunächst ausgeschaltet. Wer `group-grid.php`, `group-featured.php`, `post-grid.php` oder `post-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+
 = 2.11.1 =
 
 Sicherheitskorrektur für die Terminseiten, das Update wird allen empfohlen. Einstellen muss niemand etwas.
@@ -313,6 +317,15 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.12.0 =
+
+* Neu: Eigene Seite je Gruppe, einstellbar unter „Gruppen → Eigene Seiten“, ab Werk aus.
+* Neu: Eigene Seite je Beitrag, einstellbar unter „Beiträge → Eigene Seiten“, ab Werk aus.
+* Neu: `click` bei `[ctp_groups]` und `[ctp_posts]`, in Block und WPBakery-Element: Popup, eigene Seite oder nicht klickbar.
+* Neu: Freigabe der neuen Seiten für Suchmaschinen, mit eigenen Sitemaps. Ab Werk gesperrt.
+* Geändert: Die Vorlagen `group-grid.php`, `group-featured.php`, `post-grid.php` und `post-featured.php`. Kopien im Theme mit dem Original abgleichen.
+* Behoben: Der Termin-Parameter in der Adresse wirkt nur noch auf der Terminseite.
 
 = 2.11.1 =
 
