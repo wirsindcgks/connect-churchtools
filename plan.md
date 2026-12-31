@@ -50,7 +50,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Admin-Ausnahme im Ruleset für `main` streichen:** nur auf ausdrücklichen Wunsch des Nutzers.
 - **Sicherheits-PRs gruppieren** (`applies-to: security-updates` in `dependabot.yml`): wenn einzelne PRs je Warnung stören.
 - **Freie Plätze öfter abfragen** (eigener Cron alle 15 Minuten): wenn der Stand aus dem Termin-Abgleich nicht mehr genügt.
-- **Beiträge je Gruppe eigens abrufen:** wenn die 30 neuesten Beiträge nicht mehr reichen.
+- **Beiträge je Gruppe eigens abrufen:** wenn die neuesten Beiträge (ab #123 bis zu 100) nicht mehr reichen.
 - **Farbe der Kategorie an den Knöpfen des Gruppenfinders:** wenn es jemand wünscht; ChurchTools liefert sie, der Finder zeigt sie nicht.
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
@@ -64,7 +64,11 @@ nachgefragt am 2026-12-28. Auftrag des Nutzers vom 2026-12-31: eigenständig ums
 - **Punkt 3, weiterleitende Instanzen:** gebaut 2026-12-31. Gemessen: `<name>.church.tools/api/info` antwortet mit 302 auf `<name>.krz.tools`,
   dahinter ein gewöhnliches ChurchTools 3.140.2. **Offen, nur mit so einer Instanz zu klären:** ob Bildadressen und `instance.siteUrl` der
   Beiträge den Host unter `krz.tools` nennen – `PostSync` verwirft Bilder und Beiträge von anderen Hosts.
-- **Punkt 1 und 2:** je ein eigener Zweig, siehe dort.
+- **Punkt 1, Beiträge:** gebaut 2026-12-31, PR #123. `limit` nimmt ChurchTools bis 200 an (gemessen).
+- **Punkt 2, kleine Ergänzungen:** gebaut 2026-12-31, PR #121 (Link am Termin, Kartenlink) und #122 (Treffpunkt, Knopf, alle Homepages).
+  Treffpunkte ab Werk aus und dann auch nicht gespeichert. **Noch offen:** Kartenlink am Treffpunkt der Gruppe
+  (`MapLink::forAddress()`, sobald #121 und #122 in `main` sind); Kalendername je Einbindung abschaltbar. Beides sowie Link und
+  Treffpunkt noch nicht mit echten Daten geprüft: Im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
 
 Gesichtet bis `1.38.0-kbg.26` (2026-12-23). Der Fork zweigt bei 1.38.0 ab, ein Autor: GitHub `@jannes-it`; Issues und Diskussionen
 sind dort abgeschaltet, Kontakt daher per Issue bei uns. GPL-2.0 wie wir – rechtlich dürften wir übernehmen, wir fragen aus
