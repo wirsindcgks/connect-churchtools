@@ -569,7 +569,7 @@ final class SettingsPage
                 && get_post_status($candidate) === 'publish'
                 // Startseite und Beitragsseite scheiden aus: Ihre
                 // Rewrite-Regel laege ueber der halben Website
-                // (Frontend\EventDetailPage::mayHostEvents()).
+                // (Frontend\HostedPage::isUsablePage()).
                 && $candidate !== (int) get_option('page_on_front')
                 && $candidate !== (int) get_option('page_for_posts');
             $detailPageId = $usable ? $candidate : 0;

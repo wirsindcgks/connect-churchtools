@@ -134,6 +134,41 @@ final class HostedEventRouteTest extends TestCase
     }
 
     /**
+     * Der Regelsatz wird neu geschrieben, wenn sich der Stempel ändert - also
+     * auch, wenn die Elternseite gewechselt oder umbenannt wird.
+     */
+    public function testTheRuleAndItsStampFollowTheHostPage(): void
+    {
+        ctp_test_reset_rewrite_rules();
+        EventDetailPage::registerRewriteRule();
+
+        $this->assertTrue($this->aRuleMatches('termine/gottesdienst-01-01-2031/'));
+        $this->assertStringEndsWith('|43|termine', (string) get_option('ctp_rewrite_version'));
+
+        ctp_test_set_post(43, 'page', 'publish', 'gemeinde/kalender');
+        ctp_test_reset_rewrite_rules();
+        EventDetailPage::registerRewriteRule();
+
+        $this->assertTrue($this->aRuleMatches('gemeinde/kalender/gottesdienst-01-01-2031/'));
+        $this->assertFalse($this->aRuleMatches('termine/gottesdienst-01-01-2031/'));
+        $this->assertStringEndsWith('|43|gemeinde/kalender', (string) get_option('ctp_rewrite_version'));
+
+        ctp_test_reset_rewrite_rules();
+    }
+
+    /** Vergleicht wie WP::parse_request(): `#` als Begrenzer. */
+    private function aRuleMatches(string $path): bool
+    {
+        foreach (ctp_test_rewrite_rules() as $rule) {
+            if (preg_match('#^' . $rule['regex'] . '#', $path) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Der 9- und der 11-Uhr-Gottesdienst: zwei Adressen, jede führt auf ihren
      * Termin. Entfällt der frühere, gilt die lange Adresse des späteren weiter.
      */

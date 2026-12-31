@@ -177,6 +177,19 @@ function get_page_uri($post = null)
 }
 
 /**
+ * Für HostedPage::filterTitle(): im Test gilt jeder Aufruf als Hauptdurchlauf.
+ */
+function in_the_loop(): bool
+{
+    return true;
+}
+
+function is_main_query(): bool
+{
+    return true;
+}
+
+/**
  * SyncEngine::getLastError()/run() read and write the "ctp_last_sync_error" option
  * through update_option()/delete_option(), not just get_option() — needed so tests
  * can exercise that persisted-error round trip the same way the real option table
