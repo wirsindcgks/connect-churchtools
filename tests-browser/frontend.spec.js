@@ -405,3 +405,56 @@ for (const status of [200, 500]) {
 		await expect(items(page).filter({ hasText: 'Gottesdienst' })).toHaveCount(0);
 	});
 }
+
+const postCells = (scope) => scope.locator('.ctp-events__cell:visible');
+const morePosts = (scope) => scope.locator('.ctp-posts__load-more');
+const postGroup = (page, value) => page.locator(`[data-ctp-group-filter="id"][data-ctp-group-value="${value}"]`);
+
+test('Beitraege: Finder und Suche filtern', async ({ page }) => {
+	await page.goto('/bt-beitraege-finder/');
+	await expect(postCells(page)).toHaveCount(2);
+
+	await postGroup(page, '13').click();
+	await expect(postCells(page)).toHaveCount(2);
+	await expect(postCells(page).first()).toContainText('Tour in die Berge');
+	await expect(statusLine(page)).toHaveText('2 Beiträge');
+
+	await page.locator('.ctp-events__search-input').fill('gipfel');
+	await expect(postCells(page)).toHaveCount(1);
+	await expect(morePosts(page)).toBeHidden();
+	await expect(statusLine(page)).toHaveText('1 Beitrag');
+
+	await page.locator('.ctp-events__search-input').fill('gibt es nicht');
+	await expect(postCells(page)).toHaveCount(0);
+	await expect(page.locator('.ctp-events__toolbar-empty')).toBeVisible();
+});
+
+test('Beitraege: Nachladen bis zum Ende, Fokus auf die neue Kachel', async ({ page }) => {
+	await page.goto('/bt-beitraege-finder/');
+
+	await morePosts(page).focus();
+	await page.keyboard.press('Enter');
+	await expect(postCells(page)).toHaveCount(4);
+	await expect(morePosts(page)).toBeFocused();
+	await expect(statusLine(page)).toHaveText('2 weitere Beiträge angezeigt');
+
+	await page.keyboard.press('Enter');
+	await expect(postCells(page)).toHaveCount(5);
+	await expect(morePosts(page)).toBeHidden();
+	await expect(postCells(page).nth(4).locator('.ctp-events__card-trigger')).toBeFocused();
+	await expect(statusLine(page)).toHaveText('1 weiterer Beitrag angezeigt');
+});
+
+test('Beitraege: Filtern und Nachladen zaehlen die Treffer', async ({ page }) => {
+	await page.goto('/bt-beitraege-finder/');
+
+	await postGroup(page, '13').click();
+	await morePosts(page).click();
+	await expect(postCells(page)).toHaveCount(3);
+	await expect(morePosts(page)).toBeHidden();
+
+	// Ein Filterwechsel beginnt wieder bei den ersten Treffern.
+	await postGroup(page, '').click();
+	await expect(postCells(page)).toHaveCount(2);
+	await expect(morePosts(page)).toBeVisible();
+});

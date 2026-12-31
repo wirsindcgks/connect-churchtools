@@ -34,12 +34,19 @@ final class PostSettings
      */
     public const DEFAULT_INTERVAL = 'hourly';
 
+    /**
+     * Mehr Beitraege lassen sich nicht vorhalten: Jeder kann Bilder in die
+     * Mediathek bringen, und alle stehen in einer Option.
+     */
+    public const MAX_POSTS_LIMIT = 100;
+
     public static function defaults(): array
     {
         return [
             'enabled' => false,
             'sync_interval' => self::DEFAULT_INTERVAL,
             'group_popup' => false,
+            'max_posts' => PostSync::MAX_POSTS,
         ];
     }
 
@@ -59,7 +66,16 @@ final class PostSettings
             'enabled' => $settings['enabled'],
             'sync_interval' => $settings['sync_interval'],
             'group_popup' => $settings['group_popup'],
+            'max_posts' => is_numeric($settings['max_posts'])
+                ? self::clampMaxPosts($settings['max_posts'])
+                : PostSync::MAX_POSTS,
         ];
+    }
+
+    /** @param int|float|string $value eine Zahl */
+    private static function clampMaxPosts($value): int
+    {
+        return min(self::MAX_POSTS_LIMIT, max(1, (int) $value));
     }
 
     public static function isEnabled(?array $settings = null): bool
@@ -101,6 +117,9 @@ final class PostSettings
             'enabled' => array_key_exists('enabled', $input) ? !empty($input['enabled']) : $existing['enabled'],
             'sync_interval' => $interval,
             'group_popup' => array_key_exists('group_popup', $input) ? !empty($input['group_popup']) : $existing['group_popup'],
+            'max_posts' => is_numeric($input['max_posts'] ?? null)
+                ? self::clampMaxPosts($input['max_posts'])
+                : $existing['max_posts'],
         ];
     }
 }

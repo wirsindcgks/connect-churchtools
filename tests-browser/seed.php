@@ -199,6 +199,20 @@ foreach ([21 => 'Rueckblick auf den Ausflug', 22 => 'Neuer Treffpunkt'] as $ctp_
     ], 'https://musterkirche.example.test', time());
 }
 
+// Drei aeltere einer zweiten Gruppe, fuer Finder und Nachladen.
+foreach ([23 => 'Tour in die Berge', 24 => 'Neue Stiefel', 25 => 'Fotos vom Gipfel'] as $ctp_id => $ctp_title) {
+    $ctp_posts[] = PostSync::normalizePost([
+        'id' => $ctp_id,
+        'title' => $ctp_title,
+        'content' => '<p>Unterwegs.</p>',
+        'visibility' => 'group_visible',
+        'groupVisibility' => 'public',
+        'publishedDate' => '2025-12-15T10:00:00Z',
+        'group' => ['domainIdentifier' => 13, 'title' => 'Wandergruppe'],
+        'images' => [],
+    ], 'https://musterkirche.example.test', time());
+}
+
 update_option(PostSync::DATA_OPTION, PostSync::nextData([], $ctp_posts, current_time('mysql')), false);
 update_option(PostSync::IMAGES_OPTION, array_fill_keys(PostSync::wantedImages($ctp_posts), $ctp_image), false);
 update_option(PostSettings::OPTION_KEY, array_merge(PostSettings::defaults(), [
@@ -222,6 +236,7 @@ foreach (
         'bt-gruppen-gross' => '[ctp_groups layout="featured"]',
         'bt-beitraege' => '[ctp_posts]',
         'bt-beitraege-gross' => '[ctp_posts layout="featured"]',
+        'bt-beitraege-finder' => '[ctp_posts finder="1" search="1" paging="1" limit="2"]',
     ] as $ctp_slug => $ctp_content
 ) {
     $ctp_page = get_page_by_path($ctp_slug);

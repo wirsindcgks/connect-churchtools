@@ -220,6 +220,15 @@ final class PostsTab
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><label for="ctp-post-max-posts"><?php esc_html_e('Anzahl Beiträge', 'churchtools-plugin'); ?></label></th>
+                        <td>
+                            <input type="number" id="ctp-post-max-posts" class="small-text" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[max_posts]'); ?>" value="<?php echo (int) $settings['max_posts']; ?>" min="1" max="<?php echo (int) PostSettings::MAX_POSTS_LIMIT; ?>">
+                            <p class="description">
+                                <?php esc_html_e('So viele der neuesten Beiträge werden gespeichert. Mehr Beiträge heißt mehr Bilder in der Mediathek; bei weniger verschwinden die ältesten samt Bildern beim nächsten Lauf.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
                         <td>
                             <?php
@@ -227,9 +236,9 @@ final class PostsTab
                                 PostSettings::OPTION_KEY . '[sync_interval]',
                                 $settings['sync_interval'],
                                 sprintf(
-                                    /* translators: %d: maximum number of posts kept (30) */
+                                    /* translators: %d: maximum number of posts kept */
                                     __('Neue Beiträge erscheinen spätestens nach diesem Intervall auf der Website. Vorgehalten werden die neuesten %d.', 'churchtools-plugin'),
-                                    PostSync::MAX_POSTS
+                                    $settings['max_posts']
                                 )
                             );
                             ?>
@@ -460,9 +469,9 @@ final class PostsTab
                         <td>
                             <?php
                             printf(
-                                /* translators: %d: maximum number of posts kept (30) */
+                                /* translators: %d: maximum number of posts kept */
                                 esc_html__('Wie viele Beiträge erscheinen, die neuesten zuerst. 0 = alle gespeicherten (höchstens %d).', 'churchtools-plugin'),
-                                (int) PostSync::MAX_POSTS
+                                (int) PostSettings::get()['max_posts']
                             );
                             ?>
                         </td>
@@ -477,6 +486,21 @@ final class PostsTab
                         <td><code>columns</code></td>
                         <td><?php esc_html_e('Höchstens so viele Spalten (2–6), wie in den Inhaltsbereich passen – je Kachel mindestens 240px. Nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>finder</code></td>
+                        <td><?php esc_html_e('1: Knöpfe für die Gruppen über den Beiträgen, ab zwei Gruppen. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><code>0</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>search</code></td>
+                        <td><?php esc_html_e('1: Suchfeld für Titel, Gruppe und Text. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><code>0</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>paging</code></td>
+                        <td><?php esc_html_e('1: Button „Weitere Beiträge anzeigen“, je Klick so viele wie limit. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><code>0</code></td>
                     </tr>
                 </tbody>
             </table>

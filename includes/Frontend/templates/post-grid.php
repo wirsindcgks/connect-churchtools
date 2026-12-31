@@ -13,13 +13,19 @@
  * Ein Klick auf die Kachel oeffnet den ganzen Beitrag im Popup
  * (partials/post-detail.php, partials/modal.php).
  *
- * @version 1.39.0
+ * Mit `finder` und/oder `search` steht die Werkzeugleiste darueber
+ * (partials/post-finder.php), mit `paging` der Knopf darunter
+ * (partials/post-more.php). Beide arbeiten ueber die data-ctp-group-*-Attribute
+ * der Zellen, wie bei den Gruppen.
+ *
+ * @version 2.11.0
  *
  * @var array $posts
  * @var array $args
  */
 
 use ChurchToolsPlugin\Frontend\CardImage;
+use ChurchToolsPlugin\Frontend\EventFormatter;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -30,13 +36,26 @@ if (!defined('ABSPATH')) {
     class="ctp-events ctp-events--grid ctp-groups ctp-posts <?php echo esc_attr($args['design_class']); ?>"
     style="--ctp-columns:<?php echo (int) $args['columns']; ?>;<?php echo esc_attr($args['design_style']); ?>"
 >
+    <?php if (!empty($args['show_toolbar'])) : ?>
+        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-finder.php'; ?>
+    <?php endif; ?>
     <?php if (empty($posts)) : ?>
         <p class="ctp-events__empty"><?php esc_html_e('Zurzeit gibt es keine Beiträge.', 'churchtools-plugin'); ?></p>
     <?php else : ?>
         <div class="ctp-events__list" role="list">
             <?php foreach ($posts as $index => $ctpPost) : ?>
                 <?php $titleId = $args['instance'] . '-' . (int) $index; ?>
-                <div class="ctp-events__cell" role="listitem">
+                <div
+                    class="ctp-events__cell"
+                    role="listitem"
+                    <?php if (!empty($args['show_toolbar']) || !empty($args['paging'])) : ?>
+                        data-ctp-group-id="<?php echo (int) $ctpPost['group_id']; ?>"
+                        data-ctp-group-search="<?php echo !empty($args['search']) ? EventFormatter::safeAttr($ctpPost['finder_search']) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr() plus antispambot(), see EventFormatter::safeAttr(). ?>"
+                    <?php endif; ?>
+                    <?php if (!empty($args['paging']) && $index >= $args['limit']) : ?>
+                        hidden
+                    <?php endif; ?>
+                >
                     <article class="ctp-events__card ctp-events__card--clickable ctp-groups__card ctp-posts__card">
                         <?php if ($ctpPost['show_media']) : ?>
                             <div class="ctp-events__media">
@@ -92,6 +111,9 @@ if (!defined('ABSPATH')) {
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php if (!empty($args['paging'])) : ?>
+            <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-more.php'; ?>
+        <?php endif; ?>
         <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php'; ?>
     <?php endif; ?>
 </div>

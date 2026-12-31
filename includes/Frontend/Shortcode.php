@@ -86,6 +86,11 @@ final class Shortcode
             'layout' => 'grid',
             'columns' => 3,
             'limit' => PostListRenderer::DEFAULT_LIMIT,
+            'finder' => '0',
+            'search' => '0',
+            // Wie bei [ctp_events] benannt, dort aber ab Werk an; hier aus,
+            // damit bestehende Seiten bleiben, wie sie sind.
+            'paging' => '0',
         ], $atts, 'ctp_posts');
 
         return (new PostListRenderer())->render([
@@ -93,6 +98,9 @@ final class Shortcode
             'layout' => (string) $atts['layout'],
             'columns' => (int) $atts['columns'],
             'limit' => $atts['limit'],
+            'finder' => $atts['finder'],
+            'search' => $atts['search'],
+            'paging' => $atts['paging'],
         ]);
     }
 

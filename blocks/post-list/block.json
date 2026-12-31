@@ -23,6 +23,18 @@
         "limit": {
             "type": "number",
             "default": 6
+        },
+        "finder": {
+            "type": "boolean",
+            "default": false
+        },
+        "search": {
+            "type": "boolean",
+            "default": false
+        },
+        "paging": {
+            "type": "boolean",
+            "default": false
         }
     },
     "supports": {

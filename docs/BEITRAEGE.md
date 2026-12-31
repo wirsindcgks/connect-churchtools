@@ -14,7 +14,7 @@ Wer wieder ausschaltet, nimmt die Beiträge sofort von der Website; der nächste
 
 ## Was übernommen wird
 
-**Nur Beiträge öffentlicher Gruppen, die für alle sichtbar sind, die die Gruppe sehen** – die neuesten 30, mit Titel, Text, Datum, Gruppe und bis zu vier Bildern. **Keine Verfasser, Kommentare oder Reaktionen**, denn sie nennen Personen.
+**Nur Beiträge öffentlicher Gruppen, die für alle sichtbar sind, die die Gruppe sehen** – die neuesten 30 (einstellbar), mit Titel, Text, Datum, Gruppe und bis zu vier Bildern. **Keine Verfasser, Kommentare oder Reaktionen**, denn sie nennen Personen.
 
 Beiträge nur für Mitglieder oder aus nicht öffentlichen Gruppen bleiben draußen, auch wenn der Key sie sehen darf; ebenso abgelaufene, gesperrte und aus anderen Instanzen eingebundene.
 
@@ -28,6 +28,7 @@ Beiträge nur für Mitglieder oder aus nicht öffentlichen Gruppen bleiben drau�
 [ctp_posts]
 [ctp_posts layout="featured" limit="1"]
 [ctp_posts groups="31,44" columns="2" limit="4"]
+[ctp_posts finder="1" search="1" paging="1"]
 ```
 
 | Attribut | Bedeutung | Standard |
@@ -36,6 +37,15 @@ Beiträge nur für Mitglieder oder aus nicht öffentlichen Gruppen bleiben drau�
 | `limit` | Anzahl, die neuesten zuerst; `0` = alle gespeicherten | `6` |
 | `layout` | `grid` (Kacheln) oder `featured` (je Beitrag eine große Kachel) | `grid` |
 | `columns` | höchstens so viele Spalten, 2–6; nur bei `grid` | `3` |
+| `finder` | `1` = Knöpfe für die Gruppen („Was gibt es Neues?“), ab zwei Gruppen; nur bei `grid` | `0` |
+| `search` | `1` = Suchfeld für Titel, Gruppe und Text; nur bei `grid` | `0` |
+| `paging` | `1` = Button „Weitere Beiträge anzeigen“, je Klick so viele wie `limit`; nur bei `grid` | `0` |
+
+Finder und Suche filtern die Beiträge, die in der Seite stehen – ohne `paging` also nur die ersten `limit`, mit `paging` alle gespeicherten der Auswahl. Ohne JavaScript bleiben die ersten `limit` sichtbar.
+
+## Anzahl
+
+*ChurchTools → Beiträge → Synchronisation → Anzahl Beiträge*: wie viele der neuesten Beiträge gespeichert werden, 1 bis 100, ab Werk 30. Mehr Beiträge heißt mehr Bilder in der Mediathek; bei weniger verschwinden die ältesten samt Bildern beim nächsten Lauf. Eine Änderung startet den Abgleich sofort.
 
 Beispiele mit den eigenen Gruppen stehen unter *Beiträge → Einbinden*.
 

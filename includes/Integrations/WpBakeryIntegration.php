@@ -571,6 +571,32 @@ final class WpBakeryIntegration
                     'value' => (string) PostListRenderer::DEFAULT_LIMIT,
                     'save_always' => true,
                 ],
+                [
+                    'type' => 'checkbox',
+                    'heading' => __('Gruppenfinder anzeigen', 'churchtools-plugin'),
+                    'description' => __('Knöpfe für die Gruppen – erst ab zwei Gruppen in der Auswahl.', 'churchtools-plugin'),
+                    'param_name' => 'finder',
+                    'admin_label' => true,
+                    'value' => [__('Anzeigen', 'churchtools-plugin') => '1'],
+                    'dependency' => ['element' => 'layout', 'value' => 'grid'],
+                ],
+                [
+                    'type' => 'checkbox',
+                    'heading' => __('Suchleiste anzeigen', 'churchtools-plugin'),
+                    'param_name' => 'search',
+                    'admin_label' => true,
+                    'value' => [__('Anzeigen', 'churchtools-plugin') => '1'],
+                    'dependency' => ['element' => 'layout', 'value' => 'grid'],
+                ],
+                [
+                    'type' => 'checkbox',
+                    'heading' => __('Weitere Beiträge nachladen', 'churchtools-plugin'),
+                    'description' => __('Ein Button zeigt jeweils so viele weitere, wie oben angegeben.', 'churchtools-plugin'),
+                    'param_name' => 'paging',
+                    'admin_label' => true,
+                    'value' => [__('Anzeigen', 'churchtools-plugin') => '1'],
+                    'dependency' => ['element' => 'layout', 'value' => 'grid'],
+                ],
             ],
         ]);
     }
