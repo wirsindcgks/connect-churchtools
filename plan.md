@@ -34,7 +34,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
 - [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test von 2.11.0 an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
-  Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und wofür er die eigenen Seiten nutzt, siehe
+  Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und wofür er die eigenen Seiten nutzt (hilft, hält aber nichts auf), siehe
   „Eigene Seiten für Gruppen und Beiträge“.
 
 **Technik, bei Gelegenheit**
@@ -57,6 +57,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Farbe der Kategorie an den Knöpfen des Gruppenfinders:** wenn es jemand wünscht; ChurchTools liefert sie, der Finder zeigt sie nicht.
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
+- **Beitragsseiten** (Stück D unter „Eigene Seiten für Gruppen und Beiträge“): wenn sie jemand wünscht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools`
@@ -86,8 +87,8 @@ Co-Autoren).
 
 ## Eigene Seiten für Gruppen und Beiträge
 
-*Geplant am 2026-12-31. **Wartet auf Jannes** (Issue #72): Seine Antwort entscheidet, ob es alle vier Stücke braucht und womit es losgeht. Vorher wird
-nichts gebaut.*
+*Geplant am 2026-12-31, am selben Tag nach einem Blick auf eine Website mit dem Fork geändert: **zuerst die Gruppen,** Beiträge zurückgestellt.
+Gebaut wird, wenn der Nutzer es sagt. Die Antwort von Jannes (Issue #72) kann den Plan noch verfeinern.*
 
 **Zweck:** Gruppen und Beiträge bekommen wie Termine eine eigene Adresse, zum Verschicken mit eigener Vorschau und auf Wunsch für Suchmaschinen. Die
 eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, also kann es auch anderen fehlen *(Nutzer, 2026-12-31)*.
@@ -95,26 +96,31 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 
 **Riskanteste Annahmen**
 
-- *Jemand braucht die Seiten wirklich* – **vermutet.** Belegt ist nur, dass der Fork sie hat, nicht, wie sie genutzt werden.
+- *Jemand braucht die Seiten wirklich.* Für Gruppen **gemessen** (2026-12-31, öffentliche Website mit Fork `kbg.25`): 22 Gruppenseiten, für
+  Suchmaschinen offen, in eigener Sitemap. Die Kacheln öffnen dort das Popup, und auf den 24 normalen Seiten führt sonst kein Link zu ihnen; der Zweck
+  ist also wohl die Auffindbarkeit (**vermutet**). Meist rund 20 Zeichen Text, 21 von 22 nennen einen Ort, überwiegend öffentliche Gebäude. Für Beiträge
+  **vermutet:** Ihre Seiten kamen erst mit `kbg.26`, und auf den 24 Seiten steht keine Beitragsliste.
 - *Beiträge bleiben lange genug gespeichert.* Das Plugin hält nur die neuesten 30 (höchstens 100); fällt einer heraus, ist seine Seite weg.
   **Gemessen** an einer Gemeinde: elf Beiträge in gut zwei Jahren (2026-09), dort reicht es. Für aktivere Gemeinden **vermutet.**
 - *Die Technik mit Elternseite trägt auch für Gruppen und Beiträge.* Bei den Terminen im Einsatz (`EventDetailPage`), für die anderen **vermutet;**
   das klärt Stück A.
 
-**Entscheidungen** – alle *Vorschlag, noch nicht bestätigt*, sofern nichts anderes dasteht
+**Entscheidungen** – *Vorschlag, noch nicht bestätigt*, sofern nichts anderes dasteht
 
-- Ab Werk aus, ein Klick öffnet weiter das Popup, weil ein Update keine bestehende Seite ändert.
+- Ab Werk aus, ein Klick öffnet weiter das Popup, weil ein Update keine bestehende Seite ändert. *(Nutzer, 2026-12-31)*
 - Seiten tragen `noindex`, bis der Betreiber sie freigibt, je ein Schalter für Gruppen und Beiträge: Gruppennamen nennen oft Personen, viele Texte sind
-  sehr kurz, und Beiträge richten sich meist an die eigene Gruppe.
+  sehr kurz, und Beiträge richten sich meist an die eigene Gruppe. *(Nutzer, 2026-12-31)*
+- Zuerst die Gruppen samt Sitemap, Beiträge erst auf Wunsch. *(Nutzer, 2026-12-31)*
 - Adresse `/<elternseite>/<name>-<id>/` mit der ID aus ChurchTools. So bleibt sie nach einer Umbenennung gültig; ein alter Name leitet mit 301 weiter.
 - Gruppen und Beiträge brauchen je eine eigene Elternseite, eine andere als die der Termine. Ohne sie gibt es keine Seiten; eine Notlösung wie
   `/churchtools-termin/<id>/` kommt nicht dazu, weil sie auf Block-Themes nicht ins Theme passt.
 - Bedienung wie bei den Terminen: Einstellung und Attribut `click` (`default`, `popup`, `page`, `none`) in Shortcode, Block und WPBakery.
-- Treffpunkte aus dem eigenen Feld stehen nur im Popup, nicht auf der Seite. Steht einer im Beschreibungstext, erscheint er; darauf weist die
-  Einstellung hin.
+- Treffpunkte stehen auf der Seite, wenn `show_places` an ist: Der Schalter ist ab Werk aus, wer ihn einschaltet, will sie zeigen. An der Freigabe für
+  Suchmaschinen steht der Hinweis, dass sie dann auch dort zu finden sind. *(Nutzer, 2026-12-31)*
+- In die Sitemap kommen freigegebene Gruppen mit Beschreibung, Zeit oder Ort; ganz leere Seiten nicht. *(Nutzer, 2026-12-31)*
 - Eine Seite gibt es nur, solange die Gruppe auf einer angehakten Homepage steht bzw. der Beitrag öffentlich, gespeichert und nicht abgelaufen ist, sonst 404.
 
-**A. Technik der Terminseite für alle drei** – hängt ab von: Antwort von Jannes
+**A. Technik der Terminseite für alle drei** – hängt ab von: –
 
 - Dateien: `Frontend/EventDetailPage.php`, `Frontend/DetailSeo.php`, neue gemeinsame Klasse, `tests/Frontend/`
 - Fertig, wenn:
@@ -129,11 +135,21 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 - Fertig, wenn:
   - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_groups]` unverändert (Test).
   - [ ] Umbenannte Gruppe: Die alte Adresse leitet auf die neue weiter. Nicht mehr freigegebene Gruppe: 404 (Test).
-  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist, auch mit Yoast und Rank Math (Test), und nennt keinen Treffpunkt aus dem eigenen Feld (Test).
+  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist, auch mit Yoast und Rank Math (Test).
+  - [ ] Einen Treffpunkt nennt sie nur mit `show_places` (Test).
   - [ ] Dieselbe Elternseite zweimal zu wählen, wird mit einer Meldung abgelehnt (Test).
 - Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
 
-**C. Beitragsseiten** – hängt ab von: A
+**C. Sitemap der Gruppen** – hängt ab von: B
+
+- Dateien: `Frontend/EventSitemap.php`, neue Klasse für die Gruppen, `docs/COMPATIBILITY.md`
+- Fertig, wenn:
+  - [ ] Nur freigegebene Gruppen mit Beschreibung, Zeit oder Ort stehen darin, der Ort zählt nur mit `show_places` (Test).
+  - [ ] Ohne Freigabe ist die Datei leer und fehlt in der `robots.txt` (Test).
+  - [ ] Sie nennt kein Änderungsdatum, weil das Plugin für Gruppen keins kennt.
+- Nur echt prüfbar: Einlesen in der Search Console
+
+**D. Beitragsseiten** – zurückgestellt, bis sie jemand wünscht; hängt ab von: A
 
 - Dateien: `Posts/PostSettings.php`, `Frontend/PostListRenderer.php`, neue Seitenklasse, Vorlagen `post-*`, Block, WPBakery, `docs/BEITRAEGE.md`,
   `docs/COMPATIBILITY.md`
@@ -141,18 +157,11 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
   - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_posts]` unverändert (Test).
   - [ ] Ein abgelaufener oder herausgefallener Beitrag und ein ausgeschalteter Abgleich ergeben 404 (Test).
   - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist (Test), und nennt keinen Verfasser.
+  - [ ] Freigegebene Beiträge stehen in einer eigenen Sitemap (Test).
   - [ ] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
 - Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
 
-**D. Sitemaps** – hängt ab von: B und C
-
-- Dateien: `Frontend/EventSitemap.php`, neue Klassen für Gruppen und Beiträge, `docs/COMPATIBILITY.md`
-- Fertig, wenn:
-  - [ ] Nur freigegebene Seiten stehen darin, Gruppen nur mit Beschreibung; sonst ist die Datei leer und fehlt in der `robots.txt` (Test).
-  - [ ] Ein Änderungsdatum steht nur dort, wo das Plugin eins kennt.
-- Nur echt prüfbar: Einlesen in der Search Console
-
-**Offen:** Antwort von Jannes; danach bestätigt der Nutzer die Vorschläge.
+**Offen:** Vor Stück A bestätigt der Nutzer die übrigen Vorschläge (Adresse, eigene Elternseite, `click`, wann es eine Seite gibt).
 
 ## Wegweiser ins Archiv
 
