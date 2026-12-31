@@ -6,10 +6,12 @@ namespace ChurchToolsPlugin\Frontend;
 
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSettings;
+use ChurchToolsPlugin\Posts\PostSync;
 
 /**
- * Die Sitemaps der eigenen Seiten, je Art eine Datei (seit 2.12, bisher
- * `/churchtools-gruppen-sitemap.xml`). Gruende, Hooks und Prioritaeten wie bei
+ * Die Sitemaps der eigenen Seiten, je Art eine Datei (seit 2.12:
+ * `/churchtools-gruppen-sitemap.xml` und `/churchtools-beitraege-sitemap.xml`). Gruende, Hooks und Prioritaeten wie bei
  * EventSitemap; die Abfragevariable ctp_sitemap meldet sie dort an.
  *
  * Anders als bei den Terminen steht darin nur, was der Betreiber ausdruecklich
@@ -98,6 +100,15 @@ final class DetailSitemaps
                 'path' => 'churchtools-gruppen-sitemap.xml',
                 'released' => static fn (): bool => GroupDetailPage::hasPages() && GroupSettings::get()['page_index'],
                 'entries' => static fn (): array => self::groupEntries(),
+            ],
+            'beitraege' => [
+                'path' => 'churchtools-beitraege-sitemap.xml',
+                'released' => static fn (): bool => PostSettings::isEnabled() && PostDetailPage::hasPages() && PostSettings::get()['page_index'],
+                // Ohne Aenderungsdatum: Das Plugin kennt nur das der Veroeffentlichung.
+                'entries' => static fn (): array => array_map(
+                    static fn (array $post): array => ['loc' => PostDetailPage::urlForPost($post), 'lastmod' => ''],
+                    PostSync::visiblePosts()
+                ),
             ],
         ];
     }

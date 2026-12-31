@@ -6,6 +6,7 @@ namespace ChurchToolsPlugin\Groups;
 
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Frontend\HostedPage;
+use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Settings;
 
 /**
@@ -158,12 +159,10 @@ final class GroupSettings
 
         $pageId = $existing['page_id'];
         if (array_key_exists('page_id', $input)) {
-            $pageId = HostedPage::chosenPageId(
-                (int) $input['page_id'],
-                $pageId,
-                (int) (Settings::get()['detail_page_id'] ?? 0),
-                __('Diese Seite ist schon die Elternseite der Termine. Gruppen brauchen eine eigene.', 'churchtools-plugin')
-            );
+            $pageId = HostedPage::chosenPageId((int) $input['page_id'], $pageId, [
+                (int) (Settings::get()['detail_page_id'] ?? 0) => __('Diese Seite ist schon die Elternseite der Termine. Gruppen brauchen eine eigene.', 'churchtools-plugin'),
+                PostSettings::get()['page_id'] => __('Diese Seite ist schon die Elternseite der Beiträge. Gruppen brauchen eine eigene.', 'churchtools-plugin'),
+            ]);
         }
 
         $pageIndex = $existing['page_index'];

@@ -7,11 +7,14 @@ namespace ChurchToolsPlugin\Tests\Frontend;
 use ChurchToolsPlugin\Frontend\DetailSitemaps;
 use ChurchToolsPlugin\Frontend\EventSitemap;
 use ChurchToolsPlugin\Frontend\GroupDetailPage;
+use ChurchToolsPlugin\Frontend\PostDetailPage;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSettings;
+use ChurchToolsPlugin\Posts\PostSync;
 use PHPUnit\Framework\TestCase;
 
-/** Die Sitemap der Gruppenseiten: nur freigegeben, nur Seiten mit Inhalt. */
+/** Die Sitemaps der Gruppen- und Beitragsseiten: nur freigegeben, Gruppen nur mit Inhalt. */
 final class DetailSitemapsTest extends TestCase
 {
     protected function setUp(): void
@@ -19,6 +22,7 @@ final class DetailSitemapsTest extends TestCase
         ctp_test_reset_options();
         ctp_test_reset_hooks();
         GroupDetailPage::reset();
+        PostDetailPage::reset();
         $GLOBALS['ctp_test_posts'] = [];
 
         ctp_test_set_option('permalink_structure', '/%postname%/');
@@ -38,6 +42,7 @@ final class DetailSitemapsTest extends TestCase
         ctp_test_reset_options();
         ctp_test_reset_hooks();
         GroupDetailPage::reset();
+        PostDetailPage::reset();
         $GLOBALS['ctp_test_posts'] = [];
     }
 
@@ -99,6 +104,35 @@ final class DetailSitemapsTest extends TestCase
 
         $this->assertSame(9, ctp_test_hook_priority('init', [DetailSitemaps::class, 'registerRewriteRule']));
         $this->assertSame(9, ctp_test_hook_priority('template_redirect', [DetailSitemaps::class, 'maybeRenderSitemap']));
+    }
+
+    public function testReleasedPostsAreListedWithoutAModificationDate(): void
+    {
+        ctp_test_set_post(60, 'page', 'publish', 'neues');
+        ctp_test_set_option(PostSync::DATA_OPTION, ['posts' => [
+            ['id' => 1, 'title' => 'Sommerfest', 'expires' => null, 'published' => '2026-10-01 10:00:00'],
+            ['id' => 2, 'title' => 'Vorbei', 'expires' => 1, 'published' => '2026-10-01 10:00:00'],
+        ]]);
+        $this->postSettings([]);
+
+        $entries = DetailSitemaps::entries('beitraege');
+        $this->assertCount(1, $entries);
+        $this->assertStringEndsWith('/sommerfest-1/', $entries[0]['loc']);
+        $this->assertSame('', $entries[0]['lastmod']);
+        $this->assertStringContainsString('/churchtools-beitraege-sitemap.xml', DetailSitemaps::announceInRobotsTxt('', 1));
+
+        foreach ([['page_index' => false], ['page_id' => 0], ['enabled' => false]] as $settings) {
+            $this->postSettings($settings);
+
+            $this->assertSame([], DetailSitemaps::entries('beitraege'));
+            $this->assertStringNotContainsString('beitraege', DetailSitemaps::announceInRobotsTxt('', 1));
+        }
+    }
+
+    private function postSettings(array $settings): void
+    {
+        ctp_test_set_option(PostSettings::OPTION_KEY, $settings + ['enabled' => true, 'page_id' => 60, 'page_index' => true]);
+        PostDetailPage::reset();
     }
 
     /** @return list<int> die Nummern aus den Adressen */

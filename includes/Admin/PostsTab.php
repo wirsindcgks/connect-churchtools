@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Admin;
 
+use ChurchToolsPlugin\Frontend\DetailSitemaps;
+use ChurchToolsPlugin\Frontend\PostDetailPage;
 use ChurchToolsPlugin\Frontend\PostListRenderer;
+use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
+use ChurchToolsPlugin\Settings;
 use Throwable;
 
 /**
@@ -224,7 +228,7 @@ final class PostsTab
                         <td>
                             <input type="number" id="ctp-post-max-posts" class="small-text" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[max_posts]'); ?>" value="<?php echo (int) $settings['max_posts']; ?>" min="1" max="<?php echo (int) PostSettings::MAX_POSTS_LIMIT; ?>">
                             <p class="description">
-                                <?php esc_html_e('So viele der neuesten Beiträge werden gespeichert. Mehr Beiträge heißt mehr Bilder in der Mediathek; bei weniger verschwinden die ältesten samt Bildern beim nächsten Lauf.', 'churchtools-plugin'); ?>
+                                <?php esc_html_e('So viele der neuesten Beiträge werden gespeichert. Mehr Beiträge heißt mehr Bilder in der Mediathek; bei weniger verschwinden die ältesten samt Bildern und eigenen Seiten beim nächsten Lauf.', 'churchtools-plugin'); ?>
                             </p>
                         </td>
                     </tr>
@@ -242,6 +246,97 @@ final class PostsTab
                                 )
                             );
                             ?>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <?php SettingsPage::renderSaveBar(); ?>
+        </form>
+        <?php
+    }
+
+    /**
+     * Der Reiter „Eigene Seiten": Klickverhalten, Elternseite der
+     * Beitragsseiten und die Freigabe fuer Suchmaschinen - wie
+     * GroupsTab::renderPages().
+     */
+    public static function renderPages(): void
+    {
+        $settings = PostSettings::get();
+        $current = $settings['page_id'];
+        $clickLabels = [
+            'none' => __('Keine – Kacheln sind nicht klickbar', 'churchtools-plugin'),
+            'popup' => __('Popup – öffnet den Beitrag in einem Fenster auf derselben Seite', 'churchtools-plugin'),
+            'page' => __('Eigene Seite – verlinkt auf eine eigene Adresse je Beitrag', 'churchtools-plugin'),
+        ];
+        $indexFieldName = PostSettings::OPTION_KEY . '[page_index]';
+        ?>
+        <form method="post" action="options.php" class="ctp-settings-form">
+            <div class="ctp-panel">
+                <?php settings_fields(PostSettings::OPTION_GROUP); ?>
+                <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
+
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php foreach ($clickLabels as $mode => $label) : ?>
+                                <label class="ctp-radio-block">
+                                    <input type="radio" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
+                                    <?php echo esc_html($label); ?>
+                                </label>
+                            <?php endforeach; ?>
+                            <p class="description">
+                                <?php esc_html_e('Gilt überall, wo Beiträge eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Beiträge → Einbinden“).', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Adresse der Beitragsseiten', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php
+                            DesignTab::renderPageDropdown(
+                                PostSettings::OPTION_KEY . '[page_id]',
+                                $current,
+                                esc_html__('— Keine — keine Beitragsseiten', 'churchtools-plugin'),
+                                [(int) (Settings::get()['detail_page_id'] ?? 0), GroupSettings::get()['page_id']]
+                            );
+                            ?>
+                            <?php if (PostDetailPage::hasPages()) : ?>
+                                <?php
+                                $posts = PostSync::visiblePosts();
+                                $example = $posts !== []
+                                    ? PostDetailPage::urlForPost($posts[0])
+                                    : trailingslashit((string) get_permalink($current)) . 'sommerfest-123/';
+                                ?>
+                                <p class="description">
+                                    <?php esc_html_e('Beiträge liegen dann unter:', 'churchtools-plugin'); ?>
+                                    <code><?php echo esc_html($example); ?></code>
+                                </p>
+                                <?php if ($settings['page_index']) : ?>
+                                    <p class="description">
+                                        <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
+                                        <a href="<?php echo esc_url(DetailSitemaps::url('beitraege')); ?>"><?php echo esc_html(DetailSitemaps::url('beitraege')); ?></a>
+                                    </p>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            <p class="description">
+                                <?php esc_html_e('Am besten die Seite mit der Beitragsliste wählen. Wird sie später umbenannt, laufen schon verschickte Links ins Leere. Ohne Seite öffnet „Eigene Seite“ das Popup. Seiten gibt es nur für die gespeicherten Beiträge; ältere verschwinden, die Zahl steht unter „Synchronisation“.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
+                            <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
+                            <label for="ctp-post-page-index">
+                                <input type="checkbox" id="ctp-post-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
+                                <?php esc_html_e('Beitragsseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
+                            </label>
+                            <p class="description">
+                                <?php esc_html_e('Ab Werk aus, weil Beiträge sich meist an die eigene Gruppe richten.', 'churchtools-plugin'); ?>
+                            </p>
                         </td>
                     </tr>
                 </table>
@@ -307,6 +402,10 @@ final class PostsTab
                                         <strong><?php echo esc_html($post['title']); ?></strong>
                                         <?php if ($post['image_src'] !== '') : ?>
                                             <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                                        <?php endif; ?>
+                                        <?php $pageUrl = PostDetailPage::urlForPost($post); ?>
+                                        <?php if ($pageUrl !== '') : ?>
+                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
                                         <?php endif; ?>
                                         <?php if ($post['excerpt'] !== '') : ?>
                                             <br /><span class="ctp-muted-text"><?php echo esc_html($post['excerpt']); ?></span>
@@ -423,7 +522,7 @@ final class PostsTab
                 <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Beiträge (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet den ganzen Beitrag im Popup. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet den ganzen Beitrag im Popup oder, unter „Beiträge → Eigene Seiten“ eingestellt, auf einer eigenen Seite. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat.', 'churchtools-plugin'); ?>
             </p>
         </div>
 
@@ -486,6 +585,11 @@ final class PostsTab
                         <td><code>columns</code></td>
                         <td><?php esc_html_e('Höchstens so viele Spalten (2–6), wie in den Inhaltsbereich passen – je Kachel mindestens 240px. Nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>click</code></td>
+                        <td><?php esc_html_e('Was ein Klick auf die Kachel tut: popup, page (eigene Seite), none (nicht klickbar) oder default (wie unter „Beiträge → Eigene Seiten“).', 'churchtools-plugin'); ?></td>
+                        <td><code>default</code></td>
                     </tr>
                     <tr>
                         <td><code>finder</code></td>

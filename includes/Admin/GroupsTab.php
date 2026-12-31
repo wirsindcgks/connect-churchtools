@@ -10,6 +10,7 @@ use ChurchToolsPlugin\Frontend\GroupDetailPage;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
+use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
 use Throwable;
@@ -424,7 +425,7 @@ final class GroupsTab
                                 GroupSettings::OPTION_KEY . '[page_id]',
                                 $current,
                                 esc_html__('— Keine — keine Gruppenseiten', 'churchtools-plugin'),
-                                [(int) (Settings::get()['detail_page_id'] ?? 0)]
+                                [(int) (Settings::get()['detail_page_id'] ?? 0), PostSettings::get()['page_id']]
                             );
                             ?>
                             <?php if (GroupDetailPage::hasPages()) : ?>
@@ -460,7 +461,7 @@ final class GroupsTab
                                 <?php esc_html_e('Gruppenseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
                             </label>
                             <p class="description">
-                                <?php esc_html_e('Ab Werk aus, weil Gruppennamen oft Personen nennen. Freigegeben sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar. Neuigkeiten stehen dann nicht auf der Seite.', 'churchtools-plugin'); ?>
+                                <?php esc_html_e('Ab Werk aus, weil Gruppennamen oft Personen nennen. Freigegeben sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar. Neuigkeiten stehen dann nur auf der Seite, wenn auch die Beitragsseiten freigegeben sind.', 'churchtools-plugin'); ?>
                             </p>
                         </td>
                     </tr>

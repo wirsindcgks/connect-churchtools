@@ -32,6 +32,7 @@ final class TemplateVersions
         'group-featured.php',
         'post-grid.php',
         'post-featured.php',
+        'post-page.php',
     ];
 
     /**

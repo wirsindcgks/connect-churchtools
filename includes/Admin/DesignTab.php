@@ -11,6 +11,7 @@ use ChurchToolsPlugin\Frontend\EventWindow;
 use ChurchToolsPlugin\Frontend\Icons;
 use ChurchToolsPlugin\Frontend\LiveBadge;
 use ChurchToolsPlugin\Groups\GroupSettings;
+use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Settings;
 
 /**
@@ -687,7 +688,7 @@ final class DesignTab
             SettingsPage::OPTION_KEY . '[detail_page_id]',
             $current,
             esc_html__('— Keine — eigene Adresse ohne Elternseite', 'churchtools-plugin'),
-            [GroupSettings::get()['page_id']]
+            [GroupSettings::get()['page_id'], PostSettings::get()['page_id']]
         );
 
         if ($current > 0 && get_post_status($current) === 'publish') {
@@ -707,7 +708,7 @@ final class DesignTab
     }
 
     /**
-     * Die Seitenauswahl fuer eine Elternseite, fuer Termine und Gruppen.
+     * Die Seitenauswahl fuer eine Elternseite, fuer Termine, Gruppen und Beitraege.
      *
      * phpcs kennt wp_dropdown_pages() als ausgebende Funktion und verlangt
      * deshalb escapte Argumente. Die besorgt hier WordPress selbst: name, id,

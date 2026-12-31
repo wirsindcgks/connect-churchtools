@@ -18,10 +18,10 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 
 * **Termine**: als Liste, Raster, „Nächster Termin“ oder Monat, mit Eventfinder, Suche und Tags. Serien kommen als einzelne Termine an, abgesagte verschwinden, vergangene räumen sich samt Bildern weg.
 * **Termindetails**: als Popup oder eigene Seite, mit Anmeldung und freien Plätzen, auf Wunsch zum Teilen, als Kalenderdatei oder Abo.
-* **Gruppen statt iframe**: mit Treffzeit, freien Plätzen und Gruppenfinder.
-* **Beiträge als Neuigkeiten**: mit ganzem Text und Bildern im Popup, auf Wunsch auch im Popup der Gruppe. Ab Werk aus.
+* **Gruppen statt iframe**: mit Treffzeit, freien Plätzen und Gruppenfinder, auf Wunsch mit eigener Seite je Gruppe.
+* **Beiträge als Neuigkeiten**: mit ganzem Text und Bildern im Popup oder auf einer eigenen Seite, auf Wunsch auch im Popup der Gruppe. Ab Werk aus.
 * **Drei Wege zum Einbinden**: Gutenberg-Block, WPBakery-Element oder Shortcode, dazu fertige Vorlagen für den Block-Editor.
-* **Gut für Suchmaschinen**: eigene Adresse je Termin, strukturierte Daten, Sitemap; verträglich mit Yoast SEO und Rank Math.
+* **Gut für Suchmaschinen**: eigene Adresse je Termin, auf Wunsch auch je Gruppe und Beitrag, strukturierte Daten, Sitemaps; verträglich mit Yoast SEO und Rank Math.
 * **Datensparsam**: Besucher laden nichts von ChurchTools oder Drittanbietern. Für die Datenschutzerklärung liegt ein Textvorschlag bereit.
 * **Sicher angebunden**: Der API-Key liegt verschlüsselt in der Datenbank oder als Konstante `CTP_API_KEY` in `wp-config.php`.
 
@@ -133,10 +133,11 @@ Ab Werk aus: Unter Beiträge → Synchronisation „Beiträge öffentlicher Grup
 * `finder` – `1` zeigt Knöpfe für die Gruppen, ab zwei Gruppen. Nur `grid`.
 * `search` – `1` zeigt ein Suchfeld für Titel, Gruppe und Text. Nur `grid`.
 * `paging` – `1` zeigt den Button „Weitere Beiträge anzeigen“, je Klick so viele wie `limit`. Nur `grid`.
+* `click` – `default` (Standard, wie unter „Beiträge → Eigene Seiten“), `popup`, `page` oder `none` (seit 2.12).
 
 Übernommen werden nur Beiträge aus öffentlichen Gruppen, die für alle sichtbar sind, die die Gruppe sehen – mit Titel, Text, Veröffentlichungs- und Ablaufdatum, Gruppe und bis zu vier Bildern. Beiträge nur für Mitglieder, abgelaufene, gesperrte und aus anderen Instanzen eingebundene Beiträge bleiben draußen, auch wenn der API-Key sie sehen darf.
 
-Ein Klick öffnet den ganzen Beitrag im Popup. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat. Mit „Neueste Beiträge im Gruppen-Popup zeigen“ (ab Werk aus) stehen bis zu drei Beiträge auch im Popup ihrer Gruppe.
+Ein Klick öffnet den ganzen Beitrag im Popup oder, unter Beiträge → Eigene Seiten eingestellt, auf einer eigenen Seite je Beitrag (ab Werk nicht für Suchmaschinen freigegeben; freigegeben stehen sie in `/churchtools-beitraege-sitemap.xml`). Seiten gibt es nur für gespeicherte Beiträge; ältere verschwinden. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat. Mit „Neueste Beiträge im Gruppen-Popup zeigen“ (ab Werk aus) stehen bis zu drei Beiträge auch im Popup ihrer Gruppe.
 
 Das „Sync-Intervall“ ist ab Werk stündlich. Abgelaufene Beiträge verschwinden sofort. Wer den Abgleich ausschaltet, entfernt mit dem nächsten Lauf Beiträge und Bilder.
 

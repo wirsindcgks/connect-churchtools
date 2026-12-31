@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Frontend;
 
+use ChurchToolsPlugin\Frontend\PostDetailPage;
 use ChurchToolsPlugin\Frontend\PostListRenderer;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
@@ -215,6 +216,54 @@ final class PostListRendererTest extends TestCase
         $this->assertStringContainsString('>Chor &quot;Ton&quot; &lt;i&gt;</button>', $html);
         $this->assertStringContainsString('data-ctp-group-search="neu chor &quot;ton&quot;', $html);
         $this->assertStringNotContainsString('info@musterkirche.de', $html);
+    }
+
+    #[DataProvider('layoutProvider')]
+    public function testClickDecidesWhereTheCardLeads(string $layout): void
+    {
+        ctp_test_set_post(50, 'page', 'publish', 'neues');
+        ctp_test_set_option('permalink_structure', '/%postname%/');
+        $this->storePosts([$this->post(1, 'Ausflug', 44)]);
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'page_id' => 50]);
+        PostDetailPage::reset();
+        $render = static fn (string $click): string => (new PostListRenderer())->render(['layout' => $layout, 'click' => $click]);
+        $pageUrl = 'href="' . PostDetailPage::urlForPost($this->post(1, 'Ausflug', 44)) . '"';
+
+        $popup = $render('popup');
+        $this->assertStringContainsString('data-ctp-modal="1" ' . $pageUrl, $popup);
+        $this->assertStringContainsString('ctp-events__detail-template', $popup);
+        $this->assertStringContainsString('<dialog', $popup);
+
+        $page = $render('page');
+        $this->assertStringContainsString('class="ctp-events__card-trigger" ' . $pageUrl, $page);
+        $this->assertStringContainsString('--clickable', $page);
+        $none = $render('none');
+        foreach (['ctp-events__card-trigger', '--clickable', 'detail-template', '<dialog'] as $part) {
+            $this->assertStringNotContainsString($part, $none, $part);
+        }
+        $this->assertStringNotContainsString('detail-template', $page);
+        $this->assertStringNotContainsString('<dialog', $page);
+        PostDetailPage::reset();
+        $GLOBALS['ctp_test_posts'] = [];
+    }
+
+    /** „Eigene Seite“ ohne Elternseite verhaelt sich wie das Popup. */
+    #[DataProvider('layoutProvider')]
+    public function testPageWithoutAHostPageIsThePopup(string $layout): void
+    {
+        $this->storePosts([$this->post(1, 'Ausflug', 44)]);
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'click' => 'page']);
+        PostDetailPage::reset();
+
+        $html = (new PostListRenderer())->render(['layout' => $layout]);
+
+        $this->assertStringContainsString('data-ctp-modal="1" href="https://musterkirche.church.tools/publicgroup/44"', $html);
+        $this->assertStringContainsString('<dialog', $html);
+    }
+
+    public static function layoutProvider(): array
+    {
+        return ['Raster' => ['grid'], 'hervorgehoben' => ['featured']];
     }
 
     private function storePosts(array $posts): void

@@ -129,6 +129,8 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
   - Die Einstellungen stehen in einem eigenen Reiter „Eigene Seiten“ je Bereich.
   - Die Neuigkeiten einer Gruppe stehen nicht auf einer für Suchmaschinen freigegebenen Gruppenseite, solange Beiträge selbst nicht freigegeben sind.
   - Eine echte Unterseite der Elternseite geht vor, wenn ihr Pfad nur zufällig auf eine Nummer endet.
+  - Ein Beitrag ohne Titel heißt auf seiner Seite „Beitrag“; die Kachel bleibt, wie sie ist.
+  - Beitrags-Sitemap ohne Änderungsdatum, weil das Plugin nur das der Veröffentlichung kennt.
 
 **A. Technik der Terminseite für alle drei** – hängt ab von: –
 
@@ -164,11 +166,11 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 - Dateien: `Posts/PostSettings.php`, `Frontend/PostListRenderer.php`, neue Seitenklasse, Vorlagen `post-*`, Block, WPBakery, `docs/BEITRAEGE.md`,
   `docs/COMPATIBILITY.md`
 - Fertig, wenn:
-  - [ ] Ohne Einstellung ist die Ausgabe von `[ctp_posts]` unverändert (Test).
-  - [ ] Ein abgelaufener oder herausgefallener Beitrag und ein ausgeschalteter Abgleich ergeben 404 (Test).
-  - [ ] Die Seite trägt `noindex`, bis sie freigegeben ist (Test), und nennt keinen Verfasser.
-  - [ ] Freigegebene Beiträge stehen in einer eigenen Sitemap (Test).
-  - [ ] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
+  - [x] Ohne Einstellung ist die Ausgabe von `[ctp_posts]` unverändert (Test).
+  - [x] Ein abgelaufener oder herausgefallener Beitrag und ein ausgeschalteter Abgleich ergeben 404 (Test).
+  - [x] Die Seite trägt `noindex`, bis sie freigegeben ist (Test), und nennt keinen Verfasser.
+  - [x] Freigegebene Beiträge stehen in einer eigenen Sitemap (Test).
+  - [x] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
 - Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
 
 **Offen:** Die Vorschläge aus dem Bauplan bestätigt der Nutzer mit den PRs.

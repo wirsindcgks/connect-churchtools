@@ -489,6 +489,49 @@ test('Gruppen-Sitemap: ohne Weiterleitung als XML, ohne Freigabe leer', async ({
 	expect(xml).not.toContain('<loc>');
 });
 
+test('Beitragsseite: eigene Adresse, nicht fuer Suchmaschinen', async ({ page }) => {
+	const response = await page.goto('/bt-beitraege/rueckblick-auf-den-ausflug-21/');
+
+	expect(response.status()).toBe(200);
+	expect(response.headers()['x-robots-tag']).toContain('noindex');
+	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Rueckblick auf den Ausflug' })).toBeVisible();
+
+	// Die Galerie laeuft ueber die volle Breite.
+	const detail = await page.locator('.ctp-posts__detail').boundingBox();
+	const gallery = await page.locator('.ctp-posts__gallery').boundingBox();
+	expect(Math.abs(gallery.width - detail.width)).toBeLessThan(2);
+
+	await page.goto('/bt-beitraege/alter-titel-21/');
+	await expect(page).toHaveURL(/\/bt-beitraege\/rueckblick-auf-den-ausflug-21\/$/);
+
+	const missing = await page.goto('/bt-beitraege/gibt-es-nicht-999/');
+	expect(missing.status()).toBe(404);
+});
+
+test('Beitraege ohne Klickziel: Nachladen haelt den Fokus', async ({ page }) => {
+	await page.goto('/bt-beitraege-ohne-klick/');
+	await expect(page.locator('.ctp-events__card-trigger')).toHaveCount(0);
+
+	for (let i = 0; i < 2 && (await morePosts(page).isVisible()); i += 1) {
+		await morePosts(page).focus();
+		await page.keyboard.press('Enter');
+	}
+
+	await expect(morePosts(page)).toBeHidden();
+	expect(await page.evaluate(() => document.activeElement.classList.contains('ctp-events__cell'))).toBe(true);
+});
+
+test('Beitrags-Sitemap: ohne Weiterleitung als XML, ohne Freigabe leer', async ({ request }) => {
+	const response = await request.get('/churchtools-beitraege-sitemap.xml', { maxRedirects: 0 });
+
+	expect(response.status()).toBe(200);
+	expect(response.headers()['content-type']).toContain('application/xml');
+	const xml = await response.text();
+	expect(xml).toContain('<urlset');
+	expect(xml).not.toContain('<loc>');
+});
+
 test('Gruppenseiten: Die Kachel oeffnet weiter das Popup', async ({ page }) => {
 	await page.goto('/bt-gruppenseiten/');
 	const trigger = page.locator('.ctp-events__card-trigger').first();

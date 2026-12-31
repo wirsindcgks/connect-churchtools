@@ -59,9 +59,9 @@ final class EventDetailPage
      * Abo-Feeds (Frontend\EventFeed) — ohne das Hochzählen antwortete sie auf
      * jeder bestehenden Installation mit 404, bis jemand die Permalinks von
      * Hand speichert. „5“ ist die Sitemap der Gruppen
-     * (Frontend\DetailSitemaps).
+     * (Frontend\DetailSitemaps), „6“ die der Beiträge.
      */
-    private const REWRITE_VERSION = '5';
+    private const REWRITE_VERSION = '6';
 
     /** Die Elternseiten-Ausführung, siehe page(). */
     private static ?HostedPage $page = null;
@@ -92,8 +92,8 @@ final class EventDetailPage
         add_rewrite_rule('^' . self::SLUG . '/([0-9]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top');
 
         // Der Stempel der Elternseite kommt aus HostedPage::registerRule().
-        // Die der Gruppenseiten nur, wenn es welche gibt (seit 2.12).
-        $version = self::REWRITE_VERSION . '|' . self::page()->registerRule() . GroupDetailPage::rewriteStamp();
+        // Die der Gruppen- und Beitragsseiten nur, wenn es welche gibt (seit 2.12).
+        $version = self::REWRITE_VERSION . '|' . self::page()->registerRule() . GroupDetailPage::rewriteStamp() . PostDetailPage::rewriteStamp();
         if (get_option('ctp_rewrite_version') !== $version) {
             flush_rewrite_rules();
             update_option('ctp_rewrite_version', $version);

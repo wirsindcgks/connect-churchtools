@@ -48,6 +48,12 @@ final class HostedEventRouteTest extends TestCase
         );
     }
 
+    public function testTheSlugCountsOnlyOnTheHostPage(): void
+    {
+        $this->assertSame([], EventDetailPage::resolveHostedRequest(['ctp_event_slug' => 'gottesdienst-01-01-2031']));
+        $this->assertSame(['page_id' => 7], EventDetailPage::resolveHostedRequest(['page_id' => 7, 'ctp_event_slug' => 'anmeldung']));
+    }
+
     /**
      * Eine reine Zahl ist die Seitennummer eines langen Seiteninhalts
      * (`<!--nextpage-->`), nicht ein Termin.

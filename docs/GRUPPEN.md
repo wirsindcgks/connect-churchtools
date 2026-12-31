@@ -36,13 +36,13 @@ Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages, jed
 
 Seit 2.12 kann jede Gruppe eine eigene Adresse haben, zum Verschicken mit eigener Vorschau: `/<elternseite>/<name>-<nummer>/`. Ab Werk aus, ein Update ändert nichts.
 
-1. Unter *ChurchTools → Gruppen → Eigene Seiten* bei „Adresse der Gruppenseiten“ eine Seite wählen, am besten die mit der Gruppenliste. Die Elternseite der Termine geht nicht.
+1. Unter *ChurchTools → Gruppen → Eigene Seiten* bei „Adresse der Gruppenseiten“ eine Seite wählen, am besten die mit der Gruppenliste. Die Elternseiten der Termine und Beiträge gehen nicht.
 2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click` (`popup`, `page`, `none`).
 
 Gut zu wissen:
 
 - **Umbenennungen:** Wird eine Gruppe umbenannt, leitet die alte Adresse weiter. Wird die Elternseite umbenannt, laufen schon verschickte Links ins Leere.
-- **Suchmaschinen:** Die Seiten sind ab Werk nicht freigegeben, weil Gruppennamen oft Personen nennen. Mit der Freigabe sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar; Neuigkeiten stehen dann nicht auf der Seite. Freigegebene Gruppen mit Beschreibung, Zeit oder Treffpunkt stehen dann auch in `/churchtools-gruppen-sitemap.xml`, angekündigt in der `robots.txt`.
+- **Suchmaschinen:** Die Seiten sind ab Werk nicht freigegeben, weil Gruppennamen oft Personen nennen. Mit der Freigabe sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar; Neuigkeiten stehen dann nur auf der Seite, wenn auch die [Beitragsseiten](BEITRAEGE.md#eigene-seiten) freigegeben sind. Freigegebene Gruppen mit Beschreibung, Zeit oder Treffpunkt stehen dann auch in `/churchtools-gruppen-sitemap.xml`, angekündigt in der `robots.txt`.
 - **Nur freigegebene Gruppen:** Eine Gruppe, die auf keiner aktiven Homepage mehr steht, hat keine Seite (404).
 - Eine echte Unterseite der Elternseite geht vor, auch wenn ihre Adresse wie die einer Gruppe aussieht.
 

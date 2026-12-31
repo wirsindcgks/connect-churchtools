@@ -7,12 +7,13 @@
  * einer Startseite. Ueberschreibbar durch eine Kopie unter
  * yourtheme/churchtools-plugin/post-featured.php.
  *
- * @version 1.39.0
+ * @version 2.12.0
  *
  * @var array $posts
  * @var array $args
  */
 
+use ChurchToolsPlugin\Frontend\ClickTrigger;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -30,7 +31,7 @@ if (!defined('ABSPATH')) {
             <?php foreach ($posts as $index => $ctpPost) : ?>
                 <?php $titleId = $args['instance'] . '-' . (int) $index; ?>
                 <div class="ctp-events__cell" role="listitem">
-                <article class="ctp-events__card ctp-events__hero--clickable ctp-groups__feature ctp-posts__feature<?php echo $ctpPost['image_src'] === '' ? ' ctp-groups__feature--no-media' : ''; ?>">
+                <article class="ctp-events__card<?php echo $args['click_behavior'] !== 'none' ? ' ctp-events__hero--clickable' : ''; ?> ctp-groups__feature ctp-posts__feature<?php echo $ctpPost['image_src'] === '' ? ' ctp-groups__feature--no-media' : ''; ?>">
                     <?php if ($ctpPost['image_src'] !== '') : ?>
                         <div class="ctp-events__media ctp-groups__feature-media">
                             <img
@@ -46,10 +47,10 @@ if (!defined('ABSPATH')) {
                     <?php endif; ?>
                     <div class="ctp-events__content ctp-groups__feature-content">
                         <h3 class="ctp-events__title ctp-groups__feature-title">
-                            <?php // Ein Verweis und kein Knopf: Ohne JavaScript fuehrt er zur Gruppe in ChurchTools, siehe post-grid.php. ?>
-                            <a class="ctp-events__card-trigger" data-ctp-modal="1" href="<?php echo esc_url($ctpPost['group_url']); ?>">
+                            <?php // Ein Verweis und kein Knopf, siehe post-grid.php. ?>
+                            <?php echo ClickTrigger::open($ctpPost, $args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                                 <span id="<?php echo esc_attr($titleId); ?>"><?php echo esc_html($ctpPost['title']); ?></span>
-                            </a>
+                            <?php echo ClickTrigger::close($args['click_behavior']) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ClickTrigger builds its own escaped markup. ?>
                         </h3>
                         <?php if ($ctpPost['date_label'] !== '') : ?>
                             <span class="ctp-events__meta-item ctp-events__meta-item--date">
@@ -71,10 +72,20 @@ if (!defined('ABSPATH')) {
                         <?php endif; ?>
                     </div>
                 </article>
-                <template class="ctp-events__detail-template"><?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-detail.php'; ?></template>
+                <?php
+                if ($args['click_behavior'] === 'popup') {
+                    echo '<template class="ctp-events__detail-template">';
+                    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/post-detail.php';
+                    echo "</template>\n";
+                }
+                ?>
                 </div>
             <?php endforeach; ?>
         </div>
-        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php'; ?>
+        <?php
+        if ($args['click_behavior'] === 'popup') {
+            require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/modal.php';
+        }
+        ?>
     <?php endif; ?>
 </div>

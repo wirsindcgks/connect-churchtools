@@ -1279,10 +1279,11 @@
     margin-top: 1.5rem;
 }
 
-/* Auf der Gruppenseite (seit 2.12) laufen Neuigkeiten und Button unter Bild
-   und Angaben ueber die volle Breite. */
+/* Auf der Gruppen- und Beitragsseite (seit 2.12) laufen Neuigkeiten, Button
+   und Galerie unter Bild und Angaben ueber die volle Breite. */
 .ctp-events--detail .ctp-groups__detail > .ctp-groups__posts,
-.ctp-events--detail .ctp-groups__detail > .ctp-events__cta-row {
+.ctp-events--detail .ctp-groups__detail > .ctp-events__cta-row,
+.ctp-events--detail .ctp-posts__detail > .ctp-posts__gallery {
     grid-column: 1 / -1;
 }
 

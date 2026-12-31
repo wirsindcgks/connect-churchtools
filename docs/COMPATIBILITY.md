@@ -10,13 +10,13 @@ Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt sei
 
 `[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`, `click` (`default`, `popup`, `page`, `none`; seit 2.12). Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages (seit 2.11; davor blieb die Liste bei mehreren aktiven Homepages leer).
 
-`[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten); seit 2.11 `finder`, `search`, `paging` (ab Werk `0`).
+`[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten); seit 2.11 `finder`, `search`, `paging` (ab Werk `0`); seit 2.12 `click` (`default`, `popup`, `page`, `none`).
 
 Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue können jederzeit dazukommen; Standardwerte ändern sich nur, wenn bestehende Seiten gleich bleiben. Beschreibung: [readme.txt](../readme.txt).
 
 ### Adressen
 
-Die Seiten der Gruppen liegen seit 2.12 unter `/<elternseite>/<name>-<id>/` mit der Gruppen-ID aus ChurchTools; ein alter Name leitet mit 301 weiter.
+Die Seiten der Gruppen liegen seit 2.12 unter `/<elternseite>/<name>-<id>/` mit der Gruppen-ID aus ChurchTools; ein alter Name leitet mit 301 weiter. Die der Beiträge ebenso unter `/<elternseite>/<titel>-<id>/` mit der Beitrags-ID.
 
 ### Blöcke und WPBakery-Elemente
 
@@ -36,8 +36,9 @@ Ein Theme kann diese Dateien unter `wp-content/themes/<theme>/churchtools-plugin
 | `group-grid.php` | `$groups`, `$args` | `partials/group-cta.php` für den Button nach ChurchTools; für das Popup je Kachel `partials/group-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php`; `$args['click_behavior']` für `click` und `$group['detail_url']` für den Verweis (seit 2.12, eine ältere Kopie öffnet immer das Popup) |
 | `group-featured.php` | `$groups`, `$args` | wie `group-grid.php` |
 | `group-page.php` (seit 2.12) | `$group`, `$args`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/group-detail.php` mit `$titleId` |
-| `post-grid.php` | `$posts`, `$args` | `partials/post-finder.php` für `finder` und `search`, `partials/post-more.php` und `hidden` ab der Kachel nach `limit` für `paging` (sonst `paging="0"`; seit 2.11); für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php` |
+| `post-grid.php` | `$posts`, `$args` | `partials/post-finder.php` für `finder` und `search`, `partials/post-more.php` und `hidden` ab der Kachel nach `limit` für `paging` (sonst `paging="0"`; seit 2.11); für das Popup je Kachel `partials/post-detail.php` in einem `<template class="ctp-events__detail-template">` und einmal `partials/modal.php`; `$args['click_behavior']` für `click` und `$ctpPost['detail_url']` für den Verweis (seit 2.12, eine ältere Kopie öffnet immer das Popup) |
 | `post-featured.php` | `$posts`, `$args` | wie `post-grid.php` |
+| `post-page.php` (seit 2.12) | `$ctpPost`, `$args`, `$backUrl`, `$designClass`, `$designStyle`, `$detailContext` | `partials/post-detail.php` mit `$titleId` |
 
 Zugesagt sind die Dateinamen, die Variablen und die Schlüssel, die in den mitgelieferten Vorlagen gelesen werden. Neue Schlüssel können dazukommen, und die mitgelieferten Vorlagen selbst können sich jederzeit ändern. Ihre Zeile `@version x.y.z` nennt die Version, ab der Kopien nachziehen sollten. Ist eine Kopie älter oder fehlt ihr die Zeile, nennt das Backend die Datei: mit dem Original abgleichen und die Zeile anheben.
 
@@ -57,6 +58,7 @@ Nicht zugesagt: konkrete Abstände, Größen und Farbwerte, die `--ctp-order-*`-
 - Kalender-Abo: `/churchtools-termine.ics`, Auswahl über `?kalender=` (IDs oder Namen)
 - Termin-Sitemap: `/churchtools-termine-sitemap.xml`
 - Gruppen-Sitemap: `/churchtools-gruppen-sitemap.xml` (seit 2.12, leer ohne Freigabe für Suchmaschinen)
+- Beitrags-Sitemap: `/churchtools-beitraege-sitemap.xml` (seit 2.12, ebenso)
 - Terminseiten: `/churchtools-termin/<id>/` sowie `/<elternseite>/<titel>-<datum>/`, wenn eine Elternseite gesetzt ist; die ältere Form leitet dauerhaft auf die neuere weiter. Gleichnamige Termine am selben Tag tragen ab dem zweiten die Uhrzeit (`<titel>-<datum>-1100`), bei gleicher Uhrzeit dazu die Termin-ID aus ChurchTools
 
 ### Hooks

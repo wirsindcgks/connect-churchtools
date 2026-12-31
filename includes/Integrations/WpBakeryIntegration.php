@@ -583,6 +583,17 @@ final class WpBakeryIntegration
                     'save_always' => true,
                 ],
                 [
+                    'type' => 'dropdown',
+                    'heading' => __('Klickverhalten', 'churchtools-plugin'),
+                    'param_name' => 'click',
+                    'value' => [
+                        __('Standard (Einstellung)', 'churchtools-plugin') => 'default',
+                        __('Keine', 'churchtools-plugin') => 'none',
+                        __('Popup', 'churchtools-plugin') => 'popup',
+                        __('Eigene Seite', 'churchtools-plugin') => 'page',
+                    ],
+                ],
+                [
                     'type' => 'checkbox',
                     'heading' => __('Gruppenfinder anzeigen', 'churchtools-plugin'),
                     'description' => __('Knöpfe für die Gruppen – erst ab zwei Gruppen in der Auswahl.', 'churchtools-plugin'),

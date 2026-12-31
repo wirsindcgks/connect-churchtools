@@ -194,9 +194,10 @@ final class GroupListRenderer
         $args['instance'] = wp_unique_id('ctp-groups-');
 
         $group = $this->prepareDetail($group);
-        // Die Beitraege sind fuer Suchmaschinen selbst nicht freigegeben, also
-        // stehen sie auch nicht auf einer freigegebenen Gruppenseite.
-        $group = PostSettings::showInGroupPopup() && !$settings['page_index']
+        // Auf einer fuer Suchmaschinen freigegebenen Gruppenseite stehen die
+        // Beitraege nur, wenn sie selbst freigegeben sind.
+        $postsReleased = PostDetailPage::hasPages() && PostSettings::get()['page_index'];
+        $group = PostSettings::showInGroupPopup() && (!$settings['page_index'] || $postsReleased)
             ? self::attachPosts([$group], PostSync::visiblePosts(), PostSync::imageMap(), $args['hidden_elements'])[0]
             : array_merge($group, ['posts' => []]);
 

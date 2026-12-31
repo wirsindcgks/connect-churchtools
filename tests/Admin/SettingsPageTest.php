@@ -157,7 +157,7 @@ final class SettingsPageTest extends TestCase
         $areaTabs = (new \ReflectionClass(SettingsPage::class))->getConstant('AREA_TABS');
         $labels = $this->invokePrivate('tabs');
 
-        $this->assertSame(['post_list', 'post_sync', 'post_embed'], $areaTabs['posts']);
+        $this->assertSame(['post_list', 'post_sync', 'post_pages', 'post_embed'], $areaTabs['posts']);
         $this->assertSame($labels['sync'], $labels['post_sync']);
         $this->assertSame($labels['embed'], $labels['post_embed']);
     }

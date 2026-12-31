@@ -26,7 +26,7 @@ final class RealWordPressTest extends TestCase
 
     protected function setUp(): void
     {
-        foreach (['ctp_settings', 'ctp_db_version'] as $option) {
+        foreach (['ctp_settings', 'ctp_db_version', 'ctp_post_settings'] as $option) {
             $this->optionsBefore[$option] = get_option($option, null);
         }
     }
@@ -431,5 +431,23 @@ final class RealWordPressTest extends TestCase
         $this->assertSame('jugend-fur-alle-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Jugend für alle', 5, 'gruppe'));
         $this->assertSame('nord-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Хор Nord', 5, 'gruppe'));
         $this->assertSame('gruppe-5', \ChurchToolsPlugin\Frontend\DetailSlug::build('Хор', 5, 'gruppe'));
+    }
+
+    /** Auch beim doppelten Sanitizer-Lauf des ersten Speicherns bleibt eine belegte Elternseite abgelehnt. */
+    public function testPostPagesCannotTakeTheParentPageOfTheEvents(): void
+    {
+        $pageId = (int) wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Elternseite']);
+
+        try {
+            update_option('ctp_settings', ['detail_page_id' => $pageId]);
+            delete_option('ctp_post_settings');
+            (new \ChurchToolsPlugin\Admin\PostsTab())->registerSetting();
+
+            update_option('ctp_post_settings', ['page_id' => $pageId]);
+
+            $this->assertSame(0, \ChurchToolsPlugin\Posts\PostSettings::get()['page_id']);
+        } finally {
+            wp_delete_post($pageId, true);
+        }
     }
 }

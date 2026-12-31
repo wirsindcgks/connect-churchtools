@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Posts;
 
 use ChurchToolsPlugin\Db\Installer;
+use ChurchToolsPlugin\Frontend\HostedPage;
+use ChurchToolsPlugin\Groups\GroupSettings;
+use ChurchToolsPlugin\Settings;
 
 /**
  * Die Einstellungen des Bereichs „Beiträge": ob Beitraege uebernommen werden
@@ -40,6 +43,9 @@ final class PostSettings
      */
     public const MAX_POSTS_LIMIT = 100;
 
+    /** Was ein Klick auf eine Beitragskachel tut (seit 2.12). */
+    public const CLICK_MODES = ['popup', 'page', 'none'];
+
     public static function defaults(): array
     {
         return [
@@ -47,6 +53,11 @@ final class PostSettings
             'sync_interval' => self::DEFAULT_INTERVAL,
             'group_popup' => false,
             'max_posts' => PostSync::MAX_POSTS,
+            'click' => 'popup',
+            /** Elternseite der Beitragsseiten, 0 = keine (Frontend\PostDetailPage). */
+            'page_id' => 0,
+            /** Fuer Suchmaschinen freigeben, ab Werk aus: Beitraege richten sich meist an die eigene Gruppe. */
+            'page_index' => false,
         ];
     }
 
@@ -69,6 +80,9 @@ final class PostSettings
             'max_posts' => is_numeric($settings['max_posts'])
                 ? self::clampMaxPosts($settings['max_posts'])
                 : PostSync::MAX_POSTS,
+            'click' => in_array($settings['click'], self::CLICK_MODES, true) ? $settings['click'] : 'popup',
+            'page_id' => max(0, (int) $settings['page_id']),
+            'page_index' => !empty($settings['page_index']),
         ];
     }
 
@@ -113,6 +127,19 @@ final class PostSettings
             $interval = $input['sync_interval'];
         }
 
+        $click = $existing['click'];
+        if (array_key_exists('click', $input) && in_array($input['click'], self::CLICK_MODES, true)) {
+            $click = $input['click'];
+        }
+
+        $pageId = $existing['page_id'];
+        if (array_key_exists('page_id', $input)) {
+            $pageId = HostedPage::chosenPageId((int) $input['page_id'], $pageId, [
+                (int) (Settings::get()['detail_page_id'] ?? 0) => __('Diese Seite ist schon die Elternseite der Termine. Beiträge brauchen eine eigene.', 'churchtools-plugin'),
+                GroupSettings::get()['page_id'] => __('Diese Seite ist schon die Elternseite der Gruppen. Beiträge brauchen eine eigene.', 'churchtools-plugin'),
+            ]);
+        }
+
         return [
             'enabled' => array_key_exists('enabled', $input) ? !empty($input['enabled']) : $existing['enabled'],
             'sync_interval' => $interval,
@@ -120,6 +147,9 @@ final class PostSettings
             'max_posts' => is_numeric($input['max_posts'] ?? null)
                 ? self::clampMaxPosts($input['max_posts'])
                 : $existing['max_posts'],
+            'click' => $click,
+            'page_id' => $pageId,
+            'page_index' => array_key_exists('page_index', $input) ? !empty($input['page_index']) : $existing['page_index'],
         ];
     }
 }
