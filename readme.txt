@@ -105,7 +105,7 @@ Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewü
 `[ctp_groups homepage="Kleingruppen" finder="1" search="1"]`
 `[ctp_groups groups="514,269" layout="featured"]`
 
-* `homepage` – Name oder ID der Homepage. Leer = die einzige aktive; bei mehreren aktiven bleibt die Liste leer.
+* `homepage` – Name oder ID der Homepage. Leer = alle aktiven Homepages, jede Gruppe einmal (seit 2.11).
 * `groups` – einzelne Gruppen nach ID, in dieser Reihenfolge, statt `homepage`. Die IDs stehen unter Gruppen → Gruppenliste; wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, der Block zeigt sie als „nicht mehr verfügbar“.
 * `source` – `homepage` oder `groups`: welche Angabe gilt. Leer = `groups`, sobald Gruppen angegeben sind. Das WPBakery-Element setzt es selbst.
 * `layout` – `grid` (Standard) oder `featured` (je Gruppe eine große Kachel, Bild neben dem Auszug).
@@ -113,7 +113,7 @@ Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewü
 * `finder` – `1` zeigt Knöpfe für Kategorie, Wochentag und Zielgruppe. Nur `grid`.
 * `search` – `1` zeigt das Suchfeld (Name, Kategorie, Wochentag, Zielgruppe, Beschreibung). Nur `grid`.
 
-Ein Klick auf die Kachel öffnet die Gruppe im Popup mit dem ganzen Text; nach ChurchTools führt nur der Button „In ChurchTools ansehen“. Hat die Gruppe eine Höchstzahl, stehen die freien Plätze dabei. Ein Knopf im Gruppenfinder erscheint nur, wenn er die Liste eingrenzt; Gruppen für „Jeder“ und solche ohne Zielgruppe passen zu jeder gewählten Zielgruppe.
+Ein Klick auf die Kachel öffnet die Gruppe im Popup mit dem ganzen Text; nach ChurchTools führt nur der Button „In ChurchTools ansehen“. Unter Gruppen → Synchronisation lässt er sich auf das Popup beschränken oder ausblenden; dort lässt sich auch der Treffpunkt der Gruppen übernehmen und anzeigen (ab Werk aus, öffentlich sichtbar). Hat die Gruppe eine Höchstzahl, stehen die freien Plätze dabei. Ein Knopf im Gruppenfinder erscheint nur, wenn er die Liste eingrenzt; Gruppen für „Jeder“ und solche ohne Zielgruppe passen zu jeder gewählten Zielgruppe.
 
 Das „Sync-Intervall“ steht unter Gruppen → Synchronisation (Standard: täglich). Beim Deaktivieren einer Homepage entfernt der nächste Lauf ihre Gruppen samt Bildern.
 
@@ -268,7 +268,7 @@ Auf dem eigenen Server, Bilder in der Mediathek. Besucher laden nichts von Churc
 
 * **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender und die übrige Antwort von ChurchTools ohne Verweise auf Personen. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
 * **Anmeldungen**: nur, ob man sich anmelden kann, die freien Plätze und ob es eine Warteliste gibt.
-* **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl. Keine Namen von Mitgliedern oder Leitern.
+* **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl, auf Wunsch der Treffpunkt. Keine Namen von Mitgliedern oder Leitern.
 * **Beiträge**, nur wenn eingeschaltet: die neuesten 30 mit Titel, Text, Datum, Ablaufdatum, Gruppe und bis zu vier Bildern. Keine Verfasser, Kommentare oder Reaktionen.
 * **Protokoll**: höchstens 30 Tage oder 1000 Einträge, ohne Key und Personendaten.
 

@@ -28,6 +28,8 @@ Voraussetzung ist eine aktive Homepage unter *ChurchTools → Gruppen → Homepa
 [ctp_groups homepage="Kleingruppen" finder="1" search="1"]
 ```
 
+Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages, jede einmal, in der Reihenfolge der Homepages (seit 2.11). Steht eine Gruppe auf mehreren, gilt der Eintrag der ersten, auch beim Bild.
+
 `groups` zeigt einzelne Gruppen in der angegebenen Reihenfolge; die IDs stehen unter *Gruppen → Gruppenliste*. Wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, und der Block zeigt sie als „nicht mehr verfügbar“. Alle Optionen und fertige Beispiele stehen unter *Gruppen → Einbinden*.
 
 ## Gruppenfinder
@@ -52,6 +54,8 @@ Knöpfe für Kategorie, Wochentag und Zielgruppe über dem Raster, dazu auf Wuns
 - **ChurchTools entscheidet, was erscheint:** die Gruppen, die die Homepage öffentlich zeigt, und Bilder nur, wo sie welche zeigt. Leiter und Angaben über Personen übernimmt das Plugin nie.
 - **Freie Plätze** sind so alt wie der letzte Abgleich (ab Werk täglich, *Gruppen → Synchronisation*). Die Anmeldung in ChurchTools zeigt den echten Stand.
 - **Aussehen:** Es gilt *Einstellungen → Design*. Wer dort unter *Kachel* den Kalendernamen ausblendet, blendet hier die Zielgruppe aus.
+- **Treffpunkt:** Mit „Treffpunkt der Gruppen übernehmen und anzeigen“ (*Gruppen → Synchronisation*, ab Werk aus) stehen die Treffpunkte aus ChurchTools auf Kachel (der erste) und im Popup (alle, höchstens fünf), und die Suche findet sie. Sie sind dann öffentlich sichtbar – Hauskreise treffen sich oft privat. Ob die Straße dabei ist, bestimmt „Straße anzeigen“ an der Gruppen-Homepage in ChurchTools. Ausschalten nimmt sie sofort von der Website. Wer unter *Design* den Ort ausblendet, blendet sie ebenfalls aus.
+- **Button nach ChurchTools:** auf Kachel und im Popup (Standard), nur im Popup oder nirgends (*Gruppen → Synchronisation*). Ohne ihn kommen Besucher nicht zur Anmeldung.
 - **Name im Button:** Hat die Gemeinde ChurchTools umbenannt, steht dieser Name im Button („In … ansehen“).
 - **Neuigkeiten im Popup:** Mit „Neueste Beiträge im Gruppen-Popup zeigen“ stehen unter der Beschreibung bis zu drei [Beiträge](BEITRAEGE.md) der Gruppe zum Aufklappen (ab Werk aus).
 

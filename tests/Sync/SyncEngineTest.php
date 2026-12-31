@@ -579,7 +579,7 @@ final class SyncEngineTest extends TestCase
 
     /**
      * Die Adresse kommt als Objekt mit getrennten Feldern, nicht als fertige
-     * Zeile - formatAddress() setzt sie zusammen. Der Zusatz (UI: "Zusatz")
+     * Zeile - Address::line() setzt sie zusammen. Der Zusatz (UI: "Zusatz")
      * benennt Gebaeude oder Halle und gehoert dazu: Strasse und PLZ findet eine
      * Karten-App, das Gebaeude nicht.
      */

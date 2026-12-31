@@ -239,7 +239,9 @@ final class Installer
     /**
      * Neu planen, wenn sich das Intervall aendert oder ob ueberhaupt eine
      * Homepage angehakt ist (davon haengt ab, ob es einen Zeitplan gibt, siehe
-     * ensureSchedules()); sofort laufen, wenn sich die Auswahl aendert.
+     * ensureSchedules()); sofort laufen, wenn sich die Auswahl aendert - oder
+     * ob Treffpunkte uebernommen werden, damit sie gleich kommen bzw.
+     * verschwinden.
      *
      * @param mixed $oldValue
      * @param mixed $newValue
@@ -259,12 +261,14 @@ final class Installer
         };
         $interval = static fn ($settings): string => is_array($settings) ? (string) ($settings['sync_interval'] ?? '') : '';
 
+        $places = static fn ($settings): bool => is_array($settings) && !empty($settings['show_places']);
+
         $old = $enabledIds($oldValue);
         $new = $enabledIds($newValue);
 
         return [
             'reschedule' => $interval($oldValue) !== $interval($newValue) || ($old === []) !== ($new === []),
-            'sync_now' => $old !== $new,
+            'sync_now' => $old !== $new || $places($oldValue) !== $places($newValue),
         ];
     }
 

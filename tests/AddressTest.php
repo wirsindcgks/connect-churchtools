@@ -110,4 +110,15 @@ final class AddressTest extends TestCase
             'longitude' => '8.7057',
         ], $overrides);
     }
+
+    /** Die sichtbare Zeile: mit Namen und Zusatz, ohne Laendercode. */
+    public function testTheVisibleLine(): void
+    {
+        $this->assertSame(
+            'Gemeindehaus, Hauptstraße 1, Raum 2, 75015 Bretten',
+            Address::line($this->address(['addition' => 'Raum 2']))
+        );
+        $this->assertSame('Gemeindehaus, 75015 Bretten', Address::line($this->address(['street' => ''])));
+        $this->assertSame('', Address::line([]));
+    }
 }

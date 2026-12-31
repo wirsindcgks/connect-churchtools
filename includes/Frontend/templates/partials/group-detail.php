@@ -57,6 +57,13 @@ $titleId = $titleId . '-detail';
             <?php echo esc_html($group['schedule']); ?>
         </p>
     <?php endif; ?>
+    <?php foreach ($group['place_labels'] ?? [] as $ctpPlaceLabel) : ?>
+        <p class="ctp-events__meta-item ctp-events__meta-item--location">
+            <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
+            <?php echo Icons::location(); ?>
+            <?php echo esc_html($ctpPlaceLabel); ?>
+        </p>
+    <?php endforeach; ?>
     <?php if ($group['target_group_label'] !== '') : ?>
         <p class="ctp-events__meta-item ctp-events__meta-item--target-group">
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
@@ -111,7 +118,11 @@ $titleId = $titleId . '-detail';
             <?php endforeach; ?>
         </section>
     <?php endif; ?>
-    <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-cta.php'; ?>
+    <?php
+    $ctpCtaInPopup = true;
+    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/group-cta.php';
+    unset($ctpCtaInPopup);
+    ?>
 </div>
 <?php
 $titleId = $ctpCardTitleId;

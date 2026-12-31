@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Groups;
 
+use ChurchToolsPlugin\Address;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Api\UnavailableException;
 use ChurchToolsPlugin\Log;
@@ -81,6 +82,17 @@ final class GroupSync
      * entzogene Freigabe. Beim Standardintervall „taeglich" sind das drei Tage.
      */
     private const EMPTY_RUNS_BEFORE_CLEAR = 3;
+
+    /** Wie viele Treffpunkte je Gruppe gespeichert werden. */
+    private const MAX_PLACES = 5;
+
+    /**
+     * Die Felder eines Treffpunkts, die uebernommen werden. Die ungenauen
+     * Koordinaten (`latitudeLoose`, `longitudeLoose`) stehen bewusst nicht
+     * dabei: Wo ChurchTools „Straße anzeigen“ aus hat, fehlen Strasse und
+     * genaue Koordinaten, und dabei bleibt es.
+     */
+    private const PLACE_FIELDS = ['name', 'street', 'addition', 'zip', 'city', 'district', 'latitude', 'longitude'];
 
     public static function registerHooks(): void
     {
@@ -167,6 +179,7 @@ final class GroupSync
         $data = [];
         $fetched = false;
         $now = current_time('mysql');
+        $showPlaces = GroupSettings::get()['show_places'];
 
         foreach (GroupSettings::enabledHomepages() as $id => $homepage) {
             $id = (int) $id;
@@ -176,7 +189,7 @@ final class GroupSync
                 $groups = [];
 
                 foreach ((array) ($response['groups'] ?? []) as $group) {
-                    $normalized = is_array($group) ? self::normalizeGroup($group, $baseUrl) : null;
+                    $normalized = is_array($group) ? self::normalizeGroup($group, $baseUrl, $showPlaces) : null;
 
                     if ($normalized !== null) {
                         $groups[] = $normalized;
@@ -219,6 +232,12 @@ final class GroupSync
         }
 
         self::refreshBrand($client);
+
+        // Ausgeschaltet bleiben auch keine Treffpunkte im Bestand stehen, den
+        // ein gescheiterter oder leerer Abruf sonst unveraendert mitnaehme.
+        if (!$showPlaces) {
+            $data = self::withoutPlaces($data);
+        }
 
         // Nicht mehr angehakte Homepages fallen hier weg, weil $data nur die
         // angehakten traegt - samt ihren Bildern, sofern keine andere Homepage
@@ -359,7 +378,7 @@ final class GroupSync
      * nachsehen. Die Annahme irrt hoechstens zur vorsichtigen Seite: Sie zeigt
      * einen Platz zu wenig, nie einen zu viel.
      */
-    public static function normalizeGroup(array $group, string $baseUrl): ?array
+    public static function normalizeGroup(array $group, string $baseUrl, bool $showPlaces = false): ?array
     {
         $id = (int) ($group['id'] ?? 0);
         $name = trim((string) ($group['name'] ?? ''));
@@ -372,7 +391,7 @@ final class GroupSync
         $maxMembers = (int) ($group['maxMemberCount'] ?? 0);
         $taken = (int) ($group['currentMemberCount'] ?? 0) + (int) ($group['requestedSeatsCount'] ?? 0);
 
-        return [
+        $normalized = [
             'id' => $id,
             'name' => $name,
             'note' => trim((string) ($information['note'] ?? '')),
@@ -412,6 +431,67 @@ final class GroupSync
             'waitinglist' => !empty($group['allowWaitinglist']),
             'url' => trailingslashit($baseUrl) . 'publicgroup/' . $id,
         ];
+
+        if ($showPlaces) {
+            $normalized['places'] = self::normalizePlaces($information['groupPlaces'] ?? null);
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Die Treffpunkte einer Gruppe (`information.groupPlaces`), nur benannte
+     * Felder. Ein Ort ohne sichtbare Zeile faellt weg, ebenso eine Zeile, die
+     * schon dasteht.
+     *
+     * @return list<array<string, string>>
+     */
+    private static function normalizePlaces(mixed $places): array
+    {
+        $normalized = [];
+
+        foreach (is_array($places) ? $places : [] as $place) {
+            if (!is_array($place)) {
+                continue;
+            }
+
+            $fields = [];
+
+            foreach (self::PLACE_FIELDS as $field) {
+                $value = $place[$field] ?? null;
+
+                if (is_string($value) || is_int($value) || is_float($value)) {
+                    $value = trim((string) $value);
+
+                    if ($value !== '') {
+                        $fields[$field] = $value;
+                    }
+                }
+            }
+
+            $line = Address::line($fields);
+
+            if ($line !== '' && !isset($normalized[$line])) {
+                $normalized[$line] = $fields;
+            }
+
+            if (count($normalized) >= self::MAX_PLACES) {
+                break;
+            }
+        }
+
+        return array_values($normalized);
+    }
+
+    private static function withoutPlaces(array $data): array
+    {
+        foreach ($data as $id => $homepage) {
+            foreach ((array) ($homepage['groups'] ?? []) as $index => $group) {
+                unset($data[$id]['groups'][$index]['places']);
+            }
+        }
+
+        return $data;
     }
 
     /** Der sortKey eines Stammdaten-Objekts, oder null, wenn es keins gibt. */
