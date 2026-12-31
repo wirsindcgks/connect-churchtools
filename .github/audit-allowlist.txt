@@ -14,13 +14,3 @@
 GHSA-4x64-245j-54h4
 GHSA-2xp8-p559-r942
 GHSA-9j36-46c5-8qff
-
-# glob 14.0.9 über @wordpress/scripts 37 → @wordpress/e2e-test-utils-playwright
-# → lighthouse → @sentry/node → @sentry/bundler-plugins, zwei Advisories
-# (2026-12-31). Behoben erst in glob 15; auch das neueste
-# @sentry/bundler-plugins (11.30.0) verlangt ^14.0.6, ein Override wäre ein
-# Hauptversionssprung. Betroffen ist nur, welche Dateien ein Suchmuster
-# ausschließt. Lighthouse läuft hier nie: Die Browsertests nutzen
-# @playwright/test direkt.
-GHSA-ph72-6qx5-m2gq
-GHSA-w4g8-mp59-hhc3
