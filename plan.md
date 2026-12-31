@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2026-12-31)**: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.11.1** veröffentlicht (Release-PR, Patch aus #132: spitze Klammern im Seitentitel der Terminseite, Sicherheitskorrektur; DB 1.16.0). `composer test` grün (1404 Tests). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2026-12-31)**: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.11.1** veröffentlicht (Release-PR, Patch aus #132: spitze Klammern im Seitentitel der Terminseite, Sicherheitskorrektur; DB 1.16.0). `composer test` grün (1404 Tests). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -33,9 +33,9 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
 - [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
-- [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test von 2.11.0 an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
-  Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und wofür er die eigenen Seiten nutzt (hilft, hält aber nichts auf), siehe
-  [`2.12.md`](docs/archiv/2.12.md).
+- [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
+  Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und, seit dem Hinweis auf 2.12.0 am
+  selben Tag, ob ihm an den eigenen Seiten etwas fehlt.
 - [ ] **Eigene Seiten auf einer echten Website prüfen** (2.12.0): Vorschau beim Teilen in einem Messenger, Sperre für Suchmaschinen mit installiertem
   Yoast oder Rank Math, Elternseite mit Seitenbaukasten, `click` im echten WPBakery-Builder, Sitemaps in der Search Console.
 
