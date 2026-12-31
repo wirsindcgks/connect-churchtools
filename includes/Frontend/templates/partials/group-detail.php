@@ -57,11 +57,22 @@ $titleId = $titleId . '-detail';
             <?php echo esc_html($group['schedule']); ?>
         </p>
     <?php endif; ?>
-    <?php foreach ($group['place_labels'] ?? [] as $ctpPlaceLabel) : ?>
+    <?php foreach ($group['place_labels'] ?? [] as $ctpPlaceIndex => $ctpPlaceLabel) : ?>
         <p class="ctp-events__meta-item ctp-events__meta-item--location">
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
             <?php echo Icons::location(); ?>
-            <?php echo esc_html($ctpPlaceLabel); ?>
+            <?php if (($group['place_map_urls'][$ctpPlaceIndex] ?? '') !== '') : ?>
+                <span>
+                    <?php echo esc_html($ctpPlaceLabel); ?>
+                    <?php
+                    $ctpMapUrl = $group['place_map_urls'][$ctpPlaceIndex];
+                    $ctpMapPlace = $ctpPlaceLabel;
+                    require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/map-link.php';
+                    ?>
+                </span>
+            <?php else : ?>
+                <?php echo esc_html($ctpPlaceLabel); ?>
+            <?php endif; ?>
         </p>
     <?php endforeach; ?>
     <?php if ($group['target_group_label'] !== '') : ?>

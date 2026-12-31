@@ -831,7 +831,7 @@ final class DesignTab
             '<label><input type="checkbox" id="ctp-design-map-link" name="%1$s[map_link_enabled]" value="1" %2$s /> %3$s</label>',
             esc_attr(SettingsPage::OPTION_KEY),
             checked(!empty(Settings::get()['map_link_enabled']), true, false),
-            esc_html__('Beim Ort einen Link zu Google Maps anzeigen', 'churchtools-plugin')
+            esc_html__('Beim Ort eines Termins und beim Treffpunkt einer Gruppe einen Link zu Google Maps anzeigen', 'churchtools-plugin')
         );
         echo '<p class="description">'
             . esc_html__('Nur, wenn ChurchTools eine Straße oder Koordinaten kennt. Es wird keine Karte eingebettet: Daten gehen erst beim Klick an Google.', 'churchtools-plugin')

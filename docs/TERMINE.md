@@ -120,7 +120,7 @@ Nach dem Update auf 2.11 kennt das Plugin die Links erst nach dem nächsten Abgl
 
 ### Kartenlink am Ort
 
-Ab Werk aus. Setzt hinter den Ort „Auf Google Maps ansehen“, wenn ChurchTools eine Straße oder Koordinaten kennt; bei einem gebuchten Raum im Haus der Gemeinde gilt deren Anschrift. Es ist ein gewöhnlicher Link, keine eingebettete Karte: Google erfährt erst beim Klick etwas.
+Ab Werk aus. Setzt hinter den Ort „Auf Google Maps ansehen“, wenn ChurchTools eine Straße oder Koordinaten kennt; bei einem gebuchten Raum im Haus der Gemeinde gilt deren Anschrift. Es ist ein gewöhnlicher Link, keine eingebettete Karte: Google erfährt erst beim Klick etwas. Der Schalter gilt auch für die [Treffpunkte der Gruppen](GRUPPEN.md).
 
 ### Teilen
 

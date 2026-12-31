@@ -59,7 +59,7 @@ final class PrivacyPolicy
 
         // Ebenso nur, wenn der Kartenlink eingeschaltet ist.
         if (Settings::get()['map_link_enabled']) {
-            $paragraphs[] = __('Beim Ort eines Termins kann ein Link zu Google Maps stehen. Eine Karte ist nicht eingebettet: Erst wer den Link anklickt, ruft die Seite von Google auf; dort gilt die Datenschutzerklärung von Google.', 'churchtools-plugin');
+            $paragraphs[] = __('Beim Ort eines Termins und beim Treffpunkt einer Gruppe kann ein Link zu Google Maps stehen. Eine Karte ist nicht eingebettet: Erst wer den Link anklickt, ruft die Seite von Google auf; dort gilt die Datenschutzerklärung von Google.', 'churchtools-plugin');
         }
 
         $paragraphs = array_merge($paragraphs, [
