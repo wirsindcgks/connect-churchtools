@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.10.1
+Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -290,6 +290,10 @@ Ja, als Vorschlag unter Einstellungen → Datenschutz → „Richtlinien-Leitfad
 
 == Upgrade Notice ==
 
+= 2.11.0 =
+
+Neue Möglichkeiten für Beiträge, Gruppen und Termine, fast alle zunächst ausgeschaltet. Einzige Änderung ohne Zutun: `[ctp_groups]` ohne `homepage` zeigt bei mehreren aktiven Homepages jetzt alle Gruppen statt nichts. Wer `post-grid.php`, `group-grid.php` oder `group-featured.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
+
 = 2.10.0 =
 
 Helle Kalenderfarben wie Gelb oder Orange erscheinen als Schrift jetzt dunkler, damit sie lesbar sind; Flächen und Ränder behalten die echte Farbe. Einstellen muss niemand etwas. Wer `event-upcoming.php` im Theme überschreibt, gleicht die Kopie mit dem Original ab.
@@ -303,6 +307,18 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.11.0 =
+
+* Neu: Beiträge lassen sich nach Gruppe filtern (`finder`), durchsuchen (`search`) und nachladen (`paging`).
+* Neu: 1 bis 100 gespeicherte Beiträge, einstellbar unter „Beiträge → Synchronisation“ (bisher immer 30).
+* Neu: Button „Weitere Informationen“ zum Link des Termins, ab Werk aus.
+* Neu: Link zu Google Maps beim Ort eines Termins und beim Treffpunkt einer Gruppe, ab Werk aus.
+* Neu: Treffpunkt der Gruppen auf Kachel, im Popup und in der Suche, ab Werk aus.
+* Neu: Der Button nach ChurchTools steht bei Gruppen auf Wunsch nur im Popup oder gar nicht.
+* Neu: ChurchTools-Instanzen, die auf `krz.tools` weiterleiten, lassen sich verbinden.
+* Geändert: `[ctp_groups]` ohne `homepage` zeigt die Gruppen aller aktiven Homepages. Bisher blieb die Liste bei mehreren leer.
+* Geändert: Die Vorlagen `post-grid.php`, `group-grid.php` und `group-featured.php`. Kopien im Theme mit dem Original abgleichen.
 
 = 2.10.1 =
 
