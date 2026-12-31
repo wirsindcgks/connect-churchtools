@@ -23,8 +23,11 @@ final class EventLink
     /** Hosts von ChurchTools-Instanzen, auch fremder: Deren interne Seiten nuetzen Besuchern genauso wenig. */
     private const INSTANCE_HOST = '/\.(?:church|krz)\.tools\z/';
 
-    /** Die Seiten einer Instanz, die ohne Anmeldung etwas zeigen: Gruppe und Gruppen-Homepage. */
-    private const PUBLIC_PATH = '~^/(?:publicgroup|grouphomepage)/[A-Za-z0-9]~';
+    /**
+     * Die Seiten einer Instanz, die ohne Anmeldung etwas zeigen: Gruppe und
+     * Gruppen-Homepage. Ohne Punkt und Prozent, sonst fuehrte `/../` woandershin.
+     */
+    private const PUBLIC_PATH = '~^/(?:publicgroup|grouphomepage)/[A-Za-z0-9][\w/-]*\z~';
 
     /** Die Adresse fuer den Knopf „Weitere Informationen", oder '' fuer keinen. */
     public static function forVisitors(mixed $link): string
@@ -40,7 +43,7 @@ final class EventLink
 
         // Zugangsdaten in der Adresse: `https://gemeinde.de@example.org/`
         // fuehrt woandershin, als es aussieht.
-        if ($host === '' || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) || isset($parts['user'])) {
+        if ($host === '' || str_contains($host, '%') || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) || isset($parts['user'])) {
             return '';
         }
 

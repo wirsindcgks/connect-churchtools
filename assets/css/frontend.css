@@ -3152,7 +3152,14 @@
     padding: 0;
 }
 
-.ctp-events__actions > .ctp-events__signup:has(+ .ctp-events__link) {
+.ctp-events__actions > .ctp-events__signup:has(+ .ctp-events__link),
+.ctp-events__actions > .ctp-events__link:has(+ .ctp-events__signup) {
+    margin-inline-end: 0;
+}
+
+/* Im Design-Tab auseinandergezogen: Der freie Platz bleibt hinter dem ersten. */
+.ctp-events__actions > .ctp-events__signup ~ :not(.ctp-events__link) ~ .ctp-events__link,
+.ctp-events__actions > .ctp-events__link ~ :not(.ctp-events__signup) ~ .ctp-events__signup {
     margin-inline-end: 0;
 }
 

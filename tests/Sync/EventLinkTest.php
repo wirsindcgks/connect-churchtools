@@ -58,6 +58,9 @@ final class EventLinkTest extends TestCase
             'https://beispiel.krz.tools/calendar',
             'https://beispiel.church.tools/publicgroup/',
             'https://beispiel.church.tools/intern/publicgroup/31',
+            'https://beispiel.church.tools/publicgroup/31/../../groups/1',
+            'https://beispiel.church.tools/publicgroup/31/%2e%2e/%2e%2e/groups/1',
+            'https://beispiel.church%2Etools/groups/1',
         ]);
     }
 
