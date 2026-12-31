@@ -272,7 +272,7 @@ final class DetailSeoTest extends TestCase
         $this->assertSame(9, ctp_test_hook_priority('template_redirect', [DetailSeo::class, 'sendRobotsHeader']));
 
         $this->assertSame(
-            ['noarchive' => true, 'noindex' => true, 'follow' => true],
+            ['nofollow' => true, 'noarchive' => true, 'noindex' => true],
             DetailSeo::robots([
                 'index' => true,
                 'nofollow' => true,
@@ -281,7 +281,7 @@ final class DetailSeoTest extends TestCase
             ])
         );
         $this->assertSame(
-            ['index' => 'noindex', 'follow' => 'follow'],
+            ['index' => 'noindex', 'follow' => 'nofollow'],
             DetailSeo::rankMathRobots(['index' => 'index', 'follow' => 'nofollow'])
         );
         $this->assertNull(DetailSeo::robots(null));

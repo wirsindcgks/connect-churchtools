@@ -105,7 +105,9 @@ final class DetailSeo
             // Tag aus.
             add_filter('rank_math/frontend/robots', [self::class, 'rankMathRobots']);
             // Der Kopf gilt auch bei SEO-Plugins, deren Filter wir nicht
-            // kennen. wp_headers liefe schon vor der Aktion `wp`.
+            // kennen. wp_headers liefe schon vor der Aktion `wp`. Wer erst auf
+            // `template_redirect` mit Priorität 9 oder später registriert,
+            // bekommt ihn nicht.
             add_action('template_redirect', [self::class, 'sendRobotsHeader'], 9);
         }
 
@@ -248,6 +250,11 @@ final class DetailSeo
     }
 
     /**
+     * Setzt nur „noindex" und lässt ein vorhandenes „nofollow" stehen: Ist die
+     * ganze Website für Suchmaschinen gesperrt, darf diese Seite das nicht
+     * lockern. Aus demselben Grund ergänzt sendRobotsHeader() den Kopf, statt
+     * einen strengeren zu ersetzen.
+     *
      * @param mixed $robots
      *
      * @return mixed
@@ -259,8 +266,7 @@ final class DetailSeo
         }
 
         $robots['noindex'] = true;
-        $robots['follow'] = true;
-        unset($robots['index'], $robots['nofollow'], $robots['max-image-preview']);
+        unset($robots['index'], $robots['max-image-preview']);
 
         return $robots;
     }
@@ -277,7 +283,6 @@ final class DetailSeo
         }
 
         $robots['index'] = 'noindex';
-        $robots['follow'] = 'follow';
 
         return $robots;
     }
@@ -285,7 +290,7 @@ final class DetailSeo
     public static function sendRobotsHeader(): void
     {
         if (self::isNoindex() && !headers_sent()) {
-            header('X-Robots-Tag: noindex, follow', true);
+            header('X-Robots-Tag: noindex', false);
         }
     }
 

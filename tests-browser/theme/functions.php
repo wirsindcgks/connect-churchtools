@@ -11,6 +11,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// Ohne das schreibt WordPress kein <title>, und die Einzelseiten setzen eins.
+add_theme_support('title-tag');
+
 // Nachgeladenes kommt von admin-ajax.php, dort steht der Schalter nur in der Herkunft.
 $ctp_referer = (string) filter_input(INPUT_SERVER, 'HTTP_REFERER');
 

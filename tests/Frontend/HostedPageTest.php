@@ -56,6 +56,10 @@ final class HostedPageTest extends TestCase
         $this->assertSame('Inhalt: saal-1', $page->renderContent());
         $this->assertSame('', $page->filterTitle('Räume', 7));
         $this->assertSame('https://example.test/saal-1/', $page->filterCanonicalUrl('x', (object) ['ID' => 7]));
+        $title = ['blockName' => 'core/post-title'];
+        $this->assertSame('', $page->filterBlock('<h1>Räume</h1>', $title));
+        $this->assertSame('<h2>Anderes</h2>', $page->filterBlock('<h2>Anderes</h2>', $title, (object) ['context' => ['postId' => 8]]));
+        $this->assertSame('<p>Text</p>', $page->filterBlock('<p>Text</p>', ['blockName' => 'core/paragraph']));
     }
 
     public function testFrontPagePostsPageAndDraftsAreNotUsable(): void
