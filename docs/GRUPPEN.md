@@ -36,6 +36,8 @@ Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages, jed
 
 Seit 2.12 kann jede Gruppe eine eigene Adresse haben, zum Verschicken mit eigener Vorschau: `/<elternseite>/<name>-<nummer>/`. Ab Werk aus, ein Update ändert nichts.
 
+<img src="screenshots/gruppenseite.png" width="600" alt="Eigene Seite einer Gruppe mit Zurück-Knopf, Bild, Name, freien Plätzen, Treffzeit, Zielgruppe, Beschreibung und Button nach ChurchTools">
+
 1. Unter *ChurchTools → Gruppen → Eigene Seiten* bei „Adresse der Gruppenseiten“ eine Seite wählen, am besten die mit der Gruppenliste. Die Elternseiten der Termine und Beiträge gehen nicht.
 2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click` (`popup`, `page`, `none`).
 

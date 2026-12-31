@@ -21,7 +21,7 @@ const repo = path.resolve(__dirname, '..');
 const build = path.join(repo, 'docs', '.demo');
 const out = path.join(repo, 'docs', 'screenshots');
 
-const abschnitte = ['liste', 'grid', 'naechster-termin', 'eventfinder', 'gruppen', 'gruppenfinder', 'gruppen-hervorgehoben', 'beitraege', 'anmelden-kacheln'];
+const abschnitte = ['liste', 'grid', 'naechster-termin', 'eventfinder', 'gruppen', 'gruppenfinder', 'gruppen-hervorgehoben', 'gruppenseite', 'beitraege', 'anmelden-kacheln'];
 
 /*
  * 1.3 statt 2: Die Bilder liegen im Repo und stehen im README, brauchen dort
