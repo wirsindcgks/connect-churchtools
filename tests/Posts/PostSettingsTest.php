@@ -19,7 +19,7 @@ final class PostSettingsTest extends TestCase
     public function testSwitchedOffByDefault(): void
     {
         $this->assertFalse(PostSettings::isEnabled());
-        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly', 'group_popup' => false], PostSettings::get());
+        $this->assertSame(['enabled' => false, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30], PostSettings::get());
     }
 
     /** Das versteckte Feld vor dem Kaestchen: „0" allein heisst aus, „0" und „1" heisst an. */
@@ -36,15 +36,15 @@ final class PostSettingsTest extends TestCase
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'sync_interval' => 'daily']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false], PostSettings::sanitize([]));
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false], PostSettings::sanitize(['sync_interval' => 'minutely']));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30], PostSettings::sanitize([]));
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'daily', 'group_popup' => false, 'max_posts' => 30], PostSettings::sanitize(['sync_interval' => 'minutely']));
     }
 
     public function testAnUnknownStoredIntervalFallsBackToTheDefault(): void
     {
         ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => '1', 'sync_interval' => 'yearly', 'fremd' => 'x']);
 
-        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly', 'group_popup' => false], PostSettings::get());
+        $this->assertSame(['enabled' => true, 'sync_interval' => 'hourly', 'group_popup' => false, 'max_posts' => 30], PostSettings::get());
     }
 
     /**
@@ -99,5 +99,38 @@ final class PostSettingsTest extends TestCase
             ['reschedule' => false, 'sync_now' => false],
             Installer::postSettingsChange(['enabled' => true, 'sync_interval' => 'daily'], ['enabled' => true, 'sync_interval' => 'daily'])
         );
+    }
+
+    public function testMaxPostsIsClampedAndRepaired(): void
+    {
+        foreach ([[0, 1], [-5, 1], ['7', 7], [101, 100], ['viele', 30], [[50], 30]] as [$stored, $expected]) {
+            ctp_test_set_option(PostSettings::OPTION_KEY, ['max_posts' => $stored]);
+            $this->assertSame($expected, PostSettings::get()['max_posts'], var_export($stored, true));
+        }
+    }
+
+    /** Fehlend oder keine Zahl heisst: Bestand behalten. */
+    public function testSanitizingMaxPosts(): void
+    {
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['max_posts' => 50]);
+
+        $this->assertSame(50, PostSettings::sanitize([])['max_posts']);
+        $this->assertSame(50, PostSettings::sanitize(['max_posts' => ''])['max_posts']);
+        $this->assertSame(50, PostSettings::sanitize(['max_posts' => 'viele'])['max_posts']);
+        $this->assertSame(50, PostSettings::sanitize(['max_posts' => ['1']])['max_posts']);
+        $this->assertSame(12, PostSettings::sanitize(['max_posts' => '12'])['max_posts']);
+        $this->assertSame(100, PostSettings::sanitize(['max_posts' => '5000'])['max_posts']);
+        $this->assertSame(1, PostSettings::sanitize(['max_posts' => '-3'])['max_posts']);
+    }
+
+    public function testChangingMaxPostsRunsAtOnceOnlyWhileSwitchedOn(): void
+    {
+        $on = ['enabled' => true, 'sync_interval' => 'hourly'];
+        $off = ['enabled' => false, 'sync_interval' => 'hourly'];
+
+        $this->assertSame(['reschedule' => false, 'sync_now' => true], Installer::postSettingsChange($on + ['max_posts' => 30], $on + ['max_posts' => 50]));
+        $this->assertSame(['reschedule' => false, 'sync_now' => true], Installer::postSettingsChange($on, $on + ['max_posts' => 10]));
+        $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::postSettingsChange($on, $on + ['max_posts' => 30]));
+        $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::postSettingsChange($off + ['max_posts' => 30], $off + ['max_posts' => 50]));
     }
 }

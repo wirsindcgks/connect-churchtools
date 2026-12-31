@@ -145,6 +145,78 @@ final class PostListRendererTest extends TestCase
         $this->assertStringContainsString('ctp-posts__card', (new PostListRenderer())->render(['layout' => 'liste']));
     }
 
+    public function testNormalizeLimitFollowsTheConfiguredNumber(): void
+    {
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'max_posts' => 80]);
+        $this->assertSame(80, PostListRenderer::normalizeLimit(500));
+
+        ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true, 'max_posts' => 4]);
+        $this->assertSame(4, PostListRenderer::normalizeLimit('9'));
+    }
+
+    /** Ohne die neuen Attribute keine der neuen Teile. */
+    public function testTheDefaultMarkupCarriesNothingNew(): void
+    {
+        $this->storePosts([$this->post(2, 'Neu', 44), $this->post(1, 'Jugend', 31)]);
+
+        $html = (new PostListRenderer())->render(['limit' => 1]);
+
+        foreach (['data-ctp-group', 'ctp-events__toolbar', 'ctp-posts__load-more', 'ctp-events__status', 'Jugend'] as $part) {
+            $this->assertStringNotContainsString($part, $html);
+        }
+        $this->assertDoesNotMatchRegularExpression('/role="listitem"[^>]*\shidden/', $html);
+    }
+
+    public function testPagingRendersEveryPostAndHidesThoseAfterTheLimit(): void
+    {
+        $this->storePosts([$this->post(3, 'Eins', 44), $this->post(2, 'Zwei', 44), $this->post(1, 'Drei', 44)]);
+
+        $html = (new PostListRenderer())->render(['limit' => 2, 'paging' => '1']);
+
+        $this->assertStringContainsString('Drei', $html);
+        $this->assertSame(1, preg_match_all('/role="listitem"[^>]*\shidden\s*>/', $html));
+        $this->assertMatchesRegularExpression('/ctp-posts__load-more[^>]*data-ctp-step="2"\s+hidden/', $html);
+    }
+
+    public function testPagingWithoutAnythingBeyondTheLimitHasNoButton(): void
+    {
+        $this->storePosts([$this->post(1, 'Eins', 44)]);
+
+        foreach ([['limit' => 2], ['limit' => 0], ['limit' => 1, 'layout' => 'featured']] as $args) {
+            $html = (new PostListRenderer())->render($args + ['paging' => '1']);
+            $this->assertStringNotContainsString('ctp-posts__load-more', $html);
+        }
+    }
+
+    public function testTheFinderNeedsTwoGroupsAndSortsThemByName(): void
+    {
+        $this->storePosts([$this->post(2, 'Neu', 44), $this->post(1, 'Alt', 44)]);
+        $this->assertStringNotContainsString('data-ctp-group-filter', (new PostListRenderer())->render(['finder' => '1']));
+
+        $this->storePosts([$this->post(2, 'Neu', 44), $this->post(1, 'Alt', 31)]);
+        $html = (new PostListRenderer())->render(['finder' => '1']);
+
+        $this->assertStringContainsString('Was gibt es Neues?', $html);
+        $this->assertStringContainsString('data-ctp-group-value="31"', $html);
+        $this->assertStringContainsString('data-ctp-group-id="44"', $html);
+        $this->assertLessThan(strpos($html, '>Seniorenarbeit</button>'), strpos($html, '>Jugend</button>'));
+        $this->assertStringNotContainsString('ctp-events__search-input', $html);
+    }
+
+    public function testGroupNamesAndSearchTextAreEscaped(): void
+    {
+        $this->storePosts([
+            array_merge($this->post(2, 'Neu', 44), ['group_name' => 'Chor "Ton" <i>', 'content' => 'Frag "uns": info@musterkirche.de']),
+            $this->post(1, 'Alt', 31),
+        ]);
+
+        $html = (new PostListRenderer())->render(['finder' => '1', 'search' => '1']);
+
+        $this->assertStringContainsString('>Chor &quot;Ton&quot; &lt;i&gt;</button>', $html);
+        $this->assertStringContainsString('data-ctp-group-search="neu chor &quot;ton&quot;', $html);
+        $this->assertStringNotContainsString('info@musterkirche.de', $html);
+    }
+
     private function storePosts(array $posts): void
     {
         ctp_test_set_option(PostSync::DATA_OPTION, ['fetched' => '2026-10-07 11:00:00', 'empty_runs' => 0, 'posts' => $posts]);

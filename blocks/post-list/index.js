@@ -8,6 +8,8 @@ import metadata from './block.json';
 // Localized by PostListBlock::localizeGroups() - die Gruppen, aus denen gerade
 // Beiträge gespeichert sind.
 const knownGroups = window.ctpBlockPostGroups || [];
+// Die eingestellte Anzahl vorgehaltener Beiträge.
+const maxPosts = window.ctpBlockPostMax || 30;
 
 const parseIds = (value) =>
 	String(value || '')
@@ -17,7 +19,7 @@ const parseIds = (value) =>
 
 registerBlockType(metadata.name, {
 	edit: ({ attributes, setAttributes }) => {
-		const { groups, layout, columns, limit } = attributes;
+		const { groups, layout, columns, limit, finder, search, paging } = attributes;
 		const blockProps = useBlockProps();
 		const selectedIds = parseIds(groups);
 		const groupsById = new Map(knownGroups.map((group) => [group.id, group]));
@@ -101,12 +103,33 @@ registerBlockType(metadata.name, {
 						)}
 						<RangeControl
 							label={__('Anzahl Beiträge', 'churchtools-plugin')}
-							help={__('Die neuesten zuerst. 0 = alle gespeicherten (höchstens 30).', 'churchtools-plugin')}
+							help={sprintf(__('Die neuesten zuerst. 0 = alle gespeicherten (höchstens %d).', 'churchtools-plugin'), maxPosts)}
 							value={limit}
 							onChange={(value) => setAttributes({ limit: value })}
 							min={0}
-							max={30}
+							max={maxPosts}
 						/>
+						{layout === 'grid' && (
+							<>
+								<CheckboxControl
+									label={__('Gruppenfinder anzeigen', 'churchtools-plugin')}
+									help={__('Knöpfe für die Gruppen – erst ab zwei Gruppen in der Auswahl.', 'churchtools-plugin')}
+									checked={finder}
+									onChange={(value) => setAttributes({ finder: value })}
+								/>
+								<CheckboxControl
+									label={__('Suchleiste anzeigen', 'churchtools-plugin')}
+									checked={search}
+									onChange={(value) => setAttributes({ search: value })}
+								/>
+								<CheckboxControl
+									label={__('Weitere Beiträge nachladen', 'churchtools-plugin')}
+									help={__('Ein Button zeigt jeweils so viele weitere, wie oben angegeben.', 'churchtools-plugin')}
+									checked={paging}
+									onChange={(value) => setAttributes({ paging: value })}
+								/>
+							</>
+						)}
 					</PanelBody>
 				</InspectorControls>
 				<ServerSideRender block={metadata.name} attributes={attributes} />

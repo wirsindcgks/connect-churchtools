@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Frontend;
 
+use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Settings;
 
@@ -25,6 +26,13 @@ use ChurchToolsPlugin\Settings;
  * dort keine oeffentliche Seite, die Beitragsansicht verlangt eine Anmeldung.
  * Ohne JavaScript fuehrt der Ausloeser der Kachel deshalb zur oeffentlichen
  * Seite der Gruppe, aus der der Beitrag stammt.
+ *
+ * Seit 2.11 auf Wunsch mit Gruppenfinder (`finder`), Suchleiste (`search`) und
+ * Nachladen (`paging`), alle nur im Raster und ohne Anfrage an den Server: Die
+ * Beitraege stehen in der Seite, frontend.js blendet Zellen ein und aus. Mit
+ * `paging` stehen alle Beitraege der Auswahl darin und die nach den ersten
+ * `limit` tragen `hidden`. Anders als bei [ctp_events] ist `paging` ab Werk
+ * aus, damit bestehende Seiten bleiben, wie sie sind.
  */
 final class PostListRenderer
 {
@@ -43,13 +51,13 @@ final class PostListRenderer
     public const LAYOUTS = ['grid', 'featured'];
 
     /**
-     * @param array{groups?: string, layout?: string, columns?: int|string, limit?: int|string} $args
+     * @param array{groups?: string, layout?: string, columns?: int|string, limit?: int|string, finder?: bool|string, search?: bool|string, paging?: bool|string} $args
      */
     public function render(array $args): string
     {
         Assets::enqueue();
 
-        $args = wp_parse_args($args, ['groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'limit' => self::DEFAULT_LIMIT]);
+        $args = wp_parse_args($args, ['groups' => '', 'layout' => 'grid', 'columns' => self::DEFAULT_COLUMNS, 'limit' => self::DEFAULT_LIMIT, 'finder' => false, 'search' => false, 'paging' => false]);
 
         $args['columns'] = min(self::MAX_COLUMNS, max(self::MIN_COLUMNS, (int) $args['columns']));
         $args['layout'] = in_array($args['layout'], self::LAYOUTS, true) ? $args['layout'] : 'grid';
@@ -57,12 +65,25 @@ final class PostListRenderer
         $args['instance'] = wp_unique_id('ctp-posts-');
         $args = array_merge($args, EventListRenderer::designArgs(Settings::get()));
 
+        $isGrid = $args['layout'] === 'grid';
+        $paging = $isGrid && $args['limit'] > 0 && filter_var($args['paging'], FILTER_VALIDATE_BOOLEAN);
+
         $posts = self::preparePosts(
-            self::selectPosts((string) $args['groups'], $args['limit']),
+            self::selectPosts((string) $args['groups'], $paging ? 0 : $args['limit']),
             PostSync::imageMap(),
             $args['hidden_elements'],
             $args['layout'] === 'featured'
         );
+
+        // Ein Knopf erst, wenn nach den ersten `limit` noch etwas folgt. Eine
+        // Vorlagen-Kopie im Theme von vor 2.11 zeigt dann alle Beitraege.
+        $args['paging'] = $paging && count($posts) > $args['limit'];
+        $args['finder_groups'] = $isGrid && filter_var($args['finder'], FILTER_VALIDATE_BOOLEAN)
+            ? self::finderGroups($posts)
+            : [];
+        $args['finder'] = $args['finder_groups'] !== [];
+        $args['search'] = $isGrid && filter_var($args['search'], FILTER_VALIDATE_BOOLEAN) && $posts !== [];
+        $args['show_toolbar'] = $args['finder'] || $args['search'];
 
         $file = $args['layout'] === 'featured' ? 'post-featured.php' : 'post-grid.php';
         $template = locate_template('churchtools-plugin/' . $file);
@@ -92,7 +113,33 @@ final class PostListRenderer
             return self::DEFAULT_LIMIT;
         }
 
-        return min((int) $limit, PostSync::MAX_POSTS);
+        return min((int) $limit, PostSettings::get()['max_posts']);
+    }
+
+    /**
+     * Die Knoepfe des Finders: die Gruppen der gezeigten Beitraege, nach Namen.
+     * Der Wert ist die ID, Namen sind nicht eindeutig. Bei nur einer Gruppe
+     * gaebe es nichts zu filtern, dann keine.
+     *
+     * @param list<array> $posts
+     *
+     * @return array<int, string> Gruppen-ID => Name
+     */
+    public static function finderGroups(array $posts): array
+    {
+        $groups = [];
+
+        foreach ($posts as $post) {
+            $id = (int) ($post['group_id'] ?? 0);
+
+            if ($id > 0 && !isset($groups[$id])) {
+                $groups[$id] = (string) ($post['group_name'] ?? '') !== '' ? (string) $post['group_name'] : sprintf('#%d', $id);
+            }
+        }
+
+        uasort($groups, 'strcasecmp');
+
+        return count($groups) > 1 ? $groups : [];
     }
 
     /**
@@ -181,6 +228,13 @@ final class PostListRenderer
             // Terminbeschreibung (enge kses-Liste, klickbare Links,
             // verschleierte E-Mail-Adressen).
             $post['description_html'] = $content !== '' ? EventFormatter::descriptionHtml($content) : '';
+            // Fuer die Suche, wie finder_search der Gruppen - unabhaengig von
+            // den ausblendbaren Feldern.
+            $post['finder_search'] = mb_strtolower(implode(' ', array_filter([
+                (string) ($post['title'] ?? ''),
+                trim((string) ($post['group_name'] ?? '')),
+                EventFormatter::plainText($content),
+            ])));
 
             $prepared[] = $post;
         }

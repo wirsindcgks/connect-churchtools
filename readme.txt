@@ -123,11 +123,15 @@ Ab Werk aus: Unter Beiträge → Synchronisation „Beiträge öffentlicher Grup
 
 `[ctp_posts groups="31,44" columns="2" limit="4"]`
 `[ctp_posts layout="featured" limit="1"]`
+`[ctp_posts finder="1" search="1" paging="1"]`
 
 * `groups` – nur Beiträge dieser Gruppen, nach ID (siehe Beiträge → Beitragsliste). Leer = alle öffentlichen Gruppen.
-* `limit` – wie viele, die neuesten zuerst (Standard 6). `0` = alle gespeicherten, höchstens 30.
+* `limit` – wie viele, die neuesten zuerst (Standard 6). `0` = alle gespeicherten. Wie viele gespeichert werden, stellt Beiträge → Synchronisation ein (1–100, ab Werk 30).
 * `layout` – `grid` (Standard) oder `featured` (je Beitrag eine große Kachel, Bild daneben).
 * `columns` – wie bei den Terminen. Nur `grid`.
+* `finder` – `1` zeigt Knöpfe für die Gruppen, ab zwei Gruppen. Nur `grid`.
+* `search` – `1` zeigt ein Suchfeld für Titel, Gruppe und Text. Nur `grid`.
+* `paging` – `1` zeigt den Button „Weitere Beiträge anzeigen“, je Klick so viele wie `limit`. Nur `grid`.
 
 Übernommen werden nur Beiträge aus öffentlichen Gruppen, die für alle sichtbar sind, die die Gruppe sehen – mit Titel, Text, Veröffentlichungs- und Ablaufdatum, Gruppe und bis zu vier Bildern. Beiträge nur für Mitglieder, abgelaufene, gesperrte und aus anderen Instanzen eingebundene Beiträge bleiben draußen, auch wenn der API-Key sie sehen darf.
 
@@ -269,7 +273,7 @@ Auf dem eigenen Server, Bilder in der Mediathek. Besucher laden nichts von Churc
 * **Termine** ausgewählter Kalender: Titel, Untertitel, Zeitraum, Ort, Beschreibung, Kalender und die übrige Antwort von ChurchTools ohne Verweise auf Personen. Gelöscht nach der Aufbewahrungsfrist unter Termine → Synchronisation.
 * **Anmeldungen**: nur, ob man sich anmelden kann, die freien Plätze und ob es eine Warteliste gibt.
 * **Gruppen** aktiver Homepages: Name, Beschreibung, Kategorie, Wochentag, Treffzeit, Zielgruppe, Bildbeschreibung, Höchst- und Mitgliederzahl. Keine Namen von Mitgliedern oder Leitern.
-* **Beiträge**, nur wenn eingeschaltet: die neuesten 30 mit Titel, Text, Datum, Ablaufdatum, Gruppe und bis zu vier Bildern. Keine Verfasser, Kommentare oder Reaktionen.
+* **Beiträge**, nur wenn eingeschaltet: die neuesten (ab Werk 30) mit Titel, Text, Datum, Ablaufdatum, Gruppe und bis zu vier Bildern. Keine Verfasser, Kommentare oder Reaktionen.
 * **Protokoll**: höchstens 30 Tage oder 1000 Einträge, ohne Key und Personendaten.
 
 Was in ChurchTools verschwindet, entfernt der nächste Abgleich, bei Gruppen je nach Intervall nach bis zu einer Woche. Liefert ChurchTools für Gruppen oder Beiträge plötzlich gar nichts mehr, bleibt der Bestand bis zum dritten leeren Abgleich stehen. In älteren Backups der Website bleibt es.

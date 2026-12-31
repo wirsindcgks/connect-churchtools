@@ -10,7 +10,7 @@ Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt sei
 
 `[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`.
 
-`[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten).
+`[ctp_posts]` (seit 1.38.0) mit den Attributen `groups`, `layout` (`grid`, `featured`), `columns`, `limit` (`0` = alle gespeicherten); seit 2.11 `finder`, `search`, `paging` (ab Werk `0`).
 
 Zugesagt sind Name, erlaubte Werte und Bedeutung. Neue können jederzeit dazukommen; Standardwerte ändern sich nur, wenn bestehende Seiten gleich bleiben. Beschreibung: [readme.txt](../readme.txt).
 

@@ -310,7 +310,14 @@
 	 * der Seite, gefiltert wird also nur hier und ohne Anfrage. Die Reihen
 	 * greifen zusammen - eine Gruppe bleibt, wenn sie zu jeder gewaehlten
 	 * Reihe und zur Suche passt.
+	 *
+	 * Die Beitraege (partials/post-finder.php) laufen ueber denselben Weg: Ihre
+	 * Liste traegt ebenfalls `ctp-groups`, Zellen und Knoepfe dieselben
+	 * data-ctp-group-*-Attribute. Dazu kommt nur das Nachladen (post-more.php):
+	 * Von den Treffern sind dann so viele sichtbar, wie bisher angefordert.
 	 */
+	var shownCounts = new WeakMap();
+
 	function isGroupList(container) {
 		return container.classList.contains('ctp-groups');
 	}
@@ -338,26 +345,85 @@
 
 		var searchInput = container.querySelector('.ctp-events__search-input');
 		var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-		var visibleCount = 0;
+		var more = container.querySelector('.ctp-posts__load-more');
+		var shown = more ? shownCounts.get(container) || postStep(more) : Infinity;
+		var matchCount = 0;
 
 		container.querySelectorAll('.ctp-events__cell[data-ctp-group-search]').forEach(function (cell) {
-			var visible = (query === '' || (cell.getAttribute('data-ctp-group-search') || '').indexOf(query) !== -1)
+			var matches = (query === '' || (cell.getAttribute('data-ctp-group-search') || '').indexOf(query) !== -1)
 				&& Object.keys(active).every(function (key) {
 					return groupMatches(cell, key, active[key]);
 				});
 
-			cell.hidden = !visible;
-			if (visible) {
-				visibleCount += 1;
+			if (matches) {
+				matchCount += 1;
 			}
+			cell.hidden = !matches || matchCount > shown;
 		});
 
 		var message = container.querySelector('.ctp-events__toolbar-empty');
 		if (message) {
-			message.hidden = visibleCount !== 0;
+			message.hidden = matchCount !== 0;
 		}
 
-		return visibleCount;
+		if (more) {
+			more.hidden = matchCount <= shown;
+		}
+
+		return Math.min(matchCount, shown);
+	}
+
+	function postStep(button) {
+		return parseInt(button.getAttribute('data-ctp-step'), 10) || Infinity;
+	}
+
+	function shownCells(container) {
+		return Array.prototype.filter.call(container.querySelectorAll('.ctp-events__cell[data-ctp-group-search]'), function (cell) {
+			return !cell.hidden;
+		});
+	}
+
+	function showMorePosts(button) {
+		var container = button.closest('.ctp-events');
+		if (!container) {
+			return;
+		}
+
+		var before = shownCells(container);
+		shownCounts.set(container, (shownCounts.get(container) || postStep(button)) + postStep(button));
+		applyGroupFinder(container);
+
+		var added = shownCells(container).filter(function (cell) {
+			return before.indexOf(cell) === -1;
+		});
+		if (added.length === 0) {
+			return;
+		}
+
+		// Bleibt der Knopf stehen, bleibt auch der Fokus dort.
+		var trigger = added[0].querySelector('.ctp-events__card-trigger');
+		if (button.hidden && trigger) {
+			trigger.focus({ preventScroll: true });
+		}
+
+		var texts = statusTexts(container);
+		announce(container, formatCount(added.length === 1 ? texts.moreOne : texts.moreMany, added.length));
+	}
+
+	// Blendet die Knoepfe ein, die ohne Skript nichts taeten.
+	function setupPostPaging() {
+		document.querySelectorAll('.ctp-posts__load-more').forEach(function (button) {
+			var container = button.closest('.ctp-events');
+			if (container) {
+				applyGroupFinder(container);
+			}
+		});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', setupPostPaging);
+	} else {
+		setupPostPaging();
 	}
 
 	document.addEventListener('change', function (event) {
@@ -423,6 +489,8 @@
 		}
 
 		if (isGroupList(container)) {
+			// Eine neue Frage beginnt wieder bei den ersten Treffern.
+			shownCounts.delete(container);
 			// Erst nach der Tipppause ansagen, sonst redet der Vorleser dazwischen.
 			announce(container, countText(container, applyGroupFinder(container)), 500);
 
@@ -753,6 +821,7 @@
 		button.setAttribute('aria-pressed', 'true');
 
 		if (isGroupList(container)) {
+			shownCounts.delete(container);
 			announce(container, countText(container, applyGroupFinder(container)));
 
 			return;
@@ -1081,6 +1150,14 @@
 	 * shortcode instances on one page don't interfere.
 	 */
 	document.addEventListener('click', function (event) {
+		var morePosts = event.target.closest('.ctp-posts__load-more');
+
+		if (morePosts) {
+			showMorePosts(morePosts);
+
+			return;
+		}
+
 		var loadMore = event.target.closest('.ctp-events__load-more');
 
 		if (loadMore) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Blocks;
 
 use ChurchToolsPlugin\Frontend\PostListRenderer;
+use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Posts\PostSync;
 
 final class PostListBlock
@@ -34,7 +35,8 @@ final class PostListBlock
     {
         wp_add_inline_script(
             self::EDITOR_SCRIPT_HANDLE,
-            'window.ctpBlockPostGroups = ' . wp_json_encode(self::groupChoices()) . ';',
+            'window.ctpBlockPostGroups = ' . wp_json_encode(self::groupChoices()) . ';'
+                . 'window.ctpBlockPostMax = ' . (int) PostSettings::get()['max_posts'] . ';',
             'before'
         );
     }
@@ -59,6 +61,9 @@ final class PostListBlock
             'layout' => (string) ($attributes['layout'] ?? 'grid'),
             'columns' => (int) ($attributes['columns'] ?? 3),
             'limit' => (int) ($attributes['limit'] ?? PostListRenderer::DEFAULT_LIMIT),
+            'finder' => !empty($attributes['finder']),
+            'search' => !empty($attributes['search']),
+            'paging' => !empty($attributes['paging']),
         ]));
     }
 }

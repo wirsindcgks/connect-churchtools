@@ -146,7 +146,7 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $settings = $GLOBALS['ctp_test_vc_map']['ctp_posts'];
             $params = array_column($settings['params'], null, 'param_name');
 
-            $this->assertSame(['groups', 'layout', 'columns', 'limit'], array_keys($params));
+            $this->assertSame(['groups', 'layout', 'columns', 'limit', 'finder', 'search', 'paging'], array_keys($params));
             $this->assertSame(WpBakeryIntegration::POST_GROUP_PICKER_TYPE, $params['groups']['type']);
             $this->assertSame(['Jugend' => '31', 'Seniorenarbeit' => '44'], $params['groups']['ctp_choices']);
             $this->assertSame('Seniorenarbeit, Jugend', (new WpBakeryIntegration())->adminLabelValue('44,31', $params['groups'], $settings));
@@ -155,6 +155,26 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $html = WpBakeryIntegration::renderPostGroupPicker(['param_name' => 'groups'], '44,99');
             $this->assertStringContainsString('ctp-wpb-picker--unordered', $html);
             $this->assertStringContainsString('#99 (nicht mehr verfügbar)', $html);
+        }
+
+        /** So speichert WPBakery die angekreuzten Felder des Beitrags-Elements. */
+        public function testTheSavedPostsShortcodePassesTheNewOptionsOn(): void
+        {
+            ctp_test_set_current_time('2026-10-07 12:00:00');
+            ctp_test_set_option(PostSettings::OPTION_KEY, ['enabled' => true]);
+            ctp_test_set_option(PostSync::DATA_OPTION, ['posts' => [
+                ['id' => 2, 'title' => 'A', 'group_id' => 44, 'group_name' => 'Seniorenarbeit', 'group_url' => '#', 'expires' => null, 'images' => []],
+                ['id' => 1, 'title' => 'B', 'group_id' => 31, 'group_name' => 'Jugend', 'group_url' => '#', 'expires' => null, 'images' => []],
+            ]]);
+
+            $shortcode = new Shortcode();
+            $with = $shortcode->renderPosts(['limit' => '1', 'finder' => '1', 'search' => '1', 'paging' => '1']);
+            $without = $shortcode->renderPosts(['limit' => '1']);
+
+            foreach (['ctp-groups__finder', 'ctp-events__search-input', 'ctp-posts__load-more'] as $part) {
+                $this->assertStringContainsString($part, $with);
+                $this->assertStringNotContainsString($part, $without);
+            }
         }
 
         /**

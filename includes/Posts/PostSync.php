@@ -36,7 +36,8 @@ use Throwable;
  * nicht auf die Website (siehe plan.md, Grillrunde 2026-09-01).
  *
  * Gespeichert wird wie bei den Gruppen in Optionen ohne Autoload: hoechstens
- * MAX_POSTS Beitraege, kein Zeitfenster und kein Paging auf der Website.
+ * so viele Beitraege wie eingestellt (PostSettings, ab Werk MAX_POSTS), kein
+ * Zeitfenster. Nachgeladen wird auf der Website nur aus diesem Bestand.
  */
 final class PostSync
 {
@@ -69,9 +70,10 @@ final class PostSync
     public const LOCK = 'posts';
 
     /**
-     * Wie viele Beitraege vorgehalten werden. Eine Website zeigt die
+     * Wie viele Beitraege ab Werk vorgehalten werden. Eine Website zeigt die
      * neuesten; mehr als eine Handvoll Seiten News liest niemand, und jeder
-     * Beitrag kann Bilder in die Mediathek bringen.
+     * Beitrag kann Bilder in die Mediathek bringen. Wer mehr will, stellt es
+     * ein (PostSettings, bis MAX_POSTS_LIMIT).
      */
     public const MAX_POSTS = 30;
 
@@ -195,7 +197,8 @@ final class PostSync
     }
 
     /**
-     * Holt die neuesten oeffentlichen Beitraege, bis MAX_POSTS beisammen sind
+     * Holt die neuesten oeffentlichen Beitraege, bis $maxPosts beisammen sind
+     * (ohne Angabe der eingestellte Wert)
      * oder ChurchTools keine weiteren liefert. Der Cursor kommt aus dem
      * letzten Eintrag der *Antwort*, nicht der uebernommenen Beitraege - ein
      * herausgefilterter Beitrag am Seitenende soll nicht zweimal abgefragt
@@ -203,15 +206,16 @@ final class PostSync
      *
      * @return list<array>
      */
-    public static function fetchPosts(Client $client, string $baseUrl, int $nowTimestamp): array
+    public static function fetchPosts(Client $client, string $baseUrl, int $nowTimestamp, ?int $maxPosts = null): array
     {
+        $maxPosts ??= PostSettings::get()['max_posts'];
         $posts = [];
         $seen = [];
         $before = null;
         $lastGuid = null;
 
-        for ($page = 0; $page < self::MAX_PAGES && count($posts) < self::MAX_POSTS; $page++) {
-            $response = $client->getPublicPosts(self::MAX_POSTS, $before, $lastGuid);
+        for ($page = 0; $page < self::MAX_PAGES && count($posts) < $maxPosts; $page++) {
+            $response = $client->getPublicPosts($maxPosts, $before, $lastGuid);
 
             if ($response === []) {
                 break;
@@ -220,7 +224,7 @@ final class PostSync
             foreach ($response as $post) {
                 $normalized = is_array($post) ? self::normalizePost($post, $baseUrl, $nowTimestamp) : null;
 
-                if ($normalized !== null && !isset($seen[$normalized['id']]) && count($posts) < self::MAX_POSTS) {
+                if ($normalized !== null && !isset($seen[$normalized['id']]) && count($posts) < $maxPosts) {
                     $seen[$normalized['id']] = true;
                     $posts[] = $normalized;
                 }

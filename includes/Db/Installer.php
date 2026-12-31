@@ -193,7 +193,8 @@ final class Installer
      * Wie onGroupSettingsUpdated(): neu planen, wenn sich Schalter oder
      * Intervall aendern, sofort laufen, wenn sich der Schalter aendert - beim
      * Einschalten holt der Lauf die Beitraege, beim Ausschalten raeumt er sie
-     * samt Bildern ab.
+     * samt Bildern ab. Ebenso sofort bei geaenderter Anzahl, solange der
+     * Abgleich an ist.
      *
      * @param mixed $oldValue
      * @param mixed $newValue
@@ -230,9 +231,13 @@ final class Installer
         $enabled = static fn ($settings): bool => is_array($settings) && !empty($settings['enabled']);
         $interval = static fn ($settings): string => is_array($settings) ? (string) ($settings['sync_interval'] ?? '') : '';
 
+        // Ein fehlender Schluessel (gespeichert vor 2.11) heisst Standard.
+        $maxPosts = static fn ($settings): int => is_array($settings) ? (int) ($settings['max_posts'] ?? PostSync::MAX_POSTS) : PostSync::MAX_POSTS;
+
         return [
             'reschedule' => $interval($oldValue) !== $interval($newValue) || $enabled($oldValue) !== $enabled($newValue),
-            'sync_now' => $enabled($oldValue) !== $enabled($newValue),
+            'sync_now' => $enabled($oldValue) !== $enabled($newValue)
+                || ($enabled($newValue) && $maxPosts($oldValue) !== $maxPosts($newValue)),
         ];
     }
 
