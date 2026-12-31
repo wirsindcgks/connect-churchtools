@@ -311,6 +311,36 @@ final class ClientTest extends TestCase
         }
     }
 
+    #[DataProvider('redirects')]
+    public function testARedirectIsNotFollowedAndNamesOnlyASupportedHost(string $location, bool $named): void
+    {
+        ctp_test_reset_http();
+        ctp_test_queue_raw_http('', 302, ['location' => $location]);
+
+        try {
+            (new Client('https://example.church.tools', 'token'))->getCalendars();
+            $this->fail('Eine Weiterleitung muss eine Ausnahme ergeben.');
+        } catch (RuntimeException $exception) {
+            $this->assertCount(1, ctp_test_http_calls());
+            $this->assertSame(0, ctp_test_http_calls()[0]['args']['redirection']);
+            $this->assertSame($named, str_contains($exception->getMessage(), '„example.krz.tools“'));
+            $this->assertSame(!$named, str_contains($exception->getMessage(), 'HTTP 302'));
+            $this->assertStringNotContainsString('evil', $exception->getMessage());
+        }
+    }
+
+    public static function redirects(): array
+    {
+        return [
+            'bekannter Host' => ['https://example.krz.tools/api/calendars', true],
+            'fremder Host' => ['https://evil.example.org/', false],
+            'bekannter Host nur als Benutzer' => ['https://example.krz.tools@evil.example.org/', false],
+            'derselbe Host' => ['https://example.church.tools/login', false],
+            'relativ' => ['/login', false],
+            'ohne Ziel' => ['', false],
+        ];
+    }
+
     /** Ohne Key kein Netzaufruf - der anonyme Weg ist abgeschafft. */
     public function testWithoutAKeyNothingIsSent(): void
     {
