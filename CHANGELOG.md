@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.11.1] - 2026-12-31
+
+### Fixed
+
+- **Sicherheit: Titel der Terminseite.** Spitze Klammern im Titel eines Termins gelangten unverändert in den Seitentitel. Wer in ChurchTools Termine anlegen darf, konnte so Skripte auf der Terminseite ausführen. Sie werden jetzt durch ‹ › ersetzt. Das Update wird allen empfohlen.
+
 ## [2.11.0] - 2026-12-31
 
 Mehr Möglichkeiten für Beiträge, Gruppen und Termine. Was auf der Website neu erscheinen würde, ist nach dem Update zunächst aus; die eine Ausnahme steht unter „Changed“.
