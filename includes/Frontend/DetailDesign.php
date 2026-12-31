@@ -26,7 +26,7 @@ namespace ChurchToolsPlugin\Frontend;
  */
 final class DetailDesign
 {
-    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'];
+    public const ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'link', 'share', 'ics', 'subscribe'];
     public const DEFAULT_ORDER = self::ELEMENT_KEYS;
 
     /**
@@ -71,8 +71,15 @@ final class DetailDesign
      */
     public const TAGS_KEY = 'tags';
 
+    /**
+     * Der Knopf „Weitere Informationen" zum Link des Termins (seit 2.11, siehe
+     * Sync\EventLink). Fester Schluessel mit eigener Einstellung
+     * (`detail_link_enabled`) wie die anderen Knoepfe.
+     */
+    public const LINK_KEY = 'link';
+
     /** Die Knoepfe, die gemeinsam in einer Zeile stehen (.ctp-events__actions). */
-    public const ACTION_KEYS = [self::SIGNUP_KEY, self::SHARE_KEY, self::ICS_KEY, self::SUBSCRIBE_KEY];
+    public const ACTION_KEYS = [self::SIGNUP_KEY, self::LINK_KEY, self::SHARE_KEY, self::ICS_KEY, self::SUBSCRIBE_KEY];
 
     /**
      * Verbreitert eine gespeicherte Reihenfolge um Elemente, die nach ihr
@@ -108,6 +115,13 @@ final class DetailDesign
             }
 
             array_splice($order, $firstAction ?? count($order), 0, [self::SIGNUP_KEY]);
+        }
+
+        // „Weitere Informationen" (2.11) gleich hinter „Anmelden", wie in
+        // DEFAULT_ORDER: Beide fuehren zum Termin selbst, die uebrigen
+        // Knoepfe tun etwas mit ihm.
+        if (!in_array(self::LINK_KEY, $order, true)) {
+            array_splice($order, (int) array_search(self::SIGNUP_KEY, $order, true) + 1, 0, [self::LINK_KEY]);
         }
 
         // Die Tags (2.3) gleich hinter den Untertitel, wie in DEFAULT_ORDER:

@@ -112,6 +112,16 @@ Mit „Auch in Liste und Kacheln anzeigen“ (ab Werk aus) steht der Knopf auch 
 
 <img src="screenshots/anmelden-kacheln.png" width="600" alt="Drei Terminkacheln mit Anmelden-Button: 10+ Plätze frei, ausgegraut mit Ausgebucht, Noch 3 Plätze frei">
 
+### Weitere Informationen
+
+Ab Werk aus. Führt zur Adresse, die am Termin in ChurchTools im Feld „Link“ steht, etwa zur Seite einer Freizeit. Adressen von ChurchTools selbst zeigt das Plugin nur, wenn Besucher sie öffnen können: öffentliche Gruppen (`/publicgroup/…`) und Gruppen-Homepages (`/grouphomepage/…`). Alles andere führt ohne Anmeldung auf die Anmeldemaske und entfällt.
+
+Nach dem Update auf 2.11 kennt das Plugin die Links erst nach dem nächsten Abgleich.
+
+### Kartenlink am Ort
+
+Ab Werk aus. Setzt hinter den Ort „Auf Google Maps ansehen“, wenn ChurchTools eine Straße oder Koordinaten kennt; bei einem gebuchten Raum gilt die Anschrift der Gemeinde. Es ist ein gewöhnlicher Link, keine eingebettete Karte: Google erfährt erst beim Klick etwas.
+
 ### Teilen
 
 Ab Werk aus. Öffnet auf dem Telefon das Teilen-Menü, kopiert am Rechner die Adresse und meldet „Link kopiert“.

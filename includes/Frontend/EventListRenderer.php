@@ -788,6 +788,11 @@ final class EventListRenderer
 
             $event['signup'] = self::signupFor($event);
 
+            // Beide leer, solange die Einstellung aus ist - die Vorlage fragt
+            // nur noch, ob es eine Adresse gibt.
+            $event['link_url'] = $settings['detail_link_enabled'] ? (string) ($event['link_url'] ?? '') : '';
+            $event['map_url'] = $settings['map_link_enabled'] ? MapLink::forEvent($event) : '';
+
             // Die angehakten Tags des Termins, nach Namen (Sync\TagList).
             // Nicht angehakte bleiben unsichtbar, auch wenn ChurchTools sie
             // am Termin fuehrt.

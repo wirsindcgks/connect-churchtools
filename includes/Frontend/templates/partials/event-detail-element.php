@@ -165,7 +165,14 @@ if (!defined('ABSPATH')) {
             <p class="ctp-events__meta-item ctp-events__meta-item--location">
                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
                 <?php echo Icons::location(); ?>
-                <?php echo esc_html($event['location']); ?>
+                <?php if (($event['map_url'] ?? '') !== '') : ?>
+                    <span>
+                        <?php echo esc_html($event['location']); ?>
+                        <?php require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/map-link.php'; ?>
+                    </span>
+                <?php else : ?>
+                    <?php echo esc_html($event['location']); ?>
+                <?php endif; ?>
             </p>
         <?php endif; ?>
         <?php
@@ -190,6 +197,31 @@ if (!defined('ABSPATH')) {
     case 'signup':
         $ctpSignupTag = 'div';
         require CTP_PLUGIN_DIR . 'includes/Frontend/templates/partials/event-signup.php';
+        break;
+
+    case 'link':
+        ?>
+        <?php
+        /*
+         * Gleiches Fenster und dieselbe Form wie „Anmelden" daneben. Das
+         * aria-label nennt den Termin und beginnt mit der sichtbaren
+         * Beschriftung (WCAG 2.5.3), wie dort.
+         */
+        ?>
+        <?php if ((string) ($event['link_url'] ?? '') !== '') : ?>
+            <?php
+            /* translators: %s: event title */
+            $ctpLinkLabel = sprintf(__('Weitere Informationen: %s', 'churchtools-plugin'), (string) $event['title']);
+            ?>
+            <div class="ctp-events__cta-row ctp-events__link">
+                <a class="ctp-events__cta ctp-button" href="<?php echo esc_url($event['link_url']); ?>" aria-label="<?php echo esc_attr($ctpLinkLabel); ?>">
+                    <?php esc_html_e('Weitere Informationen', 'churchtools-plugin'); ?>
+                    <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- see above. ?>
+                    <?php echo Icons::external(); ?>
+                </a>
+            </div>
+        <?php endif; ?>
+        <?php
         break;
 
     case 'share':

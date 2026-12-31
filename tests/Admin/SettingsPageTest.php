@@ -1273,7 +1273,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'share', 'ics', 'subscribe'],
+            ['media', 'calendar', 'title', 'subtitle', 'tags', 'date', 'time', 'location', 'description', 'signup', 'link', 'share', 'ics', 'subscribe'],
             Settings::get()['detail_element_order']
         );
     }
@@ -1288,6 +1288,17 @@ final class SettingsPageTest extends TestCase
         $this->assertFalse(Settings::defaults()['detail_share_enabled']);
         $this->assertFalse(SettingsPage::sanitizeSettings([])['detail_share_enabled']);
         $this->assertTrue(SettingsPage::sanitizeSettings(['detail_share_enabled' => '1'])['detail_share_enabled']);
+    }
+
+    /** „Weitere Informationen" und der Kartenlink führen von der Website weg: erst einschalten. */
+    public function testEventLinkAndMapLinkAreOffUntilTheyAreSwitchedOn(): void
+    {
+        foreach (['detail_link_enabled', 'map_link_enabled'] as $key) {
+            $this->assertFalse(Settings::defaults()[$key], $key);
+            $this->assertFalse(SettingsPage::sanitizeSettings([])[$key], $key);
+            $this->assertTrue(SettingsPage::sanitizeSettings([$key => '1'])[$key], $key);
+            $this->assertFalse(SettingsPage::sanitizeSettings([$key => '0'])[$key], $key);
+        }
     }
 
     /**
@@ -1317,7 +1328,7 @@ final class SettingsPageTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'tags', 'signup', 'share', 'ics', 'subscribe'],
+            ['description', 'media', 'title', 'calendar', 'location', 'time', 'date', 'subtitle', 'tags', 'signup', 'link', 'share', 'ics', 'subscribe'],
             $sanitized['detail_element_order']
         );
     }

@@ -100,6 +100,11 @@ if (empty($subscribeEnabled)) {
 if (empty($signupEnabled) || empty($event['signup'])) {
     $ctpAus[] = DetailDesign::SIGNUP_KEY;
 }
+// „Weitere Informationen" (2.11): leer, solange die Einstellung aus ist oder
+// der Termin keinen Link fuer Besucher hat (EventListRenderer).
+if ((string) ($event['link_url'] ?? '') === '') {
+    $ctpAus[] = DetailDesign::LINK_KEY;
+}
 // Die Tags (2.3) ebenso: standardmaessig an, aber ohne angehakten Tag am
 // Termin kein leeres Element. Ohne die Variable wie vorher keine.
 if (empty($tagsEnabled) || empty($event['tags'])) {
@@ -184,7 +189,7 @@ $ctpKeysOutside = static fn (array $group): array => array_values(
     // Die drei, die auf der eigenen Seite nicht in die Textspalte gehoeren:
     // Bild daneben, Beschreibung und Teilen-Knopf darunter. Als eine Liste,
     // damit die beiden Aufrufe unten nicht auseinanderlaufen koennen.
-    $ctpFullWidth = ['media', 'description', DetailDesign::SIGNUP_KEY, DetailDesign::SHARE_KEY, DetailDesign::ICS_KEY];
+    $ctpFullWidth = ['media', 'description', DetailDesign::SIGNUP_KEY, DetailDesign::LINK_KEY, DetailDesign::SHARE_KEY, DetailDesign::ICS_KEY];
     ?>
     <?php if ($detailContext === 'page') : ?>
         <div class="ctp-events__detail-text">

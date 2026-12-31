@@ -175,6 +175,35 @@ final class DetailLayoutTest extends TestCase
         $this->assertStringContainsString('ctp-events__actions', $children[0]->getAttribute('class'));
     }
 
+    /** „Weitere Informationen" und Kartenlink (2.11): ohne Adresse kein Markup, auch keine leere Huelle. */
+    #[DataProvider('detailContextProvider')]
+    public function testLinkAndMapLinkOnlyAppearWithAnAddress(string $detailContext): void
+    {
+        $off = $this->render($detailContext, null, '', false, 0, ['link_url' => '', 'map_url' => '']);
+        $this->assertCount(0, $off->query('//a'));
+        $this->assertCount(0, $off->query('//*[contains(@class, "ctp-events__actions")]'));
+        $this->assertCount(0, $off->query('//p[contains(@class, "--location")]/span'), 'ohne Kartenlink bleibt das Markup des Orts');
+
+        $on = $this->render($detailContext, null, '', false, 0, [
+            'title' => 'Kaffee "& Kuchen"',
+            'location' => 'Saal <b>1</b>',
+            'link_url' => 'https://example.test/mehr?a=1&b="x"',
+            'map_url' => 'https://www.google.com/maps/search/?api=1&query=Musterweg%201',
+        ]);
+
+        $link = $on->query('//*[contains(@class, "ctp-events__actions")]/*[contains(@class, "ctp-events__link")]/a')->item(0);
+        $this->assertInstanceOf(DOMElement::class, $link);
+        $this->assertStringStartsWith('https://example.test/mehr?a=1', $link->getAttribute('href'));
+        $this->assertSame('Weitere Informationen: Kaffee "& Kuchen"', $link->getAttribute('aria-label'));
+
+        $map = $on->query('//p[contains(@class, "--location")]//a[@class="ctp-events__map-link"]')->item(0);
+        $this->assertInstanceOf(DOMElement::class, $map);
+        $this->assertSame('https://www.google.com/maps/search/?api=1&query=Musterweg%201', $map->getAttribute('href'));
+        $this->assertSame('Auf Google Maps ansehen: Saal <b>1</b>', $map->getAttribute('aria-label'));
+        $this->assertSame('noreferrer', $map->getAttribute('rel'));
+        $this->assertCount(0, $on->query('//b'));
+    }
+
     public static function detailContextProvider(): array
     {
         return ['popup' => ['popup'], 'page' => ['page']];
@@ -397,7 +426,8 @@ final class DetailLayoutTest extends TestCase
         ?array $order = null,
         string $imageUrl = 'https://example.test/flyer.jpg',
         bool $shareEnabled = false,
-        int $allDay = 0
+        int $allDay = 0,
+        array $extra = []
     ): DOMXPath {
         $event = [
             'ct_calendar_id' => 7,
@@ -413,6 +443,7 @@ final class DetailLayoutTest extends TestCase
             'image_url' => $imageUrl,
             'image_is_fallback' => false,
             'detail_url' => 'https://example.test/termin/gottesdienst',
+            ...$extra,
         ];
         $order = array_values(array_diff($order ?? DetailDesign::DEFAULT_ORDER, ['description']));
 
