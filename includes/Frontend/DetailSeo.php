@@ -28,7 +28,7 @@ use ChurchToolsPlugin\Settings;
  *                     was hier ausgegeben würde. Yoast und Rank Math bringen
  *                     ihre Werte aber durch je einen Filter, und in genau die
  *                     wird der Termin gereicht. Deshalb registriert
- *                     registerForEvent() diese Filter immer: Fehlt das Plugin,
+ *                     register() diese Filter immer: Fehlt das Plugin,
  *                     wird der Hook nie ausgelöst und die Registrierung kostet
  *                     nichts.
  *
@@ -38,6 +38,9 @@ use ChurchToolsPlugin\Settings;
  * trotzdem — sonst stünden ihre und unsere Angaben doppelt im Kopf, was
  * schlechter ist als einmal die falschen. Die strukturierten Daten
  * (EventSchema) sind davon unberührt und in jedem Fall richtig.
+ *
+ * Die Klasse kennt nur eine Seite aus Titel, Beschreibung, Adresse und Bild
+ * (register()); was ein Termin davon ist, sagt registerForEvent().
  */
 final class DetailSeo
 {
@@ -49,14 +52,14 @@ final class DetailSeo
     private const DESCRIPTION_LENGTH = 160;
 
     /**
-     * @var array<string, mixed>|null
+     * @var array{title: string, description: \Closure(): string, url: \Closure(): string, image: \Closure(): string, noindex?: bool}|null
      */
-    private static ?array $event = null;
+    private static ?array $page = null;
 
     /**
      * Ob die Seite ihr Canonical selbst setzen muss. Auf der Elternseiten-Route
      * gibt es einen echten Beitrag, also gibt WordPress selbst eines aus (und
-     * EventDetailPage::filterHostedCanonicalUrl() biegt es auf den Termin um);
+     * HostedPage::filterCanonicalUrl() biegt es auf den Termin um);
      * auf der ID-Route gibt es keinen, und damit auch keines.
      */
     private static bool $ownCanonical = false;
@@ -72,9 +75,39 @@ final class DetailSeo
      */
     public static function registerForEvent(array $event, bool $ownCanonical = false): void
     {
-        self::$event = $event;
+        self::register([
+            'title' => (string) $event['title'],
+            'description' => static fn (): string => self::eventDescription($event),
+            'url' => static fn (): string => EventDetailPage::urlForEvent($event),
+            'image' => static function () use ($event): string {
+                $calendars = Settings::get()['calendars'];
+                $calendar = $calendars[(int) ($event['ct_calendar_id'] ?? 0)] ?? null;
+
+                return EventListRenderer::resolveImage($event, $calendar)['url'];
+            },
+        ], $ownCanonical);
+    }
+
+    /**
+     * @param array{title: string, description: \Closure(): string, url: \Closure(): string, image: \Closure(): string, noindex?: bool} $page
+     */
+    public static function register(array $page, bool $ownCanonical = false): void
+    {
+        self::$page = $page;
         self::$ownCanonical = $ownCanonical;
         self::$imageUrl = null;
+
+        if ($page['noindex'] ?? false) {
+            // Yoast hängt sich mit PHP_INT_MAX - 10 in wp_robots ein und setzt
+            // sonst „index" — deshalb ganz am Ende.
+            add_filter('wp_robots', [self::class, 'robots'], PHP_INT_MAX);
+            // Rank Math entfernt alle wp_robots-Filter und gibt sein eigenes
+            // Tag aus.
+            add_filter('rank_math/frontend/robots', [self::class, 'rankMathRobots']);
+            // Der Kopf gilt auch bei SEO-Plugins, deren Filter wir nicht
+            // kennen. wp_headers liefe schon vor der Aktion `wp`.
+            add_action('template_redirect', [self::class, 'sendRobotsHeader'], 9);
+        }
 
         add_filter('pre_get_document_title', [self::class, 'title']);
         add_action('wp_head', [self::class, 'renderMetaTags'], 1);
@@ -108,13 +141,13 @@ final class DetailSeo
     }
 
     /**
-     * Nur für Tests: den registrierten Termin wieder vergessen. Im Betrieb
+     * Nur für Tests: die registrierte Seite wieder vergessen. Im Betrieb
      * endet ein Request mit der Seite, hier laufen mehrere hintereinander im
      * selben Prozess.
      */
     public static function reset(): void
     {
-        self::$event = null;
+        self::$page = null;
         self::$ownCanonical = false;
         self::$imageUrl = null;
     }
@@ -130,47 +163,26 @@ final class DetailSeo
      */
     public static function title(string $title = ''): string
     {
-        if (self::$event === null) {
+        if (self::$page === null) {
             return $title;
         }
 
         $siteName = trim((string) get_bloginfo('name'));
-        $eventTitle = str_replace(['<', '>'], ['‹', '›'], (string) self::$event['title']);
+        $pageTitle = str_replace(['<', '>'], ['‹', '›'], self::$page['title']);
 
-        return $siteName === '' ? $eventTitle : sprintf('%s – %s', $eventTitle, $siteName);
+        return $siteName === '' ? $pageTitle : sprintf('%s – %s', $pageTitle, $siteName);
     }
 
     /**
-     * Die Kurzbeschreibung: erst die Eckdaten, dann so viel Beschreibung, wie
-     * noch hineinpasst. Die Reihenfolge ist Absicht — wer in einer Trefferliste
-     * steht, will als Erstes wissen, wann und wo, und genau das schneidet eine
-     * Suchmaschine sonst als Letztes ab.
+     * Die Kurzbeschreibung der Seite, auf DESCRIPTION_LENGTH gekürzt.
      */
     public static function description(string $description = ''): string
     {
-        if (self::$event === null) {
+        if (self::$page === null) {
             return $description;
         }
 
-        $event = self::$event;
-        $facts = array_filter([
-            EventFormatter::dateOnly($event),
-            EventFormatter::timeRange($event),
-            trim((string) ($event['location'] ?? '')),
-        ], static fn (string $part): bool => $part !== '');
-
-        $text = trim((string) ($event['description'] ?? ''));
-        if ($text === '') {
-            $text = trim((string) ($event['subtitle'] ?? ''));
-        }
-        $text = EventFormatter::plainText($text);
-
-        $parts = [implode(', ', $facts)];
-        if ($text !== '') {
-            $parts[] = $text;
-        }
-
-        return self::shorten(trim(implode(' – ', array_filter($parts))), self::DESCRIPTION_LENGTH);
+        return self::shorten(trim((self::$page['description'])()), self::DESCRIPTION_LENGTH);
     }
 
     /**
@@ -178,7 +190,7 @@ final class DetailSeo
      */
     public static function canonicalUrl(string $url = ''): string
     {
-        return self::$event === null ? $url : EventDetailPage::urlForEvent(self::$event);
+        return self::$page === null ? $url : (self::$page['url'])();
     }
 
     /**
@@ -224,17 +236,62 @@ final class DetailSeo
      */
     public static function imageUrl(): string
     {
-        if (self::$event === null) {
+        if (self::$page === null) {
             return '';
         }
 
         if (self::$imageUrl === null) {
-            $calendars = Settings::get()['calendars'];
-            $calendar = $calendars[(int) (self::$event['ct_calendar_id'] ?? 0)] ?? null;
-            self::$imageUrl = EventListRenderer::resolveImage(self::$event, $calendar)['url'];
+            self::$imageUrl = (self::$page['image'])();
         }
 
         return self::$imageUrl;
+    }
+
+    /**
+     * @param mixed $robots
+     *
+     * @return mixed
+     */
+    public static function robots($robots)
+    {
+        if (!self::isNoindex() || !is_array($robots)) {
+            return $robots;
+        }
+
+        $robots['noindex'] = true;
+        $robots['follow'] = true;
+        unset($robots['index'], $robots['nofollow'], $robots['max-image-preview']);
+
+        return $robots;
+    }
+
+    /**
+     * @param mixed $robots
+     *
+     * @return mixed
+     */
+    public static function rankMathRobots($robots)
+    {
+        if (!self::isNoindex() || !is_array($robots)) {
+            return $robots;
+        }
+
+        $robots['index'] = 'noindex';
+        $robots['follow'] = 'follow';
+
+        return $robots;
+    }
+
+    public static function sendRobotsHeader(): void
+    {
+        if (self::isNoindex() && !headers_sent()) {
+            header('X-Robots-Tag: noindex, follow', true);
+        }
+    }
+
+    private static function isNoindex(): bool
+    {
+        return self::$page['noindex'] ?? false;
     }
 
     /**
@@ -245,7 +302,7 @@ final class DetailSeo
      */
     public static function renderMetaTags(): void
     {
-        if (self::$event === null) {
+        if (self::$page === null) {
             return;
         }
 
@@ -340,6 +397,36 @@ final class DetailSeo
     public static function hasSupportedSeoPlugin(): bool
     {
         return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION');
+    }
+
+    /**
+     * Die Kurzbeschreibung: erst die Eckdaten, dann so viel Beschreibung, wie
+     * noch hineinpasst. Die Reihenfolge ist Absicht — wer in einer Trefferliste
+     * steht, will als Erstes wissen, wann und wo, und genau das schneidet eine
+     * Suchmaschine sonst als Letztes ab.
+     *
+     * @param array<string, mixed> $event
+     */
+    private static function eventDescription(array $event): string
+    {
+        $facts = array_filter([
+            EventFormatter::dateOnly($event),
+            EventFormatter::timeRange($event),
+            trim((string) ($event['location'] ?? '')),
+        ], static fn (string $part): bool => $part !== '');
+
+        $text = trim((string) ($event['description'] ?? ''));
+        if ($text === '') {
+            $text = trim((string) ($event['subtitle'] ?? ''));
+        }
+        $text = EventFormatter::plainText($text);
+
+        $parts = [implode(', ', $facts)];
+        if ($text !== '') {
+            $parts[] = $text;
+        }
+
+        return implode(' – ', array_filter($parts));
     }
 
     /**

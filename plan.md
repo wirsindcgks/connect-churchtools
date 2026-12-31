@@ -57,7 +57,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Farbe der Kategorie an den Knöpfen des Gruppenfinders:** wenn es jemand wünscht; ChurchTools liefert sie, der Finder zeigt sie nicht.
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
-- **Beitragsseiten** (Stück D unter „Eigene Seiten für Gruppen und Beiträge“): wenn sie jemand wünscht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools`
@@ -88,7 +87,8 @@ Co-Autoren).
 ## Eigene Seiten für Gruppen und Beiträge
 
 *Geplant am 2026-12-31, am selben Tag nach einem Blick auf eine Website mit dem Fork geändert: **zuerst die Gruppen,** Beiträge zurückgestellt.
-Gebaut wird, wenn der Nutzer es sagt. Die Antwort von Jannes (Issue #72) kann den Plan noch verfeinern.*
+Auftrag des Nutzers vom 2026-12-31: **alle vier Stücke planen und bauen,** also auch die Beiträge. Ein PR je Stück, aufeinander aufbauend; gemergt wird
+erst nach seinem OK. Die Antwort von Jannes (Issue #72) kann den Plan noch verfeinern.*
 
 **Zweck:** Gruppen und Beiträge bekommen wie Termine eine eigene Adresse, zum Verschicken mit eigener Vorschau und auf Wunsch für Suchmaschinen. Die
 eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, also kann es auch anderen fehlen *(Nutzer, 2026-12-31)*.
@@ -105,20 +105,30 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
 - *Die Technik mit Elternseite trägt auch für Gruppen und Beiträge.* Bei den Terminen im Einsatz (`EventDetailPage`), für die anderen **vermutet;**
   das klärt Stück A.
 
-**Entscheidungen** – *Vorschlag, noch nicht bestätigt*, sofern nichts anderes dasteht
+**Entscheidungen**
 
 - Ab Werk aus, ein Klick öffnet weiter das Popup, weil ein Update keine bestehende Seite ändert. *(Nutzer, 2026-12-31)*
 - Seiten tragen `noindex`, bis der Betreiber sie freigibt, je ein Schalter für Gruppen und Beiträge: Gruppennamen nennen oft Personen, viele Texte sind
   sehr kurz, und Beiträge richten sich meist an die eigene Gruppe. *(Nutzer, 2026-12-31)*
-- Zuerst die Gruppen samt Sitemap, Beiträge erst auf Wunsch. *(Nutzer, 2026-12-31)*
+- Reihenfolge: Gruppen samt Sitemap, dann Beiträge. *(Nutzer, 2026-12-31)*
 - Adresse `/<elternseite>/<name>-<id>/` mit der ID aus ChurchTools. So bleibt sie nach einer Umbenennung gültig; ein alter Name leitet mit 301 weiter.
+  *(Nutzer, 2026-12-31)*
 - Gruppen und Beiträge brauchen je eine eigene Elternseite, eine andere als die der Termine. Ohne sie gibt es keine Seiten; eine Notlösung wie
-  `/churchtools-termin/<id>/` kommt nicht dazu, weil sie auf Block-Themes nicht ins Theme passt.
-- Bedienung wie bei den Terminen: Einstellung und Attribut `click` (`default`, `popup`, `page`, `none`) in Shortcode, Block und WPBakery.
+  `/churchtools-termin/<id>/` kommt nicht dazu, weil sie auf Block-Themes nicht ins Theme passt. Der Pfad der gewählten Seite bestimmt die Adresse,
+  am Feld steht ein Beispiel; ein freies Textfeld für den Pfad gibt es nicht. *(Nutzer, 2026-12-31)*
+- Bedienung wie bei den Terminen: Einstellung und Attribut `click` (`default`, `popup`, `page`, `none`) in Shortcode, Block und WPBakery. *(Nutzer, 2026-12-31)*
 - Treffpunkte stehen auf der Seite, wenn `show_places` an ist: Der Schalter ist ab Werk aus, wer ihn einschaltet, will sie zeigen. An der Freigabe für
   Suchmaschinen steht der Hinweis, dass sie dann auch dort zu finden sind. *(Nutzer, 2026-12-31)*
 - In die Sitemap kommen freigegebene Gruppen mit Beschreibung, Zeit oder Ort; ganz leere Seiten nicht. *(Nutzer, 2026-12-31)*
 - Eine Seite gibt es nur, solange die Gruppe auf einer angehakten Homepage steht bzw. der Beitrag öffentlich, gespeichert und nicht abgelaufen ist, sonst 404.
+  *(Nutzer, 2026-12-31)*
+- Die folgenden Punkte fielen beim Bauplan, *Vorschlag, noch nicht bestätigt*:
+  - Mit gewählter Elternseite gibt es die Seiten auch beim Klickverhalten „Popup“: Der Verweis der Kachel führt dann dorthin statt nach ChurchTools
+    (neuer Tab, ohne JavaScript). „Eigene Seite“ ohne Elternseite verhält sich wie „Popup“.
+  - `noindex` auf drei Wegen: `wp_robots` (nach Yoast), `rank_math/frontend/robots` und der Kopf `X-Robots-Tag`, der von keinem SEO-Plugin abhängt.
+  - Die Einstellungen stehen in einem eigenen Reiter „Eigene Seiten“ je Bereich.
+  - Die Neuigkeiten einer Gruppe stehen nicht auf einer für Suchmaschinen freigegebenen Gruppenseite, solange Beiträge selbst nicht freigegeben sind.
+  - Eine echte Unterseite der Elternseite geht vor, wenn ihr Pfad nur zufällig auf eine Nummer endet.
 
 **A. Technik der Terminseite für alle drei** – hängt ab von: –
 
@@ -149,7 +159,7 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
   - [ ] Sie nennt kein Änderungsdatum, weil das Plugin für Gruppen keins kennt.
 - Nur echt prüfbar: Einlesen in der Search Console
 
-**D. Beitragsseiten** – zurückgestellt, bis sie jemand wünscht; hängt ab von: A
+**D. Beitragsseiten** – hängt ab von: C
 
 - Dateien: `Posts/PostSettings.php`, `Frontend/PostListRenderer.php`, neue Seitenklasse, Vorlagen `post-*`, Block, WPBakery, `docs/BEITRAEGE.md`,
   `docs/COMPATIBILITY.md`
@@ -161,7 +171,7 @@ eigene Gemeinde braucht das gerade nicht; Jannes hat es in seinem Fork gebaut, a
   - [ ] An der Zahl der vorgehaltenen Beiträge steht, dass ältere Seiten verschwinden.
 - Nur echt prüfbar: Vorschau beim Teilen in einem Messenger
 
-**Offen:** Vor Stück A bestätigt der Nutzer die übrigen Vorschläge (Adresse, eigene Elternseite, `click`, wann es eine Seite gibt).
+**Offen:** Die Vorschläge aus dem Bauplan bestätigt der Nutzer mit den PRs.
 
 ## Wegweiser ins Archiv
 

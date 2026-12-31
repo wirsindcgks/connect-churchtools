@@ -231,7 +231,7 @@ final class DetailSeoTest extends TestCase
     /**
      * Das Canonical nur dort, wo es sonst keines gäbe: Auf der
      * Elternseiten-Route gibt es einen Beitrag, also schreibt WordPress selbst
-     * eines (EventDetailPage::filterHostedCanonicalUrl() biegt es um) — ein
+     * eines (HostedPage::filterCanonicalUrl() biegt es um) — ein
      * zweites daneben wäre eine widersprüchliche Angabe.
      */
     public function testTheOwnCanonicalOnlyAppearsOnTheRouteWithoutAPost(): void
@@ -244,6 +244,71 @@ final class DetailSeoTest extends TestCase
             '<link rel="canonical" href="https://beispiel.test/churchtools-termin/4021/" />',
             $this->renderHead()
         );
+    }
+
+    /**
+     * Ein Termin ist nie von Suchmaschinen ausgeschlossen: Weder ein Filter
+     * noch der Kopf darf für ihn registriert sein.
+     */
+    public function testAnEventNeverExcludesSearchEngines(): void
+    {
+        DetailSeo::registerForEvent($this->event());
+
+        foreach (['wp_robots', 'rank_math/frontend/robots', 'template_redirect'] as $hook) {
+            $this->assertSame([], ctp_test_hook_callbacks($hook), $hook);
+        }
+        $this->assertSame(['index' => true], DetailSeo::robots(['index' => true]));
+        $this->assertSame(['index' => 'index'], DetailSeo::rankMathRobots(['index' => 'index']));
+    }
+
+    public function testNoindexServesBothRobotsFiltersAndTheHeader(): void
+    {
+        DetailSeo::register($this->noindexPage());
+
+        $this->assertSame(PHP_INT_MAX, ctp_test_hook_priority('wp_robots', [DetailSeo::class, 'robots']));
+        $this->assertNotNull(
+            ctp_test_hook_priority('rank_math/frontend/robots', [DetailSeo::class, 'rankMathRobots'])
+        );
+        $this->assertSame(9, ctp_test_hook_priority('template_redirect', [DetailSeo::class, 'sendRobotsHeader']));
+
+        $this->assertSame(
+            ['noarchive' => true, 'noindex' => true, 'follow' => true],
+            DetailSeo::robots([
+                'index' => true,
+                'nofollow' => true,
+                'max-image-preview' => 'large',
+                'noarchive' => true,
+            ])
+        );
+        $this->assertSame(
+            ['index' => 'noindex', 'follow' => 'follow'],
+            DetailSeo::rankMathRobots(['index' => 'index', 'follow' => 'nofollow'])
+        );
+        $this->assertNull(DetailSeo::robots(null));
+    }
+
+    public function testAfterResetTheRobotsFiltersLeaveEverythingAlone(): void
+    {
+        DetailSeo::register($this->noindexPage());
+        DetailSeo::reset();
+
+        $this->assertSame(['index' => true], DetailSeo::robots(['index' => true]));
+        $this->assertSame(['index' => 'index'], DetailSeo::rankMathRobots(['index' => 'index']));
+        $this->assertSame('Seite', DetailSeo::title('Seite'));
+    }
+
+    /**
+     * @return array{title: string, description: \Closure(): string, url: \Closure(): string, image: \Closure(): string, noindex: bool}
+     */
+    private function noindexPage(): array
+    {
+        return [
+            'title' => 'Hauskreis Nord',
+            'description' => static fn (): string => '',
+            'url' => static fn (): string => 'https://example.test/gruppen/hauskreis-nord-1/',
+            'image' => static fn (): string => '',
+            'noindex' => true,
+        ];
     }
 
     private function renderHead(): string
