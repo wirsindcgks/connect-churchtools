@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Frontend;
 
+use ChurchToolsPlugin\Frontend\DetailSitemaps;
 use ChurchToolsPlugin\Frontend\EventDetailPage;
 use ChurchToolsPlugin\Frontend\EventFeed;
 use ChurchToolsPlugin\Frontend\EventSitemap;
@@ -11,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * Drei Klassen melden eigene Adressen an, und der Regelsatz wird nur dann neu
+ * Vier Klassen melden eigene Adressen an, und der Regelsatz wird nur dann neu
  * geschrieben, wenn `EventDetailPage::REWRITE_VERSION` sich ändert (dort steht
  * die Begründung). Das ist die Falle: Eine neue Route ohne Hochzählen
  * funktioniert auf der eigenen Testinstallation tadellos — dort wurde der
@@ -41,23 +42,25 @@ final class RewriteRulesTest extends TestCase
     {
         EventSitemap::registerRewriteRule();
         EventFeed::registerRewriteRule();
+        DetailSitemaps::registerRewriteRule();
         EventDetailPage::registerRewriteRule();
 
         $regexes = array_column(ctp_test_rewrite_rules(), 'regex');
 
         $this->assertCount(
-            3,
+            4,
             $regexes,
             'Neue Route? Dann auch EventDetailPage::REWRITE_VERSION hochzählen, sonst 404 auf Bestandsseiten.'
         );
         $this->assertContains('^churchtools\-termine\-sitemap\.xml$', $regexes);
         $this->assertContains('^churchtools\-termine\.ics$', $regexes);
+        $this->assertContains('^churchtools\-gruppen\-sitemap\.xml$', $regexes);
     }
 
     /**
      * Die Gegenprobe zur Zahl oben: Der Stempel, gegen den verglichen wird,
-     * muss den aktuellen Stand tragen. „4" ist der Abo-Feed; wäre er beim
-     * Hinzufügen der Route auf „3" stehen geblieben, hätte sich am
+     * muss den aktuellen Stand tragen. „5" ist die Gruppen-Sitemap; wäre er beim
+     * Hinzufügen der Route auf „4" stehen geblieben, hätte sich am
      * gespeicherten Wert nichts geändert und der Regelsatz wäre nie neu
      * geschrieben worden.
      */
@@ -66,14 +69,14 @@ final class RewriteRulesTest extends TestCase
         $version = (new ReflectionClass(EventDetailPage::class))->getConstant('REWRITE_VERSION');
 
         $this->assertGreaterThanOrEqual(
-            4,
+            5,
             (int) $version,
-            'Der Abo-Feed ist Version 4 des Regelsatzes.'
+            'Die Gruppen-Sitemap ist Version 5 des Regelsatzes.'
         );
     }
 
     /**
-     * Beide eigenen Adressen stehen mit `top` im Regelsatz. Ohne das fängt die
+     * Die eigenen Dateien stehen mit `top` im Regelsatz. Ohne das fängt die
      * allgemeine Seitenregel von WordPress sie vorher ab, und statt der Datei
      * käme eine Seite oder ein 404 — dieselbe Falle, die schon die
      * Termin-Sitemap getroffen hat.
@@ -82,6 +85,7 @@ final class RewriteRulesTest extends TestCase
     {
         EventSitemap::registerRewriteRule();
         EventFeed::registerRewriteRule();
+        DetailSitemaps::registerRewriteRule();
 
         foreach (ctp_test_rewrite_rules() as $rule) {
             $this->assertSame('top', $rule['after'], $rule['regex']);
