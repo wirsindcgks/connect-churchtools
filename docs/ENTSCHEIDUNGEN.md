@@ -25,7 +25,7 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Zwei Abrufe gehen bewusst ohne Key,** weil er dort nicht gebraucht wird: Bilder und der öffentliche iCal-Feed für die Dienste im Titel. *([2.0–2.6][a3])*
 - **Der Key lässt sich aus der Datenbank heraushalten:** `CTP_API_KEY` als Konstante oder Umgebungsvariable hat Vorrang. *(1.27.0, [Ausbau und Review][a2])*
 - **Beim Deinstallieren wird der Key immer gelöscht,** auch mit „Daten behalten“. Behalten heißt Termine und Einstellungen, nicht das Geheimnis. *(1.27.0, [Ausbau und Review][a2])*
-- **Nur `name.church.tools`.** Weitere Hosts höchstens über eine feste Liste, damit der Key keinen beliebigen Host erreicht. *(2.9.1, [2.7–2.9][a4], „Instanzname“)*
+- **Nur `name.church.tools` und `name.krz.tools`.** Weitere Hosts höchstens über diese feste Liste (`Settings::INSTANCE_DOMAINS`), damit der Key keinen beliebigen Host erreicht. Weiterleitungen folgt das Plugin nie; führt eine zu einem Host der Liste, nennt die Fehlermeldung ihn. Derselbe Name auf einem anderen Host gilt als andere Instanz und braucht den Key neu. *(2.9.1, [2.7–2.9][a4], „Instanzname“; `krz.tools` seit 2026-12-31)*
 
 ## Datenschutz
 
@@ -46,6 +46,8 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Treffpunkte der Gruppen nur auf ausdrücklichen Wunsch,** weil sich Hauskreise oft privat treffen. Ausgeschaltet werden sie weder angezeigt noch gespeichert. Ob die Straße dabei ist, bestimmt „Straße anzeigen“ in ChurchTools; ungenaue Koordinaten übernimmt das Plugin nie. *(2.11, Idee aus einem Fork)*
 - **Freie Plätze genau bis 10, darüber „10+“.** Eine große Zahl liest sich wie eine leere Gruppe. *(2026-09-14, [Ausbau und Review][a2], G5)*
 - **Anmeldeknopf am Termin nur bei öffentlicher Anmeldegruppe.** In den strukturierten Daten steht kein Preis, denn `0` hieße „kostenlos“. *(2.1.0, [2.0–2.6][a3])*
+- **Der Link am Termin erscheint nur, wenn Besucher ihn öffnen können.** Oft steht dort eine interne Adresse aus ChurchTools, die zur Anmeldemaske führt; deshalb war das Feld bis 2.10 ganz verworfen. Von ChurchTools-Adressen gelten jetzt nur öffentliche Gruppen und Gruppen-Homepages, umgeschrieben wird nichts. *(2.11, Idee aus einem Fork)*
+- **Karten nur als Link, nie eingebettet,** und nur bei Straße oder Koordinaten. Ein bloßer Ortsname fände irgendeinen Ort. *(2.11, Idee aus einem Fork)*
 - **Monatsansicht:** nicht vor den laufenden Monat zurück, mehrtägige Termine stehen in jedem ihrer Tage, Filter nur nach Kalender und Tags. *(2.5.0, [2.0–2.6][a3])*
 - **Teilen über das Menü des Geräts,** sonst Link kopieren. Keine Knöpfe für einzelne Netzwerke. *([Grundlagen][a1])*
 - **Kalenderdateien ohne Erinnerung, Teilnehmer und Serienregel.** Erinnerungen setzt, wem der Kalender gehört; jedes Vorkommnis ist ein eigener Eintrag. *(1.18.0, [Grundlagen][a1])*

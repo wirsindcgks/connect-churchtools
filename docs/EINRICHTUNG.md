@@ -32,7 +32,7 @@ Das Plugin braucht den Namen der ChurchTools-Instanz und einen API-Key. Der API-
 
    <img src="screenshots/login-token-anzeigen.png" width="540" alt="Abschnitt „Login-Token“ in „Mein Profil“ mit dem Knopf „Login-Token anzeigen“">
 
-5. In WordPress unter *Einstellungen → Verbindung* den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und das Token als API-Key einfügen.
+5. In WordPress unter *Einstellungen → Verbindung* den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und das Token als API-Key einfügen. Leitet ChurchTools im Browser auf eine Adresse unter `krz.tools` weiter, die ganze Adresse eintragen, z. B. `musterkirche.krz.tools`. Andere Adressen unterstützt das Plugin nicht.
 6. **Verbindung testen** klicken und danach speichern.
 
 Das Token ist so vertraulich wie ein Passwort: nicht per E-Mail oder Chat verschicken und auf Bildschirmfotos abdecken. Wer später eine andere Instanz einträgt, gibt deren API-Key gleich mit ein: Der gespeicherte Key wird an keine andere Adresse geschickt.

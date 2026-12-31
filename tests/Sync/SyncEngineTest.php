@@ -429,6 +429,19 @@ final class SyncEngineTest extends TestCase
         $this->assertSame('', $this->mapOccurrence($this->envelope() + ['tags' => []])['tag_ids']);
     }
 
+    /** Uebernommen wird nur, was Besuchern nuetzt (Regeln: EventLinkTest). */
+    public function testTakesTheLinkOnlyWhenVisitorsCanOpenIt(): void
+    {
+        $envelope = $this->envelope();
+        $this->assertSame('', $this->mapOccurrence($envelope)['link_url']);
+
+        $envelope['appointment']['base']['link'] = 'https://example.test/mehr';
+        $this->assertSame('https://example.test/mehr', $this->mapOccurrence($envelope)['link_url']);
+
+        $envelope['appointment']['base']['link'] = 'https://beispiel.church.tools/groups/31/dashboard';
+        $this->assertSame('', $this->mapOccurrence($envelope)['link_url']);
+    }
+
     public function testNoSignupGroupMeansZero(): void
     {
         $this->assertSame(0, $this->mapOccurrence($this->envelope())['signup_group_id']);

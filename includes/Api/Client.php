@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Api;
 
+use ChurchToolsPlugin\Settings;
 use DateTimeInterface;
 use RuntimeException;
 
@@ -387,11 +388,7 @@ final class Client
         $rawBody = wp_remote_retrieve_body($response);
 
         if ($code >= 300 && $code < 400) {
-            throw new RuntimeException(sprintf(
-                /* translators: %d: HTTP status code of the redirect */
-                __('ChurchTools hat auf eine andere Adresse umgeleitet (HTTP %d). Aus Sicherheitsgründen folgt das Plugin keiner Weiterleitung – bitte den Instanznamen prüfen.', 'churchtools-plugin'),
-                $code
-            ));
+            throw new RuntimeException($this->redirectMessage((int) $code, wp_remote_retrieve_header($response, 'location')));
         }
 
         if ($code >= 400) {
@@ -406,6 +403,34 @@ final class Client
         }
 
         return $rawBody;
+    }
+
+    /**
+     * Manche Instanzen antworten unter church.tools nur mit einer
+     * Weiterleitung auf ihren eigentlichen Host (am 2026-12-31 gemessen: 302
+     * auf denselben Namen unter krz.tools). Gefolgt wird auch dann nicht; den
+     * Host nennt die Meldung aber nur, wenn das Plugin ihn annimmt - eine
+     * beliebige Adresse aus einer Antwort soll niemand eintragen.
+     *
+     * @param string|string[] $location
+     */
+    private function redirectMessage(int $code, string|array $location): string
+    {
+        $target = is_string($location) ? strtolower((string) wp_parse_url($location, PHP_URL_HOST)) : '';
+
+        if (Settings::instanceFromHost($target) !== null && $target !== strtolower((string) wp_parse_url($this->baseUrl, PHP_URL_HOST))) {
+            return sprintf(
+                /* translators: %s: host name ChurchTools redirects to */
+                __('Diese Instanz liegt unter „%s“. Bitte diese Adresse unter „Einstellungen → Verbindung“ eintragen und den API-Key dazu neu eingeben.', 'churchtools-plugin'),
+                $target
+            );
+        }
+
+        return sprintf(
+            /* translators: %d: HTTP status code of the redirect */
+            __('ChurchTools hat auf eine andere Adresse umgeleitet (HTTP %d). Aus Sicherheitsgründen folgt das Plugin keiner Weiterleitung – bitte den Instanznamen prüfen.', 'churchtools-plugin'),
+            $code
+        );
     }
 
     /**

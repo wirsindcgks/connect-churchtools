@@ -66,6 +66,7 @@ final class EventUnchangedSinceTest extends TestCase
             'image_url' => 'https://example.test/bild.jpg',
             'signup_group_id' => 88,
             'tag_ids' => ',4,',
+            'link_url' => 'https://example.test/mehr',
         ];
 
         $this->store($this->event());

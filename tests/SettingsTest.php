@@ -34,4 +34,15 @@ final class SettingsTest extends TestCase
     {
         $this->assertSame(Settings::get(), Settings::fresh());
     }
+
+    /** Die Option kann am Formular vorbei geschrieben sein - der Key geht trotzdem nur an die Liste. */
+    public function testBuildBaseUrlKnowsOnlyTheListedHosts(): void
+    {
+        $this->assertSame('https://musterkirche.church.tools', Settings::buildBaseUrl('musterkirche'));
+        $this->assertSame('https://musterkirche.krz.tools', Settings::buildBaseUrl('musterkirche.krz.tools'));
+
+        foreach (['', 'example.org', 'musterkirche.krz.tools@example.org', 'example.org/', 'a.b.krz.tools'] as $instance) {
+            $this->assertSame('', Settings::buildBaseUrl($instance), $instance);
+        }
+    }
 }
