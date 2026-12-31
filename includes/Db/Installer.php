@@ -165,6 +165,12 @@ final class Installer
             self::ensureSchedules();
         }
 
+        // Nicht erst der Lauf: Er kann ausfallen, und die Treffpunkte privater
+        // Hauskreise laegen dann weiter in der Datenbank.
+        if (!is_array($newValue) || empty($newValue['show_places'])) {
+            GroupSync::forgetPlaces();
+        }
+
         // Ein Lauf gleich nach dem Speichern, aus demselben Grund wie bei den
         // Raeumen: Beim Standardintervall „taeglich" saehe man einen neuen
         // Haken sonst erst am naechsten Tag. Auch beim Abwaehlen - dann raeumt

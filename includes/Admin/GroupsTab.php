@@ -625,7 +625,7 @@ final class GroupsTab
                 <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Gruppen (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“; wo er steht, wählt man unter „Synchronisation“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
                 <?php esc_html_e('Wählbar sind nur Gruppen der aktiven Homepages, denn was öffentlich ist, entscheidet ChurchTools.', 'churchtools-plugin'); ?>

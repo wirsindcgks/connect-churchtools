@@ -483,6 +483,17 @@ final class GroupSync
         return array_values($normalized);
     }
 
+    /** Entfernt gespeicherte Treffpunkte, sobald sie ausgeschaltet sind. */
+    public static function forgetPlaces(): void
+    {
+        $stored = self::storedData();
+        $without = self::withoutPlaces($stored);
+
+        if ($without !== $stored) {
+            update_option(self::DATA_OPTION, $without, false);
+        }
+    }
+
     private static function withoutPlaces(array $data): array
     {
         foreach ($data as $id => $homepage) {
