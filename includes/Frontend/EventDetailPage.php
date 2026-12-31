@@ -91,7 +91,8 @@ final class EventDetailPage
         add_rewrite_rule('^' . self::SLUG . '/([0-9]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top');
 
         // Der Stempel der Elternseite kommt aus HostedPage::registerRule().
-        $version = self::REWRITE_VERSION . '|' . self::page()->registerRule();
+        // Die der Gruppenseiten nur, wenn es welche gibt (seit 2.12).
+        $version = self::REWRITE_VERSION . '|' . self::page()->registerRule() . GroupDetailPage::rewriteStamp();
         if (get_option('ctp_rewrite_version') !== $version) {
             flush_rewrite_rules();
             update_option('ctp_rewrite_version', $version);

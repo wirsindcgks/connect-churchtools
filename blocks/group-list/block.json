@@ -35,6 +35,10 @@
         "search": {
             "type": "boolean",
             "default": false
+        },
+        "click": {
+            "type": "string",
+            "default": "default"
         }
     },
     "supports": {

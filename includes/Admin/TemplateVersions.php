@@ -28,6 +28,7 @@ final class TemplateVersions
         'event-month.php',
         'event-detail.php',
         'group-grid.php',
+        'group-page.php',
         'group-featured.php',
         'post-grid.php',
         'post-featured.php',

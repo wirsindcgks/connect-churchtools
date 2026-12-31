@@ -176,6 +176,40 @@ function get_page_uri($post = null)
     return $GLOBALS['ctp_test_posts'][(int) $post]['uri'] ?? false;
 }
 
+/** Nur Seiten, die ctp_test_set_post() mit diesem Pfad angelegt hat. */
+function get_page_by_path(string $path)
+{
+    foreach ($GLOBALS['ctp_test_posts'] as $id => $post) {
+        if ($post['type'] === 'page' && $post['uri'] === $path) {
+            return (object) ['ID' => $id];
+        }
+    }
+
+    return null;
+}
+
+$GLOBALS['ctp_test_query_vars'] = [];
+
+function get_query_var(string $name): string
+{
+    return $GLOBALS['ctp_test_query_vars'][$name] ?? '';
+}
+
+function add_shortcode(string $tag, $callback): void
+{
+}
+
+function remove_action(string $hook, $callback, int $priority = 10): bool
+{
+    return remove_filter($hook, $callback, $priority);
+}
+
+/** Ohne Verweis, wie beim Aufruf aus einer weitergeleiteten Nachricht. */
+function wp_get_referer()
+{
+    return false;
+}
+
 /**
  * Für HostedPage::filterTitle(): im Test gilt jeder Aufruf als Hauptdurchlauf.
  */

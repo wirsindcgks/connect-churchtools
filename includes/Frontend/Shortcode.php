@@ -56,6 +56,7 @@ final class Shortcode
             'columns' => 3,
             'finder' => '0',
             'search' => '0',
+            'click' => 'default',
         ], $atts, 'ctp_groups');
 
         return (new GroupListRenderer())->render([
@@ -67,6 +68,7 @@ final class Shortcode
             // Gelesen wie bei [ctp_events], damit dieselbe Schreibweise dasselbe tut.
             'finder' => (bool) $atts['finder'],
             'search' => (bool) $atts['search'],
+            'click' => (string) $atts['click'],
         ]);
     }
 

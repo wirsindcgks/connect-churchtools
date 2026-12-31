@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Admin;
 
 use ChurchToolsPlugin\Api\Client;
+use ChurchToolsPlugin\Frontend\GroupDetailPage;
 use ChurchToolsPlugin\Frontend\GroupListRenderer;
 use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Groups\GroupSync;
@@ -379,6 +380,91 @@ final class GroupsTab
     }
 
     /**
+     * Der Reiter „Eigene Seiten" (seit 2.12): Klickverhalten, Elternseite und
+     * Freigabe fuer Suchmaschinen. Ein weiteres Formular derselben Option, wie
+     * „Synchronisation".
+     */
+    public static function renderPages(): void
+    {
+        $settings = GroupSettings::get();
+        $current = $settings['page_id'];
+        $clickLabels = [
+            'none' => __('Keine – Kacheln sind nicht klickbar', 'churchtools-plugin'),
+            'popup' => __('Popup – öffnet die Gruppe in einem Fenster auf derselben Seite', 'churchtools-plugin'),
+            'page' => __('Eigene Seite – verlinkt auf eine eigene Adresse je Gruppe', 'churchtools-plugin'),
+        ];
+        $indexFieldName = GroupSettings::OPTION_KEY . '[page_index]';
+        ?>
+        <form method="post" action="options.php" class="ctp-settings-form">
+            <div class="ctp-panel">
+                <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
+                <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
+
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php foreach ($clickLabels as $mode => $label) : ?>
+                                <label class="ctp-radio-block">
+                                    <input type="radio" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
+                                    <?php echo esc_html($label); ?>
+                                </label>
+                            <?php endforeach; ?>
+                            <p class="description">
+                                <?php esc_html_e('Gilt überall, wo Gruppen eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Gruppen → Einbinden“).', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Adresse der Gruppenseiten', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php
+                            DesignTab::renderPageDropdown(
+                                GroupSettings::OPTION_KEY . '[page_id]',
+                                $current,
+                                esc_html__('— Keine — keine Gruppenseiten', 'churchtools-plugin'),
+                                [(int) (Settings::get()['detail_page_id'] ?? 0)]
+                            );
+                            ?>
+                            <?php if (GroupDetailPage::hasPages()) : ?>
+                                <?php
+                                $groups = GroupSync::selectableGroups();
+                                $example = $groups !== []
+                                    ? GroupDetailPage::urlForGroup(reset($groups))
+                                    : trailingslashit((string) get_permalink($current)) . 'posaunenchor-123/';
+                                ?>
+                                <p class="description">
+                                    <?php esc_html_e('Gruppen liegen dann unter:', 'churchtools-plugin'); ?>
+                                    <code><?php echo esc_html($example); ?></code>
+                                </p>
+                            <?php endif; ?>
+                            <p class="description">
+                                <?php esc_html_e('Am besten die Seite mit der Gruppenliste wählen. Wird sie später umbenannt, laufen schon verschickte Links ins Leere. Ohne Seite öffnet „Eigene Seite“ das Popup.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
+                        <td>
+                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
+                            <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
+                            <label for="ctp-group-page-index">
+                                <input type="checkbox" id="ctp-group-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
+                                <?php esc_html_e('Gruppenseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
+                            </label>
+                            <p class="description">
+                                <?php esc_html_e('Ab Werk aus, weil Gruppennamen oft Personen nennen. Freigegeben sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar. Neuigkeiten stehen dann nicht auf der Seite.', 'churchtools-plugin'); ?>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <?php SettingsPage::renderSaveBar(); ?>
+        </form>
+        <?php
+    }
+
+    /**
      * Der Reiter „Gruppenliste": was gerade gespeichert ist und auf der
      * Website erscheinen kann - das Gegenstueck zur Terminliste, und wie dort
      * der erste Reiter des Bereichs (Nutzerwunsch 2026-09-14: „die primaeren
@@ -469,6 +555,10 @@ final class GroupsTab
                                         </a>
                                         <?php if ($group['image_src'] !== '') : ?>
                                             <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                                        <?php endif; ?>
+                                        <?php $pageUrl = GroupDetailPage::urlForGroup($group); ?>
+                                        <?php if ($pageUrl !== '') : ?>
+                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
                                         <?php endif; ?>
                                         <?php if ($group['excerpt'] !== '') : ?>
                                             <br /><span class="ctp-muted-text"><?php echo esc_html($group['excerpt']); ?></span>
@@ -625,7 +715,7 @@ final class GroupsTab
                 <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Gruppen (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup. Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“; wo er steht, wählt man unter „Synchronisation“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup oder auf einer eigenen Seite (siehe „Eigene Seiten“). Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“; wo er steht, wählt man unter „Synchronisation“.', 'churchtools-plugin'); ?>
             </p>
             <p class="description">
                 <?php esc_html_e('Wählbar sind nur Gruppen der aktiven Homepages, denn was öffentlich ist, entscheidet ChurchTools.', 'churchtools-plugin'); ?>
@@ -694,6 +784,11 @@ final class GroupsTab
                         <td><code>layout</code></td>
                         <td><?php esc_html_e('grid: Kachelraster mit Auszug. featured: je Gruppe eine große Kachel mit dem ganzen Text, Bild daneben.', 'churchtools-plugin'); ?></td>
                         <td><code>grid</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>click</code></td>
+                        <td><?php esc_html_e('popup, page oder none: was ein Klick auf die Kachel tut. default = wie unter „Gruppen → Eigene Seiten“.', 'churchtools-plugin'); ?></td>
+                        <td><code>default</code></td>
                     </tr>
                     <tr>
                         <td><code>columns</code></td>

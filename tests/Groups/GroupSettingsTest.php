@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Groups;
 
+use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Groups\GroupSettings;
@@ -20,6 +21,7 @@ final class GroupSettingsTest extends TestCase
     protected function setUp(): void
     {
         ctp_test_reset_options();
+        $GLOBALS['ctp_test_posts'] = [];
         ctp_test_reset_http();
         ctp_test_set_option(GroupSettings::OPTION_KEY, ['homepages' => self::HOMEPAGES, 'sync_interval' => 'daily']);
     }
@@ -43,7 +45,7 @@ final class GroupSettingsTest extends TestCase
     public function testSanitizeKeepsWhatWasNotSubmitted(): void
     {
         $this->assertSame(
-            ['homepages' => self::HOMEPAGES, 'sync_interval' => 'daily', 'show_places' => false, 'cta' => 'both'],
+            ['homepages' => self::HOMEPAGES, 'sync_interval' => 'daily', 'show_places' => false, 'cta' => 'both', 'click' => 'popup', 'page_id' => 0, 'page_index' => false],
             GroupSettings::sanitize(null)
         );
     }
@@ -232,5 +234,38 @@ final class GroupSettingsTest extends TestCase
         $this->assertSame(['reschedule' => false, 'sync_now' => true], Installer::groupSettingsChange($on, $off));
         $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::groupSettingsChange($base, $off));
         $this->assertSame(['reschedule' => false, 'sync_now' => false], Installer::groupSettingsChange($on, $on + ['cta' => 'none']));
+    }
+
+    public function testThePagesSettingsAreAnAllowlist(): void
+    {
+        ctp_test_set_post(50, 'page', 'publish', 'gruppen');
+        ctp_test_set_post(51, 'post', 'publish', 'beitrag');
+        ctp_test_set_post(52, 'page', 'draft', 'entwurf');
+
+        $saved = GroupSettings::sanitize(['click' => 'page', 'page_id' => '50', 'page_index' => '1']);
+        $this->assertSame(['page', 50, true], [$saved['click'], $saved['page_id'], $saved['page_index']]);
+
+        $this->assertSame('popup', GroupSettings::sanitize(['click' => '<script>'])['click']);
+        $this->assertSame(0, GroupSettings::sanitize(['page_id' => '51'])['page_id']);
+        $this->assertSame(0, GroupSettings::sanitize(['page_id' => '52'])['page_id']);
+    }
+
+    /** Beide Richtungen: Die Elternseite der anderen Art lehnt ab, der alte Wert bleibt, gemeldet wird einmal. */
+    public function testOneHostPageCannotServeEventsAndGroups(): void
+    {
+        ctp_test_set_post(50, 'page', 'publish', 'termine');
+        ctp_test_set_post(51, 'page', 'publish', 'gruppen');
+        ctp_test_set_option('ctp_settings', ['detail_page_id' => 50]);
+        ctp_test_set_option(GroupSettings::OPTION_KEY, ['page_id' => 51]);
+
+        $once = GroupSettings::sanitize(['page_id' => '50']);
+        $this->assertSame(51, $once['page_id']);
+        $this->assertSame($once, GroupSettings::sanitize($once));
+        $this->assertCount(1, ctp_test_settings_errors());
+
+        $events = SettingsPage::sanitizeSettings(['detail_page_id' => '51']);
+        $this->assertSame(50, $events['detail_page_id']);
+        $this->assertSame(50, SettingsPage::sanitizeSettings($events)['detail_page_id']);
+        $this->assertCount(2, ctp_test_settings_errors());
     }
 }

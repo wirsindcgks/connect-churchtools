@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Groups;
 
 use ChurchToolsPlugin\Db\Installer;
+use ChurchToolsPlugin\Frontend\HostedPage;
+use ChurchToolsPlugin\Settings;
 
 /**
  * Die Einstellungen des Reiters „Gruppen": welche Gruppen-Homepages
@@ -45,6 +47,9 @@ final class GroupSettings
      */
     public const CTA_MODES = ['both', 'popup', 'none'];
 
+    /** Was ein Klick auf eine Gruppenkachel tut (seit 2.12). */
+    public const CLICK_MODES = ['popup', 'page', 'none'];
+
     public static function defaults(): array
     {
         return [
@@ -61,6 +66,11 @@ final class GroupSettings
              */
             'show_places' => false,
             'cta' => 'both',
+            'click' => 'popup',
+            /** Elternseite der Gruppenseiten, 0 = keine (Frontend\GroupDetailPage). */
+            'page_id' => 0,
+            /** Gruppenseiten fuer Suchmaschinen freigeben, ab Werk aus: Namen nennen oft Personen. */
+            'page_index' => false,
         ];
     }
 
@@ -94,6 +104,13 @@ final class GroupSettings
         if (!in_array($settings['cta'], self::CTA_MODES, true)) {
             $settings['cta'] = 'both';
         }
+
+        if (!in_array($settings['click'], self::CLICK_MODES, true)) {
+            $settings['click'] = 'popup';
+        }
+
+        $settings['page_id'] = max(0, (int) $settings['page_id']);
+        $settings['page_index'] = !empty($settings['page_index']);
 
         if (!in_array($settings['sync_interval'], self::INTERVALS, true)) {
             $settings['sync_interval'] = self::DEFAULT_INTERVAL;
@@ -134,6 +151,26 @@ final class GroupSettings
             $cta = $input['cta'];
         }
 
+        $click = $existing['click'];
+        if (array_key_exists('click', $input) && in_array($input['click'], self::CLICK_MODES, true)) {
+            $click = $input['click'];
+        }
+
+        $pageId = $existing['page_id'];
+        if (array_key_exists('page_id', $input)) {
+            $pageId = HostedPage::chosenPageId(
+                (int) $input['page_id'],
+                $pageId,
+                (int) (Settings::get()['detail_page_id'] ?? 0),
+                __('Diese Seite ist schon die Elternseite der Termine. Gruppen brauchen eine eigene.', 'churchtools-plugin')
+            );
+        }
+
+        $pageIndex = $existing['page_index'];
+        if (array_key_exists('page_index', $input)) {
+            $pageIndex = !empty($input['page_index']);
+        }
+
         $homepages = $existing['homepages'];
         if (array_key_exists('homepages', $input) && is_array($input['homepages'])) {
             foreach ($homepages as $id => $homepage) {
@@ -150,6 +187,9 @@ final class GroupSettings
             'sync_interval' => $interval,
             'show_places' => $showPlaces,
             'cta' => $cta,
+            'click' => $click,
+            'page_id' => $pageId,
+            'page_index' => $pageIndex,
         ];
     }
 

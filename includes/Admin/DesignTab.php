@@ -10,6 +10,7 @@ use ChurchToolsPlugin\Frontend\DetailDesign;
 use ChurchToolsPlugin\Frontend\EventWindow;
 use ChurchToolsPlugin\Frontend\Icons;
 use ChurchToolsPlugin\Frontend\LiveBadge;
+use ChurchToolsPlugin\Groups\GroupSettings;
 use ChurchToolsPlugin\Settings;
 
 /**
@@ -682,31 +683,12 @@ final class DesignTab
         $settings = Settings::get();
         $current = (int) $settings['detail_page_id'];
 
-        /*
-         * phpcs kennt wp_dropdown_pages() als ausgebende Funktion und verlangt
-         * deshalb escapte Argumente. Die besorgt hier WordPress selbst: name,
-         * id, class und option_none_value laufen dort durch esc_attr(), die
-         * Seitentitel durch esc_html(). Ausgerechnet show_option_none wird
-         * *nicht* escapt (wp-includes/post-template.php, Zeile mit
-         * `$parsed_args['show_option_none']` im Options-Markup) - deshalb steht
-         * darin unten esc_html__() statt __(), und nur deshalb ist die
-         * Abschaltung hier vollständig.
-         */
-        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-        wp_dropdown_pages([
-            'name' => SettingsPage::OPTION_KEY . '[detail_page_id]',
-            'selected' => $current,
-            'show_option_none' => esc_html__('— Keine — eigene Adresse ohne Elternseite', 'churchtools-plugin'),
-            'option_none_value' => '0',
-            'post_status' => 'publish',
-            // Gar nicht erst zur Auswahl stellen, was der Sanitizer daneben
-            // ohnehin ablehnen muesste — siehe dort.
-            'exclude' => implode(',', array_filter([
-                (int) get_option('page_on_front'),
-                (int) get_option('page_for_posts'),
-            ])),
-        ]);
-        // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+        self::renderPageDropdown(
+            SettingsPage::OPTION_KEY . '[detail_page_id]',
+            $current,
+            esc_html__('— Keine — eigene Adresse ohne Elternseite', 'churchtools-plugin'),
+            [GroupSettings::get()['page_id']]
+        );
 
         if ($current > 0 && get_post_status($current) === 'publish') {
             printf(
@@ -722,6 +704,37 @@ final class DesignTab
         echo '<p class="description">'
             . esc_html__('Empfohlen – ohne sie steht die Terminseite außerhalb der Vorlage des Themes. Startseite und Beitragsseite stehen nicht zur Wahl.', 'churchtools-plugin')
             . '</p>';
+    }
+
+    /**
+     * Die Seitenauswahl fuer eine Elternseite, fuer Termine und Gruppen.
+     *
+     * phpcs kennt wp_dropdown_pages() als ausgebende Funktion und verlangt
+     * deshalb escapte Argumente. Die besorgt hier WordPress selbst: name, id,
+     * class und option_none_value laufen dort durch esc_attr(), die
+     * Seitentitel durch esc_html(). Ausgerechnet show_option_none wird *nicht*
+     * escapt (wp-includes/post-template.php) - $noneLabel muss deshalb schon
+     * escapt ankommen (esc_html__()).
+     *
+     * @param list<int> $exclude Zusaetzlich zu Start- und Beitragsseite.
+     */
+    public static function renderPageDropdown(string $name, int $selected, string $noneLabel, array $exclude = []): void
+    {
+        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+        wp_dropdown_pages([
+            'name' => $name,
+            'selected' => $selected,
+            'show_option_none' => $noneLabel,
+            'option_none_value' => '0',
+            'post_status' => 'publish',
+            // Gar nicht erst zur Auswahl stellen, was der Sanitizer daneben
+            // ohnehin ablehnen muesste — siehe dort.
+            'exclude' => array_values(array_filter(array_merge([
+                (int) get_option('page_on_front'),
+                (int) get_option('page_for_posts'),
+            ], $exclude))),
+        ]);
+        // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
     }
 
     /**

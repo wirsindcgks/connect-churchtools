@@ -501,6 +501,17 @@ final class WpBakeryIntegration
                     'dependency' => ['element' => 'layout', 'value' => 'grid'],
                 ],
                 [
+                    'type' => 'dropdown',
+                    'heading' => __('Klickverhalten', 'churchtools-plugin'),
+                    'param_name' => 'click',
+                    'value' => [
+                        __('Standard (Einstellung)', 'churchtools-plugin') => 'default',
+                        __('Keine', 'churchtools-plugin') => 'none',
+                        __('Popup', 'churchtools-plugin') => 'popup',
+                        __('Eigene Seite', 'churchtools-plugin') => 'page',
+                    ],
+                ],
+                [
                     'type' => 'checkbox',
                     'heading' => __('Gruppenfinder anzeigen', 'churchtools-plugin'),
                     'description' => __('Knöpfe für Kategorie, Wochentag und Zielgruppe – nur, wo sie in ChurchTools gepflegt sind. Mit „Suchleiste anzeigen“ steht das Suchfeld im Gruppenfinder.', 'churchtools-plugin'),
