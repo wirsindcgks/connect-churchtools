@@ -5,6 +5,25 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.11.0] - 2026-12-31
+
+Mehr Möglichkeiten für Beiträge, Gruppen und Termine. Was auf der Website neu erscheinen würde, ist nach dem Update zunächst aus; die eine Ausnahme steht unter „Changed“.
+
+### Added
+
+- **Beiträge filtern, durchsuchen und nachladen.** `[ctp_posts]`, Block und WPBakery-Element haben neu `finder` (Knöpfe für die Gruppen), `search` (Suchfeld) und `paging` („Weitere Beiträge anzeigen“).
+- **Anzahl der Beiträge einstellbar.** Unter „Beiträge → Synchronisation“ lassen sich 1 bis 100 Beiträge vorhalten, bisher waren es immer 30.
+- **„Weitere Informationen“ am Termin.** Der Button führt zur Adresse im Feld „Link“ des Termins. Interne ChurchTools-Seiten lässt das Plugin weg, weil Besucher dort nur die Anmeldung sehen. Einschalten unter „Einstellungen → Design → Detailansicht“; die Links kommen mit dem nächsten Abgleich.
+- **Link zu Google Maps** beim Ort eines Termins und beim Treffpunkt einer Gruppe, wenn die Straße bekannt ist. Eine Karte wird nicht eingebettet. Einschalten an derselben Stelle.
+- **Treffpunkt der Gruppen** auf der Kachel, im Popup und in der Suche. Einschalten unter „Gruppen → Synchronisation“. Bedenke dabei, dass sich Hauskreise oft privat treffen: Der Treffpunkt ist dann öffentlich zu sehen.
+- **Button nach ChurchTools wählbar.** Er steht bei Gruppen wie bisher auf Kachel und im Popup, auf Wunsch nur im Popup oder gar nicht.
+- **Instanzen unter krz.tools.** Manche ChurchTools-Instanzen leiten von `name.church.tools` dorthin weiter; bisher scheiterte die Verbindung. Unter „Einstellungen → Verbindung“ die ganze Adresse eintragen, zum Beispiel `musterkirche.krz.tools`.
+
+### Changed
+
+- **Alle aktiven Homepages auf einmal.** `[ctp_groups]` ohne `homepage` zeigt jetzt deren Gruppen, jede einmal. Bisher blieb die Liste leer, sobald mehrere Homepages aktiv waren.
+- Für Entwickler: Die Vorlagen `post-grid.php`, `group-grid.php` und `group-featured.php` haben sich geändert (`@version` 2.11.0). Wer sie im Theme überschreibt, gleicht die Kopie mit dem Original ab. Eine alte `post-grid.php` zeigt mit `paging="1"` alle Beiträge auf einmal.
+
 ## [2.10.1] - 2026-12-25
 
 ### Added
