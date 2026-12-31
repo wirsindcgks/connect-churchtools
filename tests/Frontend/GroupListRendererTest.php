@@ -499,7 +499,7 @@ final class GroupListRendererTest extends TestCase
         $html = (new GroupListRenderer())->render(['homepage' => 'Kleingruppen']);
         preg_match('#<template class="ctp-events__detail-template">.*?</template>#s', $html, $popup);
 
-        $this->assertSame(1, substr_count($popup[0], 'ctp-events__map-link'), 'der zweite Ort hat keine Strasse');
+        $this->assertSame(1, substr_count($popup[0], 'ctp-events__map-link'), 'der zweite Ort hat Koordinaten, aber keine Strasse');
         $this->assertStringContainsString(rawurlencode('Musterweg 1 <b>'), $popup[0]);
         $this->assertStringNotContainsString('<b>', $html);
         $this->assertStringNotContainsString('ctp-events__map-link', str_replace($popup[0], '', $html));
@@ -592,7 +592,7 @@ final class GroupListRendererTest extends TestCase
     {
         return array_merge($this->group($id, ''), ['places' => [
             ['street' => 'Musterweg 1 <b>', 'city' => 'Musterstadt'],
-            ['name' => 'Zweiter Ort'],
+            ['name' => 'Zweiter Ort', 'latitude' => '49.1', 'longitude' => '8.2'],
         ]]);
     }
 }

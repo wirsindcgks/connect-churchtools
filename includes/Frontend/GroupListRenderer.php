@@ -353,8 +353,12 @@ final class GroupListRenderer
             $places = in_array('location', $hiddenElements, true) ? [] : self::visiblePlaces($group);
             $group['place_labels'] = array_map([Address::class, 'line'], $places);
             // Je Zeile die Adresse des Kartenlinks oder '' (nur im Popup, die
-            // Kachel ist selbst schon anklickbar).
-            $group['place_map_urls'] = $mapLinks ? array_map([MapLink::class, 'forAddress'], $places) : [];
+            // Kachel ist selbst schon anklickbar). Anders als beim Termin nur
+            // mit Strasse: Hauskreise treffen sich oft privat, der Link soll
+            // nicht mehr verraten als die Zeile davor.
+            $group['place_map_urls'] = $mapLinks
+                ? array_map(static fn (array $place): string => trim((string) ($place['street'] ?? '')) !== '' ? MapLink::forAddress($place) : '', $places)
+                : [];
             $group['excerpt'] = in_array('excerpt', $hiddenElements, true) || (string) ($group['note'] ?? '') === ''
                 ? ''
                 : EventFormatter::excerpt((string) $group['note'], self::EXCERPT_WORDS);
