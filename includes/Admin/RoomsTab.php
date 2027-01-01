@@ -61,7 +61,8 @@ final class RoomsTab
                 SettingsPage::renderActionBar(
                     'ctp-fetch-resources',
                     __('Räume von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin')
+                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin'),
+                    false
                 );
                 ?>
 
@@ -92,7 +93,8 @@ final class RoomsTab
                     SettingsPage::renderActionBar(
                         'ctp-sync-rooms',
                         __('Änderungen übernehmen', 'churchtools-plugin'),
-                        __('Änderungen werden mit dem nächsten Abgleich sichtbar. Er startet nach dem Speichern von selbst.', 'churchtools-plugin')
+                        __('Änderungen werden mit dem nächsten Abgleich sichtbar. Er startet nach dem Speichern von selbst.', 'churchtools-plugin'),
+                        false
                     );
                     ?>
                     <p class="description" id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
@@ -117,49 +119,38 @@ final class RoomsTab
                         </p>
                     <?php endif; ?>
 
-                    <table class="widefat striped ctp-rooms-table">
-                        <thead>
-                            <tr>
-                                <th scope="col"><?php esc_html_e('Als Ortsangabe zeigen', 'churchtools-plugin'); ?></th>
-                                <th scope="col"><?php esc_html_e('Raum', 'churchtools-plugin'); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($resources as $id => $resource) : ?>
-                                <tr>
-                                    <td>
-                                        <?php
-                                        /*
-                                         * Verstecktes Feld vor jedem Kaestchen: Ein
-                                         * leeres Kaestchen sendet gar nichts, und ohne
-                                         * diese Null waere das Abwaehlen des letzten
-                                         * Raums nicht speicherbar - sanitizeSettings()
-                                         * saehe dann keinen `resources`-Schluessel und
-                                         * truege die alten Haken unveraendert weiter.
-                                         */
-                                        ?>
-                                        <input
-                                            type="hidden"
-                                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                            value="0"
-                                        >
-                                        <input
-                                            type="checkbox"
-                                            id="ctp-resource-<?php echo esc_attr((string) $id); ?>"
-                                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                            value="1"
-                                            <?php checked(!empty($resource['enabled'])); ?>
-                                        >
-                                    </td>
-                                    <td>
-                                        <label for="ctp-resource-<?php echo esc_attr((string) $id); ?>">
-                                            <?php echo esc_html($resource['name']); ?>
-                                        </label>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                    <p class="ctp-switch-list__label" id="ctp-rooms-list-label"><?php esc_html_e('Als Ortsangabe zeigen', 'churchtools-plugin'); ?></p>
+                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-rooms-list-label">
+                        <?php foreach ($resources as $id => $resource) : ?>
+                            <li>
+                                <?php
+                                /*
+                                 * Verstecktes Feld vor jedem Kaestchen: Ein
+                                 * leeres Kaestchen sendet gar nichts, und ohne
+                                 * diese Null waere das Abwaehlen des letzten
+                                 * Raums nicht speicherbar - sanitizeSettings()
+                                 * saehe dann keinen `resources`-Schluessel und
+                                 * truege die alten Haken unveraendert weiter.
+                                 */
+                                ?>
+                                <input
+                                    type="hidden"
+                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                    value="0"
+                                >
+                                <input
+                                    type="checkbox"
+                                    id="ctp-resource-<?php echo esc_attr((string) $id); ?>"
+                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                    value="1"
+                                    <?php checked(!empty($resource['enabled'])); ?>
+                                >
+                                <label for="ctp-resource-<?php echo esc_attr((string) $id); ?>">
+                                    <?php echo esc_html($resource['name']); ?>
+                                </label>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
 
                     <p class="description">
                         <?php esc_html_e('Sparsam anhaken: Je mehr Räume ausgewählt sind, desto öfter sind mehrere zugleich gebucht, und die Ortsangabe bleibt leer. Richtig sind die wenigen, die allein einen Termin verorten.', 'churchtools-plugin'); ?>

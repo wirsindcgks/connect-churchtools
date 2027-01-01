@@ -113,7 +113,7 @@ final class EmbedTab
                 <?php esc_html_e('Jedes Attribut ist optional; ohne Angabe gilt der Standard rechts.', 'churchtools-plugin'); ?>
             </p>
 
-            <table class="widefat striped ctp-borderless">
+            <table class="widefat striped">
                 <thead>
                     <tr>
                         <th><?php esc_html_e('Attribut', 'churchtools-plugin'); ?></th>

@@ -154,34 +154,29 @@ final class SettingsPage
      * „ChurchTools" soll weiter dorthin fuehren, wo er immer hinfuehrte.
      */
     /**
-     * Symbol und Unterzeile im Kopf jeder Bereichsseite. Die Ueberschrift ist
+     * Die Unterzeile im Kopf jeder Bereichsseite. Die Ueberschrift ist
      * der Name des Menueeintrags (Nutzerwunsch 2026-09-14: „matche sie auf das
      * entsprechende Menue") - vorher stand auf jeder Seite „ChurchTools
      * Events" mit einer Unterzeile ueber Kalender, auch unter „Gruppen".
      *
-     * @return array{icon: string, tagline: string}
+     * @return array{tagline: string}
      */
     private static function areaHeader(string $area): array
     {
         $headers = [
             'overview' => [
-                'icon' => 'dashboard',
                 'tagline' => __('Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
             ],
             'events' => [
-                'icon' => 'calendar-alt',
                 'tagline' => __('Termine aus ChurchTools-Kalendern synchronisieren und anzeigen.', 'churchtools-plugin'),
             ],
             'groups' => [
-                'icon' => 'groups',
                 'tagline' => __('Gruppen aus den Gruppen-Homepages in ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
             ],
             'posts' => [
-                'icon' => 'megaphone',
                 'tagline' => __('Beiträge öffentlicher Gruppen aus ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
             ],
             'settings' => [
-                'icon' => 'admin-settings',
                 'tagline' => __('Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge.', 'churchtools-plugin'),
             ],
         ];
@@ -281,39 +276,6 @@ final class SettingsPage
         $tab = sanitize_key((string) ($_GET['tab'] ?? ''));
 
         return in_array($tab, $areaTabs, true) ? $tab : $areaTabs[0];
-    }
-
-    /**
-     * Purely cosmetic (tab-nav scanability) — keyed the same as tabs(), one dashicon
-     * per topic so the tabs read as distinct sections instead of plain text labels.
-     */
-    private static function tabIcons(): array
-    {
-        return [
-            'status' => 'dashboard',
-            'connection' => 'admin-links',
-            'calendars' => 'calendar-alt',
-            'tags' => 'tag',
-            'rooms' => 'location-alt',
-            'group_list' => 'list-view',
-            'groups' => 'groups',
-            'group_sync' => 'update',
-            'group_pages' => 'admin-links',
-            'group_embed' => 'editor-code',
-            'post_list' => 'list-view',
-            'post_sync' => 'update',
-            'post_pages' => 'admin-links',
-            'post_embed' => 'editor-code',
-            'sync' => 'update',
-            'design' => 'admin-appearance',
-            'embed' => 'editor-code',
-            'events' => 'list-view',
-            'updates' => 'cloud-upload',
-            // media-text statt list-view (schon an "events"/"group_list"
-            // vergeben) - dasselbe Dashicon steht bereits am
-            // Changelog-Schnelllink im Updates-Tab (UpdatesTab::render()).
-            'log' => 'media-text',
-        ];
     }
 
     public function enqueueAssets(string $hook): void
@@ -1669,7 +1631,7 @@ final class SettingsPage
     public static function renderOverviewRows(array $rows): void
     {
         ?>
-        <table class="widefat striped ctp-borderless ctp-keyvalue-table">
+        <table class="widefat striped ctp-keyvalue-table">
             <tbody>
                 <?php foreach ($rows as $row) : ?>
                     <tr>
@@ -1748,12 +1710,15 @@ final class SettingsPage
      * dem Inhalt, den sie veraendert) und die Rueckmeldung ist ueberall
      * dasselbe Bauteil (.ctp-inline-status, siehe ctpSetStatus() in
      * renderPage()).
+     *
+     * Je Seite gibt es einen Hauptknopf. Wo die Speicherleiste ihn stellt,
+     * bekommt der Knopf hier `$primary = false`.
      */
-    public static function renderActionBar(string $buttonId, string $label, string $hint = ''): void
+    public static function renderActionBar(string $buttonId, string $label, string $hint = '', bool $primary = true): void
     {
         ?>
         <div class="ctp-toolbar">
-            <button type="button" class="button button-primary" id="<?php echo esc_attr($buttonId); ?>">
+            <button type="button" class="button<?php echo $primary ? ' button-primary' : ''; ?>" id="<?php echo esc_attr($buttonId); ?>">
                 <?php echo esc_html($label); ?>
             </button>
             <span class="ctp-inline-status" id="<?php echo esc_attr($buttonId); ?>-result" role="status" aria-live="polite"></span>
@@ -1818,7 +1783,6 @@ final class SettingsPage
         }
 
         $tab = self::currentTab();
-        $icons = self::tabIcons();
         ?>
         <div class="wrap ctp-admin">
             <?php
@@ -1826,9 +1790,6 @@ final class SettingsPage
             $areaHeader = self::areaHeader($area);
             ?>
             <div class="ctp-admin-header">
-                <span class="ctp-admin-logo" aria-hidden="true">
-                    <span class="dashicons dashicons-<?php echo esc_attr($areaHeader['icon']); ?>"></span>
-                </span>
                 <h1><?php echo esc_html(self::areas()[$area]); ?></h1>
             </div>
             <p class="ctp-admin-tagline">
@@ -1842,15 +1803,10 @@ final class SettingsPage
             ?>
             <?php
             /*
-             * Die Reiter sind klassische WordPress-Buttons - `button`, der
-             * aktive `button-primary` - in einem Raster, das die Reihe bis zur
-             * Kante der Kacheln darunter fuellt (siehe .ctp-tabs in admin.css).
-             * Bis 2026-09-11 waren es WordPress-Reiter (`nav-tab`) auf einer
-             * durchgehenden Linie. Die Linie wollte der Nutzer nicht mehr („als
-             * Trenner hier keine Linien"), und ohne sie liest sich ein Reiter
-             * nicht mehr als Reiter, sondern als Knopf - also sind es jetzt
-             * Knoepfe, und zwar die, die WordPress ueberall sonst auch zeigt
-             * („klassische Buttons ohne die neuen Styles").
+             * Die Reiter sind eine graue Umschaltleiste ohne Linien, der offene
+             * als weisse Flaeche (siehe .ctp-tabs in admin.css). Die
+             * `button`-Klassen tragen Fokus und Auszeichnung des offenen
+             * Reiters.
              *
              * `aria-current` sagt, welcher Bereich offen ist - vorher stand das
              * nur in einer Farbe, die ein Screenreader nicht sieht. Dieselbe
@@ -1867,12 +1823,11 @@ final class SettingsPage
             ?>
             <?php if (count($areaTabs) > 1) : ?>
             <nav class="ctp-tabnav" aria-label="<?php esc_attr_e('Bereiche', 'churchtools-plugin'); ?>">
-                <div class="ctp-tabs" style="--ctp-tab-count:<?php echo (int) count($areaTabs); ?>">
+                <div class="ctp-tabs">
                     <?php foreach ($areaTabs as $tabSlug) : ?>
                         <a href="<?php echo esc_url(self::tabUrl($tabSlug)); ?>"
                             class="button <?php echo $tab === $tabSlug ? 'button-primary' : ''; ?>"
                             <?php echo $tab === $tabSlug ? 'aria-current="page"' : ''; ?>>
-                            <span class="dashicons dashicons-<?php echo esc_attr($icons[$tabSlug] ?? 'admin-generic'); ?>" aria-hidden="true"></span>
                             <?php echo esc_html($tabLabels[$tabSlug]); ?>
                         </a>
                     <?php endforeach; ?>

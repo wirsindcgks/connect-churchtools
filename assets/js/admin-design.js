@@ -17,6 +17,7 @@
 
 	if (detailList && detailHiddenInput) {
 		var draggedDetailItem = null;
+		var detailKeysBefore = '';
 
 		detailList.addEventListener('dragstart', function (event) {
 			var item = event.target.closest('li[draggable]');
@@ -24,6 +25,7 @@
 				return;
 			}
 			draggedDetailItem = item;
+			detailKeysBefore = listKeys(detailList);
 			event.dataTransfer.effectAllowed = 'move';
 		});
 
@@ -47,6 +49,11 @@
 			draggedDetailItem = null;
 			syncDetailOrderInput();
 			updateDetailPreview();
+			// Nicht erst bei „drop": Die Reihenfolge steht schon seit „dragover",
+			// auch wenn neben der Liste losgelassen wird.
+			if (listKeys(detailList) !== detailKeysBefore) {
+				listChanged(detailList);
+			}
 		});
 	}
 
@@ -238,6 +245,7 @@
 	var hasOrderEditor = !!(list && hiddenInput);
 
 	var dragged = null;
+	var keysBefore = '';
 	var separatorCounter = 0;
 
 	function isSeparator(key) {
@@ -257,6 +265,7 @@
 				return;
 			}
 			dragged = item;
+			keysBefore = listKeys(list);
 			event.dataTransfer.effectAllowed = 'move';
 		});
 
@@ -280,6 +289,9 @@
 			dragged = null;
 			syncOrderInput();
 			updatePreview();
+			if (listKeys(list) !== keysBefore) {
+				listChanged(list);
+			}
 		});
 
 		// Delegated: the remove button exists on separator <li>s rendered by PHP
@@ -295,6 +307,7 @@
 				item.remove();
 				syncOrderInput();
 				updatePreview();
+				listChanged(list);
 			}
 		});
 
@@ -323,6 +336,7 @@
 			list.appendChild(item);
 			syncOrderInput();
 			updatePreview();
+			listChanged(list);
 		}
 
 		if (addDividerButton) {
@@ -336,6 +350,18 @@
 				addSeparator('spacer');
 			});
 		}
+	}
+
+	// Die Editoren aendern ein verstecktes Feld per Skript; die Speicherleiste
+	// (assets/js/admin.js) erfaehrt davon nur durch dieses Ereignis.
+	function listChanged(target) {
+		target.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
+	function listKeys(target) {
+		return Array.prototype.map.call(target.querySelectorAll('li[data-key]'), function (item) {
+			return item.getAttribute('data-key');
+		}).join(',');
 	}
 
 	function syncOrderInput() {
@@ -710,6 +736,7 @@
 		}
 
 		var defaultOrder = (targetList.getAttribute('data-default-order') || '').split(',').filter(Boolean);
+		var before = listKeys(targetList);
 
 		Array.prototype.forEach.call(targetList.querySelectorAll('li[data-key]'), function (item) {
 			if (isSeparator(item.getAttribute('data-key'))) {
@@ -732,6 +759,9 @@
 		} else {
 			syncDetailOrderInput();
 			updateDetailPreview();
+		}
+		if (listKeys(targetList) !== before) {
+			listChanged(targetList);
 		}
 	});
 })();

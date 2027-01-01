@@ -30,23 +30,6 @@ final class SettingsPageTest extends TestCase
         unset($_GET['page'], $_GET['tab'], $_GET['section']);
     }
 
-    /**
-     * Jeder Tab braucht sein Symbol: Die Navigation rendert
-     * `dashicons-<icon>` aus tabIcons() zum Schlüssel aus tabs(), und ein
-     * fehlender Eintrag ergibt kein fehlendes Symbol, sondern ein leeres
-     * Kästchen an dessen Stelle. Beim Anlegen des Tabs „Einbinden" war genau
-     * das die Stelle, die man vergisst.
-     */
-    public function testEveryTabHasAnIcon(): void
-    {
-        $tabs = array_keys($this->invokePrivate('tabs'));
-        $icons = $this->invokePrivate('tabIcons');
-
-        $this->assertContains('embed', $tabs, 'Der Tab „Einbinden" trägt die Shortcode-Referenz.');
-        $this->assertSame([], array_diff($tabs, array_keys($icons)), 'Tabs ohne Symbol.');
-        $this->assertSame([], array_diff(array_keys($icons), $tabs), 'Symbole ohne Tab.');
-    }
-
     private function invokePrivate(string $method): array
     {
         return (new ReflectionMethod(SettingsPage::class, $method))->invoke(null);
@@ -111,21 +94,6 @@ final class SettingsPageTest extends TestCase
         $this->assertSame(array_keys($this->invokePrivate('areas')), array_keys($areaTabs));
         $this->assertSame($zugeordnet, array_unique($zugeordnet), 'Ein Reiter steht in zwei Bereichen.');
         $this->assertEqualsCanonicalizing($tabs, $zugeordnet);
-    }
-
-    /**
-     * Die Reihe eines Bereichs ist fuer hoechstens sechs Knoepfe gemessen
-     * (siehe .ctp-tabs in admin.css; seit 2.3 mit „Tags" sechs). Ein sechster laeuft nicht ueber, bricht
-     * aber schon bei mittlerer Breite in zwei Reihen um - dann die Schwelle
-     * neu messen und diese Grenze mit anheben.
-     */
-    public function testNoAreaHasMoreTabsThanTheRowIsMeasuredFor(): void
-    {
-        $areaTabs = (new \ReflectionClass(SettingsPage::class))->getConstant('AREA_TABS');
-
-        foreach ($areaTabs as $area => $tabs) {
-            $this->assertLessThanOrEqual(6, count($tabs), sprintf('Der Bereich „%s" hat mehr Reiter, als die Reiterreihe traegt.', $area));
-        }
     }
 
     /**
@@ -210,7 +178,7 @@ final class SettingsPageTest extends TestCase
         $this->assertSame('status', $this->currentTab(), 'Unbekannte Seite: Uebersicht.');
     }
 
-    /** Jede Bereichsseite traegt Symbol und Unterzeile, keine faellt auf die der Uebersicht zurueck. */
+    /** Jede Bereichsseite traegt ihre eigene Unterzeile, keine faellt auf die der Uebersicht zurueck. */
     public function testEveryAreaHasItsOwnHeader(): void
     {
         $method = new ReflectionMethod(SettingsPage::class, 'areaHeader');
@@ -218,7 +186,6 @@ final class SettingsPageTest extends TestCase
 
         foreach (array_keys($this->invokePrivate('areas')) as $area) {
             $header = $method->invoke(null, $area);
-            $this->assertNotSame('', $header['icon']);
             $zeilen[] = $header['tagline'];
         }
 
@@ -435,97 +402,80 @@ final class SettingsPageTest extends TestCase
      * gehoeren zusammen, eine allein reicht nicht.
      */
     /**
-     * Die Spaltenzahl der Reiterreihe kommt aus dem Markup, nicht aus einer
-     * festen Zahl im Stylesheet: Jeder Bereich hat eine andere Anzahl Reiter.
-     * Bis 2026-09-14 stand dort `repeat(10, …)` fuer die Reihe mit allen
-     * Reitern; eine feste Zahl liesse die Reihe mit drei Reitern auf einem
-     * Drittel der Breite enden.
+     * Die Reiter sind eine Umschaltleiste, so breit wie ihr Inhalt
+     * (Nutzerentscheidung 2027-01-01, loest die klassischen Buttons im Raster
+     * vom 2026-09-11 ab). Jeder Bereich hat eine andere Zahl von Reitern:
+     * kein festes Raster, und was nicht in eine Zeile passt, bricht um.
      */
-    public function testTheTabRowTakesItsColumnCountFromTheArea(): void
+    public function testTheTabRowIsAsWideAsItsTabsAndWraps(): void
     {
-        $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/admin.css');
-        $php = (string) file_get_contents(CTP_PLUGIN_DIR . 'includes/Admin/SettingsPage.php');
+        $css = $this->adminCssWithoutComments();
 
-        $this->assertMatchesRegularExpression('/\.ctp-admin \.ctp-tabs\s*\{[^}]*grid-template-columns:\s*repeat\(var\(--ctp-tab-count\)/', $css);
-        $this->assertDoesNotMatchRegularExpression('/\.ctp-admin \.ctp-tabs\s*\{[^}]*grid-template-columns:\s*repeat\((?:[3-9]|\d{2}),/', $css, 'Eine feste Spaltenzahl ueber zwei fuer die Reiterreihe.');
-        $this->assertStringContainsString('--ctp-tab-count:<?php echo (int) count($areaTabs); ?>', $php);
+        preg_match('/\.ctp-admin \.ctp-tabs\s*\{([^}]*)\}/', $css, $leiste);
+        $this->assertNotSame([], $leiste, 'Keine Regel fuer die Reiterleiste gefunden.');
+        $this->assertMatchesRegularExpression('/display:\s*inline-flex/', $leiste[1]);
+        $this->assertMatchesRegularExpression('/flex-wrap:\s*wrap/', $leiste[1], 'Die Reiterleiste bricht nicht um.');
+        $this->assertStringNotContainsString('grid-template-columns', $leiste[1]);
+        $this->assertStringNotContainsString('--ctp-tab-count', $css);
     }
 
     /**
-     * Gemessen wird am Platz der Reihe und nicht am Fenster: Die Seitenleiste
-     * von WordPress ist 160px oder 36px breit, je nachdem, ob jemand sie
-     * eingeklappt hat. Eine @media-Schwelle traefe deshalb je nach Einstellung
-     * eine andere Breite.
-     */
-    public function testTheTabRowMeasuresItsOwnSpace(): void
-    {
-        $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/admin.css');
-
-        $this->assertMatchesRegularExpression('/\.ctp-admin \.ctp-tabnav\s*\{[^}]*container-type:\s*inline-size/', $css);
-        $this->assertDoesNotMatchRegularExpression('/@media[^{]*\{\s*\.ctp-admin \.ctp-tabs/', $css);
-    }
-
-    /**
-     * Die Reiterreihe endet an derselben Kante wie die Kacheln darunter und
-     * trennt ihre Reiter durch Abstand statt durch Striche - beides
-     * Nutzerwuensche vom 2026-09-11 („die gleiche Breite wie die Kacheln
-     * unterhalb", „als Trenner hier keine Linien"). Ohne die Breitengrenze lief
-     * die Reihe auf einem 1920px-Bildschirm 278px weiter als alles andere.
+     * Die Reiterleiste und die Unter-Reiter haben die Breitengrenze der
+     * Kacheln („die gleiche Breite wie die Kacheln unterhalb", 2026-09-11) und
+     * keine Linien („als Trenner hier keine Linien"; gilt nach der
+     * Nutzerentscheidung vom 2027-01-01 weiter).
      */
     public function testTheTabRowEndsWhereTheCardsEndAndHasNoLines(): void
     {
-        $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/admin.css');
+        $css = $this->adminCssWithoutComments();
 
-        $this->assertMatchesRegularExpression(
-            '/\.ctp-admin \.ctp-tabnav\s*\{[^}]*max-width:\s*var\(--ctp-admin-max-width\)/',
-            $css,
-            'Die Reiterreihe hat nicht die Breitengrenze der Kacheln und Panels.'
-        );
-        $this->assertMatchesRegularExpression(
-            '/\.ctp-status-strip\s*\{[^}]*max-width:\s*var\(--ctp-admin-max-width\)/',
-            $css,
-            'Die Kacheln haben eine andere Breitengrenze als die Reiterreihe.'
-        );
+        foreach (['\.ctp-admin \.ctp-tabnav', '\.ctp-status-strip', '\.ctp-subtabs'] as $selektor) {
+            $this->assertMatchesRegularExpression(
+                '/' . $selektor . '\s*\{[^}]*max-width:\s*var\(--ctp-admin-max-width\)/',
+                $css,
+                'Ohne Breitengrenze: ' . $selektor
+            );
+        }
 
-        // Klassische WordPress-Buttons statt Reitern auf einer Linie: Die
-        // Linie kam mit .nav-tab-wrapper, die Rahmen je Reiter mit .nav-tab.
+        // WordPress-Reiter (`nav-tab`) braechten ihre Linie mit.
         $php = (string) file_get_contents(CTP_PLUGIN_DIR . 'includes/Admin/SettingsPage.php');
-        $this->assertDoesNotMatchRegularExpression('/class="nav-tab/', $php, 'Die Reiterreihe benutzt wieder WordPress-Reiter samt ihrer Linie.');
+        $this->assertDoesNotMatchRegularExpression('/class="nav-tab/', $php, 'Die Reiterleiste benutzt wieder WordPress-Reiter samt ihrer Linie.');
 
-        // Dasselbe fuer die Unter-Reiter des Design-Tabs: Ihre Grundlinie hatte
-        // keine Breitengrenze und ragte auf breiten Bildschirmen rechts ueber
-        // das Vorschau-Panel hinaus („Diese Linie, die bei Vorschau rechts raus
-        // ragt, muss noch weg"). Der aktive Unter-Reiter sitzt seitdem auf der
-        // Kante des Panels selbst.
-        preg_match('/\.ctp-subtabs\s*\{([^}]*)\}/', $css, $unterreiter);
-        $this->assertNotSame([], $unterreiter, 'Keine Regel fuer die Unter-Reiter gefunden.');
-        $this->assertDoesNotMatchRegularExpression('/\bborder(?:-bottom)?\s*:/', $unterreiter[1], 'Die Unter-Reiter haben wieder eine Grundlinie.');
-        $this->assertMatchesRegularExpression('/max-width:\s*var\(--ctp-admin-max-width\)/', $unterreiter[1], 'Die Unter-Reiter haben keine Breitengrenze.');
+        preg_match_all('/([^{}]*\.ctp-(?:tabnav|tabs|subtabs?)\b[^{}]*)\{([^}]*)\}/', $css, $regeln, PREG_SET_ORDER);
+        $this->assertNotSame([], $regeln);
+        foreach ($regeln as [, $selektor, $inhalt]) {
+            // `border: 0` und der Radius sind keine Linien.
+            $this->assertDoesNotMatchRegularExpression(
+                '/(?:^|;)\s*border(?:-(?:top|bottom|left|right))?\s*:(?!\s*(?:0|none)\b)/',
+                $inhalt,
+                'Linie an der Reiterleiste: ' . trim($selektor)
+            );
+        }
     }
 
     /**
-     * „Klassische Buttons ohne die neuen Styles" (Nutzerwunsch 2026-09-11):
-     * Farbe, Rahmen, Rundung und der aktive Bereich kommen von WordPress, damit
-     * die Reihe aussieht wie jeder andere Button im Backend und dem
-     * Farbschema folgt, das jemand in seinem Profil gewaehlt hat. Das Plugin
-     * setzt fuer die Buttons der Reihe nur Anordnung - dieser Test merkt, wenn
-     * dort wieder eine eigene Gestaltung dazukommt.
+     * Die Leiste folgt den Variablen des Backends (Nutzerentscheidung
+     * 2027-01-01): Eine feste Farbe in einer ihrer Regeln ginge am Farbschema
+     * aus dem WordPress-Profil vorbei.
      */
-    public function testTheTabButtonsKeepTheClassicWordPressLook(): void
+    public function testTheTabRowTakesItsColorsFromVariables(): void
+    {
+        $css = $this->adminCssWithoutComments();
+
+        preg_match_all('/([^{}]*\.ctp-(?:tabs|subtabs?)\b[^{}]*)\{([^}]*)\}/', $css, $regeln, PREG_SET_ORDER);
+        $this->assertNotSame([], $regeln);
+        foreach ($regeln as [, $selektor, $inhalt]) {
+            $this->assertDoesNotMatchRegularExpression('/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i', $inhalt, 'Feste Farbe: ' . trim($selektor));
+        }
+
+        $this->assertMatchesRegularExpression('/--ctp-admin-accent:\s*var\(--wp-admin-theme-color,/', $css);
+    }
+
+    private function adminCssWithoutComments(): string
     {
         $css = (string) file_get_contents(CTP_PLUGIN_DIR . 'assets/css/admin.css');
-        $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
 
-        preg_match_all('/([^{}]*\.ctp-tabs \.button[^{}]*)\{([^}]*)\}/', $css, $regeln, PREG_SET_ORDER);
-
-        $this->assertNotSame([], $regeln, 'Keine Regeln fuer die Buttons der Reiterreihe gefunden.');
-        foreach ($regeln as [, $selektor, $inhalt]) {
-            $this->assertDoesNotMatchRegularExpression(
-                '/(?:^|;)\s*(?:background|border|color|box-shadow|border-radius)\b/',
-                $inhalt,
-                'Eigene Gestaltung an den Buttons der Reiterreihe: ' . trim($selektor)
-            );
-        }
+        return (string) preg_replace('#/\*.*?\*/#s', '', $css);
     }
 
     /**

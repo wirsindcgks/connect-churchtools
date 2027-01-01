@@ -1,32 +1,30 @@
 /*
- * Connect ChurchTools – admin settings screen. Applies one consistent panel/spacing
- * system across all tabs instead of the previous mix of ad-hoc inline styles (some
- * sections wrapped in a card, most not). Structural palette (surface/border/text
- * tokens below) stays close to wp-admin's own values; the plugin's own signature
- * color (--ctp-admin-accent) is layered on top only for identity/branding touches
- * (header logo mark, the active design-section tab, dashboard stat cards) —
- * functional controls, the main tab row included, keep using WP's native
- * .button/.button-primary classes so the
- * page still respects whichever admin color scheme the user has picked in their
- * profile.
+ * Connect ChurchTools – admin settings screen. One panel/spacing system across
+ * all tabs: quiet cards, thin lines, one action color. That color is the one the
+ * user picked in their WordPress profile (--wp-admin-theme-color); the plugin
+ * has none of its own in the backend. .button-primary keeps WordPress'
+ * colors, here it only gets shape and size.
  */
 
 .ctp-admin {
     --ctp-admin-surface: #fff;
-    --ctp-admin-border: #dcdcde;
-    --ctp-admin-text: #1d2327;
-    --ctp-admin-muted: #646970;
-    --ctp-admin-radius: 8px;
-    --ctp-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    /* Zwei Breiten, und nur zwei: Formulare bleiben schmal, weil eine
-     * Beschriftung neben einem Eingabefeld ab einer gewissen Zeilenlaenge
-     * nicht besser, sondern nur weiter auseinander steht. Alles, was Spalten
-     * hat - Statuszeile, Terminliste, Kalenderkacheln, Attributtabelle des
-     * Shortcodes, die Design-Vorschauen - brauchte die breite Variante, und so
-     * gab es zwei: 960px fuer Formulare, 1400px fuer alles andere. Beim
-     * Wechsel von „Verbindung" auf „Kalender" sprang die halbe Seite also um
-     * 440px nach aussen. Jetzt eine Breite fuer jeden Tab, und das Lesemass
-     * darunter regelt, was *innerhalb* eines Panels wie weit laufen darf. */
+    /* Karten, Trenner zwischen Kennzahlen, Tabellenkopf. */
+    --ctp-admin-border: #e4e4e7;
+    /* Zeilen in Tabellen und Formularen. */
+    --ctp-admin-line: #f0f0f2;
+    /* Rahmen von Bedienelementen und der Schalter im Aus-Zustand: gegen Weiss
+     * mindestens 3:1, anders als die Kartenrahmen. */
+    --ctp-admin-control-border: #8c8c95;
+    /* Flaechen hinter etwas Hervorgehobenem: Hover, aktueller Schritt, Code. */
+    --ctp-admin-subtle: #f4f4f5;
+    /* Die Schiene der Reiterleiste. */
+    --ctp-admin-track: #efeff1;
+    --ctp-admin-text: #18181b;
+    --ctp-admin-muted: #62626b;
+    --ctp-admin-radius: 12px;
+    --ctp-admin-control-radius: 8px;
+    --ctp-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --ctp-admin-tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     --ctp-admin-max-width: min(100%, 1440px);
     /*
      * Lesemass *innerhalb* eines Panels. Die Panels sind ueberall gleich
@@ -53,51 +51,33 @@
     --ctp-admin-ok: #007017;
     --ctp-admin-warn: #8a6100;
     --ctp-admin-error: #b32d2e;
-    /* The plugin's own signature color — deliberately distinct from both the
-     * default wp-admin blue (#2271b1) and the frontend's default accent
-     * (#2563eb), so the two "belong to different systems" at a glance.
-     * Scope is intentionally narrow: only the header logo mark, the active
-     * design-section tab, and dashboard stat cards use it below. Buttons/links
-     * - the main tab row included - keep using WP's native .button/.button-primary
-     * classes so the page
-     * still respects whichever admin color scheme the user picked in their
-     * profile (see the file-level comment above).
-     */
-    --ctp-admin-accent: #4f46e5;
+    /* WordPress 6.6 setzt die Variable im Backend nicht, dort gilt das
+     * Standardblau. */
+    --ctp-admin-accent: var(--wp-admin-theme-color, #2271b1);
+}
+
+/* admin.css wird nur auf den eigenen Seiten geladen (enqueueAssets()). */
+body {
+    background: #fafafa;
 }
 
 .ctp-admin-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 16px 0 4px;
-}
-
-.ctp-admin-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--ctp-admin-accent);
-}
-
-.ctp-admin-logo .dashicons {
-    width: 20px;
-    height: 20px;
-    font-size: 20px;
-    color: #fff;
+    margin: 20px 0 2px;
 }
 
 .ctp-admin-header h1 {
     margin: 0;
     padding: 0;
+    color: var(--ctp-admin-text);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
 }
 
 .ctp-admin-tagline {
-    margin: 0 0 20px;
+    margin: 0 0 12px;
     color: var(--ctp-admin-muted);
+    font-size: 14px;
 }
 
 /*
@@ -113,123 +93,90 @@
     display: none;
 }
 
-/* Die Reihe der Bereiche. Gemessen wird ihre Spaltenzahl (siehe unten) an der
- * Breite, die tatsaechlich zur Verfuegung steht, und nicht am Fenster: Die
- * Seitenleiste von WordPress ist 160px breit, eingeklappt 36px, und
- * einklappen kann sie jeder selbst. Eine Fensterbreite sagt deshalb nicht, wie
- * viel Platz die Reihe hat.
- *
- * Dieselbe Breite wie alles darunter (Statuskacheln, Panels, Speichern-
- * Leiste). Ohne die Grenze lief die Reihe auf breiten Bildschirmen weiter als
- * der Rest der Seite - gemessen bei 1920px: Kacheln bis 1622px, Reiter bis
- * 1900px. Nutzerwunsch: „die gleiche Breite wie die Kacheln unterhalb".
- *
- * Der Abstand oben ist der, den vorher WordPress' .nav-tab-wrapper mitbrachte;
- * dessen Linie unter den Reitern gibt es nicht mehr („als Trenner hier keine
- * Linien"). */
+/* Die Reiter eines Bereichs: eine graue Umschaltleiste, so breit wie ihr
+ * Inhalt, der offene Reiter als weisse Flaeche darin - ohne Linien. Passt sie
+ * nicht in eine Zeile, bricht sie um (Nutzerentscheidung 2027-01-01, loest die
+ * klassischen Buttons vom 2026-09-11 ab). */
 .ctp-admin .ctp-tabnav {
     box-sizing: border-box;
     max-width: var(--ctp-admin-max-width);
-    padding-top: 9px;
-    margin-bottom: 4px;
-    container-type: inline-size;
+    margin: 12px 0 4px;
 }
 
-/* Die Reiter eines Bereichs laufen ueber die volle Breite - in einer Reihe,
- * solange es geht.
- *
- * Jede Spalte ist mindestens so breit wie ihre Beschriftung
- * (`minmax(max-content, 1fr)`), der Rest der Zeile wird gleichmaessig
- * verteilt. Wie viele Spalten es sind, gibt das Markup als --ctp-tab-count mit
- * (SettingsPage::renderPage()), denn jeder Bereich hat eine andere Zahl.
- *
- * Bis 2026-09-14 stand hier eine Reihe mit *allen* Reitern - zuletzt zehn, mit
- * fuenf Breitenstufen, die bei jedem neuen Reiter neu gemessen werden mussten
- * (von sieben auf neun lief sie bis 1.21.0 zwischen 960 und 1400px ueber den
- * Rand). Seit die Bereiche links im WordPress-Menue stehen, traegt die Reihe
- * hoechstens sechs Knoepfe, und zwei Stufen genuegen. Gemessen am
- * breitesten Bereich, „Events" (WordPress 7.1, klassische Buttons, mit
- * Symbolen, gemessen am 2026-09-14): zusammen 607px, der breiteste Knopf
- * („Synchronisation") 156px:
- *   ab 740px   eine Reihe (braucht 623px mit den vier Abstaenden; seit
- *              2.3 mit „Tags" als sechstem Reiter 721px, gemessen am
- *              2026-12-03 mit WordPress 7.1)
- *   ab 320px   zwei Spalten, darunter eine
- * SettingsPageTest haelt fest, dass kein Bereich mehr Reiter bekommt, als
- * diese Rechnung traegt. */
 .ctp-admin .ctp-tabs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--ctp-admin-track);
 }
 
-@container (min-width: 320px) {
-    .ctp-admin .ctp-tabs {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@container (min-width: 740px) {
-    .ctp-admin .ctp-tabs {
-        grid-template-columns: repeat(var(--ctp-tab-count), minmax(max-content, 1fr));
-    }
-}
-
-/* Klassische WordPress-Buttons: Farbe, Rahmen, Rundung, Hover und der blaue
- * aktive Bereich (`button-primary`) kommen unveraendert von WordPress
- * („klassische Buttons ohne die neuen Styles"). Hier steht nur, was das
- * Raster braucht - Symbol und Beschriftung mittig nebeneinander, und kein
- * eigener Aussenabstand, weil der Raster-Abstand die Zwischenraeume setzt.
- * SettingsPageTest haelt fest, dass hier keine Farbe und kein Rahmen
- * dazukommt. */
+/* Im Markup sind die Reiter WordPress-Buttons; hier verlieren sie Rahmen und
+ * Farbe. */
 .ctp-admin .ctp-tabs .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
     margin: 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ctp-admin-muted);
+    font-weight: 500;
 }
 
-.ctp-admin .ctp-tabs .button .dashicons {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    /* WordPress 7.1 gibt Symbolen in Buttons `line-height: 1.9` (buttons.css,
-     * gedacht fuer 20px-Symbole in 38px hohen Buttons). Bei 16px sind das
-     * 30,4px, und das Zeichen stand in seinem 16px-Kaestchen nach unten
-     * versetzt - das Kaestchen sass mittig, das Zeichen nicht. Vom Nutzer im
-     * Backend gesehen („Die Icons sind noch verschoben"). */
-    line-height: 1;
+.ctp-admin .ctp-tabs .button:hover {
+    background: transparent;
+    color: var(--ctp-admin-text);
+}
+
+.ctp-admin .ctp-tabs .button-primary,
+.ctp-admin .ctp-tabs .button-primary:hover {
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-tab-shadow);
+    color: var(--ctp-admin-text);
+    font-weight: 600;
+    /* Unsichtbar, ausser in erzwungenen Farben: Dort entfallen Flaeche und
+       Schatten, und der Umriss sagt, welcher Reiter offen ist. */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+}
+
+.ctp-admin .ctp-tabs .button:focus-visible {
+    box-shadow: 0 0 0 2px var(--ctp-admin-accent);
+}
+
+/* Erzwungene Farben zeichnen keine Schatten, und der offene Reiter traegt
+ * dort schon einen Umriss: Der Fokus braucht einen deutlich anderen. */
+@media (forced-colors: active) {
+    .ctp-admin .ctp-tabs .button:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
+}
+
+@media (min-width: 783px) {
+    .ctp-admin .ctp-tabs .button {
+        min-height: 32px;
+        line-height: 32px;
+    }
 }
 
 /*
  * Zweite Ebene: die Bereiche des Design-Tabs (siehe
- * SettingsPage::designSections()).
- *
- * Erster Anlauf war eine freistehende Segmentschiene - und der Nutzer hat sie
- * schlicht uebersehen („mir ist es erst nicht aufgefallen"). Gemessen stand
- * sie 24px ueber dem Panel und 306px breit zwischen zwei viel schwereren
- * Nachbarn: darueber die Statuszeile, darunter der Panelrahmen. Etwas, das an
- * nichts haengt, liest sich als Filterchip und nicht als Navigation.
- *
- * Jetzt eine angesetzte Reiterreihe: Der gewaehlte Reiter sitzt weiss auf der
- * oberen Kante des Panels darunter, das direkt anschliesst, und ueberdeckt sie
- * um einen Pixel - er geht damit in den Kasten ueber. Mit der Akzentlinie
- * oben, damit er sich von den Buttons der ersten Ebene unterscheidet.
- *
- * Bis 2026-09-11 lief unter der Reihe zusaetzlich eine durchgehende Linie,
- * ohne Breitengrenze - auf breiten Bildschirmen ragte sie rechts ueber das
- * Vorschau-Panel hinaus, und sie war die einzige Linie dieser Art auf allen
- * Reitern (Nutzerbefund: „Diese Linie, die bei Vorschau rechts raus ragt,
- * muss noch weg, in den anderen Reitern ist keine Linie"). Der Reiter braucht
- * sie nicht: Die Kante, auf der er sitzt, ist die des Panels.
+ * SettingsPage::designSections()). Text mit einem Strich unter dem offenen
+ * Wort, damit sie sich von der Leiste darueber unterscheiden. Bewusst ohne
+ * durchgehende Grundlinie: Die ragte rechts ueber das Vorschau-Panel hinaus.
  */
 .ctp-subtabs {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 20px;
     box-sizing: border-box;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0 0;
@@ -237,14 +184,7 @@
 }
 
 .ctp-admin .ctp-subtab {
-    /* Der negative Rand legt den Reiter auf die obere Kante des Panels
-       darunter - ohne ihn stuende er darueber und die Kante liefe unter ihm
-       durch. */
-    margin-bottom: -1px;
-    padding: 8px 16px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: var(--ctp-admin-radius) var(--ctp-admin-radius) 0 0;
+    padding: 8px 0;
     color: var(--ctp-admin-muted);
     font-size: 13px;
     font-weight: 500;
@@ -254,37 +194,29 @@
 
 .ctp-admin .ctp-subtab:hover {
     color: var(--ctp-admin-text);
-    background: color-mix(in srgb, var(--ctp-admin-surface) 60%, transparent);
 }
 
-/*
- * Der gewaehlte Reiter traegt die Flaeche des Kastens darunter und schliesst
- * ihn nach oben ab: weisser Grund, Rahmen an drei Seiten, unten offen. Die
- * Akzentlinie liegt als inset-Schatten oben - so wie bei den Haupt-Reitern
- * unten - und kostet dadurch keine Hoehe, die die Nachbarn verschieben wuerde.
- */
-.ctp-admin .ctp-subtab--active,
-.ctp-admin .ctp-subtab--active:hover {
+.ctp-admin .ctp-subtab--active {
     color: var(--ctp-admin-text);
     font-weight: 600;
-    background: var(--ctp-admin-surface);
-    border-color: var(--ctp-admin-border);
-    box-shadow: inset 0 3px 0 var(--ctp-admin-accent);
+    box-shadow: inset 0 -2px 0 var(--ctp-admin-text);
 }
 
 .ctp-admin .ctp-subtab:focus-visible {
     outline: 2px solid var(--ctp-admin-accent);
-    outline-offset: -2px;
+    outline-offset: 2px;
 }
 
-/*
- * Der Kasten schliesst direkt an die Reiterreihe an - genau das macht sie zur
- * Navigation *dieses* Kastens. Der erste Kasten im Formular verliert dafuer
- * seinen oberen Abstand; der Rest des Tabs behaelt seinen.
- */
+/* Erzwungene Farben zeichnen keine Schatten. */
+@media (forced-colors: active) {
+    .ctp-admin .ctp-subtab--active {
+        text-decoration: underline;
+    }
+}
+
 .ctp-subtabs + .ctp-settings-form > .ctp-design-layout,
 .ctp-subtabs + .ctp-settings-form > .ctp-panel {
-    margin-top: 0;
+    margin-top: 16px;
 }
 
 /* The shared panel chrome every tab's content sits in — settings forms, the sync
@@ -301,7 +233,7 @@
     box-sizing: border-box;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0;
-    padding: 24px 28px;
+    padding: 24px;
     background: var(--ctp-admin-surface);
     border: 1px solid var(--ctp-admin-border);
     border-radius: var(--ctp-admin-radius);
@@ -369,27 +301,43 @@
  * nur dann zusammengehoerig aus, wenn es an derselben Kante endet.
  */
 /*
- * Die Speichern-Leiste klebt am unteren Fensterrand - auf jedem Tab mit einem
- * Einstellungsformular. Der Knopf stand vorher unter allem anderen; im
+ * Die Speichern-Leiste steht auf jedem Tab mit einem
+ * Einstellungsformular und klebt bei offenen Aenderungen am unteren
+ * Fensterrand. Der Knopf stand vorher unter allem anderen; im
  * Design-Tab war das am deutlichsten, weil die Vorschauen beim Wechsel der
  * Vorlage sofort umschalten und es dadurch aussah, als waere bereits
  * gespeichert.
  */
 .ctp-save-bar {
     box-sizing: border-box;
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
     display: flex;
     align-items: center;
     gap: 16px;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0 0;
-    padding: 14px 28px;
-    border: 1px solid var(--ctp-admin-border);
+    /* Ohne offene Aenderungen steht die Leiste ruhig im Fluss. Der Rahmen ist
+       schon da, damit sich beim Wechsel nichts verschiebt. */
+    padding: 12px 0;
+    border: 1px solid transparent;
     border-radius: var(--ctp-admin-radius);
+}
+
+/* Erst mit offenen Aenderungen schwebt sie am unteren Fensterrand. */
+.ctp-settings-form--dirty .ctp-save-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 20;
+    padding: 12px 12px 12px 20px;
+    border-color: var(--ctp-admin-border);
     background: var(--ctp-admin-surface);
-    box-shadow: 0 -6px 20px -12px rgba(0, 0, 0, 0.35), var(--ctp-admin-shadow);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+}
+
+/* Erzwungene Farben zeichnen auch durchsichtige Rahmen. */
+@media (forced-colors: active) {
+    .ctp-settings-form:not(.ctp-settings-form--dirty) .ctp-save-bar {
+        border-color: Canvas;
+    }
 }
 
 .ctp-save-bar .button {
@@ -412,13 +360,16 @@
 
 .ctp-settings-form--dirty .ctp-save-bar__dirty {
     display: inline;
-    color: #8a6100;
+    color: var(--ctp-admin-warn);
     font-weight: 600;
 }
 
+/* `minmax(0, 1fr)` statt `1fr`: Sonst waechst die Spalte auf die
+ * min-content-Breite der Stil-Karten und laeuft auf schmalen Fenstern ueber. */
 @media (max-width: 960px) {
-    .ctp-design-layout {
-        grid-template-columns: 1fr;
+    .ctp-design-layout,
+    .ctp-design-layout .ctp-preset-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -426,19 +377,14 @@
  * panel's own heading(s), not a blanket rule for every h2 that happens to be
  * nested somewhere inside a panel — the admin Events detail view and the
  * Design tab's popup/page preview both render a real event *title* as an
- * <h2> for its own semantics, and that must not be swallowed by this
- * uppercase/gray/underlined label style (was previously the case with a
- * plain ".ctp-panel h2" descendant selector — visible as e.g. an event title
- * rendering as a tiny gray section label). */
+ * <h2> for its own semantics, and that must not be swallowed by this label
+ * style. */
 .ctp-panel > h2 {
-    font-size: 13px;
+    margin: 28px 0 12px;
+    color: var(--ctp-admin-text);
+    font-size: 16px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ctp-admin-muted);
-    margin: 28px 0 4px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--ctp-admin-border);
+    letter-spacing: -0.01em;
 }
 
 .ctp-panel .form-table {
@@ -454,13 +400,194 @@
     padding-top: 20px;
 }
 
+/* Formularzeilen durch feine Linien getrennt. */
+.ctp-panel .form-table > tbody > tr + tr {
+    border-top: 1px solid var(--ctp-admin-line);
+}
+
+.ctp-admin .description {
+    color: var(--ctp-admin-muted);
+    font-size: 13px;
+}
+
+/* Unter 783px stapelt WordPress die Zellen und setzt eigene Abstaende. */
+@media (min-width: 783px) {
+    .ctp-panel .form-table th,
+    .ctp-panel .form-table td {
+        padding-block: 18px;
+    }
+}
+
+/* Tabellen mit feinen Zeilen statt Streifen. */
 .ctp-panel table.widefat {
-    border: 1px solid var(--ctp-admin-border);
+    border: 0;
     box-shadow: none;
 }
 
-.ctp-panel table.widefat.ctp-borderless {
+.ctp-admin table.widefat.striped > tbody > tr {
+    background: none;
+}
+
+.ctp-admin table.widefat.striped > tbody > tr:hover {
+    background: #fafafa;
+}
+
+.ctp-admin table.widefat > tbody > tr:not(:last-child) > * {
+    border-bottom: 1px solid var(--ctp-admin-line);
+}
+
+.ctp-admin table.widefat > thead > tr > * {
+    border-bottom: 1px solid var(--ctp-admin-border);
+    color: var(--ctp-admin-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ctp-admin table.widefat > * > tr > * {
+    padding-block: 12px;
+}
+
+/* Titel bleiben in der Linkfarbe, damit sie als Links erkennbar sind. */
+.ctp-admin table.widefat td a {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* ---------- Knoepfe und Felder ---------- */
+
+.ctp-admin .ctp-panel .button,
+.ctp-admin .ctp-save-bar .button {
+    border-radius: var(--ctp-admin-control-radius);
+    font-weight: 500;
+}
+
+/* Weiss statt Rahmen in Aktionsfarbe: Blau traegt nur die Hauptaktion. Beim
+ * Fokus bleiben Rahmen und Ring die von WordPress. */
+.ctp-admin .ctp-panel .button:not(.button-primary) {
+    background: var(--ctp-admin-surface);
+    color: var(--ctp-admin-text);
+}
+
+.ctp-admin .ctp-panel .button:not(.button-primary):not(:focus) {
+    border-color: var(--ctp-admin-control-border);
+    box-shadow: var(--ctp-admin-shadow);
+}
+
+.ctp-admin .ctp-panel .button:not(.button-primary):hover {
+    background: var(--ctp-admin-subtle);
+    color: var(--ctp-admin-text);
+}
+
+.ctp-admin .ctp-panel :is(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"], input[type="email"], input[type="date"], select, textarea) {
+    border-radius: var(--ctp-admin-control-radius);
+}
+
+.ctp-admin .ctp-panel :is(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"], input[type="email"], input[type="date"], select, textarea):not(:focus):not(:disabled) {
+    border-color: var(--ctp-admin-control-border);
+    box-shadow: var(--ctp-admin-shadow);
+}
+
+/* Nur ab 783px; darunter gelten die groesseren Masse von WordPress. */
+@media (min-width: 783px) {
+    .ctp-admin .ctp-panel .button,
+    .ctp-admin .ctp-save-bar .button {
+        min-height: 36px;
+        padding: 0 14px;
+        line-height: 34px;
+    }
+
+    .ctp-admin .ctp-panel .button.button-small {
+        min-height: 28px;
+        padding: 0 10px;
+        line-height: 26px;
+    }
+
+    .ctp-admin .ctp-panel :is(input[type="text"], input[type="search"], input[type="number"], input[type="password"], input[type="url"], input[type="email"], input[type="date"]) {
+        min-height: 36px;
+    }
+
+    .ctp-admin .ctp-panel select {
+        min-height: 36px;
+        line-height: 34px;
+    }
+}
+
+.ctp-admin .ctp-panel code {
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--ctp-admin-subtle);
+}
+
+/* ---------- Schalter ---------- */
+
+/* Im HTML bleibt es ein Haekchen; nur die Zeichnung ist ein Schalter. */
+.ctp-admin .ctp-panel input[type="checkbox"] {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 32px;
+    min-width: 32px;
+    height: 18px;
+    margin: 0 8px 0 0;
     border: 0;
+    border-radius: 9px;
+    background: var(--ctp-admin-control-border);
+    box-shadow: none;
+    vertical-align: middle;
+}
+
+/* `content: ''` ersetzt das Haken-Bild von WordPress. */
+.ctp-admin .ctp-panel input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    float: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--ctp-admin-surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.ctp-admin .ctp-panel input[type="checkbox"]:checked {
+    background: var(--ctp-admin-accent);
+}
+
+.ctp-admin .ctp-panel input[type="checkbox"]:checked::before {
+    transform: translateX(14px);
+}
+
+.ctp-admin .ctp-panel input[type="checkbox"]:focus-visible {
+    box-shadow: 0 0 0 2px var(--ctp-admin-surface), 0 0 0 4px var(--ctp-admin-accent);
+    outline: 2px solid transparent;
+}
+
+.ctp-admin .ctp-panel input[type="checkbox"]:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-admin .ctp-panel input[type="checkbox"],
+    .ctp-admin .ctp-panel input[type="checkbox"]::before {
+        transition: background-color 0.15s, transform 0.15s;
+    }
+}
+
+/* Erzwungene Farben ersetzen Flaechen - dort zurueck zum nativen Kaestchen. */
+@media (forced-colors: active) {
+    .ctp-admin .ctp-panel input[type="checkbox"] {
+        appearance: auto;
+        width: 1rem;
+        min-width: 1rem;
+        height: 1rem;
+    }
+
+    .ctp-admin .ctp-panel input[type="checkbox"]::before {
+        content: none;
+    }
 }
 
 .ctp-empty-state {
@@ -471,58 +598,79 @@
 /* Übersicht/dashboard tab (renderStatusOverview()) — the four/five key metrics
  * as scannable tiles instead of a plain key-value table, so the landing tab
  * reads as a dashboard rather than a form. */
-/* 170px ist die Untergrenze, bei der auch fuenf Kacheln in die schmale
- * Statuszeile (960px, Tab „Synchronisation“) nebeneinander passen - bei 200px
- * fiel die fuenfte in eine eigene Zeile und stand dort als einzelner Kasten
- * am linken Rand. `auto-fit` laesst leere Spuren zusammenfallen, in der
- * breiten Zeile teilen sich vier Kacheln also weiterhin die volle Breite. */
+/* Die Kennzahlen als eine Karte mit feinen Teilern: Beschriftung oben, Wert
+ * darunter. 170px ist die Untergrenze je Spalte; `auto-fit` laesst leere Spuren
+ * zusammenfallen. */
 .ctp-stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
     margin: 0;
-}
-
-.ctp-stat-card {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 18px;
+    overflow: hidden;
     border: 1px solid var(--ctp-admin-border);
     border-radius: var(--ctp-admin-radius);
-    background: color-mix(in srgb, var(--ctp-admin-accent) 4%, var(--ctp-admin-surface));
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-shadow);
+}
+
+/* Jede Zelle belegt zwei Zeilen des Rasters. Mit `subgrid` teilen sich die
+ * Nachbarn diese Zeilen: Bricht eine Beschriftung um, beginnen alle Werte
+ * trotzdem auf derselben Hoehe. Die Teiler zeichnet jede Zelle rechts und
+ * unten, am Rand der Karte schneidet `overflow` sie ab - so stimmen sie auch
+ * nach einem Umbruch. */
+.ctp-stat-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: start;
+    gap: 6px 12px;
+    padding: 16px 20px;
+    box-shadow: 1px 0 0 var(--ctp-admin-border), 0 1px 0 var(--ctp-admin-border);
+}
+
+@supports (grid-template-rows: subgrid) {
+    .ctp-stat-card {
+        grid-template-rows: subgrid;
+    }
+}
+
+.ctp-stat-card .dashicons,
+.ctp-stat-card__swatch {
+    grid-area: 1 / 2;
 }
 
 .ctp-stat-card .dashicons {
-    color: var(--ctp-admin-accent);
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+    color: var(--ctp-admin-control-border);
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
 }
 
 /* Tritt an die Stelle des Dashicons, wo der Wert selbst eine Farbe ist
- * (Akzentfarbe im Tab „Design“) - gleiche Kantenlaenge, damit die Kachel
- * dieselbe Hoehe behaelt wie ihre Nachbarn. */
+ * (Akzentfarbe im Tab „Design“) - gleiche Kantenlaenge wie die Symbole. */
 .ctp-stat-card__swatch {
     display: inline-block;
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border: 1px solid var(--ctp-admin-border);
     border-radius: 5px;
 }
 
 .ctp-stat-card__value {
+    grid-area: 2 / 1 / auto / -1;
+    color: var(--ctp-admin-text);
     font-size: 20px;
     font-weight: 600;
-    color: var(--ctp-admin-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
     line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .ctp-stat-card__label {
+    grid-area: 1 / 1;
     color: var(--ctp-admin-muted);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 13px;
 }
 
 /* Ein Zustand, der Aufmerksamkeit verdient, faerbt nur seinen eigenen Wert
@@ -556,8 +704,6 @@
 
 .ctp-toolbar--secondary {
     margin: 20px 0 12px;
-    padding-top: 16px;
-    border-top: 1px solid var(--ctp-admin-border);
 }
 
 /* Schiebt alles Folgende an den rechten Rand - in der Kalenderleiste trennt
@@ -634,8 +780,6 @@
     flex-wrap: wrap;
     gap: 8px 20px;
     margin: 20px 0 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--ctp-admin-border);
 }
 
 .ctp-quicklinks a {
@@ -652,8 +796,35 @@
     color: var(--ctp-admin-accent);
 }
 
-.ctp-panel .notice {
+/* Nur die eigenen Hinweise; Meldungen von WordPress und anderen Plugins
+ * bleiben, wie sie sind. Die Art bleibt an der Farbe erkennbar. */
+.ctp-admin .ctp-panel .notice,
+.ctp-admin .notice.inline {
+    box-sizing: border-box;
     margin: 0 0 12px;
+    padding: 4px 16px;
+    border: 1px solid color-mix(in srgb, var(--ctp-notice, var(--ctp-admin-accent)) 45%, var(--ctp-admin-surface));
+    border-radius: var(--ctp-admin-radius);
+    background: color-mix(in srgb, var(--ctp-notice, var(--ctp-admin-accent)) 7%, var(--ctp-admin-surface));
+    box-shadow: none;
+}
+
+/* Zwischen den Karten: dieselbe rechte Kante und derselbe Abstand. */
+.ctp-admin > .notice.inline {
+    max-width: var(--ctp-admin-max-width);
+    margin: 20px 0 0;
+}
+
+.ctp-admin .notice-success {
+    --ctp-notice: var(--ctp-admin-ok);
+}
+
+.ctp-admin .notice-warning {
+    --ctp-notice: var(--ctp-admin-warn);
+}
+
+.ctp-admin .notice-error {
+    --ctp-notice: var(--ctp-admin-error);
 }
 
 /* Checkliste „Einrichtung" in der Uebersicht. Die Nummern kommen von der
@@ -667,12 +838,11 @@
 .ctp-setup__step {
     margin: 0;
     padding: 8px 10px;
-    border-radius: var(--ctp-admin-radius);
+    border-radius: var(--ctp-admin-control-radius);
 }
 
 .ctp-setup__step[aria-current="step"] {
-    background: #f6f7f7;
-    box-shadow: inset 3px 0 0 var(--ctp-admin-accent);
+    background: var(--ctp-admin-subtle);
     font-weight: 600;
 }
 
@@ -698,6 +868,11 @@
     overflow-wrap: anywhere;
 }
 
+.ctp-setup__text a {
+    font-weight: 550;
+    text-decoration: none;
+}
+
 .ctp-setup__text .description {
     display: block;
     font-weight: 400;
@@ -706,12 +881,17 @@
 /* Connection tab */
 .ctp-instance-row {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
 }
 
 .ctp-instance-row input {
     width: 180px;
+}
+
+.ctp-instance-row code {
+    white-space: nowrap;
 }
 
 .ctp-field-with-button {
@@ -760,28 +940,24 @@
 /* Calendars tab
  *
  * Kachelliste statt der frueheren vierspaltigen Tabelle in einer
- * Settings-API-Zelle (siehe SettingsPage::renderCalendarsTab()). Die
- * Kalenderfarbe ist hier der Balken der Kachel - das Merkmal, an dem man einen
- * Kalender im Frontend wiedererkennt, ist damit auch im Backend das erste,
- * was man sieht, statt ein 36px-Kaestchen in Spalte drei. */
+ * Settings-API-Zelle (siehe CalendarsTab::render()). */
 .ctp-calendar-grid {
     display: grid;
-    /* 320px ist die Breite, ab der Farbfeld (Waehler + Hex + Zuruecksetzen)
-     * und Bildzeile (Vorschau + zwei Knoepfe) je auf eine Zeile passen. */
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-    margin: 0 0 20px;
+    /* Hoechstens drei Spalten, die die Breite fuellen. 320px ist die Breite,
+     * ab der Farbfeld (Waehler, Hex und Zuruecksetzen) auf eine Zeile passt. */
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 320px), calc((100% - 2 * 24px) / 3)), 1fr));
+    gap: 24px;
+    margin: 20px 0;
     padding: 0;
     list-style: none;
 }
 
+/* Drei Abschnitte, getrennt durch feine Linien: Kopf, Einstellungen, Fuss. */
 .ctp-calendar-card {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    overflow: hidden;
-    padding: 16px 18px;
+    margin: 0;
+    padding: 20px;
     border: 1px solid var(--ctp-admin-border);
     border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
@@ -791,34 +967,21 @@
     display: none;
 }
 
-/* Der Farbbalken. Inline-Style traegt die Farbe (siehe renderCalendarCard()),
- * hier nur die Geometrie. */
-.ctp-calendar-card__bar {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-}
-
 /* Ein inaktiver Kalender bleibt lesbar, tritt aber sichtbar zurueck - vorher
  * unterschied ihn nur ein leerer Haken ganz links von den aktiven. */
 .ctp-calendar-card.is-disabled {
     background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
 }
 
-.ctp-calendar-card.is-disabled .ctp-calendar-card__bar {
-    opacity: 0.35;
+/* Gedaempft statt durchsichtig, damit der Text lesbar bleibt. */
+.ctp-calendar-card.is-disabled .ctp-calendar-card__name {
+    color: var(--ctp-admin-muted);
 }
 
-.ctp-calendar-card.is-disabled .ctp-calendar-card__name,
-.ctp-calendar-card.is-disabled .ctp-calendar-card__facts {
-    opacity: 0.6;
-}
-
-.ctp-calendar-card__head {
+.ctp-calendar-card__title {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 2px;
 }
 
 .ctp-calendar-card__name {
@@ -832,35 +995,54 @@
 .ctp-calendar-card__facts {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
+    gap: 2px 12px;
+    margin: 8px 0 0;
     font-size: 12px;
     color: var(--ctp-admin-muted);
 }
 
-/* Eine Zeile pro Einstellung, Beschriftung in fester Breite links - damit
- * „Farbe“ und „Standardbild“ ueber alle Kacheln hinweg auf derselben
- * Kante stehen. */
-.ctp-calendar-card__row {
+.ctp-calendar-card__id {
+    white-space: nowrap;
+}
+
+.ctp-calendar-card__settings,
+.ctp-calendar-card__footer {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ctp-admin-line);
+}
+
+.ctp-calendar-card__settings {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-top: 10px;
-    border-top: 1px solid var(--ctp-admin-border);
+    flex-direction: column;
+    gap: 16px;
 }
 
 .ctp-calendar-card__row-label {
-    flex: 0 0 88px;
+    display: block;
+    margin-bottom: 6px;
     font-size: 12px;
     color: var(--ctp-admin-muted);
 }
 
-.ctp-calendar-card__row--shortcode {
-    justify-content: space-between;
+.ctp-calendar-card__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.ctp-calendar-card__row--shortcode code {
+.ctp-calendar-card__row .ctp-color-input {
+    flex: none;
+}
+
+.ctp-calendar-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ctp-calendar-card__footer code {
     overflow: hidden;
     font-size: 11px;
     text-overflow: ellipsis;
@@ -869,10 +1051,6 @@
 
 .ctp-calendar-search {
     min-width: 240px;
-}
-
-.ctp-muted-code {
-    opacity: 0.6;
 }
 
 /* .ctp-color-field is a <td> in the calendars table and a <p> on the Design tab
@@ -885,10 +1063,10 @@
     /* Firefox renders the native swatch at its own intrinsic size; pinning it
      * keeps the swatch and the hex field the same height in every browser. */
     width: 36px;
-    height: 30px;
+    height: 36px;
     padding: 2px;
-    border: 1px solid var(--ctp-admin-border);
-    border-radius: 4px;
+    border: 1px solid var(--ctp-admin-control-border);
+    border-radius: var(--ctp-admin-control-radius);
     background: var(--ctp-admin-surface);
     cursor: pointer;
 }
@@ -924,7 +1102,7 @@
 }
 
 /* In der Kalenderkachel sind Farb- und Bildzeile Flex-Container (siehe
- * .ctp-calendar-card__row) - dort setzt `gap` die Abstaende, und die
+ * .ctp-calendar-card__controls) - dort setzt `gap` die Abstaende, und die
  * margin-lefts oben wuerden sich addieren. Ausserhalb der Kachel (Design-Tab,
  * Akzentfarbe in einem <p>) bleiben sie unveraendert in Kraft. */
 .ctp-calendar-card__row .ctp-color-hex,
@@ -937,10 +1115,6 @@
 .ctp-calendar-card__row .ctp-color-hex {
     flex: 0 1 8.5em;
     min-width: 0;
-}
-
-.ctp-calendar-card__row .ctp-color-reset {
-    margin-left: auto;
 }
 
 .ctp-image-preview {
@@ -1091,24 +1265,24 @@
     display: block;
     padding: 12px;
     border: 1px solid var(--ctp-admin-border);
-    border-radius: 6px;
+    border-radius: 10px;
     background: var(--ctp-admin-surface);
 }
 
 .ctp-preset-option:hover .ctp-preset-body {
-    border-color: #2271b1;
+    border-color: var(--ctp-admin-accent);
 }
 
 /* Der Rahmen allein reicht als Markierung nicht - er ist eine Farbaenderung
    an einer Linie, die ohnehin da ist. Der zusaetzliche Ring verdoppelt sie
    optisch, ohne die Karte um einen Pixel groesser zu machen. */
 .ctp-preset-input:checked + .ctp-preset-body {
-    border-color: #2271b1;
-    box-shadow: 0 0 0 1px #2271b1;
+    border-color: var(--ctp-admin-accent);
+    box-shadow: 0 0 0 1px var(--ctp-admin-accent);
 }
 
 .ctp-preset-input:focus-visible + .ctp-preset-body {
-    outline: 2px solid #2271b1;
+    outline: 2px solid var(--ctp-admin-accent);
     outline-offset: 2px;
 }
 
@@ -1191,6 +1365,13 @@
     width: 72%;
     height: 8px;
     background: color-mix(in srgb, currentColor 42%, transparent);
+}
+
+/* Die Vorschauen erben die Textfarbe wie von einem Theme. Mit dem helleren
+ * Grau von wp-admin fielen die gedaempften Zeilen unter 4,5:1. */
+.ctp-admin .ctp-design-preview-frame,
+.ctp-admin #ctp-design-detail-preview {
+    color: var(--ctp-admin-text);
 }
 
 /* The preview card itself stays card-sized; its panel fills the grid cell. */
@@ -1318,6 +1499,7 @@
 .ctp-panel .form-table th {
     width: var(--ctp-admin-label);
     padding-right: 12px;
+    font-weight: 550;
 }
 
 /*
@@ -1374,7 +1556,7 @@
 }
 
 .ctp-order-item__remove:hover {
-    color: #b32d2e;
+    color: var(--ctp-admin-error);
 }
 
 .ctp-order-actions {
@@ -1393,7 +1575,7 @@
 }
 
 .ctp-order-reset:hover {
-    color: #b32d2e;
+    color: var(--ctp-admin-error);
 }
 
 /* Mehrsaetzige Erklaerungen unter einem Feld als Liste statt als Absatz -
@@ -1569,20 +1751,17 @@ ul.ctp-hint-list li::before {
 /* Month grouping inside the table body: a full-width subheading row rather
  * than a separate table per month, so the three columns stay aligned across
  * month boundaries. */
-.ctp-events-table__month th {
-    padding-top: 14px;
-    background: color-mix(in srgb, var(--ctp-admin-accent) 5%, var(--ctp-admin-surface));
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+.ctp-admin .ctp-events-table__month th {
+    background: #fafafa;
     color: var(--ctp-admin-muted);
+    font-size: 13px;
+    font-weight: 600;
 }
 
 /* Only reachable via the "Vergangene"/"Alle" filter — dimmed so a mixed list
  * still reads as "these are behind us" at a glance. */
-.ctp-events-table__row--past td {
-    opacity: 0.65;
+.ctp-admin .ctp-events-table__row--past td {
+    color: var(--ctp-admin-muted);
 }
 
 /* Gruppenliste (Admin\GroupsTab::renderList()): ein Panel je Homepage, und
@@ -1593,6 +1772,12 @@ ul.ctp-hint-list li::before {
  * die Zellen eine Polsterung haben und eine feste Breite dazugerechnet wird. */
 .ctp-admin .ctp-group-list {
     table-layout: fixed;
+}
+
+/* „Aktiv" nur so breit wie der Schalter, der Name direkt daneben. */
+.ctp-admin .ctp-group-homepages tr > :first-child {
+    width: 1%;
+    white-space: nowrap;
 }
 
 /* Die ID-Spalte vorn (Wert fuer `groups` im Shortcode): so schmal wie eine
@@ -1661,7 +1846,7 @@ ul.ctp-hint-list li::before {
 .ctp-log-level {
     display: inline-block;
     padding: 1px 8px;
-    border-radius: var(--ctp-admin-radius);
+    border-radius: var(--ctp-admin-control-radius);
     font-size: 12px;
     font-weight: 600;
 }
@@ -1698,14 +1883,14 @@ ul.ctp-hint-list li::before {
     padding: 8px;
     background: color-mix(in srgb, var(--ctp-admin-accent) 4%, var(--ctp-admin-surface));
     border: 1px solid var(--ctp-admin-border);
-    border-radius: var(--ctp-admin-radius);
+    border-radius: var(--ctp-admin-control-radius);
     font-size: 12px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .ctp-muted-text {
-    opacity: 0.6;
+    color: var(--ctp-admin-muted);
 }
 
 /* Qualified with the "> h2" the .ctp-panel > h2 section-label rule above
@@ -1718,7 +1903,6 @@ ul.ctp-hint-list li::before {
     border-bottom: 1px solid var(--ctp-admin-border);
     font-size: 22px;
     font-weight: 600;
-    text-transform: none;
     letter-spacing: normal;
     line-height: 1.3;
     color: var(--ctp-admin-text);
@@ -1758,18 +1942,62 @@ ul.ctp-hint-list li::before {
 }
 
 /*
+ * Reiter „Raeume" und „Tags": Schalter links, Name direkt daneben; das Label
+ * fuellt den Rest der Zeile, damit sie ganz klickbar ist. Ab genug Breite
+ * mehrspaltig.
+ */
+.ctp-switch-list__label {
+    margin: 16px 0 4px;
+    color: var(--ctp-admin-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ctp-switch-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    column-gap: 32px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.ctp-switch-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    border-bottom: 1px solid var(--ctp-admin-line);
+}
+
+.ctp-admin .ctp-panel .ctp-switch-list input[type="checkbox"] {
+    margin: 0;
+}
+
+.ctp-switch-list label {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.ctp-rooms-apply {
+    margin-bottom: 16px;
+}
+
+/*
  * Reiter „Tags" (2.3): ein Farbpunkt je Tag in der Farbe, die ChurchTools ihm
  * gibt - dieselben Werte wie .ctp-events__tag--… in frontend.css. Ohne eigene
  * Farbe (basic/accent) ein grauer Ring: Auf der Website nimmt der Tag dann die
  * Kalenderfarbe, und die steht hier nicht fest.
  */
-.ctp-tags-table__name {
+.ctp-tag-list__name {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
 }
 
-.ctp-tags-table__swatch {
+.ctp-tag-list__swatch {
     display: inline-block;
     width: 0.8em;
     height: 0.8em;
@@ -1778,21 +2006,21 @@ ul.ctp-hint-list li::before {
     box-shadow: inset 0 0 0 2px var(--ctp-tag-swatch, #8c8f94);
 }
 
-.ctp-tags-table__swatch--amber, .ctp-tags-table__swatch--warning { --ctp-tag-swatch: #b45309; }
-.ctp-tags-table__swatch--blue, .ctp-tags-table__swatch--info { --ctp-tag-swatch: #1d4ed8; }
-.ctp-tags-table__swatch--cyan { --ctp-tag-swatch: #0e7490; }
-.ctp-tags-table__swatch--emerald { --ctp-tag-swatch: #047857; }
-.ctp-tags-table__swatch--fuchsia { --ctp-tag-swatch: #a21caf; }
-.ctp-tags-table__swatch--gray { --ctp-tag-swatch: #4b5563; }
-.ctp-tags-table__swatch--green, .ctp-tags-table__swatch--constructive, .ctp-tags-table__swatch--success { --ctp-tag-swatch: #15803d; }
-.ctp-tags-table__swatch--indigo { --ctp-tag-swatch: #4338ca; }
-.ctp-tags-table__swatch--lime { --ctp-tag-swatch: #4d7c0f; }
-.ctp-tags-table__swatch--orange { --ctp-tag-swatch: #c2410c; }
-.ctp-tags-table__swatch--pink { --ctp-tag-swatch: #be185d; }
-.ctp-tags-table__swatch--purple, .ctp-tags-table__swatch--magic { --ctp-tag-swatch: #7e22ce; }
-.ctp-tags-table__swatch--red, .ctp-tags-table__swatch--critical, .ctp-tags-table__swatch--destructive, .ctp-tags-table__swatch--error { --ctp-tag-swatch: #b91c1c; }
-.ctp-tags-table__swatch--rose { --ctp-tag-swatch: #be123c; }
-.ctp-tags-table__swatch--sky { --ctp-tag-swatch: #0369a1; }
-.ctp-tags-table__swatch--teal { --ctp-tag-swatch: #0f766e; }
-.ctp-tags-table__swatch--violet { --ctp-tag-swatch: #6d28d9; }
-.ctp-tags-table__swatch--yellow { --ctp-tag-swatch: #a16207; }
+.ctp-tag-list__swatch--amber, .ctp-tag-list__swatch--warning { --ctp-tag-swatch: #b45309; }
+.ctp-tag-list__swatch--blue, .ctp-tag-list__swatch--info { --ctp-tag-swatch: #1d4ed8; }
+.ctp-tag-list__swatch--cyan { --ctp-tag-swatch: #0e7490; }
+.ctp-tag-list__swatch--emerald { --ctp-tag-swatch: #047857; }
+.ctp-tag-list__swatch--fuchsia { --ctp-tag-swatch: #a21caf; }
+.ctp-tag-list__swatch--gray { --ctp-tag-swatch: #4b5563; }
+.ctp-tag-list__swatch--green, .ctp-tag-list__swatch--constructive, .ctp-tag-list__swatch--success { --ctp-tag-swatch: #15803d; }
+.ctp-tag-list__swatch--indigo { --ctp-tag-swatch: #4338ca; }
+.ctp-tag-list__swatch--lime { --ctp-tag-swatch: #4d7c0f; }
+.ctp-tag-list__swatch--orange { --ctp-tag-swatch: #c2410c; }
+.ctp-tag-list__swatch--pink { --ctp-tag-swatch: #be185d; }
+.ctp-tag-list__swatch--purple, .ctp-tag-list__swatch--magic { --ctp-tag-swatch: #7e22ce; }
+.ctp-tag-list__swatch--red, .ctp-tag-list__swatch--critical, .ctp-tag-list__swatch--destructive, .ctp-tag-list__swatch--error { --ctp-tag-swatch: #b91c1c; }
+.ctp-tag-list__swatch--rose { --ctp-tag-swatch: #be123c; }
+.ctp-tag-list__swatch--sky { --ctp-tag-swatch: #0369a1; }
+.ctp-tag-list__swatch--teal { --ctp-tag-swatch: #0f766e; }
+.ctp-tag-list__swatch--violet { --ctp-tag-swatch: #6d28d9; }
+.ctp-tag-list__swatch--yellow { --ctp-tag-swatch: #a16207; }
