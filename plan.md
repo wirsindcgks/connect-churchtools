@@ -81,7 +81,7 @@ derselben Stelle.*
    Rechts eine Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
    2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
 4. Speicherleiste als Karte unter den Einstellungen, auf denselben Kanten, der einzige Hauptknopf auf Seiten zum Einstellen. Mit offenen
-   Änderungen färbt sie sich gelb und schwebt (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
+   Änderungen tönt sie sich leicht gelb und schwebt (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
 
 **Reihenfolge:** (a) gemeinsame Bausteine und „Räume“ als Muster, dem Nutzer zeigen; (b) Tags, Kalender, Homepages; (c) Übersicht und
 Synchronisation; (d) Listen, Einbinden, Eigene Seiten, Einstellungen mit Design; (e) Texte und Bilder der Anleitung.

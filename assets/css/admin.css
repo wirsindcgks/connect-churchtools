@@ -351,15 +351,15 @@ body {
     box-shadow: var(--ctp-admin-shadow);
 }
 
-/* Mit offenen Aenderungen schwebt sie am unteren Fensterrand und faerbt sich
- * ein: Der Rahmen allein faellt nicht auf, weil die Leiste immer einen hat. */
+/* Mit offenen Aenderungen schwebt sie am unteren Fensterrand und toent sich
+ * leicht gelb: sichtbar anders als im Ruhezustand, aber kein Alarm. */
 .ctp-settings-form--dirty .ctp-save-bar {
     position: sticky;
     bottom: 16px;
     z-index: 20;
-    border-color: #dba617;
-    background: color-mix(in srgb, #dba617 14%, var(--ctp-admin-surface));
-    box-shadow: 0 0 0 1px #dba617, 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+    border-color: color-mix(in srgb, #dba617 45%, var(--ctp-admin-border));
+    background: color-mix(in srgb, #dba617 5%, var(--ctp-admin-surface));
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.18);
 }
 
 .ctp-save-bar .button {
@@ -385,14 +385,13 @@ body {
     align-items: center;
     gap: 8px;
     color: var(--ctp-admin-text);
-    font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .ctp-save-bar__dirty::before {
     content: '\f534';
     color: var(--ctp-admin-warn);
-    font: 20px/1 dashicons, sans-serif;
+    font: 18px/1 dashicons, sans-serif;
 }
 
 /* `minmax(0, 1fr)` statt `1fr`: Sonst waechst die Spalte auf die
