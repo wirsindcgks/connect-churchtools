@@ -22,7 +22,7 @@
         "eslint-plugin-react": "7.37.5",
         "globals": "16.5.0",
         "postcss": "8.5.34",
-        "postcss-discard-comments": "6.0.2",
+        "postcss-discard-comments": "9.0.8",
         "postcss-normalize-whitespace": "6.0.2",
         "stylelint": "17.16.0",
         "stylelint-config-recommended": "18.0.0",
