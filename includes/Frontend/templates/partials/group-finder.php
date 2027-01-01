@@ -18,6 +18,7 @@
  * @var array $args
  */
 
+use ChurchToolsPlugin\Frontend\FinderStrip;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -55,13 +56,16 @@ $rowTexts = [
         $labelId = $texts['label'] !== '' ? wp_unique_id('ctp-group-finder-' . $row['key'] . '-') : $questionId;
         // Die Wochentage sind eine geschlossene Reihe wie die Zeitraeume im
         // Eventfinder und bleiben deshalb einzeilig, statt umzubrechen.
-        $stripClass = $row['key'] === 'weekday' ? ' ctp-events__finder-strip--nowrap' : '';
+        $stripClass = FinderStrip::classes(
+            array_merge([__('Alle', 'churchtools-plugin')], $row['options']),
+            $row['key'] === 'weekday'
+        );
         ?>
         <div class="ctp-events__finder-row ctp-groups__finder-row--<?php echo esc_attr($row['key']); ?>">
             <?php if ($texts['label'] !== '') : ?>
                 <span class="ctp-events__finder-row-label" id="<?php echo esc_attr($labelId); ?>"><?php echo esc_html($texts['label']); ?></span>
             <?php endif; ?>
-            <div class="ctp-events__finder-strip<?php echo esc_attr($stripClass); ?>">
+            <div class="<?php echo esc_attr($stripClass); ?>">
                 <div class="ctp-events__finder-group" role="group" aria-labelledby="<?php echo esc_attr($labelId); ?>">
                     <button
                         type="button"

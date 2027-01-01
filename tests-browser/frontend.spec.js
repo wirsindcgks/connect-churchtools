@@ -540,3 +540,216 @@ test('Gruppenseiten: Die Kachel oeffnet weiter das Popup', async ({ page }) => {
 	await trigger.click();
 	await expect(openModal(page)).toContainText('Hauskreis Nord');
 });
+
+const pageOffset = (page) => page.evaluate(() => window.scrollY);
+
+// Rad und Uebergaenge laufen nach dem Aufruf noch weiter.
+const settle = (page) => page.waitForTimeout(400);
+
+test('Popup: Die Seite dahinter bleibt stehen', async ({ page }) => {
+	await page.setViewportSize({ width: 1000, height: 500 });
+	await page.goto('/bt-liste/');
+	await page.mouse.move(500, 250);
+	await page.mouse.wheel(0, 150);
+	await settle(page);
+
+	await page.locator('.ctp-events__card-trigger').nth(1).click();
+	await expect(openModal(page)).toHaveCount(1);
+	const before = await pageOffset(page);
+	expect(before).toBeGreaterThan(0);
+
+	// Ueber dem Popup und daneben auf dem abgedunkelten Rand.
+	for (const [x, y] of [[500, 250], [20, 250]]) {
+		await page.mouse.move(x, y);
+		await page.mouse.wheel(0, 600);
+		await settle(page);
+		expect(await pageOffset(page)).toBe(before);
+	}
+
+	await page.keyboard.press('Escape');
+	await expect(openModal(page)).toHaveCount(0);
+	expect(await pageOffset(page)).toBe(before);
+
+	await page.mouse.wheel(0, 200);
+	await expect.poll(() => pageOffset(page)).toBeGreaterThan(before);
+});
+
+const stripHeight = (strip) => strip.evaluate((element) => element.getBoundingClientRect().height);
+
+test('Finder am Handy: Die Leisten sind vor und nach dem Skript gleich hoch', async ({ browser, baseURL }) => {
+	const heights = {};
+
+	for (const javaScriptEnabled of [false, true]) {
+		const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 390, height: 800 } });
+		const page = await context.newPage();
+
+		await page.goto('/bt-liste/');
+
+		// Sechs Tags aus den Testdaten: eine Reihe, die am Handy drei Zeilen ergaebe.
+		const many = page.locator('.ctp-events__finder-row--tags .ctp-events__finder-strip');
+		await expect(many).toHaveClass(/ctp-events__finder-strip--many/);
+		const timeframe = page.locator('.ctp-events__finder-row--timeframe .ctp-events__finder-strip');
+
+		if (javaScriptEnabled) {
+			await expect(many).toHaveClass(/ctp-events__finder-strip--scroll/);
+			await page.evaluate(() => document.fonts.ready);
+		}
+
+		heights[javaScriptEnabled] = [await stripHeight(many), await stripHeight(timeframe)];
+		await context.close();
+	}
+
+	expect(heights[false]).toEqual(heights[true]);
+});
+
+const transformOf = (locator) => locator.evaluate((element) => getComputedStyle(element).transform);
+
+// Das Bild steht ungezoomt auf scale(1), das ist die Einheitsmatrix.
+const RESTING_IMAGE = 'matrix(1, 0, 0, 1, 0, 0)';
+
+test('Touch: Nach Tippen und Schliessen bleibt die Kachel nicht angehoben', async ({ browser, baseURL }) => {
+	const context = await browser.newContext({
+		baseURL,
+		hasTouch: true,
+		isMobile: true,
+		viewport: { width: 390, height: 800 },
+	});
+	const page = await context.newPage();
+	await page.goto('/bt-raster/');
+	const card = page.locator('.ctp-events__card--clickable').first();
+	const image = card.locator('.ctp-events__media img');
+
+	await card.locator('.ctp-events__card-trigger').tap();
+	await expect(openModal(page)).toContainText('Gottesdienst 1');
+	await settle(page);
+	expect(await transformOf(card)).toBe('none');
+	expect(await transformOf(image)).toBe(RESTING_IMAGE);
+
+	await page.locator('.ctp-events__modal-close').tap();
+	await expect(openModal(page)).toHaveCount(0);
+	await settle(page);
+	expect(await transformOf(card)).toBe('none');
+	expect(await transformOf(image)).toBe(RESTING_IMAGE);
+
+	await context.close();
+});
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+	test(`Bewegung beim Ueberfahren (${reducedMotion})`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion });
+		const lifted = reducedMotion === 'no-preference';
+
+		for (const [path, selector] of [['/bt-raster/', '.ctp-events__card--clickable'], ['/bt-liste/', '.ctp-events__item--clickable']]) {
+			await page.goto(path);
+			const tile = page.locator(selector).first();
+			await tile.hover();
+			await settle(page);
+
+			expect(await transformOf(tile) !== 'none', `${selector} angehoben`).toBe(lifted);
+
+			if (path === '/bt-raster/') {
+				const image = tile.locator('.ctp-events__media img');
+				expect(await transformOf(image) !== RESTING_IMAGE, 'Bild gezoomt').toBe(lifted);
+			}
+		}
+	});
+}
+
+test('Finder: Knapp ueber der Schwelle braucht die Reihe bei 440 px drei Zeilen', async ({ browser, baseURL }) => {
+	const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 440, height: 800 } });
+	const page = await context.newPage();
+	await page.goto('/bt-liste/');
+
+	// Geschaetzt 726: 58 Zeichen * 9 + 6 Knoepfe * 34.
+	const lines = await page.locator('.ctp-events__finder-row--tags .ctp-events__finder-strip').evaluate((strip) => {
+		const names = ['Alle', 'Gottesdienst', 'Jugendabend', 'Kinderkirche', 'Seniorenkreis', 'Kaffee'];
+		const group = strip.querySelector('.ctp-events__finder-group');
+		strip.classList.remove('ctp-events__finder-strip--many');
+		group.innerHTML = names.map((name) => `<button type="button" class="ctp-events__finder-btn">${name}</button>`).join('');
+
+		return new Set(Array.from(group.children, (button) => button.offsetTop)).size;
+	});
+
+	expect(lines).toBeGreaterThanOrEqual(3);
+	await context.close();
+});
+
+for (const [reducedMotion, behavior] of [['reduce', 'auto'], ['no-preference', 'smooth']]) {
+	test(`Blaettern der Leiste (${reducedMotion}): ${behavior}`, async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.emulateMedia({ reducedMotion });
+		await page.addInitScript(() => {
+			Element.prototype.scrollBy = function (options) {
+				window.ctpScrollBehavior = options.behavior;
+			};
+		});
+		await page.goto('/bt-liste/');
+
+		await page.locator('.ctp-events__finder-row--tags .ctp-events__finder-scroll--next').click();
+
+		expect(await page.evaluate(() => window.ctpScrollBehavior)).toBe(behavior);
+	});
+}
+
+// Nur echtes Tabben loest :focus-visible so aus wie bei Besuchern.
+async function tabTo(page, locator) {
+	for (let i = 0; i < 60; i += 1) {
+		await page.keyboard.press('Tab');
+
+		if (await locator.evaluate((element) => element === document.activeElement)) {
+			return;
+		}
+	}
+
+	throw new Error('Mit Tab nicht erreicht');
+}
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+	test(`Bewegung beim Tastaturfokus (${reducedMotion})`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion });
+
+		for (const [path, selector] of [['/bt-raster/', '.ctp-events__card--clickable'], ['/bt-liste/', '.ctp-events__item--clickable']]) {
+			await page.goto(path);
+			const tile = page.locator(selector).first();
+			await tabTo(page, tile.locator('.ctp-events__card-trigger'));
+			await settle(page);
+
+			expect(await transformOf(tile) !== 'none', `${selector} angehoben`).toBe(reducedMotion === 'no-preference');
+		}
+	});
+}
+
+for (const [preset, expected] of [['ruhig', 'none'], ['warm', 'matrix(1, 0, 0, 1, 0, -5)'], ['strukturiert', 'none']]) {
+	for (const input of ['Maus', 'Tastatur']) {
+		test(`Stilvorlage ${preset}: Kachel bei ${input}`, async ({ page }) => {
+			await page.goto('/bt-raster/');
+			await page.locator('.ctp-events').first().evaluate(
+				(container, name) => container.classList.add(`ctp-events--preset-${name}`),
+				preset
+			);
+			const card = page.locator('.ctp-events__card--clickable').first();
+
+			if (input === 'Maus') {
+				await card.hover();
+			} else {
+				await tabTo(page, card.locator('.ctp-events__card-trigger'));
+			}
+
+			await settle(page);
+			expect(await transformOf(card)).toBe(expected);
+		});
+	}
+}
+
+test('Finder ohne Skript: Vorgabe nur am Handy, dort mit dem Finger schiebbar', async ({ browser, baseURL }) => {
+	for (const [width, overflow, wrap] of [[440, 'auto', 'nowrap'], [441, 'visible', 'wrap']]) {
+		const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width, height: 800 } });
+		const page = await context.newPage();
+		await page.goto('/bt-liste/');
+		const group = page.locator('.ctp-events__finder-row--tags .ctp-events__finder-group');
+
+		await expect(group).toHaveCSS('overflow-x', overflow);
+		await expect(group).toHaveCSS('flex-wrap', wrap);
+		await context.close();
+	}
+});

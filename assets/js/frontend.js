@@ -1460,6 +1460,16 @@
 		// updateLiveBadges() nicht erfasst - erst der Klon hier ist erreichbar,
 		// und er muss stimmen, bevor der Dialog aufgeht.
 		updateLiveBadges();
+
+		// Hat die Seite einen Rollbalken mit Breite, haelt das Stylesheet seinen
+		// Platz frei. Nur messbar, solange noch kein Popup sie festhaelt.
+		if (!document.querySelector('.ctp-events__modal[open]')) {
+			document.documentElement.classList.toggle(
+				'ctp-page-scrolls',
+				window.innerWidth > document.documentElement.clientWidth
+			);
+		}
+
 		dialog.showModal();
 	}
 
@@ -1631,6 +1641,10 @@
 				return;
 			}
 
+			// Ab hier zaehlt die Messung: Die Vorgabe aus dem HTML fuer schmale
+			// Schirme (`--many`, siehe FinderStrip) tritt zurueck.
+			strip.classList.add('ctp-events__finder-strip--measured');
+
 			// Erst in den Umbruch zuruecksetzen, sonst misst der naechste Lauf
 			// den Schiebemodus des vorigen (dort gibt es immer genau eine Zeile).
 			strip.classList.remove('ctp-events__finder-strip--scroll');
@@ -1747,7 +1761,9 @@
 			weite = -weite;
 		}
 
-		group.scrollBy({ left: weite, behavior: 'smooth' });
+		var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		group.scrollBy({ left: weite, behavior: ruhig ? 'auto' : 'smooth' });
 	});
 
 	window.addEventListener('resize', function () {
