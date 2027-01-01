@@ -339,3 +339,89 @@ test('Backend: erzwungene Farben - Fokus am offenen Reiter ist zu sehen', async 
 
 	expect(await outline()).not.toBe(resting);
 });
+
+const rooms = () => admin('churchtools-plugin-events', '&tab=rooms');
+
+test('Backend: Laden fragt nur bei offenen Aenderungen nach', async ({ page }) => {
+	let requests = 0;
+	const dialogs = [];
+	let accept = false;
+
+	// Kein echter Abruf: Die Antwort ist ein Fehler, damit die Seite stehen bleibt.
+	await page.route('**/admin-ajax.php', (route) => {
+		if (!(route.request().postData() || '').includes('ctp_fetch_resources')) {
+			return route.continue();
+		}
+		requests++;
+
+		return route.fulfill({ json: { success: false, data: { message: 'abgefangen' } } });
+	});
+	page.on('dialog', (dialog) => {
+		dialogs.push(dialog.message());
+
+		return accept ? dialog.accept() : dialog.dismiss();
+	});
+
+	await page.goto(rooms());
+	const load = page.locator('#ctp-fetch-resources');
+	const result = page.locator('#ctp-fetch-resources-result');
+
+	await load.click();
+	await expect(result).toHaveText('abgefangen');
+	expect(dialogs).toEqual([]);
+	expect(requests).toBe(1);
+
+	await page.locator('.ctp-switch-list input[type="checkbox"]').first().click();
+	await load.click();
+	expect(dialogs).toEqual(['Die Seite lädt danach neu, ungespeicherte Änderungen gehen verloren. Trotzdem fortfahren?']);
+	await expect(load).toBeEnabled();
+	expect(requests).toBe(1);
+
+	accept = true;
+	await load.click();
+	await expect.poll(() => requests).toBe(2);
+});
+
+for (const [page_, tab, button] of [
+	['churchtools-plugin-events', 'sync', 'ctp-run-sync'],
+	['churchtools-plugin-groups', 'group_sync', 'ctp-run-group-sync'],
+	['churchtools-plugin-posts', 'post_sync', 'ctp-run-post-sync'],
+]) {
+	test(`Backend: Synchronisieren fragt bei offenen Aenderungen nach (${tab})`, async ({ page }) => {
+		let requests = 0;
+		const dialogs = [];
+
+		await page.route('**/admin-ajax.php', (route) => {
+			if (!/ctp_run_/.test(route.request().postData() || '')) {
+				return route.continue();
+			}
+			requests++;
+
+			return route.fulfill({ json: { success: false, data: { message: 'abgefangen' } } });
+		});
+		page.on('dialog', (dialog) => {
+			dialogs.push(dialog.message());
+
+			return dialog.dismiss();
+		});
+
+		await page.goto(admin(page_, `&tab=${tab}`));
+		await page.locator('.ctp-settings-form select').first().evaluate((select) => {
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		});
+		await page.locator(`#${button}`).click();
+		expect(dialogs).toHaveLength(1);
+		expect(requests).toBe(0);
+	});
+}
+
+test('Backend: Raeume - ein Hauptknopf, kein Ueberlauf', async ({ page }) => {
+	await page.goto(rooms());
+
+	await expect(page.locator('.ctp-admin .button-primary:not(.ctp-tabs a), .ctp-admin input[type="submit"]')).toHaveCount(1);
+
+	for (const width of WIDTHS) {
+		await page.setViewportSize({ width, height: 900 });
+		expect.soft(await overflow(page), `${width}`).toBe('');
+	}
+});

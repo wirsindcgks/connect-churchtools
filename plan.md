@@ -35,7 +35,8 @@ kein React, keine neue Abhängigkeit. Zwei PRs nacheinander, erst Optik, dann Au
   2026-09-11; „keine Linien“ gilt weiter.
 - **Hauptknöpfe, Schalter und Auswahl in der Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins.
 - **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation.
-- **Hilfetexte: ein Satz sichtbar, der Rest hinter „Mehr dazu“.** Hinweise zu Datenschutz und Datenverlust bleiben immer sichtbar.
+- **So wenig Text wie möglich: höchstens ein Satz je Einstellung,** und nur, wo Überschrift und Beschriftung nicht reichen. Kein „Mehr dazu“,
+  Erklärungen stehen in `docs/`. Hinweise zu Datenschutz und Datenverlust bleiben sichtbar, ebenfalls in einem Satz. *(verschärft am 2027-01-02)*
 
 ### PR 1: Optik
 
@@ -69,12 +70,24 @@ Kontrast haben, erzwungene Farben und reduzierte Bewegung funktionieren und zwei
 ein Satz, worum es geht; der Inhalt; eine Karte je Thema; Hinweise direkt bei dem, was sie erklären; Stand und Nachladen immer an
 derselben Stelle.*
 
-- Hauptaktion oben rechts neben dem Titel (synchronisieren, Kalender laden).
+*Begonnen am 2027-01-02 auf `feature/backend-aufbau`, gestapelt auf PR 1 (#147). Nach dessen Squash-Merge neu auf `main` setzen.*
+
+**Bauplan einer Seite, von oben nach unten:**
+
+1. Kopf: nur der Titel.
+2. Reiter, darunter Kennzahlen, wo sie helfen. Dann Warnungen.
+3. Eine Karte je Thema: Überschrift, höchstens ein Satz, darunter in einer Zeile der Knopf („… laden“, „Jetzt
+   synchronisieren“) mit seinem Stand („Zuletzt geladen: …“), dann der Inhalt. Aktion im Seitenkopf gebaut und verworfen (Nutzer, 2027-01-02).
+4. Speicherleiste, der einzige Hauptknopf auf Seiten zum Einstellen.
+
+**Reihenfolge:** (a) gemeinsame Bausteine und „Räume“ als Muster, dem Nutzer zeigen; (b) Tags, Kalender, Homepages; (c) Übersicht und
+Synchronisation; (d) Listen, Einbinden, Eigene Seiten, Einstellungen mit Design; (e) Texte und Bilder der Anleitung.
+
 - Räume: Auswahl und „Wenn mehrere Räume gebucht sind“ als zwei Karten, die Knöpfe für Laden und Übernehmen nicht mehr übereinander.
 - Texte mit „Haken“ und „angehakt“ an die Schalter anpassen.
 - Kennzahlen entfallen auf Verbindung, Kalender, Design und den übrigen Einstellungsreitern. Was nur dort stand, zieht in den Inhalt um.
 - Übersicht ohne doppelte Angaben: Die Zahl der Termine steht heute zweimal da.
-- „Mehr dazu“ für lange Hilfetexte (`<details>`), Text für Text durchgesehen.
+- Alle Texte drastisch kürzen, Seite für Seite.
 - Reihenfolge im Design-Tab auch per Knopf, für Tastatur und Touch.
 - Warnung, bevor „Kalender laden“ und ähnliche Knöpfe die Seite mit ungespeicherten Änderungen neu laden.
 - Bilder in der Anleitung (`docs/screenshots/`) erneuern, soweit sie das Backend zeigen.

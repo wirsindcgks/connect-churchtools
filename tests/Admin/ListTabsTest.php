@@ -29,7 +29,7 @@ final class ListTabsTest extends TestCase
     public static function switchListProvider(): array
     {
         return [
-            'Raeume' => [[RoomsTab::class, 'render'], 'resources', 'ctp-resource', 'ctp-rooms-list-label'],
+            'Raeume' => [[RoomsTab::class, 'render'], 'resources', 'ctp-resource', 'ctp-rooms-heading'],
             'Tags' => [[TagsTab::class, 'render'], 'tags', 'ctp-tag', 'ctp-tags-list-label'],
         ];
     }
@@ -95,7 +95,8 @@ final class ListTabsTest extends TestCase
         $html = $this->capture($render);
 
         preg_match_all('/<button type="button" class="([^"]*)" id="ctp-(?:fetch|sync)-/', $html, $buttons);
-        $this->assertSame($key === 'resources' ? ['button', 'button'] : ['button'], $buttons[1]);
+        // „Raeume" hat daneben „Jetzt abgleichen" als Textknopf.
+        $this->assertSame($key === 'resources' ? ['button', 'button-link'] : ['button'], $buttons[1]);
     }
 
     public function testWithoutTagsLoadingIsTheMainAction(): void

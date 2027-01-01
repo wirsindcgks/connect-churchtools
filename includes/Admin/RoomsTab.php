@@ -42,29 +42,15 @@ final class RoomsTab
             return [$a['sort_key'] ?? 0, $a['name']] <=> [$b['sort_key'] ?? 0, $b['name']];
         });
 
-        $fetched = (string) get_option(ResourceList::FETCHED_OPTION, '');
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
             <div class="ctp-panel">
                 <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
-                <h2><?php esc_html_e('Räume in der Ortsangabe', 'churchtools-plugin'); ?></h2>
+                <h2 id="ctp-rooms-heading"><?php esc_html_e('Räume als Ort', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('Ist am Termin in ChurchTools ein Ort eingetragen, gilt dieser. Fehlt er, springt ein angehakter Raum ein, sobald genau einer davon bestätigt gebucht ist. Bei mehreren bleibt die Angabe aus.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Fehlt am Termin ein Ort, steht dort der bestätigt gebuchte Raum.', 'churchtools-plugin'); ?>
                 </p>
-
-                <p class="description">
-                    <?php esc_html_e('Für Suchmaschinen und Kalender-Apps: Trägt das Feld „Ort“ an der Ressource in ChurchTools denselben Gebäudenamen wie die Anschrift der Gemeinde, kommt diese samt Koordinaten unsichtbar dazu.', 'churchtools-plugin'); ?>
-                </p>
-
-                <?php
-                SettingsPage::renderActionBar(
-                    'ctp-fetch-resources',
-                    __('Räume von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin'),
-                    false
-                );
-                ?>
 
                 <?php
                 /*
@@ -87,40 +73,33 @@ final class RoomsTab
                 // Ohne aktiven Kalender gibt es nichts zu uebernehmen, und die
                 // Antwort darauf saehe hier wie ein gescheitertes Speichern aus.
                 $applyNow = $justSaved && Settings::getEnabledCalendarIds() !== [];
+
+                $fetched = (string) get_option(ResourceList::FETCHED_OPTION, '');
+                $loaded = $fetched === '' ? '' : sprintf(
+                    /* translators: %s: date and time the room list was last fetched */
+                    __('Zuletzt geladen: %s', 'churchtools-plugin'),
+                    (string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched)
+                );
                 ?>
-                <div class="ctp-rooms-apply" data-auto="<?php echo $applyNow ? '1' : '0'; ?>">
-                    <?php
-                    SettingsPage::renderActionBar(
-                        'ctp-sync-rooms',
-                        __('Änderungen übernehmen', 'churchtools-plugin'),
-                        __('Änderungen werden mit dem nächsten Abgleich sichtbar. Er startet nach dem Speichern von selbst.', 'churchtools-plugin'),
-                        false
-                    );
-                    ?>
-                    <p class="description" id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
+                <div class="ctp-rooms-bar">
+                    <?php SettingsPage::renderActionBar('ctp-fetch-resources', __('Räume laden', 'churchtools-plugin'), $loaded, false); ?>
+                    <div class="ctp-rooms-apply" data-auto="<?php echo $applyNow ? '1' : '0'; ?>">
+                        <p id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
+                        <button type="button" class="button-link" id="ctp-sync-rooms">
+                            <?php esc_html_e('Jetzt abgleichen', 'churchtools-plugin'); ?>
+                        </button>
+                        <span class="ctp-inline-status" id="ctp-sync-rooms-result" role="status" aria-live="polite"></span>
+                    </div>
                 </div>
 
                 <?php if ($resources === []) : ?>
                     <div class="notice notice-info inline">
                         <p>
-                            <?php esc_html_e('Keine Räume bekannt. Entweder verwendet die Instanz keine Ressourcen, oder dem API-Key fehlt in ChurchTools die Freigabe „Ressource sehen“ (getrennt vom Recht für das Ressourcen-Modul).', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Keine Räume gefunden. Fehlt dem API-Key in ChurchTools die Freigabe „Ressource sehen“?', 'churchtools-plugin'); ?>
                         </p>
                     </div>
                 <?php else : ?>
-                    <?php if ($fetched !== '') : ?>
-                        <p class="description">
-                            <?php
-                            printf(
-                                /* translators: %s: date and time the room list was last fetched */
-                                esc_html__('Zuletzt geladen: %s', 'churchtools-plugin'),
-                                esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched))
-                            );
-                            ?>
-                        </p>
-                    <?php endif; ?>
-
-                    <p class="ctp-switch-list__label" id="ctp-rooms-list-label"><?php esc_html_e('Als Ortsangabe zeigen', 'churchtools-plugin'); ?></p>
-                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-rooms-list-label">
+                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-rooms-heading">
                         <?php foreach ($resources as $id => $resource) : ?>
                             <li>
                                 <?php
@@ -151,64 +130,51 @@ final class RoomsTab
                             </li>
                         <?php endforeach; ?>
                     </ul>
-
-                    <p class="description">
-                        <?php esc_html_e('Sparsam anhaken: Je mehr Räume ausgewählt sind, desto öfter sind mehrere zugleich gebucht, und die Ortsangabe bleibt leer. Richtig sind die wenigen, die allein einen Termin verorten.', 'churchtools-plugin'); ?>
-                    </p>
-
-                    <h3><?php esc_html_e('Wenn für einen Termin mehrere Räume gebucht sind', 'churchtools-plugin'); ?></h3>
-
-                    <?php $mode = ResourceList::mode(); ?>
-                    <fieldset>
-                        <p>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
-                                    value="<?php echo esc_attr(RoomLookup::MODE_ALL); ?>"
-                                    <?php checked($mode, RoomLookup::MODE_ALL); ?>
-                                >
-                                <?php esc_html_e('Alle ausgewählten Räume nennen, durch Komma getrennt', 'churchtools-plugin'); ?>
-                            </label><br>
-                            <span class="description">
-                                <?php esc_html_e('Zeigt alle gebuchten ausgewählten Räume; bei vielen wird die Ortsangabe zur Aufzählung.', 'churchtools-plugin'); ?>
-                            </span>
-                        </p>
-
-                        <p>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
-                                    value="<?php echo esc_attr(RoomLookup::MODE_SINGLE); ?>"
-                                    <?php checked($mode, RoomLookup::MODE_SINGLE); ?>
-                                >
-                                <?php esc_html_e('Nur nennen, wenn genau ein ausgewählter Raum gebucht ist', 'churchtools-plugin'); ?>
-                            </label><br>
-                            <span class="description">
-                                <?php esc_html_e('Nicht ausgewählte Räume zählen dabei nicht mit: Sind daneben weitere belegt, erscheint trotzdem der eine ausgewählte.', 'churchtools-plugin'); ?>
-                            </span>
-                        </p>
-
-                        <p>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
-                                    value="<?php echo esc_attr(RoomLookup::MODE_EXCLUSIVE); ?>"
-                                    <?php checked($mode, RoomLookup::MODE_EXCLUSIVE); ?>
-                                >
-                                <?php esc_html_e('Nur nennen, wenn für den Termin sonst kein weiterer Raum gebucht ist', 'churchtools-plugin'); ?>
-                            </label><br>
-                            <span class="description">
-                                <?php esc_html_e('Die vorsichtigste Einstellung: Jede weitere Buchung lässt die Ortsangabe aus, auch die eines nicht ausgewählten Raums.', 'churchtools-plugin'); ?>
-                            </span>
-                        </p>
-                    </fieldset>
                 <?php endif; ?>
             </div>
-            <?php SettingsPage::renderSaveBar(); ?>
+            <?php
+            if ($resources !== []) {
+                self::renderModeCard();
+            }
+
+            SettingsPage::renderSaveBar();
+            ?>
         </form>
+        <?php
+    }
+
+    /**
+     * Die zweite Karte: was gilt, wenn mehrere Raeume gebucht sind. Ohne
+     * bekannte Raeume gibt es dazu nichts zu waehlen.
+     */
+    private static function renderModeCard(): void
+    {
+        $mode = ResourceList::mode();
+        $options = [
+            RoomLookup::MODE_ALL => __('Alle nennen', 'churchtools-plugin'),
+            RoomLookup::MODE_SINGLE => __('Nur nennen, wenn genau ein eingeschalteter gebucht ist', 'churchtools-plugin'),
+            RoomLookup::MODE_EXCLUSIVE => __('Nur nennen, wenn sonst gar kein Raum gebucht ist', 'churchtools-plugin'),
+        ];
+        ?>
+        <div class="ctp-panel">
+            <h2><?php esc_html_e('Bei mehreren Räumen', 'churchtools-plugin'); ?></h2>
+
+            <fieldset>
+                <legend class="screen-reader-text"><?php esc_html_e('Bei mehreren Räumen', 'churchtools-plugin'); ?></legend>
+                <?php foreach ($options as $value => $label) : ?>
+                    <div class="ctp-radio-option">
+                        <input
+                            type="radio"
+                            id="ctp-rooms-mode-<?php echo esc_attr($value); ?>"
+                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
+                            value="<?php echo esc_attr($value); ?>"
+                            <?php checked($mode, $value); ?>
+                        >
+                        <label for="ctp-rooms-mode-<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></label>
+                    </div>
+                <?php endforeach; ?>
+            </fieldset>
+        </div>
         <?php
     }
 
@@ -228,7 +194,7 @@ final class RoomsTab
 
         return sprintf(
             /* translators: 1: number of events with a location, 2: total number of stored events */
-            __('Ortsangabe vorhanden: %1$d von %2$d gespeicherten Terminen.', 'churchtools-plugin'),
+            __('Termine mit Ort: %1$d von %2$d', 'churchtools-plugin'),
             $repository->countWithLocation(),
             $gesamt
         );

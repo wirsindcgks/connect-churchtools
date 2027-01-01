@@ -152,39 +152,9 @@ final class SettingsPage
      * Hauptmenuepunkts: Sobald ein Menuepunkt Untereintraege hat, verlinkt er
      * auf den ersten davon (wp-admin/menu-header.php), und ein Klick auf
      * „ChurchTools" soll weiter dorthin fuehren, wo er immer hinfuehrte.
-     */
-    /**
-     * Die Unterzeile im Kopf jeder Bereichsseite. Die Ueberschrift ist
-     * der Name des Menueeintrags (Nutzerwunsch 2026-09-14: „matche sie auf das
-     * entsprechende Menue") - vorher stand auf jeder Seite „ChurchTools
-     * Events" mit einer Unterzeile ueber Kalender, auch unter „Gruppen".
      *
-     * @return array{tagline: string}
+     * @return non-falsy-string
      */
-    private static function areaHeader(string $area): array
-    {
-        $headers = [
-            'overview' => [
-                'tagline' => __('Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
-            ],
-            'events' => [
-                'tagline' => __('Termine aus ChurchTools-Kalendern synchronisieren und anzeigen.', 'churchtools-plugin'),
-            ],
-            'groups' => [
-                'tagline' => __('Gruppen aus den Gruppen-Homepages in ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
-            ],
-            'posts' => [
-                'tagline' => __('Beiträge öffentlicher Gruppen aus ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
-            ],
-            'settings' => [
-                'tagline' => __('Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge.', 'churchtools-plugin'),
-            ],
-        ];
-
-        return $headers[$area] ?? $headers['overview'];
-    }
-
-    /** @return non-falsy-string */
     public static function areaSlug(string $area): string
     {
         return $area === 'overview' ? self::PAGE_SLUG : self::PAGE_SLUG . '-' . $area;
@@ -326,6 +296,7 @@ final class SettingsPage
                 'chooseImage' => __('Bild wählen', 'churchtools-plugin'),
                 'checkFailed' => __('Prüfung fehlgeschlagen', 'churchtools-plugin'),
                 'copied' => __('Kopiert!', 'churchtools-plugin'),
+                'discardChanges' => __('Die Seite lädt danach neu, ungespeicherte Änderungen gehen verloren. Trotzdem fortfahren?', 'churchtools-plugin'),
             ],
         ]);
 
@@ -1787,14 +1758,8 @@ final class SettingsPage
         <div class="wrap ctp-admin">
             <?php
             $area = self::currentArea();
-            $areaHeader = self::areaHeader($area);
             ?>
-            <div class="ctp-admin-header">
-                <h1><?php echo esc_html(self::areas()[$area]); ?></h1>
-            </div>
-            <p class="ctp-admin-tagline">
-                <?php echo esc_html($areaHeader['tagline']); ?>
-            </p>
+            <h1 class="ctp-admin-title"><?php echo esc_html(self::areas()[$area]); ?></h1>
             <?php // Ohne diese Marke schiebt wp-admin Meldungen hinter das h1, also in die Kopfzeile. ?>
             <hr class="wp-header-end">
             <?php

@@ -178,20 +178,6 @@ final class SettingsPageTest extends TestCase
         $this->assertSame('status', $this->currentTab(), 'Unbekannte Seite: Uebersicht.');
     }
 
-    /** Jede Bereichsseite traegt ihre eigene Unterzeile, keine faellt auf die der Uebersicht zurueck. */
-    public function testEveryAreaHasItsOwnHeader(): void
-    {
-        $method = new ReflectionMethod(SettingsPage::class, 'areaHeader');
-        $zeilen = [];
-
-        foreach (array_keys($this->invokePrivate('areas')) as $area) {
-            $header = $method->invoke(null, $area);
-            $zeilen[] = $header['tagline'];
-        }
-
-        $this->assertSame($zeilen, array_unique($zeilen));
-    }
-
     /**
      * Jeder Bereich des Design-Tabs muss auch Felder haben: Die Navigation
      * baut sich aus designSections(), die Inhalte holt DesignTab::render() dagegen

@@ -55,6 +55,12 @@
 		element.dispatchEvent(new Event('change', { bubbles: true }));
 	}
 
+	// „… laden“ und „Jetzt synchronisieren“ laden bei Erfolg die Seite neu;
+	// offene Aenderungen waeren dann weg.
+	function ctpMayReload() {
+		return !document.querySelector('.ctp-settings-form--dirty') || window.confirm(labels.discardChanges);
+	}
+
 	// The instance/API-key inputs live on the "Verbindung" tab, but
 	// "Kalender laden" sits on the "Kalender" tab — reading .value off a
 	// getElementById() that returned null threw a TypeError there and left
@@ -155,6 +161,10 @@
 	});
 
 	document.getElementById('ctp-fetch-calendars')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-calendars-result');
 		button.disabled = true;
@@ -189,6 +199,10 @@
 	});
 
 	document.getElementById('ctp-fetch-resources')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-resources-result');
 		button.disabled = true;
@@ -222,6 +236,10 @@
 
 	// Der Knopf „Tags von ChurchTools laden" (2.3) - wie der fuer die Raeume.
 	document.getElementById('ctp-fetch-tags')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-tags-result');
 		button.disabled = true;
@@ -327,6 +345,10 @@
 		['ctp-run-post-sync', 'ctp_run_post_sync', nonces.runPostSync, labels.syncing],
 	].forEach(function (entry) {
 		document.getElementById(entry[0])?.addEventListener('click', function () {
+			if (!ctpMayReload()) {
+				return;
+			}
+
 			var button = this;
 			var result = document.getElementById(entry[0] + '-result');
 			button.disabled = true;
@@ -357,6 +379,10 @@
 	});
 
 	document.getElementById('ctp-run-sync')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-run-sync-result');
 		button.disabled = true;

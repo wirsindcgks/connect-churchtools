@@ -64,7 +64,7 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Reiter als graue Umschaltleiste, ohne Linien.** Ersetzt die klassischen Buttons vom 2026-09-11. *(2027-01-01)*
 - **Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins. So gehört die Seite zum übrigen Backend. *(2027-01-01)*
 - **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation. *(2027-01-01)*
-- **Hilfetexte: ein Satz sichtbar, der Rest hinter „Mehr dazu“.** Hinweise zu Datenschutz und Datenverlust bleiben immer sichtbar. *(2027-01-01)*
+- **So wenig Text wie möglich: höchstens ein Satz je Einstellung,** und nur, wo Überschrift und Beschriftung nicht reichen. Erklärungen stehen in der Doku. Hinweise zu Datenschutz und Datenverlust bleiben sichtbar. *(2027-01-02)*
 - **Eigenes CSS statt einer UI-Bibliothek.** shadcn/ui und Verwandte brauchen React; übernommen ist nur die Gestaltung. *(2027-01-01)*
 
 ## Versionen, Verteilung und Name
