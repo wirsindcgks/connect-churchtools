@@ -17,11 +17,12 @@
 	var labels = config.labels;
 
 	/*
-	 * Sobald ein Feld angefasst wurde, sagt die Leiste am Fuss des
-	 * Formulars, dass etwas offen ist. Ohne diesen Hinweis ist der Zustand
-	 * nicht zu erkennen: Im Design-Tab schalten die beiden Vorschauen beim
-	 * Wechseln der Vorlage sofort um, die Seite sieht also fertig aus,
-	 * obwohl noch nichts gespeichert ist.
+	 * Weicht ein Feld vom Stand beim Laden ab, sagt die Leiste am Fuss des
+	 * Formulars, dass etwas offen ist; steht alles wieder wie vorher,
+	 * verschwindet der Hinweis. Ohne ihn ist der Zustand nicht zu erkennen:
+	 * Im Design-Tab schalten die beiden Vorschauen beim Wechseln der Vorlage
+	 * sofort um, die Seite sieht also fertig aus, obwohl noch nichts
+	 * gespeichert ist.
 	 *
 	 * Hier und nicht in admin-design.js, weil die Leiste auf jedem Tab mit
 	 * einem Einstellungsformular steht und jenes Skript nur im Design-Tab
@@ -34,21 +35,35 @@
 	 * Wer ein Feld per Skript aendert, loest dafuer selbst ein bubbelndes
 	 * `change` aus (siehe ctpChanged()).
 	 */
-	Array.prototype.forEach.call(document.querySelectorAll('.ctp-settings-form'), function (form) {
-		var markDirty = function (event) {
-			// Ein Feld ohne Namen wird nicht gespeichert (Kalenderfilter,
-			// Hex-Feld - fuer das meldet sich der Farbwaehler selbst).
-			if (event.target.matches('input, select, textarea') && !event.target.name) {
-				return;
+	function ctpFormState(form) {
+		// Nicht FormData: Das laesst gesperrte Felder aus, und gesperrt wird
+		// hier auch nur fuer die Anzeige. Felder ohne Namen werden nicht
+		// gespeichert (Kalenderfilter, Hex-Feld).
+		return JSON.stringify(Array.prototype.filter.call(form.elements, function (field) {
+			return field.name && field.matches('input, select, textarea');
+		}).map(function (field) {
+			if (field.type === 'checkbox' || field.type === 'radio') {
+				return [field.name, field.value, field.checked];
 			}
-			form.classList.add('ctp-settings-form--dirty');
+			if (field.type === 'select-multiple') {
+				return [field.name, Array.prototype.map.call(field.selectedOptions, function (option) {
+					return option.value;
+				})];
+			}
+
+			return [field.name, field.value];
+		}));
+	}
+
+	Array.prototype.forEach.call(document.querySelectorAll('.ctp-settings-form'), function (form) {
+		var saved = ctpFormState(form);
+		var compare = function () {
+			form.classList.toggle('ctp-settings-form--dirty', ctpFormState(form) !== saved);
 		};
-		form.addEventListener('change', markDirty);
-		form.addEventListener('input', markDirty);
-		// Die Reihenfolge-Editoren aendern ein verstecktes Feld per Skript,
-		// und dabei feuert `change` nicht von selbst - der Zug mit der Maus
-		// ist die Aenderung, die man am ehesten vergisst zu speichern.
-		form.addEventListener('drop', markDirty);
+		form.addEventListener('change', compare);
+		form.addEventListener('input', compare);
+		// Nach „Zurueck" fuellt der Browser die Felder ohne Ereignis wieder.
+		window.addEventListener('pageshow', compare);
 	});
 
 	function ctpChanged(element) {

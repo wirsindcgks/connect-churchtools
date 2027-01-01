@@ -249,8 +249,35 @@ test('Backend: Farbzeile bleibt einzeilig, Zuruecksetzen nur bei eigener Farbe',
 
 const DIRTY = /ctp-settings-form--dirty/;
 
-// Nimmt die Markierung zurueck, damit der naechste Schritt fuer sich zaehlt.
-const settle = (form) => form.evaluate((element) => element.classList.remove('ctp-settings-form--dirty'));
+test('Backend: Hinweis verschwindet, wenn alles wieder wie gespeichert steht', async ({ page }) => {
+	await page.goto(admin('churchtools-plugin-events', '&tab=rooms'));
+	const form = page.locator('form.ctp-settings-form');
+	const rooms = page.locator('.ctp-tile-grid input[type="checkbox"]');
+	const modes = page.locator('.ctp-settings-form input[type="radio"]');
+	const mode = await modes.evaluateAll((list) => list.findIndex((radio) => radio.checked));
+
+	await rooms.nth(0).click();
+	await rooms.nth(1).click();
+	await expect.soft(form).toHaveClass(DIRTY);
+	await rooms.nth(0).click();
+	await expect.soft(form, 'eine Aenderung bleibt offen').toHaveClass(DIRTY);
+	await rooms.nth(1).click();
+	await expect.soft(form, 'Schalter zurueck').not.toHaveClass(DIRTY);
+	await expect.soft(page.locator('.ctp-save-bar__dirty')).toBeHidden();
+
+	await modes.nth(mode === 0 ? 1 : 0).check({ force: true });
+	await expect.soft(form).toHaveClass(DIRTY);
+	await modes.nth(mode).check({ force: true });
+	await expect.soft(form, 'Auswahl zurueck').not.toHaveClass(DIRTY);
+
+	await page.goto(admin('churchtools-plugin-events', '&tab=sync'));
+	const number = page.locator('.ctp-settings-form input[type="number"]').first();
+	const before = await number.inputValue();
+	await number.fill('301');
+	await expect.soft(form).toHaveClass(DIRTY);
+	await number.fill(before);
+	await expect.soft(form, 'Zahl zurueck').not.toHaveClass(DIRTY);
+});
 
 test('Backend: Kalender - Filtern ist keine Aenderung, Skript-Aenderungen sind eine', async ({ page }) => {
 	await page.goto(calendars());
@@ -265,23 +292,25 @@ test('Backend: Kalender - Filtern ist keine Aenderung, Skript-Aenderungen sind e
 	await expect.soft(form, 'Alle aktivieren').toHaveClass(DIRTY);
 	await expect.soft(page.locator('.ctp-calendar-card.is-disabled')).toHaveCount(0);
 
-	// Schon alle aktiv: nichts geaendert.
-	await settle(form);
-	await page.locator('.ctp-calendar-bulk[data-enable="1"]').click();
-	await expect.soft(form).not.toHaveClass(DIRTY);
-
-	await page.locator('.ctp-calendar-card[data-id="1"] .ctp-color-hex').fill('#123456');
+	await page.reload();
+	const hex = page.locator('.ctp-calendar-card[data-id="1"] .ctp-color-hex');
+	const color = await hex.inputValue();
+	await hex.fill('#123456');
 	await expect.soft(form, 'Hex-Eingabe').toHaveClass(DIRTY);
+	await hex.fill(color);
+	await expect.soft(form, 'Hex-Eingabe zurueck').not.toHaveClass(DIRTY);
 
-	// Ohne Mediendialog: den Knopf zeigen, den ein gewaehltes Bild zeigt.
-	await settle(form);
+	// Ohne Mediendialog: das Feld fuellen, wie es ein gewaehltes Bild tut.
 	const remove = page.locator('.ctp-image-remove').first();
 	await remove.evaluate((button) => {
-		button.closest('.ctp-image-field').querySelector('.ctp-image-id').value = '5';
+		const input = button.closest('.ctp-image-field').querySelector('.ctp-image-id');
+		input.value = '5';
+		input.dispatchEvent(new Event('change', { bubbles: true }));
 		button.hidden = false;
 	});
+	await expect.soft(form, 'Bild gewaehlt').toHaveClass(DIRTY);
 	await remove.click();
-	await expect.soft(form, 'Bild entfernen').toHaveClass(DIRTY);
+	await expect.soft(form, 'Bild wieder entfernt').not.toHaveClass(DIRTY);
 });
 
 test('Backend: Design - die Reihenfolge-Knoepfe sind eine Aenderung', async ({ page }) => {
@@ -296,14 +325,13 @@ test('Backend: Design - die Reihenfolge-Knoepfe sind eine Aenderung', async ({ p
 	await page.locator('#ctp-design-add-spacer').click();
 	await expect.soft(form, 'Abstand einfuegen').toHaveClass(DIRTY);
 
-	await settle(form);
 	await page.locator('#ctp-design-order .ctp-order-item__remove').click();
-	await expect.soft(form, 'Abstand entfernen').toHaveClass(DIRTY);
+	await expect.soft(form, 'Abstand wieder entfernt').not.toHaveClass(DIRTY);
 
-	await page.locator('#ctp-design-order').evaluate((list) => list.appendChild(list.firstElementChild));
-	await settle(form);
+	await page.locator('#ctp-design-add-spacer').click();
+	await expect.soft(form).toHaveClass(DIRTY);
 	await reset.click();
-	await expect.soft(form, 'Reihenfolge zuruecksetzen').toHaveClass(DIRTY);
+	await expect.soft(form, 'Reihenfolge zurueckgesetzt').not.toHaveClass(DIRTY);
 });
 
 for (const [section, id] of [['tile', 'ctp-design-order'], ['detail', 'ctp-design-detail-order']]) {
@@ -418,6 +446,7 @@ for (const [page_, tab, button] of [
 
 		await page.goto(admin(page_, `&tab=${tab}`));
 		await page.locator('.ctp-settings-form select').first().evaluate((select) => {
+			select.selectedIndex = select.selectedIndex === 0 ? 1 : 0;
 			select.dispatchEvent(new Event('change', { bubbles: true }));
 		});
 		await page.locator(`#${button}`).click();
