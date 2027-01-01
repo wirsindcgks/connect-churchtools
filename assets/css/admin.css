@@ -262,13 +262,51 @@ body {
  * instead of stacked — the two panels lose their own max-width/margin here so
  * the grid columns are what sizes them, same panel chrome otherwise. Falls
  * back to a single column once there isn't room for both side by side. */
+.ctp-split,
 .ctp-design-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 24px;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0;
+}
+
+.ctp-design-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Einstellungen links, Vorschau rechts; die Vorschau bleibt beim Scrollen
+ * stehen (32px Admin-Leiste plus Abstand). */
+.ctp-split {
+    grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.ctp-split__main {
+    min-width: 0;
+}
+
+.ctp-split .ctp-panel {
+    max-width: none;
+    margin: 0;
+}
+
+.ctp-split__main > .ctp-panel + .ctp-panel {
+    margin-top: 20px;
+}
+
+.ctp-split__aside {
+    position: sticky;
+    top: 48px;
+}
+
+@media (max-width: 1279px) {
+    .ctp-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ctp-split__aside {
+        position: static;
+    }
 }
 
 
@@ -305,29 +343,23 @@ body {
     gap: 16px;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0 0;
-    /* Ohne offene Aenderungen steht die Leiste ruhig im Fluss. Der Rahmen ist
-       schon da, damit sich beim Wechsel nichts verschiebt. */
-    padding: 12px 0;
-    border: 1px solid transparent;
+    /* Eine Karte wie die darueber, auf denselben Kanten. */
+    padding: 14px 24px;
+    border: 1px solid var(--ctp-admin-border);
     border-radius: var(--ctp-admin-radius);
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-shadow);
 }
 
-/* Erst mit offenen Aenderungen schwebt sie am unteren Fensterrand. */
+/* Mit offenen Aenderungen schwebt sie am unteren Fensterrand und faerbt sich
+ * ein: Der Rahmen allein faellt nicht auf, weil die Leiste immer einen hat. */
 .ctp-settings-form--dirty .ctp-save-bar {
     position: sticky;
     bottom: 16px;
     z-index: 20;
-    padding: 12px 12px 12px 20px;
-    border-color: var(--ctp-admin-border);
-    background: var(--ctp-admin-surface);
-    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
-}
-
-/* Erzwungene Farben zeichnen auch durchsichtige Rahmen. */
-@media (forced-colors: active) {
-    .ctp-settings-form:not(.ctp-settings-form--dirty) .ctp-save-bar {
-        border-color: Canvas;
-    }
+    border-color: #dba617;
+    background: color-mix(in srgb, #dba617 14%, var(--ctp-admin-surface));
+    box-shadow: 0 0 0 1px #dba617, 0 12px 32px -8px rgba(0, 0, 0, 0.25);
 }
 
 .ctp-save-bar .button {
@@ -349,9 +381,18 @@ body {
 }
 
 .ctp-settings-form--dirty .ctp-save-bar__dirty {
-    display: inline;
-    color: var(--ctp-admin-warn);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ctp-admin-text);
+    font-size: 14px;
     font-weight: 600;
+}
+
+.ctp-save-bar__dirty::before {
+    content: '\f534';
+    color: var(--ctp-admin-warn);
+    font: 20px/1 dashicons, sans-serif;
 }
 
 /* `minmax(0, 1fr)` statt `1fr`: Sonst waechst die Spalte auf die
@@ -1932,7 +1973,7 @@ ul.ctp-hint-list li::before {
 }
 
 /*
- * Reiter „Raeume" und „Tags": Schalter links, Name direkt daneben; das Label
+ * Reiter „Tags": Schalter links, Name direkt daneben; das Label
  * fuellt den Rest der Zeile, damit sie ganz klickbar ist. Ab genug Breite
  * mehrspaltig.
  */
@@ -1971,33 +2012,169 @@ ul.ctp-hint-list li::before {
     overflow-wrap: anywhere;
 }
 
-/* Reiter „Raeume": links Laden und Stand, rechts die Zusammenfassung mit
- * „Jetzt abgleichen". */
-.ctp-rooms-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin: 16px 0;
+/*
+ * Kachel zum Ankreuzen: Das Label ist die ganze Flaeche, das Kaestchen oder
+ * Radiofeld bleibt sichtbar. Ohne :has() fehlt nur die Toenung.
+ */
+.ctp-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(260px, calc(50% - 6px))), 1fr));
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.ctp-rooms-bar .ctp-toolbar {
+.ctp-tile-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 0;
 }
 
+@media (max-width: 782px) {
+    .ctp-tile-grid--three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ctp-tile-grid li {
+    min-width: 0;
+    margin: 0;
+}
+
+.ctp-tile {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    min-height: 66px;
+    padding: 14px 16px;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: 10px;
+    background: var(--ctp-admin-surface);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.ctp-tile-grid--compact .ctp-tile {
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.ctp-admin .ctp-panel .ctp-tile input[type="checkbox"],
+.ctp-admin .ctp-panel .ctp-tile input[type="radio"] {
+    flex: none;
+    margin: 0;
+}
+
+.ctp-tile__name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ctp-tile__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--ctp-admin-subtle);
+    color: var(--ctp-admin-muted);
+}
+
+@media (hover: hover) {
+    .ctp-tile:hover {
+        border-color: var(--ctp-admin-control-border);
+    }
+}
+
+.ctp-tile:has(input:checked) {
+    border-color: var(--ctp-admin-accent);
+    background: color-mix(in srgb, var(--ctp-admin-accent) 5%, var(--ctp-admin-surface));
+    box-shadow: 0 0 0 1px var(--ctp-admin-accent);
+}
+
+.ctp-tile:has(input:checked) .ctp-tile__icon {
+    background: color-mix(in srgb, var(--ctp-admin-accent) 12%, var(--ctp-admin-surface));
+    color: var(--ctp-admin-accent);
+}
+
+.ctp-tile:has(:focus-visible) {
+    outline: 2px solid var(--ctp-admin-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-tile {
+        transition: border-color 0.15s, background-color 0.15s;
+    }
+}
+
+@media (forced-colors: active) {
+    .ctp-tile:has(input:checked) {
+        border: 3px double Highlight;
+    }
+
+    .ctp-tile:has(:focus-visible) {
+        outline: 3px solid Highlight;
+    }
+}
+
+.ctp-panel .ctp-toolbar .button .dashicons {
+    width: 16px;
+    height: 16px;
+    margin: -2px 4px 0 0;
+    font-size: 16px;
+    line-height: 16px;
+    vertical-align: middle;
+}
+
+/* Reiter „Raeume": wie viele Termine eine Ortsangabe haben. */
 .ctp-rooms-apply {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 18px;
+    color: var(--ctp-admin-muted);
 }
 
 .ctp-rooms-apply p {
     margin: 0;
 }
 
+.ctp-rooms-apply__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ctp-meter {
+    display: inline-block;
+    overflow: hidden;
+    width: min(130px, 30vw);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ctp-admin-track);
+}
+
+.ctp-meter[hidden] {
+    display: none;
+}
+
+.ctp-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--ctp-admin-accent);
+}
+
 .ctp-admin .ctp-rooms-apply .button-link {
+    min-height: 24px;
     color: var(--ctp-admin-accent);
 }
 
@@ -2006,19 +2183,141 @@ ul.ctp-hint-list li::before {
     cursor: default;
 }
 
-.ctp-radio-option {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 8px;
-    align-items: start;
+/* Reiter „Raeume": die Vorschau. */
+.ctp-panel.ctp-room-preview {
+    overflow: hidden;
+    padding: 0;
 }
 
-.ctp-radio-option + .ctp-radio-option {
-    margin-top: 12px;
+.ctp-room-preview__head {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--ctp-admin-line);
 }
 
-.ctp-radio-option input[type="radio"] {
-    margin: 2px 0 0;
+.ctp-panel .ctp-room-preview__head h2 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.ctp-room-preview__label {
+    margin: 12px 0 8px;
+    color: var(--ctp-admin-muted);
+    font-size: 12px;
+}
+
+.ctp-room-preview__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ctp-admin .ctp-chip {
+    min-height: 28px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border: 1px solid var(--ctp-admin-control-border);
+    border-radius: 20px;
+    background: var(--ctp-admin-surface);
+    color: var(--ctp-admin-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.ctp-admin .ctp-chip[aria-pressed="true"] {
+    border-color: var(--ctp-admin-text);
+    background: var(--ctp-admin-text);
+    color: var(--ctp-admin-surface);
+}
+
+.ctp-admin .ctp-chip:focus-visible {
+    outline: 2px solid var(--ctp-admin-accent);
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    .ctp-admin .ctp-chip,
+    .ctp-admin .ctp-rooms-apply .button-link {
+        min-height: 40px;
+    }
+}
+
+@media (forced-colors: active) {
+    .ctp-admin .ctp-chip[aria-pressed="true"] {
+        border: 3px double Highlight;
+    }
+}
+
+.ctp-room-preview__stage {
+    padding: 20px;
+    background: var(--ctp-admin-subtle);
+}
+
+.ctp-room-preview__card {
+    overflow: hidden;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: 12px;
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-shadow);
+}
+
+.ctp-room-preview__image {
+    height: 120px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ctp-admin-accent) 70%, #000), color-mix(in srgb, var(--ctp-admin-accent) 45%, #fff));
+}
+
+.ctp-room-preview__body {
+    padding: 16px;
+}
+
+.ctp-room-preview__body p {
+    margin: 0;
+}
+
+.ctp-room-preview__date {
+    color: var(--ctp-admin-muted);
+    font-size: 12px;
+}
+
+.ctp-room-preview__body .ctp-room-preview__title {
+    margin: 2px 0 10px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ctp-room-preview__body .ctp-room-preview__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--ctp-admin-accent) 7%, var(--ctp-admin-surface));
+    color: var(--ctp-admin-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ctp-room-preview__place .dashicons {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ctp-admin-accent);
+    font-size: 16px;
+}
+
+.ctp-room-preview__body .ctp-room-preview__place.is-empty {
+    padding: 0;
+    background: none;
+    color: var(--ctp-admin-muted);
+    font-weight: 400;
+}
+
+.ctp-room-preview__place.is-empty .dashicons {
+    display: none;
 }
 
 /*

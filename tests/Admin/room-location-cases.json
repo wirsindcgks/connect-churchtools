@@ -1,0 +1,13 @@
+{
+    "rooms": [
+        { "id": 1, "name": "Saal", "enabled": true },
+        { "id": 2, "name": "Küche", "enabled": true },
+        { "id": 3, "name": "Raum 01", "enabled": false }
+    ],
+    "cases": [
+        { "booked": [1, 2], "all": "Saal, Küche", "single": "", "exclusive": "" },
+        { "booked": [1, 3], "all": "Saal", "single": "Saal", "exclusive": "" },
+        { "booked": [1], "all": "Saal", "single": "Saal", "exclusive": "Saal" },
+        { "booked": [], "all": "", "single": "", "exclusive": "" }
+    ]
+}

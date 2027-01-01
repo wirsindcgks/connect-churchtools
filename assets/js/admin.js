@@ -288,6 +288,7 @@
 
 		var result = document.getElementById('ctp-sync-rooms-result');
 		var summary = document.getElementById('ctp-rooms-summary');
+		var meter = document.getElementById('ctp-rooms-meter');
 
 		function uebernehmen() {
 			button.disabled = true;
@@ -313,6 +314,11 @@
 							summary.textContent = data.data.location_summary;
 						}
 
+						if (meter && data.data && typeof data.data.location_percent === 'number') {
+							meter.firstElementChild.style.width = data.data.location_percent + '%';
+							meter.hidden = false;
+						}
+
 						return;
 					}
 
@@ -331,6 +337,60 @@
 		if (block.dataset.auto === '1') {
 			uebernehmen();
 		}
+	})();
+
+	/*
+	 * Die Vorschau im Tab „Raeume". Die Rechnung ist dieselbe wie
+	 * Sync\RoomLookup::fromBookings(): genannt wird, was eingeschaltet und
+	 * gebucht ist, in der Reihenfolge der Liste.
+	 */
+	window.ctpRoomLocation = function (rooms, mode) {
+		var booked = rooms.filter(function (room) { return room.booked; });
+		var hits = booked.filter(function (room) { return room.enabled && room.name !== ''; });
+
+		if (mode !== 'all' && (hits.length !== 1 || (mode === 'exclusive' && booked.length > 1))) {
+			return '';
+		}
+
+		return hits.map(function (room) { return room.name; }).join(', ');
+	};
+
+	(function () {
+		var place = document.getElementById('ctp-room-preview-place');
+
+		if (!place) {
+			return;
+		}
+
+		var form = place.closest('form');
+		var chips = form.querySelectorAll('.ctp-chip');
+
+		function update() {
+			var rooms = Array.prototype.map.call(form.querySelectorAll('input[type="checkbox"][data-room]'), function (box) {
+				var chip = form.querySelector('.ctp-chip[data-room="' + box.dataset.room + '"]');
+
+				return {
+					name: box.parentNode.querySelector('.ctp-tile__name').textContent.trim(),
+					enabled: box.checked,
+					booked: chip !== null && chip.getAttribute('aria-pressed') === 'true',
+				};
+			});
+			var mode = form.querySelector('input[type="radio"][name$="[rooms_mode]"]:checked');
+			var text = window.ctpRoomLocation(rooms, mode ? mode.value : 'single');
+
+			place.textContent = text || place.dataset.empty;
+			place.parentNode.classList.toggle('is-empty', text === '');
+		}
+
+		form.addEventListener('change', update);
+		Array.prototype.forEach.call(chips, function (chip) {
+			chip.addEventListener('click', function () {
+				chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+				update();
+			});
+		});
+		// Der Browser stellt beim Zurueckblaettern Formularwerte wieder her.
+		window.addEventListener('pageshow', update);
 	})();
 
 	/*

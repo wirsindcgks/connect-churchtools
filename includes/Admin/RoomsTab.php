@@ -8,6 +8,7 @@ use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Sync\ResourceList;
 use ChurchToolsPlugin\Sync\RoomLookup;
+use DateTimeImmutable;
 
 /**
  * Der Reiter „Räume" im Bereich „Events": welche Raumbuchungen zur
@@ -21,8 +22,15 @@ use ChurchToolsPlugin\Sync\RoomLookup;
  */
 final class RoomsTab
 {
+    /** Ab mehr Raeumen als diesen werden die Kacheln kompakt. */
+    private const COMPACT_ABOVE = 12;
+
+    /** So viele Raeume bietet die Vorschau als gebucht an, davon die ersten beiden gedrueckt. */
+    private const PREVIEW_ROOMS = 6;
+    private const PREVIEW_BOOKED = 2;
+
     /**
-     * Der Tab „Raeume". Eine Liste mit Haken, sonst nichts - und das ist die
+     * Der Tab „Raeume". Eine Kachel mit Schalter je Raum - und das ist die
      * ganze Bedienung dieser Funktion.
      *
      * Warum es keine Reihenfolge gibt: Der verworfene Gegenentwurf war eine
@@ -42,8 +50,13 @@ final class RoomsTab
             return [$a['sort_key'] ?? 0, $a['name']] <=> [$b['sort_key'] ?? 0, $b['name']];
         });
 
+        $compact = count($resources) > self::COMPACT_ABOVE;
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
+            <?php if ($resources !== []) : ?>
+                <div class="ctp-split">
+                <div class="ctp-split__main">
+            <?php endif; ?>
             <div class="ctp-panel">
                 <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
                 <h2 id="ctp-rooms-heading"><?php esc_html_e('Räume als Ort', 'churchtools-plugin'); ?></h2>
@@ -80,17 +93,9 @@ final class RoomsTab
                     __('Zuletzt geladen: %s', 'churchtools-plugin'),
                     (string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched)
                 );
+
+                SettingsPage::renderActionBar('ctp-fetch-resources', __('Räume laden', 'churchtools-plugin'), $loaded, false, 'image-rotate');
                 ?>
-                <div class="ctp-rooms-bar">
-                    <?php SettingsPage::renderActionBar('ctp-fetch-resources', __('Räume laden', 'churchtools-plugin'), $loaded, false); ?>
-                    <div class="ctp-rooms-apply" data-auto="<?php echo $applyNow ? '1' : '0'; ?>">
-                        <p id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
-                        <button type="button" class="button-link" id="ctp-sync-rooms">
-                            <?php esc_html_e('Jetzt abgleichen', 'churchtools-plugin'); ?>
-                        </button>
-                        <span class="ctp-inline-status" id="ctp-sync-rooms-result" role="status" aria-live="polite"></span>
-                    </div>
-                </div>
 
                 <?php if ($resources === []) : ?>
                     <div class="notice notice-info inline">
@@ -99,7 +104,7 @@ final class RoomsTab
                         </p>
                     </div>
                 <?php else : ?>
-                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-rooms-heading">
+                    <ul class="ctp-tile-grid<?php echo $compact ? ' ctp-tile-grid--compact' : ''; ?>" role="list" aria-labelledby="ctp-rooms-heading">
                         <?php foreach ($resources as $id => $resource) : ?>
                             <li>
                                 <?php
@@ -117,28 +122,50 @@ final class RoomsTab
                                     name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
                                     value="0"
                                 >
-                                <input
-                                    type="checkbox"
-                                    id="ctp-resource-<?php echo esc_attr((string) $id); ?>"
-                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                    value="1"
-                                    <?php checked(!empty($resource['enabled'])); ?>
-                                >
-                                <label for="ctp-resource-<?php echo esc_attr((string) $id); ?>">
-                                    <?php echo esc_html($resource['name']); ?>
+                                <label for="ctp-resource-<?php echo esc_attr((string) $id); ?>" class="ctp-tile">
+                                    <input
+                                        type="checkbox"
+                                        id="ctp-resource-<?php echo esc_attr((string) $id); ?>"
+                                        name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[resources][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                        value="1"
+                                        data-room="<?php echo esc_attr((string) $id); ?>"
+                                        <?php checked(!empty($resource['enabled'])); ?>
+                                    >
+                                    <span class="ctp-tile__name"><?php echo esc_html($resource['name']); ?></span>
+                                    <?php if (!$compact) : ?>
+                                        <span class="ctp-tile__icon" aria-hidden="true">
+                                            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M3 17.5h14M5.5 17.5v-15h9v15"/><path d="M11.75 10h.5" stroke-linecap="round"/></svg>
+                                        </span>
+                                    <?php endif; ?>
                                 </label>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-            </div>
-            <?php
-            if ($resources !== []) {
-                self::renderModeCard();
-            }
 
-            SettingsPage::renderSaveBar();
-            ?>
+                <?php $percent = self::locationPercent(); ?>
+                <div class="ctp-rooms-apply" data-auto="<?php echo $applyNow ? '1' : '0'; ?>">
+                    <p id="ctp-rooms-summary"><?php echo esc_html(self::locationSummary()); ?></p>
+                    <span class="ctp-rooms-apply__actions">
+                        <span class="ctp-meter" id="ctp-rooms-meter" aria-hidden="true" <?php echo $percent === null ? 'hidden' : ''; ?>>
+                            <span style="width:<?php echo (int) $percent; ?>%"></span>
+                        </span>
+                        <button type="button" class="button-link" id="ctp-sync-rooms">
+                            <?php esc_html_e('Jetzt abgleichen', 'churchtools-plugin'); ?>
+                        </button>
+                    </span>
+                    <span class="ctp-inline-status" id="ctp-sync-rooms-result" role="status" aria-live="polite"></span>
+                </div>
+            </div>
+            <?php if ($resources !== []) : ?>
+                <?php self::renderModeCard(); ?>
+            <?php endif; ?>
+            <?php SettingsPage::renderSaveBar(); ?>
+            <?php if ($resources !== []) : ?>
+                </div>
+                <?php self::renderPreview($resources); ?>
+                </div>
+            <?php endif; ?>
         </form>
         <?php
     }
@@ -152,8 +179,8 @@ final class RoomsTab
         $mode = ResourceList::mode();
         $options = [
             RoomLookup::MODE_ALL => __('Alle nennen', 'churchtools-plugin'),
-            RoomLookup::MODE_SINGLE => __('Nur nennen, wenn genau ein eingeschalteter gebucht ist', 'churchtools-plugin'),
-            RoomLookup::MODE_EXCLUSIVE => __('Nur nennen, wenn sonst gar kein Raum gebucht ist', 'churchtools-plugin'),
+            RoomLookup::MODE_SINGLE => __('Nur wenn genau einer eingeschaltet ist', 'churchtools-plugin'),
+            RoomLookup::MODE_EXCLUSIVE => __('Nur wenn kein weiterer gebucht ist', 'churchtools-plugin'),
         ];
         ?>
         <div class="ctp-panel">
@@ -161,21 +188,112 @@ final class RoomsTab
 
             <fieldset>
                 <legend class="screen-reader-text"><?php esc_html_e('Bei mehreren Räumen', 'churchtools-plugin'); ?></legend>
-                <?php foreach ($options as $value => $label) : ?>
-                    <div class="ctp-radio-option">
-                        <input
-                            type="radio"
-                            id="ctp-rooms-mode-<?php echo esc_attr($value); ?>"
-                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
-                            value="<?php echo esc_attr($value); ?>"
-                            <?php checked($mode, $value); ?>
-                        >
-                        <label for="ctp-rooms-mode-<?php echo esc_attr($value); ?>"><?php echo esc_html($label); ?></label>
-                    </div>
-                <?php endforeach; ?>
+                <div class="ctp-tile-grid ctp-tile-grid--three">
+                    <?php foreach ($options as $value => $label) : ?>
+                        <label for="ctp-rooms-mode-<?php echo esc_attr($value); ?>" class="ctp-tile">
+                            <input
+                                type="radio"
+                                id="ctp-rooms-mode-<?php echo esc_attr($value); ?>"
+                                name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[rooms_mode]"
+                                value="<?php echo esc_attr($value); ?>"
+                                <?php checked($mode, $value); ?>
+                            >
+                            <span class="ctp-tile__name"><?php echo esc_html($label); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
             </fieldset>
         </div>
         <?php
+    }
+
+    /**
+     * Die Vorschau neben den Einstellungen: ein erfundener Gottesdienst und
+     * der Ort, den er mit den gewaehlten Buchungen truege. Die Umschalter
+     * haben keinen Namen und speichern nichts; nach jedem Klick rechnet
+     * assets/js/admin.js (ctpRoomLocation) nach.
+     *
+     * @param array<int|string, array<string, mixed>> $resources In der Reihenfolge der Liste.
+     */
+    private static function renderPreview(array $resources): void
+    {
+        // Eingeschaltete zuerst, sonst in der Reihenfolge der Liste (usort ist stabil).
+        $offered = [];
+        foreach ($resources as $id => $resource) {
+            $offered[] = ['id' => (int) $id, 'name' => (string) $resource['name'], 'enabled' => !empty($resource['enabled'])];
+        }
+        usort($offered, static fn (array $a, array $b): int => $b['enabled'] <=> $a['enabled']);
+        $offered = array_slice($offered, 0, self::PREVIEW_ROOMS);
+        $booked = array_column(array_slice($offered, 0, self::PREVIEW_BOOKED), 'id');
+
+        $place = self::previewLocation($resources, $booked, ResourceList::mode());
+        $noPlace = __('Kein Ort', 'churchtools-plugin');
+        $sunday = (new DateTimeImmutable('next sunday 10:00', wp_timezone()))->getTimestamp();
+        ?>
+        <div class="ctp-panel ctp-split__aside ctp-room-preview">
+            <div class="ctp-room-preview__head">
+                <h2><?php esc_html_e('Vorschau', 'churchtools-plugin'); ?></h2>
+                <p class="ctp-room-preview__label" id="ctp-room-preview-label"><?php esc_html_e('Gebucht für den Termin', 'churchtools-plugin'); ?></p>
+                <div class="ctp-room-preview__chips" role="group" aria-labelledby="ctp-room-preview-label">
+                    <?php foreach ($offered as $room) : ?>
+                        <button type="button" class="ctp-chip" aria-pressed="<?php echo in_array($room['id'], $booked, true) ? 'true' : 'false'; ?>" data-room="<?php echo esc_attr((string) $room['id']); ?>">
+                            <?php echo esc_html($room['name']); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="ctp-room-preview__stage">
+                <div class="ctp-room-preview__card">
+                    <div class="ctp-room-preview__image" aria-hidden="true"></div>
+                    <div class="ctp-room-preview__body">
+                        <p class="ctp-room-preview__date">
+                            <?php
+                            echo esc_html(sprintf(
+                                /* translators: 1: weekday and date, 2: time of day */
+                                __('%1$s · %2$s Uhr', 'churchtools-plugin'),
+                                (string) wp_date('D, j. F', $sunday),
+                                (string) wp_date('H:i', $sunday)
+                            ));
+                            ?>
+                        </p>
+                        <p class="ctp-room-preview__title"><?php esc_html_e('Gottesdienst', 'churchtools-plugin'); ?></p>
+                        <p class="ctp-room-preview__place<?php echo $place === '' ? ' is-empty' : ''; ?>" aria-live="polite">
+                            <span class="dashicons dashicons-location" aria-hidden="true"></span>
+                            <span id="ctp-room-preview-place" data-empty="<?php echo esc_attr($noPlace); ?>"><?php echo esc_html($place === '' ? $noPlace : $place); ?></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Der Ort, den der Sync aus diesen Buchungen machen wuerde - ueber
+     * dieselbe Regel (Sync\RoomLookup) mit erfundenen, bestaetigten Buchungen.
+     *
+     * @param array<int|string, array<string, mixed>> $resources In der Reihenfolge der Liste.
+     * @param int[]                                   $booked    IDs der gebuchten Raeume.
+     */
+    public static function previewLocation(array $resources, array $booked, string $mode): string
+    {
+        $enabled = [];
+        $envelopes = [];
+
+        foreach ($resources as $id => $resource) {
+            if (!empty($resource['enabled'])) {
+                $enabled[] = (int) $id;
+            }
+
+            if (in_array((int) $id, $booked, true)) {
+                $envelopes[] = [
+                    'base' => ['statusId' => 2, 'resourceId' => (int) $id, 'appointmentId' => 1, 'resource' => ['name' => (string) $resource['name']]],
+                    'calculated' => ['startDate' => '2000-01-02T12:00:00Z'],
+                ];
+            }
+        }
+
+        return RoomLookup::fromBookings($envelopes, $enabled, $mode)->forOccurrence(1, '2000-01-02 12:00:00');
     }
 
     /**
@@ -194,9 +312,18 @@ final class RoomsTab
 
         return sprintf(
             /* translators: 1: number of events with a location, 2: total number of stored events */
-            __('Termine mit Ort: %1$d von %2$d', 'churchtools-plugin'),
+            __('%1$d von %2$d Terminen mit Ort', 'churchtools-plugin'),
             $repository->countWithLocation(),
             $gesamt
         );
+    }
+
+    /** Der Anteil fuer den Balken daneben, ohne gespeicherte Termine gibt es keinen. */
+    public static function locationPercent(): ?int
+    {
+        $repository = new EventRepository();
+        $total = $repository->count();
+
+        return $total === 0 ? null : (int) round($repository->countWithLocation() / $total * 100);
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Admin;
 
 use ChurchToolsPlugin\Admin\CalendarsTab;
-use ChurchToolsPlugin\Admin\RoomsTab;
 use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Admin\TagsTab;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Die Auswahllisten der Reiter „Raeume", „Tags" und „Kalender". Geprueft wird
+ * Die Auswahllisten der Reiter „Tags" und „Kalender" („Raeume" prueft RoomsPageTest). Geprueft wird
  * das gerenderte Markup.
  */
 final class ListTabsTest extends TestCase
@@ -29,7 +28,6 @@ final class ListTabsTest extends TestCase
     public static function switchListProvider(): array
     {
         return [
-            'Raeume' => [[RoomsTab::class, 'render'], 'resources', 'ctp-resource', 'ctp-rooms-heading'],
             'Tags' => [[TagsTab::class, 'render'], 'tags', 'ctp-tag', 'ctp-tags-list-label'],
         ];
     }
@@ -95,8 +93,7 @@ final class ListTabsTest extends TestCase
         $html = $this->capture($render);
 
         preg_match_all('/<button type="button" class="([^"]*)" id="ctp-(?:fetch|sync)-/', $html, $buttons);
-        // „Raeume" hat daneben „Jetzt abgleichen" als Textknopf.
-        $this->assertSame($key === 'resources' ? ['button', 'button-link'] : ['button'], $buttons[1]);
+        $this->assertSame(['button'], $buttons[1]);
     }
 
     public function testWithoutTagsLoadingIsTheMainAction(): void

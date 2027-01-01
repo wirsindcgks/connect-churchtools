@@ -1685,11 +1685,14 @@ final class SettingsPage
      * Je Seite gibt es einen Hauptknopf. Wo die Speicherleiste ihn stellt,
      * bekommt der Knopf hier `$primary = false`.
      */
-    public static function renderActionBar(string $buttonId, string $label, string $hint = '', bool $primary = true): void
+    public static function renderActionBar(string $buttonId, string $label, string $hint = '', bool $primary = true, string $icon = ''): void
     {
         ?>
         <div class="ctp-toolbar">
             <button type="button" class="button<?php echo $primary ? ' button-primary' : ''; ?>" id="<?php echo esc_attr($buttonId); ?>">
+                <?php if ($icon !== '') : ?>
+                    <span class="dashicons dashicons-<?php echo esc_attr($icon); ?>" aria-hidden="true"></span>
+                <?php endif; ?>
                 <?php echo esc_html($label); ?>
             </button>
             <span class="ctp-inline-status" id="<?php echo esc_attr($buttonId); ?>-result" role="status" aria-live="polite"></span>
@@ -2095,6 +2098,7 @@ final class SettingsPage
                 'message' => __('Kein Kalender ist aktiv – die gespeicherten Termine wurden entfernt.', 'churchtools-plugin'),
                 'count' => (new EventRepository())->count(),
                 'location_summary' => RoomsTab::locationSummary(),
+                'location_percent' => RoomsTab::locationPercent(),
                 'last_sync' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string) get_option('ctp_last_sync', '')),
             ]);
         }
@@ -2117,6 +2121,7 @@ final class SettingsPage
             'message' => __('Synchronisation abgeschlossen.', 'churchtools-plugin'),
             'count' => (new EventRepository())->count(),
             'location_summary' => RoomsTab::locationSummary(),
+            'location_percent' => RoomsTab::locationPercent(),
             'last_sync' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string) get_option('ctp_last_sync', '')),
         ]);
     }

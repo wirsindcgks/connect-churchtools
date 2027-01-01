@@ -157,9 +157,18 @@ test('Backend: Speicherleiste schwebt erst nach einer Aenderung', async ({ page 
 	const bar = page.locator('.ctp-save-bar');
 
 	await expect.soft(bar).toHaveCSS('position', 'static');
+	const resting = await bar.evaluate((element) => getComputedStyle(element).backgroundColor);
 	await page.locator('.ctp-settings-form input[type="number"]').first().fill('300');
 	await expect.soft(bar).toHaveCSS('position', 'sticky');
 	await expect.soft(bar).toBeInViewport();
+	// Die Box ist immer da, also muss die Farbe den Hinweis tragen.
+	await expect.soft(bar).not.toHaveCSS('background-color', resting);
+	await expect.soft(page.locator('.ctp-save-bar__dirty')).toBeVisible();
+	await expect.soft(page.locator('.ctp-save-bar__saved')).toBeHidden();
+	await page.addScriptTag({ path: AXE });
+	expect.soft(await page.evaluate(async () => (
+		await window.axe.run({ include: [['.ctp-save-bar']] }, { runOnly: ['color-contrast'] })
+	).violations.length), 'Kontrast').toBe(0);
 });
 
 const calendars = () => admin('churchtools-plugin-events', '&tab=calendars');
@@ -173,7 +182,9 @@ test('Backend: der Name steht direkt neben seinem Schalter', async ({ page }) =>
 
 			const gaps = await page.locator('.ctp-panel input[type="checkbox"]').evaluateAll((boxes) => boxes.map((box) => {
 				const text = document.createRange();
-				text.selectNodeContents(document.querySelector(`label[for="${box.id}"]`));
+				const caption = document.querySelector(`label[for="${box.id}"]`);
+				// Bei den Raeumen umschliesst das Label das Kaestchen mit.
+				text.selectNodeContents(caption.querySelector('.ctp-tile__name') || caption);
 
 				// Das erste sichtbare Stueck: der Farbpunkt oder der Name.
 				const first = [...text.getClientRects()].filter((rect) => rect.width > 0).sort((a, b) => a.left - b.left)[0];
@@ -371,7 +382,7 @@ test('Backend: Laden fragt nur bei offenen Aenderungen nach', async ({ page }) =
 	expect(dialogs).toEqual([]);
 	expect(requests).toBe(1);
 
-	await page.locator('.ctp-switch-list input[type="checkbox"]').first().click();
+	await page.locator('.ctp-tile-grid input[type="checkbox"]').first().click();
 	await load.click();
 	expect(dialogs).toEqual(['Die Seite lädt danach neu, ungespeicherte Änderungen gehen verloren. Trotzdem fortfahren?']);
 	await expect(load).toBeEnabled();
@@ -415,6 +426,18 @@ for (const [page_, tab, button] of [
 	});
 }
 
+test('Backend: Raeume - die Speicherleiste endet auf den Kanten der Karten', async ({ page }) => {
+	await page.goto(rooms());
+
+	const edges = (selector) => page.locator(selector).first().evaluate((element) => {
+		const { left, right } = element.getBoundingClientRect();
+
+		return [left, right];
+	});
+
+	expect(await edges('.ctp-save-bar')).toEqual(await edges('.ctp-split__main > .ctp-panel'));
+});
+
 test('Backend: Raeume - ein Hauptknopf, kein Ueberlauf', async ({ page }) => {
 	await page.goto(rooms());
 
@@ -424,4 +447,109 @@ test('Backend: Raeume - ein Hauptknopf, kein Ueberlauf', async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		expect.soft(await overflow(page), `${width}`).toBe('');
 	}
+});
+
+// Kein Abgleich nach dem Speichern: Die Testinstallation hat kein ChurchTools.
+const withoutSync = (page) => page.route('**/admin-ajax.php', (route) => (
+	(route.request().postData() || '').includes('ctp_run_sync')
+		? route.fulfill({ json: { success: false, data: { message: 'abgefangen' } } })
+		: route.continue()
+));
+
+test('Backend: Raeume - die Vorschau folgt Schalter, Auswahl und Umschalter', async ({ page }) => {
+	await page.goto(rooms());
+	const form = page.locator('form.ctp-settings-form');
+	const place = page.locator('#ctp-room-preview-place');
+	const chip = (id) => page.locator(`.ctp-chip[data-room="${id}"]`);
+	const tile = (id) => page.locator(`label[for="ctp-resource-${id}"]`);
+	const mode = (value) => page.locator(`label[for="ctp-rooms-mode-${value}"]`);
+
+	// Saal (ein) und Foyer (aus) sind gebucht.
+	await expect(place).toHaveText('Saal');
+	await expect(chip(1)).toHaveAttribute('aria-pressed', 'true');
+
+	await chip(1).click();
+	await expect(place).toHaveText('Kein Ort');
+	await chip(1).focus();
+	await page.keyboard.press('Space');
+	await expect(place).toHaveText('Saal');
+	await expect.soft(form, 'Umschalter speichern nichts').not.toHaveClass(DIRTY);
+
+	// Die freie Kachelflaeche neben dem Namen schaltet um.
+	const box = await tile(2).boundingBox();
+	await tile(2).click({ position: { x: box.width - 70, y: box.height / 2 } });
+	await expect(page.locator('#ctp-resource-2')).toBeChecked();
+	await expect(form).toHaveClass(DIRTY);
+	await expect(place).toHaveText('Kein Ort');
+
+	await mode('all').click();
+	await expect(place).toHaveText('Saal, Foyer');
+	await mode('exclusive').click();
+	await expect(place).toHaveText('Kein Ort');
+	await chip(2).click();
+	await expect(place).toHaveText('Saal');
+});
+
+test('Backend: Raeume - Regel in admin.js wie in PHP', async ({ page }) => {
+	const data = require('../tests/Admin/room-location-cases.json');
+	await page.goto(rooms());
+
+	for (const entry of data.cases) {
+		for (const mode of ['all', 'single', 'exclusive']) {
+			const list = data.rooms.map((room) => ({ ...room, booked: entry.booked.includes(room.id) }));
+
+			expect.soft(
+				await page.evaluate(([rooms_, mode_]) => window.ctpRoomLocation(rooms_, mode_), [list, mode]),
+				`${mode} ${entry.booked}`
+			).toBe(entry[mode]);
+		}
+	}
+});
+
+test('Backend: Raeume - Speichern behaelt Schalter und Auswahl', async ({ page }) => {
+	await withoutSync(page);
+	await page.goto(rooms());
+	const save = async () => {
+		await page.locator('.ctp-save-bar input[type="submit"]').click();
+		await page.waitForURL(/settings-updated/);
+	};
+
+	await page.locator('label[for="ctp-resource-3"]').click();
+	await page.locator('label[for="ctp-rooms-mode-all"]').click();
+	await save();
+	await page.goto(rooms());
+	await expect(page.locator('#ctp-resource-3')).toBeChecked();
+	await expect(page.locator('#ctp-rooms-mode-all')).toBeChecked();
+
+	// Zurueck auf den Stand der Testdaten.
+	await page.locator('label[for="ctp-resource-3"]').click();
+	await page.locator('label[for="ctp-rooms-mode-single"]').click();
+	await save();
+	await expect(page.locator('#ctp-resource-3')).not.toBeChecked();
+});
+
+test('Backend: Raeume - kein Ueberlauf, Vorschau daneben oder darunter, axe', async ({ page }) => {
+	await page.goto(rooms());
+
+	for (const width of [1920, ...WIDTHS]) {
+		await page.setViewportSize({ width, height: 900 });
+		expect.soft(await overflow(page), `${width}`).toBe('');
+
+		const main = await page.locator('.ctp-split__main').boundingBox();
+		const aside = await page.locator('.ctp-split__aside').boundingBox();
+		expect.soft(aside.x > main.x + main.width - 1, `daneben bei ${width}`).toBe(width >= 1280);
+	}
+
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.addScriptTag({ path: AXE });
+	const found = await page.evaluate(async () => {
+		const result = await window.axe.run(
+			{ include: [['.ctp-split'], ['.ctp-save-bar']] },
+			{ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] }
+		);
+
+		return result.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id} | ${node.target.join(' ')}`));
+	});
+
+	expect(found).toEqual([]);
 });
