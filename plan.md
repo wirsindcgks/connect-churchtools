@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2027-01-02)**: Version **2.13.0** veröffentlicht (Release-PR, Minor aus #147 und #148: neues Aussehen und einheitlicher Aufbau im Backend – Details in [`2.13.md`](docs/archiv/2.13.md); DB 1.16.0). `composer test` grün (1540 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. **Live seit 2027-01-02.** Davor: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2027-01-02)**: Version **2.14.0** veröffentlicht (Release-PR, Minor aus #146 und #150 bis #155: Kalendername je Einbindung, Feinschliff am Handy, Barrierefreiheit im Backend, große Klassen geteilt – Details in [`2.14.md`](docs/archiv/2.14.md); DB 1.16.0). `composer test` grün (1570 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.13.0** veröffentlicht (Release-PR, Minor aus #147 und #148: neues Aussehen und einheitlicher Aufbau im Backend – Details in [`2.13.md`](docs/archiv/2.13.md); DB 1.16.0). `composer test` grün (1540 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. **Live seit 2027-01-02.** Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -28,17 +28,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 *Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft, durchgegangen am 2027-01-02.*
 
-**Gebaut, wartet auf Merge und Release** (2027-01-02, je ein PR, unabhängig voneinander)
-
-- [x] **Kalendername je Einbindung** (#150): `calendar_name="0"` in `[ctp_events]`, Schalter im Block, Auswahl in WPBakery. `1` heißt „wie unter
-  Design“ und hebt eine Ausblendung dort nicht auf.
-- [x] **C6 – Große Klassen teilen** (#151, #152): aus `SettingsPage` (1999 → rund 1180 Zeilen) sind `SettingsSanitizer`, `ConnectionInput` und `SettingsAjax`
-  herausgelöst, aus `SyncEngine` (1367 → 859) `ImageImport` und `OccurrenceMapper`. `DesignTab` (1141) bleibt: fast nur Felder, ein Schnitt brächte nichts.
-- [x] **Entwicklungswerkzeuge** (#153): `@wordpress/scripts` 38, ESLint 10 und Stylelint 18 gehen nur gemeinsam; ersetzt die Dependabot-PRs #141 bis #145.
-- [x] **Backend: Screenreader und rechts nach links** (#154): Felder ohne Beschriftung (Instanz, API-Key, Intervall, Zeitraum, Aufbewahrung, Elternseite,
-  Kennzeichen) haben eine, wiederkehrende Knöpfe nennen ihren Bezug („Kopieren: Jugend“), und die Darstellung spiegelt sich richtig. axe prüft jetzt
-  alle Reiter gegen WCAG 2.2 A und AA. Gemessen am Zugänglichkeitsbaum, nicht mit einem echten Screenreader.
-
 **Wartet auf den Nutzer**
 
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
@@ -49,14 +38,11 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
   selben Tag, ob ihm an den eigenen Seiten etwas fehlt.
 - [ ] **Eigene Seiten auf einer echten Website prüfen** (2.12.0): Vorschau beim Teilen in einem Messenger, Sperre für Suchmaschinen mit installiertem
   Yoast oder Rank Math, Elternseite mit Seitenbaukasten, `click` im echten WPBakery-Builder, Sitemaps in der Search Console.
-- [ ] **Frontend-Feinschliff (#146)** am Handy ansehen und freigeben; nicht in 2.13.0 enthalten.
 
 **Technik, bei Gelegenheit**
 
 - [ ] **Backend mit einem echten Screenreader durchgehen** (VoiceOver oder NVDA). Bekannte Grenzen seit 2.13.0: Die Raumvorschau
   bietet höchstens sechs Räume an; ab 13 Tags sind die Kacheln kompakt, ohne Icon und Tag-Farbe.
-- [x] **Link am Termin und Treffpunkt der Gruppe mit echten Daten** (2.11.0): am 2027-01-02 im Testsystem geprüft, Testdaten angelegt und wieder gelöscht.
-  Link-Button, Kartenlink und Treffpunkt stimmen; die Straße fehlt am Treffpunkt, solange „Straße anzeigen“ an der Homepage aus ist.
 - [ ] **PHPCS 4,** sobald WPCS es erlaubt. Zuletzt geprüft 2027-01-02: WPCS 3.4.1 verlangt weiter PHPCS 3.
 - [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt. Mit 38 (#153) entfällt der für `copy-webpack-plugin`; ohne die übrigen meldet `npm audit` 11 Advisories.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
@@ -73,29 +59,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Protokoll als Datei exportieren:** wenn andere Gemeinden Unterstützung brauchen.
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
-
-## Laufend: Feinschliff im Frontend
-
-*Geplant am 2027-01-01 nach Messungen an einer echten Website mit 2.12.0. Nur Korrekturen: keine neue Option, kein neuer Text, keine
-neue Abhängigkeit. Ein Zweig, ein PR (`feature/frontend-feinschliff`).*
-
-1. **Die Seite hinter dem Popup bleibt stehen.** Heute scrollt sie 3.000 bis 4.000 px mit. `html:has(.ctp-events__modal[open])`
-   bekommt `overflow: hidden`, der Rumpf des Popups `overscroll-behavior: contain` als Rückfall. `scrollbar-gutter: stable` hält die Breite,
-   aber nur, wenn die Seite gerade einen Balken zeigt (`ctp-page-scrolls`, setzt `frontend.js`): Auf kurzen Seiten spränge sie sonst selbst.
-2. **Der Finder springt beim Laden nicht mehr.** Erst `frontend.js` macht die Knopfreihen einzeilig, am Handy rutscht der Inhalt dabei um
-   bis zu 175 px. Neue Klasse `Frontend\FinderStrip` gibt den Leisten in den drei Finder-Vorlagen den Zustand schon im HTML mit:
-   - Reihen mit `--nowrap` schieben immer, sie bekommen `--scroll` und `--start` gleich mit.
-   - Übrige Reihen bekommen `--many`, wenn die geschätzte Breite (je Knopf Zeichen × 9 + 34 px) über 720 px liegt, also am Handy drei
-     Zeilen ergäbe. CSS hält sie bis 440 px Fensterbreite einzeilig, solange `--measured` fehlt.
-   - Das Skript setzt `--measured` und entscheidet weiter selbst. Eine falsche Schätzung kostet höchstens den Sprung von heute.
-3. **Hover nur, wo es einen Zeiger gibt.** Alle Hover-Regeln der Kacheln, Zeilen und Hero-Kacheln samt Bildzoom und Stilvorlagen stehen
-   in `@media (hover: hover)`. `:focus-within` wird zu `:has(:focus-visible)`, in einer eigenen Regel: Sonst bleibt die Kachel nach dem
-   Schließen des Popups angehoben.
-4. **Reduzierte Bewegung gilt auch für Anheben, Bildzoom und das Blättern der Leisten.** Schatten und Farbe bleiben als Rückmeldung.
-
-**Fertig, wenn** Browsertests je Punkt grün sind (und ohne die Änderung rot), dazu `composer lint`, `analyse`, `test` und `npm run lint`.
-
-**Nicht dabei:** das Popup als Blatt von unten (neue Option, eigenes Vorhaben) und das Aussehen des Backends (eigenes Vorhaben).
 
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools`
 
@@ -135,6 +98,7 @@ Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. H
 | [`2.11.md`](docs/archiv/2.11.md) | Ideen aus dem Fork: Beiträge ausbauen, Link und Karte am Termin, Treffpunkt der Gruppen, weiterleitende Instanzen (`krz.tools`) |
 | [`2.12.md`](docs/archiv/2.12.md) | Eigene Seiten für Gruppen und Beiträge samt Sitemaps (Stücke A–D) |
 | [`2.13.md`](docs/archiv/2.13.md) | Neues Aussehen für das Backend (PR 1 Optik, PR 2 Aufbau) |
+| [`2.14.md`](docs/archiv/2.14.md) | Kalendername je Einbindung, große Klassen geteilt (C6), Entwicklungswerkzeuge, Screenreader und rechts nach links, Feinschliff im Frontend |
 
 | Kürzel | Datei |
 | --- | --- |

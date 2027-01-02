@@ -5,6 +5,26 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.14.0] - 2027-01-02
+
+Der Kalendername lässt sich jetzt je Einbindung ausblenden. Dazu kommen Korrekturen für das Handy und für die Bedienung des Backends.
+
+### Added
+
+- **Kalendername je Einbindung ausblenden.** `[ctp_events calendar_name="0"]` zeigt die Termine ohne Kalendernamen, zum Beispiel auf einer Seite mit nur einem Kalender. Dieselbe Einstellung gibt es im Block und im WPBakery-Element. Ohne Angabe gilt weiter, was unter „Einstellungen → Design“ steht.
+
+### Changed
+
+- **Weniger Bewegung, wenn gewünscht.** Wer im Gerät „Bewegung reduzieren“ eingeschaltet hat, sieht Kacheln nicht mehr angehoben, Bilder nicht mehr vergrößert und Knopfreihen ohne Animation blättern.
+
+### Fixed
+
+- **Die Seite hinter dem Popup bleibt stehen.** Bisher scrollte sie mit, und nach dem Schließen war man an einer anderen Stelle.
+- **Der Finder springt beim Laden nicht mehr.** Am Handy rutschte der Inhalt darunter, sobald die Knopfreihen einzeilig wurden.
+- **Kacheln bleiben nach dem Antippen nicht mehr angehoben.** Der Effekt erscheint nur noch mit Maus oder Tastatur.
+- **Backend mit Screenreader.** Alle Felder haben eine Beschriftung, und wiederkehrende Knöpfe sagen, wozu sie gehören, zum Beispiel „Kopieren: Jugend“.
+- **Backend in Sprachen von rechts nach links.** Abstände, Schalter und Leisten stehen jetzt auf der richtigen Seite.
+
 ## [2.13.0] - 2027-01-02
 
 Das Backend hat ein neues Aussehen. An der Website ändert sich nichts, und alle Einstellungen bleiben, wie sie sind.
