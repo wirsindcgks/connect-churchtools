@@ -84,7 +84,7 @@ final class LiveBadge
      * sich daraus kein Zeitraum ergibt.
      *
      * Der Versatz („+02:00") gehört zwingend dazu: `start_date`/`end_date`
-     * stehen in der Zeitzone der Website (Sync\SyncEngine rechnet die
+     * stehen in der Zeitzone der Website (Sync\OccurrenceMapper rechnet die
      * UTC-Angaben von ChurchTools beim Import um), die Uhr im Browser läuft
      * aber in der Zeitzone des Besuchers. Ohne den Versatz wäre das Etikett
      * für jeden, der nicht zufällig in derselben Zone sitzt, um Stunden

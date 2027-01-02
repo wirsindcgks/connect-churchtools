@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Anlass (2026-09-15): ChurchTools beantwortete den Bilddownload zwei Wochen
- * lang mit 401, und SyncEngine::importImage() gab dabei still `null` zurueck
+ * lang mit 401, und ImageImport::importImage() gab dabei still `null` zurueck
  * - der Ausfall blieb unbemerkt. Diese Tests decken die zwei Dinge ab, an
  * denen dieses Protokoll haengt: dass ein Aufruf wirklich ankommt (Stufe,
  * Hook, error_log), und dass der Datenschutz an dieser einen Stelle greift,

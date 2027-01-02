@@ -10,11 +10,11 @@ use ChurchToolsPlugin\Api\UnavailableException;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\ImageImport;
 use ChurchToolsPlugin\Sync\ImageImportBudget;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
 use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
-use ChurchToolsPlugin\Sync\SyncEngine;
 use RuntimeException;
 use Throwable;
 
@@ -70,7 +70,7 @@ final class GroupSync
 
     /**
      * Eigener Merker statt '_ctp_source_image_url' - warum, steht an
-     * SyncEngine::importImage().
+     * ImageImport::importImage().
      */
     public const IMAGE_META_KEY = '_ctp_group_source_image_url';
 
@@ -395,7 +395,7 @@ final class GroupSync
             'id' => $id,
             'name' => $name,
             'note' => trim((string) ($information['note'] ?? '')),
-            'image_url' => is_string($information['imageUrl'] ?? null) ? SyncEngine::sizedImageUrl($information['imageUrl']) : '',
+            'image_url' => is_string($information['imageUrl'] ?? null) ? ImageImport::sizedImageUrl($information['imageUrl']) : '',
             // Die Bildbeschreibung, die ChurchTools seit 3.13x am Bild fuehrt
             // (2.1): Alt-Text auf Kachel und im Popup. Ohne sie bleibt das Bild
             // wie bisher ohne Beschreibung - der Name steht daneben.
@@ -769,7 +769,7 @@ final class GroupSync
                 continue;
             }
 
-            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-group-', $failures, $budget);
+            $imported = ImageImport::importImage($url, self::IMAGE_META_KEY, 'churchtools-group-', $failures, $budget);
 
             if ($imported === null) {
                 // Das alte Bild bleibt stehen, bis ein neues da ist.

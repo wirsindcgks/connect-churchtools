@@ -546,7 +546,7 @@ final class Installer
 
     /**
      * Einmalig mit 2.5.1 (DB 1.13.0): ganztaegige Termine von 00:00:00 ihres
-     * ersten bis 23:59:59 ihres letzten Tages, wie SyncEngine::calendarDate()
+     * ersten bis 23:59:59 ihres letzten Tages, wie OccurrenceMapper::calendarDate()
      * sie seitdem schreibt. Bis 2.5.0 standen sie als Mitternacht UTC da
      * (01:00/02:00 in Berliner Zeit) und fielen nachts an ihrem letzten Tag
      * aus Liste und Kacheln.

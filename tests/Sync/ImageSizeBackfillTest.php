@@ -7,7 +7,7 @@ namespace ChurchToolsPlugin\Tests\Sync;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Sync\ImageSizeBackfill;
-use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\ImageImport;
 use PHPUnit\Framework\TestCase;
 
 final class ImageSizeBackfillTest extends TestCase
@@ -43,7 +43,7 @@ final class ImageSizeBackfillTest extends TestCase
 
         ImageSizeBackfill::run();
 
-        foreach ([SyncEngine::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY] as $key) {
+        foreach ([ImageImport::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY] as $key) {
             $this->assertContains($key, $wpdb->args);
         }
     }

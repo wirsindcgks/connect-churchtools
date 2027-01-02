@@ -55,7 +55,7 @@ final class EventWindow
      * $now is injectable purely so the boundary math is unit-testable without a
      * running WordPress — production callers omit it and get current_time(),
      * i.e. site-local time, which is the same clock SyncEngine stores
-     * start_date/end_date in (see SyncEngine::toMysqlDate()).
+     * start_date/end_date in (see OccurrenceMapper::toMysqlDate()).
      */
     public static function forPage(int $page, int $months, ?string $now = null): self
     {

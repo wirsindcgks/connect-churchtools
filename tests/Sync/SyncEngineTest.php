@@ -6,15 +6,17 @@ namespace ChurchToolsPlugin\Tests\Sync;
 
 use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Sync\RoomLookup;
+use ChurchToolsPlugin\Sync\ImageImport;
+use ChurchToolsPlugin\Sync\OccurrenceMapper;
 use ChurchToolsPlugin\Sync\SyncEngine;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Regression coverage for mapOccurrence()'s field mapping against the real
+ * Regression coverage for OccurrenceMapper::map()'s field mapping against the real
  * ChurchTools /api/calendars/appointments response shape — see the class docblock
- * in SyncEngine.php for how that shape was verified against live data and differs
+ * in OccurrenceMapper.php for how that shape was verified against live data and differs
  * from what the OpenAPI schema originally suggested (appointment.base/calculated,
  * not appointment/calculatedDates). A previous version of this code silently
  * dropped every row because of that exact mismatch (see plan.md's bug log); these
@@ -365,7 +367,7 @@ final class SyncEngineTest extends TestCase
 
     private function mapOccurrence(array $envelope): ?array
     {
-        $method = new ReflectionMethod(SyncEngine::class, 'mapOccurrence');
+        $method = new ReflectionMethod(OccurrenceMapper::class, 'map');
 
         return $method->invoke(null, $envelope);
     }
@@ -575,10 +577,10 @@ final class SyncEngineTest extends TestCase
     {
         $this->assertSame(
             'https://musterkirche.church.tools/images/5123/abc?w=1600&h=1600&fit=max',
-            SyncEngine::sizedImageUrl('https://musterkirche.church.tools/images/5123/abc')
+            ImageImport::sizedImageUrl('https://musterkirche.church.tools/images/5123/abc')
         );
-        $this->assertSame('', SyncEngine::sizedImageUrl(''));
-        $this->assertSame('', SyncEngine::sizedImageUrl('  '));
+        $this->assertSame('', ImageImport::sizedImageUrl(''));
+        $this->assertSame('', ImageImport::sizedImageUrl('  '));
     }
 
     /** Eine vorhandene Abfrage bleibt stehen; die spaeteren Parameter gewinnen. */
@@ -586,7 +588,7 @@ final class SyncEngineTest extends TestCase
     {
         $this->assertSame(
             'https://musterkirche.church.tools/images/5123/abc?v=2&w=1600&h=1600&fit=max',
-            SyncEngine::sizedImageUrl('https://musterkirche.church.tools/images/5123/abc?v=2')
+            ImageImport::sizedImageUrl('https://musterkirche.church.tools/images/5123/abc?v=2')
         );
     }
 

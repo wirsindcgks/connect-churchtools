@@ -393,7 +393,7 @@ final class ClientTest extends TestCase
 
     /**
      * Die Termine kommen mit Anmeldegruppe und Tags (2.3) - beide haengen
-     * oben an der Huelle, SyncEngine::mapOccurrence() nimmt daraus nur IDs.
+     * oben an der Huelle, OccurrenceMapper::map() nimmt daraus nur IDs.
      */
     public function testGetEventsAsksForGroupAndTags(): void
     {

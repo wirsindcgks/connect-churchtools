@@ -177,7 +177,7 @@ final class EventSchema
             /*
              * Abgesagte Termine kommen beim Abgleich nicht als „abgesagt" an,
              * sie verschwinden aus der Antwort und damit aus dieser Tabelle
-             * (siehe Sync\SyncEngine). Was hier steht, ist also immer ein
+             * (siehe Sync\OccurrenceMapper). Was hier steht, ist also immer ein
              * stattfindender Termin - EventCancelled kann diese Datenlage gar
              * nicht ausdrücken.
              */
@@ -377,7 +377,7 @@ final class EventSchema
      * Der gespeicherte Zeitpunkt als ISO-8601-Wert. Zwei Punkte daran sind
      * nicht offensichtlich:
      *
-     * `start_date`/`end_date` stehen in der Zeitzone der Website (Sync\SyncEngine
+     * `start_date`/`end_date` stehen in der Zeitzone der Website (Sync\OccurrenceMapper
      * rechnet die UTC-Zeitstempel von ChurchTools beim Import um). Ohne den
      * Versatz („+02:00") wäre die Angabe damit im Sommer eine Stunde und im
      * Winter zwei Stunden falsch — je nachdem, was der Leser annimmt.

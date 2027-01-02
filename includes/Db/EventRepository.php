@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Db;
 
 use ChurchToolsPlugin\Sync\EventLink;
-use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\ImageImport;
 use DateTimeInterface;
 
 /**
- * Not `final` solely so PHPUnit can double it: SyncEngine::syncSeriesImage()
+ * Not `final` solely so PHPUnit can double it: ImageImport::syncSeriesImage()
  * takes this class directly, and tests/Sync/SeriesImageTest.php asserts which
  * repository calls that method makes for a given series state — behavior that
  * caused a live data bug (see that test's docblock) and is worth pinning down.
@@ -41,7 +41,7 @@ class EventRepository
     /**
      * Uses INSERT ... ON DUPLICATE KEY UPDATE instead of $wpdb->replace() (which
      * deletes+reinserts the row on conflict) deliberately: attachment_id is populated
-     * separately by SyncEngine's image import step and must survive being upserted
+     * separately by ImageImport's import step and must survive being upserted
      * again on the next sync run, or every hourly sync would trigger a fresh
      * re-download.
      *
@@ -239,8 +239,8 @@ class EventRepository
      * Image import happens per series (ct_event_id), not per occurrence row — a
      * recurring series has many rows sharing the same image, and re-downloading it
      * for each would be wasteful. Reads back the currently-stored attachment_id from
-     * any one row of the series so SyncEngine can decide whether a (re-)import is
-     * needed (see SyncEngine::syncSeriesImage() for why the comparison uses the
+     * any one row of the series so ImageImport can decide whether a (re-)import is
+     * needed (see ImageImport::syncSeriesImage() for why the comparison uses the
      * attachment's own postmeta rather than this table's image_url column).
      */
     public function getSeriesAttachmentId(int $ctEventId): ?int
@@ -1069,7 +1069,7 @@ class EventRepository
                 LIMIT %d";
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- see above.
-        $ids = $wpdb->get_col($wpdb->prepare($sql, SyncEngine::IMAGE_META_KEY, $this->table, max(1, $limit)));
+        $ids = $wpdb->get_col($wpdb->prepare($sql, ImageImport::IMAGE_META_KEY, $this->table, max(1, $limit)));
 
         return array_map('intval', $ids ?: []);
     }

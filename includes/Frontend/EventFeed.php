@@ -28,7 +28,7 @@ use ChurchToolsPlugin\Settings;
  * Eingriff in eine produktive Gemeinde beantworten), und an der
  * Kalenderauswahl des Backends geht er ohnehin vorbei. Dieser Feed dagegen
  * liest die Tabelle, in der genau das steht, was die Website zeigt - interne
- * Termine sind dort beim Abgleich schon weg (SyncEngine::mapOccurrence()),
+ * Termine sind dort beim Abgleich schon weg (OccurrenceMapper::map()),
  * nicht angehakte Kalender nie hineingekommen. Der Preis ist etwas Code; was
  * man dafür bekommt, ist eine Zusage, die auch in zwei Jahren noch gilt.
  *

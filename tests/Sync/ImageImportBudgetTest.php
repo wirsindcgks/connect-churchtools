@@ -11,7 +11,7 @@ use ChurchToolsPlugin\Posts\PostSync;
 use ChurchToolsPlugin\Sync\ImageImportBudget;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
 use ChurchToolsPlugin\Sync\RunLock;
-use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\ImageImport;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -75,7 +75,7 @@ final class ImageImportBudgetTest extends TestCase
     {
         $this->queueImages(1);
 
-        $this->assertSame(301, SyncEngine::importImage(self::BASE . '1/neu'));
+        $this->assertSame(301, ImageImport::importImage(self::BASE . '1/neu'));
         $this->assertSame([ImageImportBudget::PER_IMAGE], ctp_test_download_timeouts());
     }
 
@@ -116,7 +116,7 @@ final class ImageImportBudgetTest extends TestCase
         $repository->method('getSeriesAttachmentId')->willReturn(12);
         $repository->expects($this->once())->method('setSeriesAttachment')->with(2, 12);
 
-        (new ReflectionMethod(SyncEngine::class, 'syncSeriesImages'))
+        (new ReflectionMethod(ImageImport::class, 'syncSeriesImages'))
             ->invoke(null, $repository, [2 => self::BASE . '2/neu'], new ImageImportFailures(), $this->spent());
     }
 
@@ -128,7 +128,7 @@ final class ImageImportBudgetTest extends TestCase
             $failures->record("cURL error 28: Operation timed out after 3000{$i} milliseconds");
         }
 
-        SyncEngine::importImage(self::BASE . '1', '_ctp_source_image_url', 'churchtools-event-', $failures, $this->spent());
+        ImageImport::importImage(self::BASE . '1', '_ctp_source_image_url', 'churchtools-event-', $failures, $this->spent());
 
         $this->assertSame(1, $failures->reasons()['Zeitlimit für Bilder erreicht'] ?? 0);
         $this->assertSame(7, $failures->count());
@@ -235,7 +235,7 @@ final class ImageImportBudgetTest extends TestCase
             $attached[$id] = $attachmentId;
         });
 
-        (new ReflectionMethod(SyncEngine::class, 'syncSeriesImages'))->invoke(null, $repository, $images, $failures, $budget);
+        (new ReflectionMethod(ImageImport::class, 'syncSeriesImages'))->invoke(null, $repository, $images, $failures, $budget);
     }
 
     private function invoke(string $class, array $data, ImageImportFailures $failures, ImageImportBudget $budget): void

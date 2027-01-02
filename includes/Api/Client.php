@@ -57,7 +57,7 @@ final class Client
      * ohne Anmeldung `null`. ChurchTools meldet sie nur, wenn die Gruppe
      * sichtbar geschaltet ist, auch mit Key (an der Testinstanz am 2026-12-03
      * nachgesehen). Die Huelle traegt dabei die Gruppenbeschreibung mit -
-     * samt Erwaehnungen mit Personen-ID -, SyncEngine::mapOccurrence() nimmt
+     * samt Erwaehnungen mit Personen-ID -, OccurrenceMapper::map() nimmt
      * daraus nur die ID.
      *
      * `include[]=tags` haengt die Tags des Termins ebenso oben an die Huelle
