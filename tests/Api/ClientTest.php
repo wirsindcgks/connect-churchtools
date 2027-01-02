@@ -227,7 +227,7 @@ final class ClientTest extends TestCase
             (new Client('https://example.church.tools', 'token'))->getCalendars();
             $this->fail('Ein Netzfehler muss eine Ausnahme ergeben.');
         } catch (UnavailableException $exception) {
-            $this->assertStringStartsWith('ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen', $exception->getMessage());
+            $this->assertStringStartsWith('ChurchTools ist nicht erreichbar. Bitte die Adresse prüfen', $exception->getMessage());
             $this->assertStringContainsString('(cURL error 6: Could not resolve host', $exception->getMessage());
             $this->assertLessThanOrEqual(200, mb_strlen($exception->getMessage()));
             $this->assertSame(0, $exception->getCode());
@@ -333,6 +333,7 @@ final class ClientTest extends TestCase
     {
         return [
             'bekannter Host' => ['https://example.krz.tools/api/calendars', true],
+            'Suche nach unbekanntem Namen' => ['https://find.church.tools/search?query=example', false],
             'fremder Host' => ['https://evil.example.org/', false],
             'bekannter Host nur als Benutzer' => ['https://example.krz.tools@evil.example.org/', false],
             'derselbe Host' => ['https://example.church.tools/login', false],

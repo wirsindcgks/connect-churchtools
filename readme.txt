@@ -31,7 +31,7 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 
 1. Unter https://github.com/wirsindcgks/connect-churchtools/releases/latest die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen – nicht „Source code (zip)“, darin fehlen die gebauten Bestandteile.
 2. Unter Plugins → Installieren → Plugin hochladen installieren und aktivieren. Im Menü erscheint „ChurchTools“.
-3. Einstellungen → Verbindung: Instanz-Namen (`musterkirche` für https://musterkirche.church.tools, bei Instanzen unter krz.tools die ganze Adresse `musterkirche.krz.tools`) und API-Key eintragen, dann „Verbindung testen“.
+3. Einstellungen → Verbindung: Adresse eures ChurchTools (`musterkirche.church.tools` oder `musterkirche.krz.tools`) und API-Key eintragen, dann „Verbindung testen“.
 4. Termine → Kalender: „Kalender laden“ und die gewünschten anhaken, optional mit Farbe und Standardbild.
 5. Übersicht: einmal „Jetzt synchronisieren“. Danach läuft der Abgleich von selbst.
 6. Den Block „Termine (ChurchTools)“, das WPBakery-Element oder einen Shortcode einfügen. Fertige Beispiele stehen je Bereich unter „Einbinden“.

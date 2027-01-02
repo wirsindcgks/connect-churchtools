@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Admin;
 
 use ChurchToolsPlugin\Api\Client;
+use ChurchToolsPlugin\Api\InstanceProbe;
 use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Posts\PostSettings;
 use ChurchToolsPlugin\Security\ApiKey;
@@ -24,12 +25,42 @@ final class SettingsAjax
 {
     public function register(): void
     {
+        add_action('wp_ajax_ctp_check_instance', [$this, 'ajaxCheckInstance']);
         add_action('wp_ajax_ctp_test_connection', [$this, 'ajaxTestConnection']);
         add_action('wp_ajax_ctp_fetch_calendars', [$this, 'ajaxFetchCalendars']);
         add_action('wp_ajax_ctp_fetch_resources', [$this, 'ajaxFetchResources']);
         add_action('wp_ajax_ctp_fetch_tags', [$this, 'ajaxFetchTags']);
         add_action('wp_ajax_ctp_run_sync', [$this, 'ajaxRunSync']);
         add_action('wp_ajax_ctp_check_updates', [$this, 'ajaxCheckUpdates']);
+    }
+
+    /**
+     * Beim Verlassen des Adressfelds: nur ob dort ein ChurchTools antwortet,
+     * ohne Key. Was der Key sieht, prueft ajaxTestConnection().
+     */
+    public function ajaxCheckInstance(): void
+    {
+        check_ajax_referer('ctp_check_instance', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Keine Berechtigung.', 'churchtools-plugin')], 403);
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ConnectionInput::parseInstance() laesst nur Hosts der festen Liste durch.
+        $typed = (string) wp_unslash($_POST['instance'] ?? '');
+        $baseUrl = Settings::buildBaseUrl((string) ConnectionInput::parseInstance($typed));
+
+        if ($baseUrl === '') {
+            wp_send_json_error(['message' => ConnectionInput::invalidInstanceMessage($typed)]);
+        }
+
+        $result = InstanceProbe::run($baseUrl);
+
+        if (!$result['ok']) {
+            wp_send_json_error(['message' => $result['message']]);
+        }
+
+        wp_send_json_success(['message' => $result['message']]);
     }
 
     public function ajaxTestConnection(): void

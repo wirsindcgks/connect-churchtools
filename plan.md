@@ -28,6 +28,12 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 *Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft, durchgegangen am 2027-01-02.*
 
+**Fertig, wartet auf das nächste Release**
+
+- **Verbindung: ganze Adresse statt Name** (2027-01-02). Das Feld zeigt immer den ganzen Host, die feste Endung `.church.tools` ist weg; gespeichert wird wie bisher.
+  Beim Verlassen des Felds fragt `Api\InstanceProbe` ohne Key, ob dort ein ChurchTools antwortet (gemessen: `/api/info` antwortet anonym, ein unbekannter
+  Name leitet auf `find.church.tools` um). Behoben: Diese Suche nannte die Fehlermeldung bisher als Adresse der Instanz.
+
 **Wartet auf den Nutzer**
 
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.

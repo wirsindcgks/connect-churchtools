@@ -104,7 +104,7 @@ final class SetupChecklist
         return [
             [
                 'title' => __('Verbindung eintragen', 'churchtools-plugin'),
-                'description' => __('Instanzname und API-Key von ChurchTools hinterlegen.', 'churchtools-plugin'),
+                'description' => __('Adresse und API-Key von ChurchTools hinterlegen.', 'churchtools-plugin'),
                 'url' => SettingsPage::tabUrl('connection'),
                 'done' => $facts['configured'],
             ],

@@ -22,10 +22,10 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 ## ChurchTools-API und Key
 
 - **Nur angemeldet.** Alle Abrufe der API laufen mit Key, es gibt keinen Betrieb ohne. Ein ungültiger Key soll auffallen, nicht umgangen werden. *(2026-09-14, [Ausbau und Review][a2])*
-- **Zwei Abrufe gehen bewusst ohne Key,** weil er dort nicht gebraucht wird: Bilder und der öffentliche iCal-Feed für die Dienste im Titel. *([2.0–2.6][a3])*
+- **Drei Abrufe gehen bewusst ohne Key:** Bilder und der öffentliche iCal-Feed für die Dienste im Titel, weil er dort nicht gebraucht wird *([2.0–2.6][a3])*, und die Prüfung der Adresse im Backend (`Api\InstanceProbe`), weil er erst an eine Adresse gehen soll, die stimmt. Sie liest nur Version und Namen und speichert nichts. *(2027-01-02)*
 - **Der Key lässt sich aus der Datenbank heraushalten:** `CTP_API_KEY` als Konstante oder Umgebungsvariable hat Vorrang. *(1.27.0, [Ausbau und Review][a2])*
 - **Beim Deinstallieren wird der Key immer gelöscht,** auch mit „Daten behalten“. Behalten heißt Termine und Einstellungen, nicht das Geheimnis. *(1.27.0, [Ausbau und Review][a2])*
-- **Nur `name.church.tools` und `name.krz.tools`.** Weitere Hosts höchstens über diese feste Liste (`Settings::INSTANCE_DOMAINS`), damit der Key keinen beliebigen Host erreicht. Weiterleitungen folgt das Plugin nie; führt eine zu einem Host der Liste, nennt die Fehlermeldung ihn. Derselbe Name auf einem anderen Host gilt als andere Instanz und braucht den Key neu. *(2.9.1, [2.7–2.9][a4], „Instanzname“; `krz.tools` seit 2026-12-31)*
+- **Nur `name.church.tools` und `name.krz.tools`.** Weitere Hosts höchstens über diese feste Liste (`Settings::INSTANCE_DOMAINS`), damit der Key keinen beliebigen Host erreicht. Weiterleitungen folgt das Plugin nie; führt eine zum selben Namen auf einem Host der Liste, nennt die Fehlermeldung ihn. Derselbe Name auf einem anderen Host gilt als andere Instanz und braucht den Key neu. *(2.9.1, [2.7–2.9][a4], „Instanzname“; `krz.tools` seit 2026-12-31)*
 
 ## Datenschutz
 

@@ -88,7 +88,7 @@ final class EffectiveConnectionTest extends TestCase
 
         $connection = $this->effectiveConnection();
 
-        $this->assertStringContainsString('„example.org“ ist kein Instanzname', $connection['error']);
+        $this->assertStringContainsString('„example.org“ ist keine ChurchTools-Adresse', $connection['error']);
         $this->assertSame('', $connection['api_key']);
         $this->assertSame('', $connection['base_url']);
     }

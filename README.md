@@ -83,7 +83,7 @@ Voraussetzungen: WordPress ab 6.6, PHP ab 8.3, eine ChurchTools-Instanz und ein 
 
 ## Erste Schritte
 
-1. **Verbinden:** *ChurchTools → Einstellungen → Verbindung* – Instanz-Name und API-Key eintragen.
+1. **Verbinden:** *ChurchTools → Einstellungen → Verbindung* – Adresse eures ChurchTools und API-Key eintragen.
 2. **Kalender wählen:** *Termine → Kalender* – laden und anhaken.
 3. **Abgleichen:** *Übersicht* – **Jetzt synchronisieren**.
 4. **Einbauen:** den Block „Termine (ChurchTools)“ einfügen, oder als Shortcode:

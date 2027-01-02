@@ -627,11 +627,13 @@ final class SettingsPageTest extends TestCase
         $this->assertSame([], ctp_test_settings_errors());
     }
 
-    /** Hinter einem ganzen Host waere „.church.tools" eine falsche Adresse. */
-    public function testTheSuffixIsHiddenBehindAFullHost(): void
+    /** Gespeichert ist unter church.tools nur der Name; das Feld zeigt die Adresse, und Speichern aendert nichts. */
+    public function testTheFieldShowsTheWholeAddressAndSavingItKeepsTheInstance(): void
     {
-        $this->assertStringContainsString('<code id="ctp-instance-suffix">', $this->instanceField('musterkirche'));
-        $this->assertStringContainsString('<code id="ctp-instance-suffix" hidden>', $this->instanceField('musterkirche.krz.tools'));
+        foreach (['musterkirche' => 'musterkirche.church.tools', 'musterkirche.krz.tools' => 'musterkirche.krz.tools', '' => ''] as $stored => $shown) {
+            $this->assertStringContainsString(' value="' . $shown . '"', $this->instanceField($stored));
+            $this->assertSame($stored, $this->parseInstance($shown));
+        }
     }
 
     private function instanceField(string $instance): string

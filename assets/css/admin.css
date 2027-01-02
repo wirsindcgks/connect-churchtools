@@ -978,23 +978,6 @@ html:has(.ctp-save-bar) {
 }
 
 /* Connection tab */
-/* Eine Adresse liest sich auch in Sprachen von rechts nach links von links. */
-.ctp-instance-row {
-    direction: ltr;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-}
-
-.ctp-instance-row input {
-    width: 180px;
-}
-
-.ctp-instance-row code {
-    white-space: nowrap;
-}
-
 .ctp-field-with-button {
     display: flex;
     align-items: center;
