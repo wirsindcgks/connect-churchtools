@@ -78,7 +78,8 @@ derselben Stelle.*
 2. Reiter, darunter Kennzahlen, wo sie helfen. Dann Warnungen.
 3. Ein gemeinsamer Rahmen (`.ctp-frame`) in voller Seitenbreite, auf jeder Seite gleich (Nutzer, 2027-01-02). Darin ein Abschnitt je Thema,
    durch Linien getrennt: Überschrift, höchstens ein Satz, darunter der Knopf („… laden“, „Jetzt synchronisieren“) mit seinem Stand, dann der
-   Inhalt. Ein- und Auswahl als Kacheln, eingeschaltete in der Akzentfarbe hervorgehoben, der Schalter direkt neben dem Namen.
+   Inhalt. Ein- und Auswahl als Kacheln, der Schalter direkt neben dem Namen. Schalter überall wie bei den Kalendern: eingeschaltet weiß
+   ohne farbigen Rand, ausgeschaltet zurückgenommen (Nutzer, 2027-01-02). Der farbige Ring steht nur an der Auswahl „eine aus mehreren“.
    Rechts im selben Rahmen eine abgeteilte Spalte mit Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
    2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
 4. Speicherleiste als Karte auf den Kanten des Rahmens, auch unter der Vorschau, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum

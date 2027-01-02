@@ -756,3 +756,26 @@ test('Backend: Kalender - das Icon folgt der Farbe', async ({ page }) => {
 	await card.locator('.ctp-color-reset').click();
 	await expect(icon).toHaveCSS('color', 'rgb(51, 102, 153)');
 });
+
+test('Backend: Schalter-Kacheln sehen aus wie die Kalender', async ({ page }) => {
+	const look = (locator) =>
+		locator.evaluate((element) => {
+			const style = getComputedStyle(element);
+			return [style.borderTopColor, style.backgroundColor, style.boxShadow, style.borderRadius];
+		});
+
+	await page.goto(calendars());
+	const on = await look(page.locator('.ctp-calendar-card:not(.is-disabled)').first());
+	const off = await look(page.locator('.ctp-calendar-card.is-disabled').first());
+
+	for (const tab of ['rooms', 'tags']) {
+		await page.goto(admin('churchtools-plugin-events', `&tab=${tab}`));
+		const tile = page.locator('.ctp-tile:has(input[type="checkbox"])').first();
+		const box = tile.locator('input');
+		for (const [state, expected] of [[true, on], [false, off]]) {
+			await box.setChecked(state);
+			await page.mouse.move(0, 0);
+			await expect.poll(() => look(tile), `${tab}: ${state ? 'ein' : 'aus'}`).toEqual(expected);
+		}
+	}
+});

@@ -2063,7 +2063,7 @@ html:has(.ctp-save-bar) {
 
 /*
  * Kachel zum Ankreuzen: Das Label ist die ganze Flaeche, das Kaestchen oder
- * Radiofeld bleibt sichtbar. Ohne :has() fehlt nur die Toenung.
+ * Radiofeld bleibt sichtbar. Ohne :has() fehlt nur die Abstufung.
  */
 .ctp-tile-grid {
     display: grid;
@@ -2099,7 +2099,7 @@ html:has(.ctp-save-bar) {
     min-height: 66px;
     padding: 14px 16px;
     border: 1px solid var(--ctp-admin-border);
-    border-radius: 10px;
+    border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
     cursor: pointer;
     -webkit-user-select: none;
@@ -2142,7 +2142,22 @@ html:has(.ctp-save-bar) {
     }
 }
 
-.ctp-tile:has(input:checked) {
+/* Schalter wie bei den Kalendern: Eingeschaltet ist der Normalfall ohne
+ * farbigen Rand, ausgeschaltet tritt die Kachel zurueck. */
+.ctp-tile:has(input[type="checkbox"]:not(:checked)) {
+    background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
+}
+
+.ctp-tile:has(input[type="checkbox"]:not(:checked)) .ctp-tile__name {
+    color: var(--ctp-admin-muted);
+}
+
+.ctp-tile:has(input[type="checkbox"]:not(:checked)) .ctp-tile__icon {
+    opacity: 0.5;
+}
+
+/* Eine aus mehreren (Radiofeld): Der Ring zeigt die Wahl, wie bei den Stilen. */
+.ctp-tile:has(input[type="radio"]:checked) {
     border-color: var(--ctp-admin-accent);
     background: color-mix(in srgb, var(--ctp-admin-accent) 5%, var(--ctp-admin-surface));
     box-shadow: 0 0 0 1px var(--ctp-admin-accent);
@@ -2179,7 +2194,7 @@ html:has(.ctp-save-bar) {
 }
 
 @media (forced-colors: active) {
-    .ctp-tile:has(input:checked) {
+    .ctp-tile:has(input[type="radio"]:checked) {
         border: 3px double Highlight;
     }
 
