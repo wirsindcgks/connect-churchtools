@@ -39,6 +39,7 @@ Für `[ctp_events]`; Block und WPBakery-Element bieten dasselbe. Das Aussehen ko
 | `filter` | Kalenderfilter ab zwei Kalendern (Liste, Raster, Monat) |
 | `search` | Suche in Titel, Untertitel und Ort (Liste, Raster) |
 | `month_dividers` | Monatsüberschriften |
+| `calendar_name` | `0` blendet den Kalendernamen an den Terminen aus; `1` (Standard) wie unter *Design* eingestellt. Im Monat ohne Wirkung |
 | `finder` | Eventfinder, auch `eventfinder`; ersetzt `filter` und enthält die Suche. Im Monat ohne Zeitraum und Suche |
 
 ## Beispiele

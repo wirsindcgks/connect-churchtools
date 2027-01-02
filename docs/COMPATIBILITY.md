@@ -6,7 +6,7 @@ Was sich **nur mit einer neuen Hauptversion** (3.0) ändert. Die Zusage gilt sei
 
 ### Shortcodes
 
-`[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`, `month` – seit 2.5), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`.
+`[ctp_events]` mit den Attributen `calendar`, `tags` (seit 2.3), `layout` (`list`, `grid`, `upcoming`, `month` – seit 2.5), `limit`, `columns`, `click` (`default`, `popup`, `page`, `none`), `filter`, `search`, `month_dividers`, `finder` (früher `eventfinder`, beide gelten), `months`, `paging`, `calendar_name` (`1`, `0`; seit 2.14).
 
 `[ctp_groups]` mit den Attributen `source` (`homepage`, `groups`), `homepage`, `groups`, `layout` (`grid`, `featured`), `columns`, `finder`, `search`, `click` (`default`, `popup`, `page`, `none`; seit 2.12). Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages (seit 2.11; davor blieb die Liste bei mehreren aktiven Homepages leer).
 
@@ -20,7 +20,7 @@ Die Seiten der Gruppen liegen seit 2.12 unter `/<elternseite>/<name>-<id>/` mit 
 
 ### Blöcke und WPBakery-Elemente
 
-Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Seit 2.3 gehören dazu das Block-Attribut `tagIds` und der WPBakery-Parameter `tags`. Eine gespeicherte Seite rendert nach einem Minor-Update gleich. Nicht zugesagt sind Beschriftungen im Editor und der Inhalt der Block-Vorlagen (seit 2.7); eingefügt sind sie normale Blöcke.
+Die Blöcke `churchtools-plugin/event-list`, `churchtools-plugin/group-list` und `churchtools-plugin/post-list` mit ihren gespeicherten Attributen, die WPBakery-Elemente `ctp_events`, `ctp_groups` und `ctp_posts` mit ihren Parametern. Seit 2.3 gehören dazu das Block-Attribut `tagIds` und der WPBakery-Parameter `tags`, seit 2.14 das Block-Attribut `calendarName` und der WPBakery-Parameter `calendar_name`. Eine gespeicherte Seite rendert nach einem Minor-Update gleich. Nicht zugesagt sind Beschriftungen im Editor und der Inhalt der Block-Vorlagen (seit 2.7); eingefügt sind sie normale Blöcke.
 
 ### Vorlagen im Theme
 

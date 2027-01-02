@@ -231,6 +231,7 @@ foreach (
         'bt-monat-filter' => '[ctp_events layout="month" filter="1"]',
         'bt-gruppen' => '[ctp_groups finder="1" search="1"]',
         'bt-ohne-klick' => '[ctp_events layout="list" click="none"]',
+        'bt-ohne-kalender' => '[ctp_events layout="list" search="1" limit="3" calendar_name="0"]',
         'bt-raster' => '[ctp_events layout="grid" finder="1" search="1"]',
         'bt-naechster' => '[ctp_events layout="upcoming"]',
         'bt-gruppen-gross' => '[ctp_groups layout="featured"]',

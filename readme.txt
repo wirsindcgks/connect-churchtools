@@ -62,6 +62,7 @@ Seit 2.8 funktionieren die Shortcodes mit Gestaltung und Popup auch in Text-Widg
 * `month_dividers` – `1` gruppiert nach Monaten. Nur `list`/`grid`.
 * `months` – Zeitraum pro Seite in Monaten, 1–24. Standard `0` = Einstellung unter „Einstellungen → Design“, Bereich „Listen“ (ab Werk 2). Nur `list`/`grid`.
 * `paging` – `0` blendet „Weitere Termine laden“ aus (Standard `1`). Nur `list`/`grid`.
+* `calendar_name` – `0` blendet den Kalendernamen an den Terminen dieser Einbindung aus. Standard `1` = wie unter „Einstellungen → Design“. Nicht bei `month`.
 
 = Termine: Ansichten =
 

@@ -540,3 +540,25 @@ test('Gruppenseiten: Die Kachel oeffnet weiter das Popup', async ({ page }) => {
 	await trigger.click();
 	await expect(openModal(page)).toContainText('Hauskreis Nord');
 });
+
+test('Kalendername bleibt auch nach Nachladen und Suche ausgeblendet', async ({ page }) => {
+	const cards = page.locator('.ctp-events__item');
+	const names = page.locator('.ctp-events__item .ctp-events__eyebrow');
+
+	await page.goto('/bt-liste/');
+	await expect(names.first()).toBeVisible();
+
+	await page.goto('/bt-ohne-kalender/');
+	await expect(cards).toHaveCount(3);
+	await expect(names).toHaveCount(0);
+
+	await loadMore(page).click();
+	await expect(cards).not.toHaveCount(3);
+	await expect(names).toHaveCount(0);
+
+	const answer = page.waitForResponse((response) => response.url().includes('search=Jugend'));
+	await page.locator('.ctp-events__search-input').fill('Jugend');
+	await answer;
+	await expect(cards.filter({ visible: true }).first()).toContainText('Jugend');
+	await expect(names).toHaveCount(0);
+});

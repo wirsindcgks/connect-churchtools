@@ -71,6 +71,9 @@ final class EventsEndpoint
         $columns = isset($_GET['columns']) ? absint($_GET['columns']) : 3;
         $limit = isset($_GET['limit']) ? absint($_GET['limit']) : 0;
         $monthDividers = !empty($_GET['month_dividers']);
+        // Nur genau „0" blendet aus: Eine Seite aus dem Cache von vor dieser
+        // Angabe schickt nichts oder „undefined" und meint „anzeigen".
+        $calendarName = !isset($_GET['calendar_name']) || sanitize_key(wp_unslash($_GET['calendar_name'])) !== '0';
         $lastMonth = isset($_GET['last_month']) ? sanitize_text_field(wp_unslash($_GET['last_month'])) : '';
         $search = isset($_GET['search']) ? sanitize_text_field(wp_unslash($_GET['search'])) : '';
         $calendar = isset($_GET['calendar']) ? absint($_GET['calendar']) : 0;
@@ -129,6 +132,7 @@ final class EventsEndpoint
                 'click' => in_array($click, self::CLICK_BEHAVIORS, true) ? $click : 'none',
                 'month_dividers' => $monthDividers,
                 'paging' => false,
+                'calendar_name' => $calendarName,
             ], mb_substr($search, 0, self::MAX_SEARCH_LENGTH), $timeframe);
 
             wp_send_json_success($result);
@@ -147,6 +151,7 @@ final class EventsEndpoint
             'months' => min(EventWindow::MAX_MONTHS, $months),
             'limit' => min(self::MAX_LIMIT, $limit),
             'paging' => true,
+            'calendar_name' => $calendarName,
         ], min(EventWindow::MAX_PAGE, $page), min(self::MAX_OFFSET, $offset), $this->sanitizeMonthKey($lastMonth));
 
         wp_send_json_success($result);

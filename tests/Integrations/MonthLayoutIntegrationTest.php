@@ -84,8 +84,9 @@ namespace ChurchToolsPlugin\Tests\Integrations {
             $source = (string) file_get_contents(CTP_PLUGIN_DIR . 'blocks/event-list/index.js');
 
             $this->assertStringContainsString("value: 'month'", $source);
-            // Anzahl, Suche, Gruppieren, Nachladen und Zeitraum je Seite entfallen bei „Monat".
-            $this->assertSame(2, substr_count($source, "layout !== 'month' &&"));
+            // Anzahl, Suche, Gruppieren, Nachladen und Zeitraum je Seite entfallen bei „Monat", der
+            // Schalter fuer den Kalendernamen ebenfalls.
+            $this->assertSame(3, substr_count($source, "layout !== 'month' &&"));
         }
 
         /** @return array<string, array<string, mixed>> */
@@ -110,6 +111,16 @@ namespace ChurchToolsPlugin\Tests\Integrations {
                 $this->assertSame(['element' => 'layout', 'value' => ['list', 'grid']], $params[$name]['dependency'], $name);
             }
             $this->assertSame(['element' => 'layout', 'value' => ['list', 'grid', 'upcoming']], $params['limit']['dependency']);
+        }
+
+        /** Dropdown, damit auch „Ausblenden" im Shortcode ankommt; der Monat nennt keine Kalender. */
+        public function testWpBakeryOffersTheCalendarNameExceptForTheMonth(): void
+        {
+            $param = $this->eventParams()['calendar_name'];
+
+            $this->assertSame('dropdown', $param['type']);
+            $this->assertSame(['1', '0'], array_values($param['value']));
+            $this->assertSame(['element' => 'layout', 'value' => ['list', 'grid', 'upcoming']], $param['dependency']);
         }
 
         /** Kalender, Tags, Klick, Filter und Finder bleiben - Finder und Filter nur bei „Nächster Termin" aus. */

@@ -592,6 +592,7 @@
 			month_dividers: config.month_dividers ? 1 : 0,
 			months: config.months || 0,
 			limit: config.limit || 0,
+			calendar_name: config.calendar_name === 0 ? 0 : 1,
 			calendars: (config.calendars || []).join(','),
 			// Die Einschraenkung der Liste per Attribut `tags` (2.3) - fehlt
 			// in einer Konfiguration von vor 2.3 und heisst dann „keine".
@@ -1270,6 +1271,7 @@
 			month_dividers: config.month_dividers,
 			months: config.months,
 			limit: config.limit,
+			calendar_name: config.calendar_name === 0 ? 0 : 1,
 			calendars: (config.calendars || []).join(','),
 			// Written into the config by refreshFromServer() when a calendar
 			// filter is active: without it the next page would come back
