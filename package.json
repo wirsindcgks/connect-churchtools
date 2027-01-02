@@ -14,24 +14,20 @@
         "test:browser": "playwright test -c tests-browser/playwright.config.js"
     },
     "devDependencies": {
-        "@eslint/js": "9.39.5",
-        "@playwright/test": "1.65.2",
-        "@wordpress/scripts": "^37.2.0",
+        "@eslint/js": "10.0.1",
+        "@playwright/test": "1.66.1",
+        "@wordpress/scripts": "^38.0.1",
         "axe-core": "4.14.1",
-        "eslint": "9.39.5",
-        "eslint-plugin-react": "7.37.5",
-        "globals": "16.5.0",
-        "postcss": "8.5.34",
-        "postcss-discard-comments": "6.0.2",
+        "eslint": "10.17.0",
+        "globals": "17.15.1",
+        "postcss": "8.5.35",
+        "postcss-discard-comments": "9.0.8",
         "postcss-normalize-whitespace": "6.0.2",
-        "stylelint": "17.16.0",
-        "stylelint-config-recommended": "18.0.0",
+        "stylelint": "18.3.0",
+        "stylelint-config-recommended": "19.1.0",
         "terser": "5.51.4"
     },
     "overrides": {
-        "copy-webpack-plugin": {
-            "serialize-javascript": "7.1.4"
-        },
         "markdownlint-cli": {
             "smol-toml": "1.9.0",
             "js-yaml": "5.4.2",

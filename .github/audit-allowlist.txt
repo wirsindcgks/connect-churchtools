@@ -3,7 +3,7 @@
 # Datum. Jede Ausnahme ist vorläufig: Sobald die Advisory im Bericht nicht mehr
 # auftaucht, meldet der Lauf das, und die Zeile kommt raus.
 
-# css-what 6.2.2 über @wordpress/scripts 37 → svgo 3.3.5 (aus cssnano →
+# css-what 6.2.2 über @wordpress/scripts 38 → svgo 3.3.5 (aus cssnano →
 # postcss-svgo und aus @svgr/webpack), drei Advisories (2026-12-14).
 # Behoben erst in css-what 8.1.0; svgo 3 und css-select 5 verlangen ^6.1.0,
 # für 6.x gibt es keinen Fix, und ab 7 ist css-what ein reines ES-Modul – ein

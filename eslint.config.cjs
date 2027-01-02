@@ -4,7 +4,6 @@
  */
 const js = require( '@eslint/js' );
 const globals = require( 'globals' );
-const react = require( 'eslint-plugin-react' );
 
 module.exports = [
 	// The second line exists only locally.
@@ -40,14 +39,11 @@ module.exports = [
 	},
 	{
 		files: [ 'blocks/**' ],
-		plugins: { react },
 		languageOptions: {
 			sourceType: 'module',
 			parserOptions: { ecmaFeatures: { jsx: true } },
 			globals: globals.browser,
 		},
-		// Without it every component used only in JSX counts as unused.
-		rules: { 'react/jsx-uses-vars': 'error' },
 	},
 	// Node; the browser globals are for the functions run inside the page.
 	{
