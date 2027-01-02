@@ -231,7 +231,7 @@ final class PostsTab
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
+                            <th scope="row"><label for="ctp-sync-interval"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></label></th>
                             <td>
                                 <?php
                                 SettingsPage::renderIntervalSelect(
@@ -286,7 +286,7 @@ final class PostsTab
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php esc_html_e('Adresse der Beitragsseiten', 'churchtools-plugin'); ?></th>
+                            <th scope="row"><label for="ctp-detail-page"><?php esc_html_e('Adresse der Beitragsseiten', 'churchtools-plugin'); ?></label></th>
                             <td>
                                 <?php
                                 DesignTab::renderPageDropdown(
@@ -396,11 +396,11 @@ final class PostsTab
                                     <td>
                                         <strong><?php echo esc_html($post['title']); ?></strong>
                                         <?php if ($post['image_src'] !== '') : ?>
-                                            <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                                            <span class="dashicons dashicons-format-image ctp-row-icon" role="img" aria-label="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
                                         <?php endif; ?>
                                         <?php $pageUrl = PostDetailPage::urlForPost($post); ?>
                                         <?php if ($pageUrl !== '') : ?>
-                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
+                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Seite ansehen', 'churchtools-plugin'), $post['title'])); ?>"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
                                         <?php endif; ?>
                                         <?php if ($post['excerpt'] !== '') : ?>
                                             <br /><span class="ctp-muted-text"><?php echo esc_html($post['excerpt']); ?></span>
@@ -522,7 +522,7 @@ final class PostsTab
                         <li>
                             <span class="ctp-shortcode-label"><?php echo esc_html($example['label']); ?></span>
                             <code><?php echo esc_html($example['code']); ?></code>
-                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>">
+                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Kopieren', 'churchtools-plugin'), $example['label'])); ?>">
                                 <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
                             </button>
                         </li>

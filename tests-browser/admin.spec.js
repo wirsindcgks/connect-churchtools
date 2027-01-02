@@ -106,7 +106,8 @@ test('Backend: kein Reiter laeuft waagerecht ueber', async ({ page }) => {
 	expect(found).toEqual([]);
 });
 
-test('Backend: axe Textkontrast', async ({ page }) => {
+// WCAG 2.2 A und AA: Kontrast, Beschriftungen, Rollen.
+test('Backend: axe', async ({ page }) => {
 	test.setTimeout(180000);
 	const found = [];
 
@@ -117,11 +118,11 @@ test('Backend: axe Textkontrast', async ({ page }) => {
 		found.push(...await page.evaluate(async (view) => {
 			const result = await window.axe.run(
 				{ include: [['.ctp-admin']] },
-				{ runOnly: { type: 'rule', values: ['color-contrast'] }, resultTypes: ['violations'] }
+				{ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] }
 			);
 
 			return result.violations.flatMap((violation) => violation.nodes.map((node) => (
-				`${view} | ${node.target.join(' ')} | ${node.any.map((check) => check.message).join(' ')}`
+				`${view} | ${violation.id} | ${node.target.join(' ')} | ${node.any.map((check) => check.message).join(' ')}`
 			)));
 		}, label(url)));
 	}
@@ -793,4 +794,48 @@ test('Backend: Schalter- und Radio-Kacheln sehen aus wie die Kalender', async ({
 		await expect.poll(() => look(face(1)), `${selector}: gewaehlt`).toEqual(on);
 		await expect.poll(() => look(face(0)), `${selector}: nicht gewaehlt`).toEqual(off);
 	}
+});
+
+test('Backend: wiederkehrende Knoepfe nennen ihren Bezug', async ({ page }) => {
+	await page.goto(calendars());
+	for (const name of ['Kopieren: Jugend', 'Zurücksetzen: Gottesdienst']) {
+		await expect.soft(page.getByRole('button', { name, exact: true })).toHaveCount(1);
+	}
+	await expect.soft(page.getByLabel('Farbe als Hex-Code: Jugend', { exact: true })).toHaveCount(1);
+});
+
+test('Backend: Kopieren wird angesagt', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto(calendars());
+	await page.getByRole('button', { name: 'Kopieren: Jugend', exact: true }).click();
+	await expect(page.locator('#a11y-speak-polite')).toContainText('Kopiert!');
+});
+
+test('Backend: von rechts nach links', async ({ page }) => {
+	const open = async (url) => {
+		await page.goto(url);
+		await page.evaluate(() => {
+			document.documentElement.dir = 'rtl';
+		});
+	};
+
+	await open(admin('churchtools-plugin-settings', '&tab=updates'));
+	// Der Punkt steht rechts vor dem Text, nicht am linken Rand.
+	expect.soft(await page.locator('.ctp-changelog-excerpt li').first()
+		.evaluate((item) => getComputedStyle(item, '::before').right)).toBe('2px');
+
+	await open(admin('churchtools-plugin-settings'));
+	const [scheme, field] = await Promise.all(['code >> nth=0', 'input'].map((part) => page.locator(`.ctp-instance-row >> ${part}`).boundingBox()));
+	expect.soft(scheme.x).toBeLessThan(field.x);
+
+	await open(calendars());
+	await expect.soft(page.locator('.ctp-color-hex').first()).toHaveCSS('direction', 'ltr');
+	const knob = (id) => page.locator(`.ctp-calendar-card[data-id="${id}"] .ctp-calendar-enabled`)
+		.evaluate((box) => {
+			const style = getComputedStyle(box, '::before');
+
+			return parseFloat(style.left) + new DOMMatrix(style.transform).e;
+		});
+	expect.soft(await knob(1), 'an').toBe(2);
+	expect.soft(await knob(3), 'aus').toBe(16);
 });

@@ -832,6 +832,9 @@
 			navigator.clipboard.writeText(button.dataset.shortcode).then(function () {
 				var original = button.textContent;
 				button.textContent = labels.copied;
+				// Der Knopf hat einen eigenen Vorlesenamen, sein neuer Text
+				// kaeme sonst nicht an.
+				wp.a11y.speak(labels.copied);
 				setTimeout(function () {
 					button.textContent = original;
 				}, 1500);

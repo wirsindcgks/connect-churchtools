@@ -241,7 +241,7 @@ final class GroupsTab
                                         <?php endif; ?>
                                         <div class="ctp-tile__foot">
                                             <code><?php echo esc_html($shortcode); ?></code>
-                                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($shortcode); ?>">
+                                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($shortcode); ?>" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Kopieren', 'churchtools-plugin'), (string) $homepage['name'])); ?>">
                                                 <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
                                             </button>
                                         </div>
@@ -320,7 +320,7 @@ final class GroupsTab
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
+                            <th scope="row"><label for="ctp-sync-interval"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></label></th>
                             <td>
                                 <?php
                                 SettingsPage::renderIntervalSelect(
@@ -375,7 +375,7 @@ final class GroupsTab
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php esc_html_e('Adresse der Gruppenseiten', 'churchtools-plugin'); ?></th>
+                            <th scope="row"><label for="ctp-detail-page"><?php esc_html_e('Adresse der Gruppenseiten', 'churchtools-plugin'); ?></label></th>
                             <td>
                                 <?php
                                 DesignTab::renderPageDropdown(
@@ -524,11 +524,11 @@ final class GroupsTab
                                             <?php echo esc_html($group['name']); ?>
                                         </a>
                                         <?php if ($group['image_src'] !== '') : ?>
-                                            <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                                            <span class="dashicons dashicons-format-image ctp-row-icon" role="img" aria-label="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
                                         <?php endif; ?>
                                         <?php $pageUrl = GroupDetailPage::urlForGroup($group); ?>
                                         <?php if ($pageUrl !== '') : ?>
-                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
+                                            <a class="ctp-muted-text" href="<?php echo esc_url($pageUrl); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Seite ansehen', 'churchtools-plugin'), $group['name'])); ?>"><?php esc_html_e('Seite ansehen', 'churchtools-plugin'); ?></a>
                                         <?php endif; ?>
                                         <?php if ($group['excerpt'] !== '') : ?>
                                             <br /><span class="ctp-muted-text"><?php echo esc_html($group['excerpt']); ?></span>
@@ -698,7 +698,7 @@ final class GroupsTab
                         <li>
                             <span class="ctp-shortcode-label"><?php echo esc_html($example['label']); ?></span>
                             <code><?php echo esc_html($example['code']); ?></code>
-                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>">
+                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Kopieren', 'churchtools-plugin'), $example['label'])); ?>">
                                 <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
                             </button>
                         </li>

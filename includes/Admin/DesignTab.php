@@ -80,7 +80,7 @@ final class DesignTab
          * „Kachel" ist laut seinem eigenen Kommentar denen vorbehalten, die
          * nur dort wirken.
          */
-        add_settings_field('live_label', __('Laufende Termine', 'churchtools-plugin'), [self::class, 'renderLiveLabelField'], $designStylePage, 'ctp_design_look');
+        add_settings_field('live_label', __('Laufende Termine', 'churchtools-plugin'), [self::class, 'renderLiveLabelField'], $designStylePage, 'ctp_design_look', ['label_for' => 'ctp-design-live-label']);
 
         $designTilePage = SettingsPage::PAGE_SLUG . '_design_tile';
         add_settings_section('ctp_design_order', __('Aufbau der Kachel', 'churchtools-plugin'), '__return_false', $designTilePage);
@@ -112,7 +112,7 @@ final class DesignTab
          */
         add_settings_section('ctp_design_detail_behavior', __('Verhalten', 'churchtools-plugin'), '__return_false', $designDetailPage);
         add_settings_field('click_behavior', __('Bei Klick auf eine Kachel', 'churchtools-plugin'), [self::class, 'renderClickBehaviorField'], $designDetailPage, 'ctp_design_detail_behavior');
-        add_settings_field('detail_page_id', __('Adresse der Terminseite', 'churchtools-plugin'), [self::class, 'renderDetailPageField'], $designDetailPage, 'ctp_design_detail_behavior');
+        add_settings_field('detail_page_id', __('Adresse der Terminseite', 'churchtools-plugin'), [self::class, 'renderDetailPageField'], $designDetailPage, 'ctp_design_detail_behavior', ['label_for' => 'ctp-detail-page']);
 
         add_settings_section('ctp_design_detail_order', __('Aufbau der Detailansicht', 'churchtools-plugin'), '__return_false', $designDetailPage);
         // Vor der Reihenfolge, aus demselben Grund wie das Klickverhalten
@@ -696,6 +696,7 @@ final class DesignTab
         // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
         wp_dropdown_pages([
             'name' => $name,
+            'id' => 'ctp-detail-page',
             'selected' => $selected,
             'show_option_none' => $noneLabel,
             'option_none_value' => '0',
