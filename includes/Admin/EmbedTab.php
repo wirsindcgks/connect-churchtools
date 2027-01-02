@@ -154,6 +154,11 @@ final class EmbedTab
                         <td><code>1</code></td>
                     </tr>
                     <tr>
+                        <td><code>calendar_name</code></td>
+                        <td><?php esc_html_e('0 blendet den Kalendernamen aus (nicht bei month), 1 = wie unter „Design“.', 'churchtools-plugin'); ?></td>
+                        <td><code>1</code></td>
+                    </tr>
+                    <tr>
                         <td><code>columns</code></td>
                         <td><?php esc_html_e('Höchstzahl der Spalten (2–6), nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>

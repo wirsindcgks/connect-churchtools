@@ -19,7 +19,8 @@
         "monthDividers": { "type": "boolean", "default": false },
         "eventfinder": { "type": "boolean", "default": false },
         "months": { "type": "number", "default": 0 },
-        "paging": { "type": "boolean", "default": true }
+        "paging": { "type": "boolean", "default": true },
+        "calendarName": { "type": "boolean", "default": true }
     },
     "supports": {
         "align": ["wide", "full"]

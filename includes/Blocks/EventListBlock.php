@@ -93,6 +93,7 @@ final class EventListBlock
             'eventfinder' => (bool) ($attributes['eventfinder'] ?? false),
             'months' => (int) ($attributes['months'] ?? 0),
             'paging' => (bool) ($attributes['paging'] ?? true),
+            'calendar_name' => (bool) ($attributes['calendarName'] ?? true),
         ]));
     }
 

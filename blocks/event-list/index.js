@@ -36,6 +36,7 @@ registerBlockType(metadata.name, {
 			eventfinder,
 			months,
 			paging,
+			calendarName,
 		} = attributes;
 		const blockProps = useBlockProps();
 
@@ -157,6 +158,17 @@ registerBlockType(metadata.name, {
 							]}
 							onChange={(value) => setAttributes({ click: value })}
 						/>
+						{layout !== 'month' && (
+							<ToggleControl
+								label={__('Kalendername anzeigen', 'churchtools-plugin')}
+								help={__(
+									'An: wie unter „Einstellungen → Design“. Aus: in diesem Block ausgeblendet.',
+									'churchtools-plugin'
+								)}
+								checked={calendarName}
+								onChange={(value) => setAttributes({ calendarName: value })}
+							/>
+						)}
 						{layout !== 'upcoming' && (
 							<Fragment>
 								<ToggleControl

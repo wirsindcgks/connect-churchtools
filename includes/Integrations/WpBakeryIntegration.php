@@ -368,6 +368,18 @@ final class WpBakeryIntegration
                     ],
                 ],
                 [
+                    // Dropdown statt Checkbox, aus demselben Grund wie bei
+                    // `paging` unten: Die Vorgabe ist „an".
+                    'type' => 'dropdown',
+                    'heading' => __('Kalendername', 'churchtools-plugin'),
+                    'param_name' => 'calendar_name',
+                    'value' => [
+                        __('Anzeigen (wie unter Design)', 'churchtools-plugin') => '1',
+                        __('Ausblenden', 'churchtools-plugin') => '0',
+                    ],
+                    'dependency' => ['element' => 'layout', 'value' => ['list', 'grid', 'upcoming']],
+                ],
+                [
                     'type' => 'checkbox',
                     'heading' => __('Eventfinder anzeigen', 'churchtools-plugin'),
                     'description' => __(

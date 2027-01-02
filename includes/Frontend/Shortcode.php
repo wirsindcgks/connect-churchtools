@@ -148,6 +148,9 @@ final class Shortcode
             // 0 = fall back to the Design tab's global "Zeitraum pro Seite".
             'months' => 0,
             'paging' => '1',
+            // 1 = wie unter Design eingestellt; 0 blendet den Kalendernamen an
+            // den Terminen dieser Einbindung aus.
+            'calendar_name' => '1',
         ], $atts, 'ctp_events');
 
         $refs = array_filter(array_map('trim', explode(',', (string) $atts['calendar'])));
@@ -166,6 +169,7 @@ final class Shortcode
             'eventfinder' => self::finderEnabled($atts),
             'months' => (int) $atts['months'],
             'paging' => (bool) $atts['paging'],
+            'calendar_name' => (bool) $atts['calendar_name'],
         ]);
     }
 }

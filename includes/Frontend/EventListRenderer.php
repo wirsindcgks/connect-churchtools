@@ -485,6 +485,9 @@ final class EventListRenderer
             // 0 = use the Design tab's global "Zeitraum pro Seite" setting.
             'months' => 0,
             'paging' => true,
+            // false blendet den Kalendernamen in dieser Einbindung aus; true
+            // laesst die Einstellung im Design-Tab gelten.
+            'calendar_name' => true,
         ]);
 
         // "Alle Kalender" hiess bisher woertlich "kein Kalenderfilter" - die
@@ -515,6 +518,13 @@ final class EventListRenderer
         );
 
         $args = array_merge($args, self::designArgs($designSettings));
+
+        // Nach dem Zusammenfuehren, sonst ueberschriebe die globale Liste den
+        // Zusatz wieder.
+        $args['calendar_name'] = (bool) $args['calendar_name'];
+        if (!$args['calendar_name']) {
+            $args['hidden_elements'] = array_values(array_unique(array_merge($args['hidden_elements'], ['calendar'])));
+        }
 
         // Nicht in designArgs(): Das Kennzeichen gehoert zum Termin, und die
         // Gruppenliste, die sich jene Methode mit den Terminen teilt, hat
@@ -570,6 +580,7 @@ final class EventListRenderer
             'month_dividers' => $args['month_dividers'] ? 1 : 0,
             'months' => $args['months'],
             'limit' => $args['limit'],
+            'calendar_name' => $args['calendar_name'] ? 1 : 0,
         ];
     }
 
@@ -601,6 +612,7 @@ final class EventListRenderer
             'month_dividers' => $args['month_dividers'] ? 1 : 0,
             'months' => $args['months'],
             'limit' => $args['limit'],
+            'calendar_name' => $args['calendar_name'] ? 1 : 0,
             'min' => 2,
         ];
 
