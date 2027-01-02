@@ -563,6 +563,18 @@ function submit_button(string $text = ''): void
 {
 }
 
+/** @param mixed $checked @param mixed $current */
+function checked($checked, $current = true, bool $display = true): string
+{
+    $attribute = (string) $checked === (string) $current ? " checked='checked'" : '';
+
+    if ($display) {
+        echo $attribute;
+    }
+
+    return $attribute;
+}
+
 /** @return mixed */
 function get_site_transient(string $name)
 {

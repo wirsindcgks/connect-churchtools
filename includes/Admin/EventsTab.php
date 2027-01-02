@@ -127,7 +127,7 @@ final class EventsTab
                     <?php endif; ?>
                 </p>
             <?php else : ?>
-                <table class="widefat striped ctp-borderless ctp-events-table">
+                <table class="widefat striped ctp-events-table">
                     <thead>
                         <tr>
                             <th><?php esc_html_e('Titel', 'churchtools-plugin'); ?></th>
@@ -457,7 +457,7 @@ final class EventsTab
                 </p>
             <?php endif; ?>
 
-            <table class="widefat striped ctp-borderless ctp-keyvalue-table">
+            <table class="widefat striped ctp-keyvalue-table">
                 <tbody>
                     <tr>
                         <th><?php esc_html_e('Zeitraum', 'churchtools-plugin'); ?></th>

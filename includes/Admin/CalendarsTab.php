@@ -31,8 +31,7 @@ final class CalendarsTab
      * naemlich wie viele Termine er liefert, stand nirgends.
      *
      * Die Kachelliste dreht das um:
-     *   - Die Kalenderfarbe ist der farbige Balken der Kachel, also das, was
-     *     man zuerst sieht - nicht mehr ein Kaestchen in Spalte drei.
+     *   - Die Kalenderfarbe steht in jeder Kachel an derselben Stelle.
      *   - Jede Kachel nennt ihre Termine (kommend/gesamt, siehe
      *     EventRepository::countsByCalendar()). Ein Kalender, der seit Monaten
      *     nichts liefert, faellt damit auf.
@@ -62,7 +61,8 @@ final class CalendarsTab
             SettingsPage::renderActionBar(
                 'ctp-fetch-calendars',
                 __('Kalender von ChurchTools laden', 'churchtools-plugin'),
-                __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Eingestellte Farben und Standardbilder bleiben dabei erhalten.', 'churchtools-plugin')
+                __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Eingestellte Farben und Standardbilder bleiben dabei erhalten.', 'churchtools-plugin'),
+                false
             );
             ?>
 
@@ -152,11 +152,11 @@ final class CalendarsTab
     }
 
     /**
-     * Eine Kalenderkachel. Der farbige Balken oben traegt die Kalenderfarbe,
-     * damit sie ohne Umweg ueber ein Bedienelement sichtbar ist; das
-     * Farbfeld darunter ist dasselbe Paar aus Farbwaehler und Hex-Feld wie
-     * zuvor (siehe .ctp-color-field und den geteilten Inline-Skript-Block in
-     * renderPage()).
+     * Eine Kalenderkachel in drei Abschnitten: Kopf (Schalter, Name,
+     * Terminzahlen), Einstellungen (Farbe, Standardbild) und Fuss
+     * (Shortcode). Das Farbfeld ist dasselbe Paar aus Farbwaehler und Hex-Feld
+     * wie im Design-Tab (siehe .ctp-color-field und assets/js/admin.js).
+     * „Zuruecksetzen" erscheint nur, wenn die Farbe von der Vorgabe abweicht.
      *
      * @param array{total: int, upcoming: int} $count
      */
@@ -168,90 +168,98 @@ final class CalendarsTab
         $enabled = !empty($calendar['enabled']);
         $shortcode = sprintf('[ctp_events calendar="%s"]', $calendar['name']);
         $checkboxId = sprintf('ctp-calendar-enabled-%d', $id);
+        $defaultColor = $calendar['default_color'] ?? $calendar['color'];
         ?>
         <li
             class="ctp-calendar-card<?php echo $enabled ? '' : ' is-disabled'; ?>"
             data-name="<?php echo esc_attr(mb_strtolower($calendar['name'])); ?>"
             data-id="<?php echo esc_attr((string) $id); ?>"
         >
-            <span class="ctp-calendar-card__bar" style="background-color:<?php echo esc_attr($calendar['color']); ?>" aria-hidden="true"></span>
-
             <div class="ctp-calendar-card__head">
-                <input
-                    type="checkbox"
-                    id="<?php echo esc_attr($checkboxId); ?>"
-                    class="ctp-calendar-enabled"
-                    name="<?php echo esc_attr($fieldBase); ?>[enabled]"
-                    value="1"
-                    <?php checked($enabled); ?>
-                />
-                <label class="ctp-calendar-card__name" for="<?php echo esc_attr($checkboxId); ?>">
-                    <?php echo esc_html($calendar['name']); ?>
-                </label>
+                <div class="ctp-calendar-card__title">
+                    <input
+                        type="checkbox"
+                        id="<?php echo esc_attr($checkboxId); ?>"
+                        class="ctp-calendar-enabled"
+                        name="<?php echo esc_attr($fieldBase); ?>[enabled]"
+                        value="1"
+                        <?php checked($enabled); ?>
+                    />
+                    <label class="ctp-calendar-card__name" for="<?php echo esc_attr($checkboxId); ?>">
+                        <?php echo esc_html($calendar['name']); ?>
+                    </label>
+                </div>
+
+                <p class="ctp-calendar-card__facts">
+                    <?php
+                    printf(
+                        /* translators: 1: number of upcoming events, 2: total number of stored events */
+                        esc_html__('%1$d kommend von %2$d gespeicherten Terminen', 'churchtools-plugin'),
+                        (int) $count['upcoming'],
+                        (int) $count['total']
+                    );
+                    ?>
+                    <span class="ctp-calendar-card__id">ID <?php echo (int) $id; ?></span>
+                </p>
             </div>
 
-            <p class="ctp-calendar-card__facts">
-                <code class="ctp-muted-code">ID <?php echo (int) $id; ?></code>
-                <span aria-hidden="true">·</span>
-                <?php
-                printf(
-                    /* translators: 1: number of upcoming events, 2: total number of stored events */
-                    esc_html__('%1$d kommend von %2$d gespeicherten Terminen', 'churchtools-plugin'),
-                    (int) $count['upcoming'],
-                    (int) $count['total']
-                );
-                ?>
-            </p>
+            <div class="ctp-calendar-card__settings">
+                <div class="ctp-calendar-card__row ctp-color-field">
+                    <span class="ctp-calendar-card__row-label"><?php esc_html_e('Farbe', 'churchtools-plugin'); ?></span>
+                    <?php
+                    // Farbwaehler und Hex-Feld sind ein Bedienelement: nur das
+                    // <input type="color"> traegt einen Namen und wird
+                    // abgeschickt, das Textfeld ist ein Spiegel, den
+                    // assets/js/admin.js in beide Richtungen nachfuehrt. Wer
+                    // nach einem Styleguide arbeitet, hat den Hex-Code, und ein
+                    // nativer Farbwaehler bietet keine Moeglichkeit, ihn
+                    // einzutippen.
+                    ?>
+                    <div class="ctp-calendar-card__controls">
+                        <input
+                            type="color"
+                            class="ctp-color-input"
+                            name="<?php echo esc_attr($fieldBase); ?>[color]"
+                            value="<?php echo esc_attr($calendar['color']); ?>"
+                            aria-label="<?php esc_attr_e('Farbe wählen', 'churchtools-plugin'); ?>"
+                        />
+                        <input
+                            type="text"
+                            class="ctp-color-hex"
+                            value="<?php echo esc_attr($calendar['color']); ?>"
+                            maxlength="7"
+                            spellcheck="false"
+                            autocomplete="off"
+                            aria-label="<?php esc_attr_e('Farbe als Hex-Code', 'churchtools-plugin'); ?>"
+                        />
+                        <button
+                            type="button"
+                            class="button-link ctp-color-reset"
+                            data-default-color="<?php echo esc_attr($defaultColor); ?>"
+                            title="<?php esc_attr_e('Auf die Farbe zurücksetzen, die dieser Kalender in ChurchTools hat', 'churchtools-plugin'); ?>"
+                            <?php echo strcasecmp($defaultColor, $calendar['color']) === 0 ? 'hidden' : ''; ?>
+                        >
+                            <?php esc_html_e('Zurücksetzen', 'churchtools-plugin'); ?>
+                        </button>
+                    </div>
+                </div>
 
-            <div class="ctp-calendar-card__row ctp-color-field">
-                <span class="ctp-calendar-card__row-label"><?php esc_html_e('Farbe', 'churchtools-plugin'); ?></span>
-                <?php
-                // Farbwaehler und Hex-Feld sind ein Bedienelement: nur das
-                // <input type="color"> traegt einen Namen und wird abgeschickt,
-                // das Textfeld ist ein Spiegel, den das Inline-Skript in
-                // renderPage() in beide Richtungen nachfuehrt. Wer nach einem
-                // Styleguide arbeitet, hat den Hex-Code, und ein nativer
-                // Farbwaehler bietet keine Moeglichkeit, ihn einzutippen.
-                ?>
-                <input
-                    type="color"
-                    class="ctp-color-input"
-                    name="<?php echo esc_attr($fieldBase); ?>[color]"
-                    value="<?php echo esc_attr($calendar['color']); ?>"
-                    aria-label="<?php esc_attr_e('Farbe wählen', 'churchtools-plugin'); ?>"
-                />
-                <input
-                    type="text"
-                    class="ctp-color-hex"
-                    value="<?php echo esc_attr($calendar['color']); ?>"
-                    maxlength="7"
-                    spellcheck="false"
-                    autocomplete="off"
-                    aria-label="<?php esc_attr_e('Farbe als Hex-Code', 'churchtools-plugin'); ?>"
-                />
-                <button
-                    type="button"
-                    class="button-link ctp-color-reset"
-                    data-default-color="<?php echo esc_attr($calendar['default_color'] ?? $calendar['color']); ?>"
-                    title="<?php esc_attr_e('Auf die Farbe zurücksetzen, die dieser Kalender in ChurchTools hat', 'churchtools-plugin'); ?>"
-                >
-                    <?php esc_html_e('Zurücksetzen', 'churchtools-plugin'); ?>
-                </button>
+                <div class="ctp-calendar-card__row ctp-image-field">
+                    <span class="ctp-calendar-card__row-label"><?php esc_html_e('Standardbild', 'churchtools-plugin'); ?></span>
+                    <div class="ctp-calendar-card__controls">
+                        <input type="hidden" class="ctp-image-id" name="<?php echo esc_attr($fieldBase); ?>[default_image_id]" value="<?php echo esc_attr((string) $imageId); ?>" />
+                        <img class="ctp-image-preview" src="<?php echo esc_url($imageUrl); ?>" alt="" <?php echo $imageUrl ? '' : 'hidden'; ?> />
+                        <button type="button" class="button button-small ctp-image-select">
+                            <?php echo $imageUrl ? esc_html__('Ersetzen', 'churchtools-plugin') : esc_html__('Bild wählen', 'churchtools-plugin'); ?>
+                        </button>
+                        <button type="button" class="button-link ctp-image-remove" <?php echo $imageUrl ? '' : 'hidden'; ?>>
+                            <?php esc_html_e('Entfernen', 'churchtools-plugin'); ?>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div class="ctp-calendar-card__row ctp-image-field">
-                <span class="ctp-calendar-card__row-label"><?php esc_html_e('Standardbild', 'churchtools-plugin'); ?></span>
-                <input type="hidden" class="ctp-image-id" name="<?php echo esc_attr($fieldBase); ?>[default_image_id]" value="<?php echo esc_attr((string) $imageId); ?>" />
-                <img class="ctp-image-preview" src="<?php echo esc_url($imageUrl); ?>" alt="" <?php echo $imageUrl ? '' : 'hidden'; ?> />
-                <button type="button" class="button button-small ctp-image-select">
-                    <?php echo $imageUrl ? esc_html__('Ersetzen', 'churchtools-plugin') : esc_html__('Bild wählen', 'churchtools-plugin'); ?>
-                </button>
-                <button type="button" class="button-link ctp-image-remove" <?php echo $imageUrl ? '' : 'hidden'; ?>>
-                    <?php esc_html_e('Entfernen', 'churchtools-plugin'); ?>
-                </button>
-            </div>
-
-            <div class="ctp-calendar-card__row ctp-calendar-card__row--shortcode">
+            <div class="ctp-calendar-card__footer">
                 <code><?php echo esc_html($shortcode); ?></code>
                 <button
                     type="button"

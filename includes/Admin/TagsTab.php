@@ -44,7 +44,9 @@ final class TagsTab
                 SettingsPage::renderActionBar(
                     'ctp-fetch-tags',
                     __('Tags von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin')
+                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin'),
+                    // Ohne Tags gibt es nichts zu speichern, dann ist Laden die Hauptaktion.
+                    $tags === []
                 );
                 ?>
 
@@ -67,48 +69,37 @@ final class TagsTab
                         </p>
                     <?php endif; ?>
 
-                    <table class="widefat striped ctp-rooms-table ctp-tags-table">
-                        <thead>
-                            <tr>
-                                <th scope="col"><?php esc_html_e('Auf der Website zeigen', 'churchtools-plugin'); ?></th>
-                                <th scope="col"><?php esc_html_e('Tag', 'churchtools-plugin'); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($tags as $id => $tag) : ?>
-                                <tr>
-                                    <td>
-                                        <?php
-                                        // Verstecktes Feld vor jedem Kaestchen, wie bei
-                                        // den Raeumen: Sonst liesse sich der letzte
-                                        // Haken nicht abwaehlen.
-                                        ?>
-                                        <input
-                                            type="hidden"
-                                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                            value="0"
-                                        >
-                                        <input
-                                            type="checkbox"
-                                            id="ctp-tag-<?php echo esc_attr((string) $id); ?>"
-                                            name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                            value="1"
-                                            <?php checked(!empty($tag['enabled'])); ?>
-                                        >
-                                    </td>
-                                    <td>
-                                        <label for="ctp-tag-<?php echo esc_attr((string) $id); ?>" class="ctp-tags-table__name">
-                                            <span
-                                                class="ctp-tags-table__swatch ctp-tags-table__swatch--<?php echo esc_attr(TagList::sanitizeColor((string) ($tag['color'] ?? ''))); ?>"
-                                                aria-hidden="true"
-                                            ></span>
-                                            <?php echo esc_html((string) $tag['name']); ?>
-                                        </label>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                    <p class="ctp-switch-list__label" id="ctp-tags-list-label"><?php esc_html_e('Auf der Website zeigen', 'churchtools-plugin'); ?></p>
+                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-tags-list-label">
+                        <?php foreach ($tags as $id => $tag) : ?>
+                            <li>
+                                <?php
+                                // Verstecktes Feld vor jedem Kaestchen, wie bei
+                                // den Raeumen: Sonst liesse sich der letzte
+                                // Haken nicht abwaehlen.
+                                ?>
+                                <input
+                                    type="hidden"
+                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                    value="0"
+                                >
+                                <input
+                                    type="checkbox"
+                                    id="ctp-tag-<?php echo esc_attr((string) $id); ?>"
+                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                    value="1"
+                                    <?php checked(!empty($tag['enabled'])); ?>
+                                >
+                                <label for="ctp-tag-<?php echo esc_attr((string) $id); ?>" class="ctp-tag-list__name">
+                                    <span
+                                        class="ctp-tag-list__swatch ctp-tag-list__swatch--<?php echo esc_attr(TagList::sanitizeColor((string) ($tag['color'] ?? ''))); ?>"
+                                        aria-hidden="true"
+                                    ></span>
+                                    <?php echo esc_html((string) $tag['name']); ?>
+                                </label>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
 
                     <p class="description">
                         <?php esc_html_e('Die Farbe kommt aus ChurchTools. Tags ohne eigene Farbe erscheinen in der Farbe des Kalenders.', 'churchtools-plugin'); ?>
@@ -117,7 +108,7 @@ final class TagsTab
             </div>
 
             <?php if ($tags !== []) : ?>
-                <?php submit_button(); ?>
+                <?php SettingsPage::renderSaveBar(); ?>
             <?php endif; ?>
         </form>
         <?php

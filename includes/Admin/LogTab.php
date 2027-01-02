@@ -59,7 +59,7 @@ final class LogTab
                     <?php endif; ?>
                 </p>
             <?php else : ?>
-                <table class="widefat striped ctp-borderless ctp-log-table">
+                <table class="widefat striped ctp-log-table">
                     <thead>
                         <tr>
                             <th><?php esc_html_e('Zeit', 'churchtools-plugin'); ?></th>

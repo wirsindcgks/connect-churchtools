@@ -24,6 +24,61 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
   3. Prüfen: `npm run build` byte-gleich, Ausgabe von `wp-scripts lint-js`, `lint-style` und `lint-md-docs` gleich wie vorher, `npm ls --all` ohne neue `invalid`.
   4. Geht es nur mit einem Hauptversionssprung und der Strang läuft hier nie (z. B. e2e-Werkzeuge): GHSA mit Begründung und Datum in `.github/audit-allowlist.txt`. Meldet der Lauf eine Ausnahme als erledigt, die Zeile entfernen.
 
+## Laufend: Neues Aussehen für das Backend
+
+*Entwurf und Fragerunde am 2027-01-01. Anlass: Das Backend wirkt altmodisch. Vorbild ist die Ruhe von shadcn/ui, umgesetzt mit eigenem CSS:
+kein React, keine neue Abhängigkeit. Zwei PRs nacheinander, erst Optik, dann Aufbau.*
+
+**Entschieden vom Nutzer (2027-01-01):**
+
+- **Reiter als graue Umschaltleiste,** ohne Linien, der aktive als weiße Fläche. Ersetzt „klassische Buttons ohne die neuen Styles“ vom
+  2026-09-11; „keine Linien“ gilt weiter.
+- **Hauptknöpfe, Schalter und Auswahl in der Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins.
+- **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation.
+- **Hilfetexte: ein Satz sichtbar, der Rest hinter „Mehr dazu“.** Hinweise zu Datenschutz und Datenverlust bleiben immer sichtbar.
+
+### PR 1: Optik
+
+`assets/css/admin.css` und die Kopfzeile in `SettingsPage::renderPage()`. Felder, Namen und Speichern bleiben unverändert.
+
+- Überschriften in normaler Schreibung, Felder und Knöpfe einheitlich gerundet, Blau nur für die Hauptaktion.
+- Kennzahlen als eine geteilte Karte, Werte auf einer Linie, auch wenn eine Beschriftung umbricht.
+- Tabellen mit feinen Zeilen statt Streifen. Links bleiben als Links erkennbar.
+- Häkchen als Schalter, im HTML weiter `input type="checkbox"`. Auswahllisten (Kalender, Tags, Räume, Homepages) eigens ansehen.
+- Speicherleiste schwebt nur bei ungespeicherten Änderungen, der Knopf bleibt immer erreichbar.
+- Farbe: `--ctp-admin-accent` wird `var(--wp-admin-theme-color, #2271b1)`. WordPress 6.6 setzt die Variable im Backend noch nicht (nachgesehen
+  am 2027-01-01), dort gilt das Standardblau. Hauptknöpfe färbt WordPress selbst, in jeder Version passend zum Profil.
+- Das Symbol vor dem Seitentitel entfällt. „Tags“ bekommt die Speicherleiste, die alle anderen Reiter schon haben.
+- Neuer Browsertest `tests-browser/admin.spec.js`: jeder Reiter bei vier Breiten ohne Überlauf, dazu Kontrast mit axe.
+- `tests/Admin/SettingsPageTest.php` hält das alte Aussehen der Reiter fest (ab Zeile 388) und wird auf die neue Leiste umgestellt, nicht gelöscht.
+
+*Nachtrag nach der Rückmeldung des Nutzers (2027-01-02): Schalter zu weit weg vom Namen, Kalenderraster zu dicht, insgesamt zusammengestückelt.*
+
+- Räume und Tags als Liste statt Tabelle: Schalter und Name direkt nebeneinander, die ganze Zeile klickbar, auf breiten Seiten mehrspaltig.
+  Homepages bleiben eine Tabelle, mit schmaler Schalterspalte.
+- Kalenderkacheln entzerrt: höchstens drei je Reihe über die volle Breite, Kopf, Einstellungen und Shortcode als getrennte Abschnitte,
+  „Zurücksetzen“ nur bei abweichender Farbe, das Hex-Feld zeigt auch bei Farbnamen aus ChurchTools einen Hex-Wert.
+- Ein Hauptknopf je Seite: Wo gespeichert wird, sind „… laden“ und „Änderungen übernehmen“ Nebenknöpfe.
+
+**Fertig, wenn** alle 20 Reiter bei 1440, 1024, 782 und 390 px ohne Überlauf sind, Tastaturfokus sichtbar ist, Text 4,5:1 und Bedienelemente 3:1
+Kontrast haben, erzwungene Farben und reduzierte Bewegung funktionieren und zwei Farbschemata geprüft sind.
+
+### PR 2: Aufbau
+
+*Ziel (Rückmeldung vom 2027-01-02): Die Seiten sollen nicht mehr nach nacheinander angebauten Funktionen aussehen. Jede folgt demselben Bauplan:
+ein Satz, worum es geht; der Inhalt; eine Karte je Thema; Hinweise direkt bei dem, was sie erklären; Stand und Nachladen immer an
+derselben Stelle.*
+
+- Hauptaktion oben rechts neben dem Titel (synchronisieren, Kalender laden).
+- Räume: Auswahl und „Wenn mehrere Räume gebucht sind“ als zwei Karten, die Knöpfe für Laden und Übernehmen nicht mehr übereinander.
+- Texte mit „Haken“ und „angehakt“ an die Schalter anpassen.
+- Kennzahlen entfallen auf Verbindung, Kalender, Design und den übrigen Einstellungsreitern. Was nur dort stand, zieht in den Inhalt um.
+- Übersicht ohne doppelte Angaben: Die Zahl der Termine steht heute zweimal da.
+- „Mehr dazu“ für lange Hilfetexte (`<details>`), Text für Text durchgesehen.
+- Reihenfolge im Design-Tab auch per Knopf, für Tastatur und Touch.
+- Warnung, bevor „Kalender laden“ und ähnliche Knöpfe die Seite mit ungespeicherten Änderungen neu laden.
+- Bilder in der Anleitung (`docs/screenshots/`) erneuern, soweit sie das Backend zeigen.
+
 ## Offene Punkte
 
 *Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft.*

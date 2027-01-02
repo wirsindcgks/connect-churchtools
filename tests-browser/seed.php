@@ -276,9 +276,18 @@ update_option(PostSettings::OPTION_KEY, array_merge(PostSettings::get(), [
 // Erst nach den Seiten: Die Terminseiten haengen unter der Liste.
 Settings::writeUnsanitized(array_merge(Settings::defaults(), [
     'calendars' => [
-        1 => ['name' => 'Gottesdienst', 'enabled' => true, 'color' => '#1f5f8b'],
+        // Fuer das Backend: eigene Farbe neben der Vorgabe, dazu ein
+        // abgewaehlter Kalender mit Farbnamen und ein paar Raeume.
+        1 => ['name' => 'Gottesdienst', 'enabled' => true, 'color' => '#1f5f8b', 'default_color' => '#336699'],
         // Hellgelb: als Schrift zu hell, hier greift Frontend\AccentColor.
         2 => ['name' => 'Jugend', 'enabled' => true, 'color' => '#f5c518'],
+        3 => ['name' => 'Seniorenkreis', 'enabled' => false, 'color' => 'black', 'default_color' => 'black'],
+    ],
+    'resources' => [
+        1 => ['name' => 'Saal', 'enabled' => true, 'sort_key' => 1],
+        2 => ['name' => 'Foyer', 'enabled' => false, 'sort_key' => 2],
+        3 => ['name' => 'Jugendraum', 'enabled' => false, 'sort_key' => 3],
+        4 => ['name' => 'Besprechungsraum im Obergeschoss', 'enabled' => false, 'sort_key' => 4],
     ],
     'tags' => $ctp_tags,
     'detail_page_id' => $ctp_pages['bt-liste'],

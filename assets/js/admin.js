@@ -28,11 +28,19 @@
 	 * geladen wird.
 	 *
 	 * Bewusst kein beforeunload-Dialog: Der ist auf einer
-	 * Einstellungsseite mehr Bevormundung als Hilfe, und die Leiste steht
-	 * ohnehin immer im Bild.
+	 * Einstellungsseite mehr Bevormundung als Hilfe. Mit offenen Aenderungen
+	 * schwebt die Leiste am unteren Fensterrand.
+	 *
+	 * Wer ein Feld per Skript aendert, loest dafuer selbst ein bubbelndes
+	 * `change` aus (siehe ctpChanged()).
 	 */
 	Array.prototype.forEach.call(document.querySelectorAll('.ctp-settings-form'), function (form) {
-		var markDirty = function () {
+		var markDirty = function (event) {
+			// Ein Feld ohne Namen wird nicht gespeichert (Kalenderfilter,
+			// Hex-Feld - fuer das meldet sich der Farbwaehler selbst).
+			if (event.target.matches('input, select, textarea') && !event.target.name) {
+				return;
+			}
 			form.classList.add('ctp-settings-form--dirty');
 		};
 		form.addEventListener('change', markDirty);
@@ -42,6 +50,10 @@
 		// ist die Aenderung, die man am ehesten vergisst zu speichern.
 		form.addEventListener('drop', markDirty);
 	});
+
+	function ctpChanged(element) {
+		element.dispatchEvent(new Event('change', { bubbles: true }));
+	}
 
 	// The instance/API-key inputs live on the "Verbindung" tab, but
 	// "Kalender laden" sits on the "Kalender" tab — reading .value off a
@@ -402,9 +414,56 @@
 			swatch.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		if (hex) {
-			hex.value = value;
+			// Der Waehler rechnet Farbnamen von ChurchTools („black") um.
+			hex.value = swatch && ctpNormalizeColor(value) ? swatch.value : value;
 		}
 	}
+
+	// „#rrggbb" zu jeder Farbe, die der Browser in einem Farbwaehler
+	// versteht, auch zu Namen wie „black"; sonst ''.
+	function ctpNormalizeColor(value) {
+		var probe = document.createElement('input');
+
+		probe.type = 'color';
+		probe.value = value;
+
+		// Was der Waehler nicht versteht, macht er zu Schwarz.
+		if (probe.value === '#000000' && !/^(#000000|black)$/i.test(value)) {
+			return '';
+		}
+
+		return probe.value;
+	}
+
+	// In den Kalenderkacheln gibt es „Zuruecksetzen" nur, wenn die Farbe von
+	// der Vorgabe abweicht. Laesst sich die Vorgabe nicht lesen, bleibt der
+	// Knopf stehen.
+	function ctpSyncColorReset(field) {
+		var swatch = field.querySelector('.ctp-color-input');
+		var button = field.querySelector('.ctp-color-reset');
+
+		if (!field.closest('.ctp-calendar-card') || !swatch || !button) {
+			return;
+		}
+
+		var hide = swatch.value === ctpNormalizeColor(button.dataset.defaultColor);
+
+		if (hide && document.activeElement === button) {
+			field.querySelector('.ctp-color-hex')?.focus();
+		}
+		button.hidden = hide;
+	}
+
+	document.querySelectorAll('.ctp-calendar-card .ctp-color-field').forEach(function (field) {
+		var swatch = field.querySelector('.ctp-color-input');
+		var hex = field.querySelector('.ctp-color-hex');
+
+		// Ohne Ereignis: Beim Laden ist nichts geaendert.
+		if (swatch && hex && ctpNormalizeColor(hex.value)) {
+			hex.value = swatch.value;
+		}
+		ctpSyncColorReset(field);
+	});
 
 	document.addEventListener('input', function (event) {
 		var field = event.target.closest ? event.target.closest('.ctp-color-field') : null;
@@ -420,6 +479,7 @@
 			if (hex && document.activeElement !== hex) {
 				hex.value = event.target.value;
 			}
+			ctpSyncColorReset(field);
 
 			return;
 		}
@@ -484,11 +544,15 @@
 
 			frame.on('select', function () {
 				var attachment = frame.state().get('selection').first().toJSON();
+				var changed = input.value !== String(attachment.id);
 				input.value = attachment.id;
 				preview.src = (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url;
 				preview.hidden = false;
 				removeButton.hidden = false;
 				button.textContent = labels.replace;
+				if (changed) {
+					ctpChanged(input);
+				}
 			});
 
 			frame.open();
@@ -500,7 +564,8 @@
 			event.preventDefault();
 
 			var cell = button.closest('.ctp-image-field');
-			cell.querySelector('.ctp-image-id').value = '0';
+			var input = cell.querySelector('.ctp-image-id');
+			input.value = '0';
 			var preview = cell.querySelector('.ctp-image-preview');
 			preview.hidden = true;
 			preview.src = '';
@@ -510,6 +575,7 @@
 			if (selectButton) {
 				selectButton.textContent = labels.chooseImage;
 			}
+			ctpChanged(input);
 		});
 	});
 
@@ -578,8 +644,11 @@
 			// veraendert ein Klick stillschweigend auch Kalender, die man
 			// in diesem Moment gar nicht vor sich hat.
 			document.querySelectorAll('.ctp-calendar-card:not([hidden]) .ctp-calendar-enabled').forEach(function (checkbox) {
-				checkbox.checked = enable;
-				ctpSyncCalendarCard(checkbox);
+				if (checkbox.checked !== enable) {
+					checkbox.checked = enable;
+					// Zieht auch die Kachel mit (Hoerer oben).
+					ctpChanged(checkbox);
+				}
 			});
 		});
 	});

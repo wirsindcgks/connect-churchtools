@@ -385,7 +385,7 @@ final class PostsTab
                 <?php if ($posts === []) : ?>
                     <p class="ctp-empty-state"><?php esc_html_e('ChurchTools hat keine öffentlichen Beiträge geliefert.', 'churchtools-plugin'); ?></p>
                 <?php else : ?>
-                    <table class="widefat striped ctp-borderless ctp-events-table ctp-group-list">
+                    <table class="widefat striped ctp-events-table ctp-group-list">
                         <thead>
                             <tr>
                                 <th scope="col"><?php esc_html_e('Datum', 'churchtools-plugin'); ?></th>
@@ -549,7 +549,7 @@ final class PostsTab
 
         <div class="ctp-panel">
             <h2><?php esc_html_e('Alle Attribute', 'churchtools-plugin'); ?></h2>
-            <table class="widefat striped ctp-borderless">
+            <table class="widefat striped">
                 <thead>
                     <tr>
                         <th><?php esc_html_e('Attribut', 'churchtools-plugin'); ?></th>

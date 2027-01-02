@@ -234,14 +234,15 @@ final class GroupsTab
                 SettingsPage::renderActionBar(
                     'ctp-fetch-group-homepages',
                     __('Homepages von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort.', 'churchtools-plugin')
+                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort.', 'churchtools-plugin'),
+                    false
                 );
                 ?>
 
                 <?php if ($homepages === []) : ?>
                     <p class="ctp-empty-state"><?php esc_html_e('Noch keine Homepages geladen.', 'churchtools-plugin'); ?></p>
                 <?php else : ?>
-                    <table class="widefat striped ctp-rooms-table ctp-group-homepages">
+                    <table class="widefat striped ctp-group-homepages">
                         <thead>
                             <tr>
                                 <th scope="col"><?php esc_html_e('Aktiv', 'churchtools-plugin'); ?></th>
@@ -543,7 +544,7 @@ final class GroupsTab
                 <?php if ($groups === []) : ?>
                     <p class="ctp-empty-state"><?php esc_html_e('Auf dieser Homepage stehen keine Gruppen.', 'churchtools-plugin'); ?></p>
                 <?php else : ?>
-                    <table class="widefat striped ctp-borderless ctp-events-table ctp-group-list">
+                    <table class="widefat striped ctp-events-table ctp-group-list">
                         <thead>
                             <tr>
                                 <th scope="col" class="ctp-group-list__id"><?php esc_html_e('ID', 'churchtools-plugin'); ?></th>
@@ -764,7 +765,7 @@ final class GroupsTab
 
         <div class="ctp-panel">
             <h2><?php esc_html_e('Alle Attribute', 'churchtools-plugin'); ?></h2>
-            <table class="widefat striped ctp-borderless">
+            <table class="widefat striped">
                 <thead>
                     <tr>
                         <th><?php esc_html_e('Attribut', 'churchtools-plugin'); ?></th>

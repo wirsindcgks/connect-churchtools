@@ -61,6 +61,11 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Eine Vorlage plus Feinheiten statt eines Schalters „an Theme anlehnen“.** Zwei Stil-Modi nebeneinander müssten dauerhaft gepflegt werden. *(2026-08-18, [Grundlagen][a1])*
 - **Das Protokoll bleibt schlank:** 30 Tage oder 1000 Einträge, keine einstellbare Aufbewahrung, Stufe „Info“ an. *(2026-09-16, [2.0–2.6][a3])*
 - **Texte am Feld sagen, was es tut.** Das Warum steht in der Doku. *(2026-09-11, [Grundlagen][a1])*
+- **Reiter als graue Umschaltleiste, ohne Linien.** Ersetzt die klassischen Buttons vom 2026-09-11. *(2027-01-01)*
+- **Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins. So gehört die Seite zum übrigen Backend. *(2027-01-01)*
+- **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation. *(2027-01-01)*
+- **Hilfetexte: ein Satz sichtbar, der Rest hinter „Mehr dazu“.** Hinweise zu Datenschutz und Datenverlust bleiben immer sichtbar. *(2027-01-01)*
+- **Eigenes CSS statt einer UI-Bibliothek.** shadcn/ui und Verwandte brauchen React; übernommen ist nur die Gestaltung. *(2027-01-01)*
 
 ## Versionen, Verteilung und Name
 
