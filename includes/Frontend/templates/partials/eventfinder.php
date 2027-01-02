@@ -26,6 +26,7 @@
  */
 
 use ChurchToolsPlugin\Frontend\AccentColor;
+use ChurchToolsPlugin\Frontend\FinderStrip;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -55,7 +56,8 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
     </p>
     <?php if ($filterCalendars !== []) : ?>
         <div class="ctp-events__finder-row">
-            <div class="ctp-events__finder-strip">
+            <?php $stripLabels = array_merge([__('Alle', 'churchtools-plugin')], array_column($filterCalendars, 'name')); ?>
+            <div class="<?php echo esc_attr(FinderStrip::classes($stripLabels)); ?>">
             <div
                 class="ctp-events__finder-group"
                 role="group"
@@ -121,7 +123,8 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
             <span class="ctp-events__finder-row-label" id="<?php echo esc_attr($tagHeadingId); ?>">
                 <?php esc_html_e('Tags', 'churchtools-plugin'); ?>
             </span>
-            <div class="ctp-events__finder-strip">
+            <?php $stripLabels = array_merge([__('Alle', 'churchtools-plugin')], array_column($args['filter_tags'], 'name')); ?>
+            <div class="<?php echo esc_attr(FinderStrip::classes($stripLabels)); ?>">
             <div
                 class="ctp-events__finder-group"
                 role="group"
@@ -195,7 +198,7 @@ $timeframeHeadingId = wp_unique_id('ctp-finder-timeframe-');
          * immer 1 Zeile sein").
          */
         ?>
-        <div class="ctp-events__finder-strip ctp-events__finder-strip--nowrap">
+        <div class="<?php echo esc_attr(FinderStrip::classes([], true)); ?>">
         <div
             class="ctp-events__finder-group"
             role="group"

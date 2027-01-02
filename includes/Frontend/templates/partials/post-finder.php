@@ -12,6 +12,7 @@
  * @var array $args
  */
 
+use ChurchToolsPlugin\Frontend\FinderStrip;
 use ChurchToolsPlugin\Frontend\Icons;
 
 if (!defined('ABSPATH')) {
@@ -26,7 +27,8 @@ $questionId = wp_unique_id('ctp-post-finder-question-');
         <?php esc_html_e('Was gibt es Neues?', 'churchtools-plugin'); ?>
     </p>
     <div class="ctp-events__finder-row">
-        <div class="ctp-events__finder-strip">
+        <?php $stripLabels = array_merge([__('Alle', 'churchtools-plugin')], array_values($args['finder_groups'])); ?>
+        <div class="<?php echo esc_attr(FinderStrip::classes($stripLabels)); ?>">
             <div class="ctp-events__finder-group" role="group" aria-labelledby="<?php echo esc_attr($questionId); ?>">
                 <button
                     type="button"

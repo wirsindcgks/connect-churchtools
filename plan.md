@@ -74,6 +74,29 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 - **Weitere Felder der Detailansicht ausblendbar machen:** wenn es jemand braucht.
 - **Anmeldeformular auf der Website:** nur nach eigener Grillrunde (Personendaten, Schreibrechte, Spamschutz).
 
+## Laufend: Feinschliff im Frontend
+
+*Geplant am 2027-01-01 nach Messungen an einer echten Website mit 2.12.0. Nur Korrekturen: keine neue Option, kein neuer Text, keine
+neue Abhängigkeit. Ein Zweig, ein PR (`feature/frontend-feinschliff`).*
+
+1. **Die Seite hinter dem Popup bleibt stehen.** Heute scrollt sie 3.000 bis 4.000 px mit. `html:has(.ctp-events__modal[open])`
+   bekommt `overflow: hidden`, der Rumpf des Popups `overscroll-behavior: contain` als Rückfall. `scrollbar-gutter: stable` hält die Breite,
+   aber nur, wenn die Seite gerade einen Balken zeigt (`ctp-page-scrolls`, setzt `frontend.js`): Auf kurzen Seiten spränge sie sonst selbst.
+2. **Der Finder springt beim Laden nicht mehr.** Erst `frontend.js` macht die Knopfreihen einzeilig, am Handy rutscht der Inhalt dabei um
+   bis zu 175 px. Neue Klasse `Frontend\FinderStrip` gibt den Leisten in den drei Finder-Vorlagen den Zustand schon im HTML mit:
+   - Reihen mit `--nowrap` schieben immer, sie bekommen `--scroll` und `--start` gleich mit.
+   - Übrige Reihen bekommen `--many`, wenn die geschätzte Breite (je Knopf Zeichen × 9 + 34 px) über 720 px liegt, also am Handy drei
+     Zeilen ergäbe. CSS hält sie bis 440 px Fensterbreite einzeilig, solange `--measured` fehlt.
+   - Das Skript setzt `--measured` und entscheidet weiter selbst. Eine falsche Schätzung kostet höchstens den Sprung von heute.
+3. **Hover nur, wo es einen Zeiger gibt.** Alle Hover-Regeln der Kacheln, Zeilen und Hero-Kacheln samt Bildzoom und Stilvorlagen stehen
+   in `@media (hover: hover)`. `:focus-within` wird zu `:has(:focus-visible)`, in einer eigenen Regel: Sonst bleibt die Kachel nach dem
+   Schließen des Popups angehoben.
+4. **Reduzierte Bewegung gilt auch für Anheben, Bildzoom und das Blättern der Leisten.** Schatten und Farbe bleiben als Rückmeldung.
+
+**Fertig, wenn** Browsertests je Punkt grün sind (und ohne die Änderung rot), dazu `composer lint`, `analyse`, `test` und `npm run lint`.
+
+**Nicht dabei:** das Popup als Blatt von unten (neue Option, eigenes Vorhaben) und das Aussehen des Backends (eigenes Vorhaben).
+
 ## Ideen aus dem Fork `ev-kbg/connect-churchtools`
 
 Gesichtet bis `1.38.0-kbg.26` (2026-12-23), Autor GitHub `@jannes-it`, einverstanden seit 2026-12-30 (Issue #72). Punkt 1 bis 3 sind mit 2.11.0

@@ -475,6 +475,31 @@
 }
 
 /*
+ * Bis das Skript gemessen hat, bleibt eine lange Reihe am Handy einzeilig
+ * (FinderStrip gibt ihr `--many`) - sonst rutschte der Inhalt darunter beim
+ * Laden nach oben. Hoehe wie im Schiebemodus; ohne Skript laesst sie sich mit
+ * dem Finger schieben. Nur bis 440px: Breiter fuellt sie bloss zwei Zeilen,
+ * und die Vorgabe erzeugte selbst einen Sprung.
+ */
+@media (max-width: 440px) {
+    .ctp-events__finder-strip--many:not(.ctp-events__finder-strip--measured) .ctp-events__finder-group {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-block: 2px;
+        scrollbar-width: none;
+    }
+
+    .ctp-events__finder-strip--many:not(.ctp-events__finder-strip--measured) .ctp-events__finder-group::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ctp-events__finder-strip--many:not(.ctp-events__finder-strip--measured) .ctp-events__finder-btn {
+        flex: 0 0 auto;
+    }
+}
+
+/*
  * Ueberschriften und Knopfreihen stehen mittig, auf jeder Breite - es gibt hier
  * keine Ausnahme fuer schmale Schirme mehr (Nutzerentscheidung 2026-09-02:
  * „Immer mittig/zentriert"). Zwei Fassungen davor lagen daneben: Zuerst hing
@@ -1477,11 +1502,19 @@
     height: 100%;
     object-fit: cover;
     transform: scale(1);
-    transition: transform 0.3s ease;
 }
 
-.ctp-events__card--clickable:hover .ctp-events__media img {
-    transform: scale(1.025);
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-events__media img {
+        transition: transform 0.3s ease;
+    }
+}
+
+/* Hover nur, wo es einen Zeiger gibt: Nach dem Tippen bliebe er sonst stehen. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ctp-events__card--clickable:hover .ctp-events__media img {
+        transform: scale(1.025);
+    }
 }
 
 /* Calendar "Standardbild" fallback (see EventListRenderer::withCalendarMeta())
@@ -1889,22 +1922,44 @@
     }
 }
 
-.ctp-events__card--clickable:hover,
-.ctp-events__card--clickable:focus-within {
-    box-shadow: 0 2px 6px color-mix(in srgb, currentColor 8%, transparent),
-        0 26px 48px -20px color-mix(in srgb, var(--ctp-accent) 40%, transparent);
-    transform: translateY(-3px);
+/*
+ * Tastatur und Zeiger in getrennten Regeln: Hover steht nur fuer Geraete mit
+ * Zeiger, und ein Browser ohne `:has()` verwirft so nur die Tastatur-Regel.
+ * `:focus-visible` statt `:focus-within`, sonst bliebe die Kachel nach dem
+ * Schliessen des Popups angehoben. Angehoben wird nur ohne reduzierte Bewegung.
+ */
+@media (hover: hover) {
+    .ctp-events__card--clickable:hover,
+    .ctp-events__hero--clickable:hover {
+        box-shadow: 0 2px 6px color-mix(in srgb, currentColor 8%, transparent),
+            0 26px 48px -20px color-mix(in srgb, var(--ctp-accent) 40%, transparent);
+    }
 }
 
-.ctp-events__item--clickable:hover,
-.ctp-events__item--clickable:focus-within {
-    transform: translateY(-1px);
-}
-
-.ctp-events__hero--clickable:hover,
-.ctp-events__hero--clickable:focus-within {
+.ctp-events__card--clickable:has(:focus-visible),
+.ctp-events__hero--clickable:has(:focus-visible) {
     box-shadow: 0 2px 6px color-mix(in srgb, currentColor 8%, transparent),
         0 26px 48px -20px color-mix(in srgb, var(--ctp-accent) 40%, transparent);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ctp-events__card--clickable:hover {
+        transform: translateY(-3px);
+    }
+
+    .ctp-events__item--clickable:hover {
+        transform: translateY(-1px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-events__card--clickable:has(:focus-visible) {
+        transform: translateY(-3px);
+    }
+
+    .ctp-events__item--clickable:has(:focus-visible) {
+        transform: translateY(-1px);
+    }
 }
 
 /* ---------- popup modal (see partials/modal.php, assets/js/frontend.js) ---------- */
@@ -1934,6 +1989,19 @@
     background: var(--ctp-color-surface);
     color: var(--ctp-color-text);
     box-shadow: var(--ctp-shadow);
+}
+
+/* Die Seite hinter dem offenen Popup bleibt stehen. Eigene Regel: Ohne `:has()`
+   faellt nur sie weg. */
+html:has(.ctp-events__modal[open]) {
+    overflow: hidden;
+}
+
+/* Den Platz des Balkens freihalten, damit die Seite dabei nicht in der Breite
+   springt - nur, wenn sie vorher einen hatte (`ctp-page-scrolls` setzt
+   frontend.js beim Oeffnen): Auf kurzen Seiten spraenge sie sonst erst recht. */
+html.ctp-page-scrolls:has(.ctp-events__modal[open]) {
+    scrollbar-gutter: stable;
 }
 
 /*
@@ -2013,6 +2081,8 @@
     min-height: 0;
     padding: 1.8rem;
     overflow-y: auto;
+    /* Am Ende des Inhalts nicht an die Seite dahinter weiterreichen. */
+    overscroll-behavior: contain;
     /* Schmaler Balken ohne Spur: Sonst ragt der Schließen-Knopf hinein und
        neben dem Inhalt steht ein abgesetzter Streifen. 55 %, damit der Griff
        auch bei dunkelgrauer Schrift 3:1 Kontrast hat. Browser ohne diese
@@ -2922,22 +2992,36 @@
 
 /* Statt der Anhebung färbt sich der Rahmen — dieselbe Rückmeldung, ohne dass
    sich etwas bewegt. */
-.ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:hover,
-.ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:focus-within,
-.ctp-events.ctp-events--preset-ruhig .ctp-events__hero--clickable:hover,
-.ctp-events.ctp-events--preset-ruhig .ctp-events__hero--clickable:focus-within {
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:hover,
+    .ctp-events.ctp-events--preset-ruhig .ctp-events__hero--clickable:hover {
+        box-shadow: none;
+        transform: none;
+        border-color: color-mix(in srgb, var(--ctp-accent) 55%, transparent);
+    }
+}
+
+.ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:has(:focus-visible),
+.ctp-events.ctp-events--preset-ruhig .ctp-events__hero--clickable:has(:focus-visible) {
     box-shadow: none;
     transform: none;
     border-color: color-mix(in srgb, var(--ctp-accent) 55%, transparent);
 }
 
-.ctp-events.ctp-events--preset-ruhig .ctp-events__item--clickable:hover,
-.ctp-events.ctp-events--preset-ruhig .ctp-events__item--clickable:focus-within {
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-ruhig .ctp-events__item--clickable:hover {
+        transform: none;
+    }
+}
+
+.ctp-events.ctp-events--preset-ruhig .ctp-events__item--clickable:has(:focus-visible) {
     transform: none;
 }
 
-.ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:hover .ctp-events__media img {
-    transform: none;
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-ruhig .ctp-events__card--clickable:hover .ctp-events__media img {
+        transform: none;
+    }
 }
 
 .ctp-events.ctp-events--preset-ruhig .ctp-events__eyebrow {
@@ -2965,13 +3049,20 @@
     background: color-mix(in srgb, var(--ctp-accent) 18%, var(--ctp-color-surface));
 }
 
-.ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:hover,
-.ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:focus-within {
-    transform: translateY(-5px);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:hover {
+        transform: translateY(-5px);
+    }
+
+    .ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:hover .ctp-events__media img {
+        transform: scale(1.05);
+    }
 }
 
-.ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:hover .ctp-events__media img {
-    transform: scale(1.05);
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-events.ctp-events--preset-warm .ctp-events__card--clickable:has(:focus-visible) {
+        transform: translateY(-5px);
+    }
 }
 
 /*
@@ -3036,23 +3127,38 @@
 
 /* Keine Bewegung, stattdessen faerbt sich die Flaeche eine Spur in der
    Kalenderfarbe und die Oberkante wird kraeftiger. */
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:hover,
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:focus-within,
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__hero--clickable:hover,
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__hero--clickable:focus-within {
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:hover,
+    .ctp-events.ctp-events--preset-strukturiert .ctp-events__hero--clickable:hover {
+        box-shadow: none;
+        transform: none;
+        background: color-mix(in srgb, var(--ctp-accent) 5%, var(--ctp-color-surface));
+    }
+}
+
+.ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:has(:focus-visible),
+.ctp-events.ctp-events--preset-strukturiert .ctp-events__hero--clickable:has(:focus-visible) {
     box-shadow: none;
     transform: none;
     background: color-mix(in srgb, var(--ctp-accent) 5%, var(--ctp-color-surface));
 }
 
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__item--clickable:hover,
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__item--clickable:focus-within {
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-strukturiert .ctp-events__item--clickable:hover {
+        transform: none;
+        background: color-mix(in srgb, var(--ctp-accent) 5%, transparent);
+    }
+}
+
+.ctp-events.ctp-events--preset-strukturiert .ctp-events__item--clickable:has(:focus-visible) {
     transform: none;
     background: color-mix(in srgb, var(--ctp-accent) 5%, transparent);
 }
 
-.ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:hover .ctp-events__media img {
-    transform: none;
+@media (hover: hover) {
+    .ctp-events.ctp-events--preset-strukturiert .ctp-events__card--clickable:hover .ctp-events__media img {
+        transform: none;
+    }
 }
 
 /* ---------- Gruppen: Absprung nach ChurchTools und hervorgehobene Darstellung ---------- */
