@@ -80,8 +80,8 @@ derselben Stelle.*
    Inhalt. Ein- und Auswahl als Kacheln, eingeschaltete in der Akzentfarbe hervorgehoben, der Schalter direkt neben dem Namen.
    Rechts eine Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
    2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
-4. Speicherleiste als Karte unter den Einstellungen, auf denselben Kanten, der einzige Hauptknopf auf Seiten zum Einstellen. Mit offenen
-   Änderungen tönt sie sich leicht gelb und schwebt, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
+4. Speicherleiste als Karte auf den Kanten der Einstellungen, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum
+   Einstellen. Mit offenen Änderungen tönt sie sich leicht gelb, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
 5. Breite (Nutzer, 2027-01-02): Die Seite wächst mit dem Fenster bis 1760 px, die Vorschau von 340 auf 440 px, Kacheln stehen je nach Platz
    zu zweit oder zu dritt. Felder auf Einstellungsseiten stehen ab genügend Platz in zwei Spalten statt in einer langen Spalte mit Leere
    rechts. Lesetext bleibt auf Lesemaß.

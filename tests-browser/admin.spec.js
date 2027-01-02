@@ -151,16 +151,13 @@ test('Backend: Schalter per Tastatur mit sichtbarem Fokus', async ({ page }) => 
 	await expect(toggle).toBeChecked({ checked: !before });
 });
 
-test('Backend: Speicherleiste schwebt erst nach einer Aenderung', async ({ page }) => {
+test('Backend: Speicherleiste faerbt sich bei einer Aenderung', async ({ page }) => {
 	await page.goto(admin('churchtools-plugin-events', '&tab=sync'));
 
 	const bar = page.locator('.ctp-save-bar');
 
-	await expect.soft(bar).toHaveCSS('position', 'static');
 	const resting = await bar.evaluate((element) => getComputedStyle(element).backgroundColor);
 	await page.locator('.ctp-settings-form input[type="number"]').first().fill('300');
-	await expect.soft(bar).toHaveCSS('position', 'sticky');
-	await expect.soft(bar).toBeInViewport();
 	// Die Box ist immer da, also muss die Farbe den Hinweis tragen.
 	await expect.soft(bar).not.toHaveCSS('background-color', resting);
 	await expect.soft(page.locator('.ctp-save-bar__dirty')).toBeVisible();
@@ -169,6 +166,25 @@ test('Backend: Speicherleiste schwebt erst nach einer Aenderung', async ({ page 
 	expect.soft(await page.evaluate(async () => (
 		await window.axe.run({ include: [['.ctp-save-bar']] }, { runOnly: ['color-contrast'] })
 	).violations.length), 'Kontrast').toBe(0);
+});
+
+test('Backend: Speicherleiste steht immer am unteren Fensterrand', async ({ page }) => {
+	for (const [area, tab] of [['events', 'rooms'], ['events', 'calendars'], ['events', 'sync'], ['settings', 'design'], ['settings', 'updates']]) {
+		await page.goto(admin(`churchtools-plugin-${area}`, `&tab=${tab}`));
+		for (const [width, height] of [[1920, 1300], [1440, 700], [1024, 700], [390, 800]]) {
+			await page.setViewportSize({ width, height });
+			for (const end of [0, 1]) {
+				await page.evaluate((down) => window.scrollTo(0, down ? document.body.scrollHeight : 0), end);
+				// Nach unten so weit weg wie links vom WordPress-Menue.
+				const [bottom, left] = await page.locator('.ctp-save-bar').evaluate((bar) => {
+					const box = bar.getBoundingClientRect();
+
+					return [window.innerHeight - box.bottom, box.left - document.querySelector('#wpcontent').getBoundingClientRect().left];
+				});
+				expect.soft(Math.abs(bottom - left), `${tab} ${width}x${height} ${end ? 'unten' : 'oben'}: ${bottom}/${left}`).toBeLessThanOrEqual(1);
+			}
+		}
+	}
 });
 
 const calendars = () => admin('churchtools-plugin-events', '&tab=calendars');
@@ -564,7 +580,7 @@ test('Backend: Raeume - kein Ueberlauf, Vorschau daneben oder darunter, axe', as
 		await page.setViewportSize({ width, height: 900 });
 		expect.soft(await overflow(page), `${width}`).toBe('');
 
-		const main = await page.locator('.ctp-split__main').boundingBox();
+		const main = await page.locator('.ctp-split__main > .ctp-panel').last().boundingBox();
 		const aside = await page.locator('.ctp-split__aside').boundingBox();
 		expect.soft(aside.x > main.x + main.width - 1, `daneben bei ${width}`).toBe(width >= 1280);
 	}

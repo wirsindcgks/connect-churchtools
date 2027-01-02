@@ -25,6 +25,9 @@
     --ctp-admin-control-radius: 8px;
     --ctp-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     --ctp-admin-tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    /* Abstand des Inhalts zum WordPress-Menue; die Speicherleiste haelt ihn
+     * auch nach unten. */
+    --ctp-admin-edge: 22px;
     --ctp-admin-max-width: min(100%, 1760px);
     /*
      * Lesemass *innerhalb* eines Panels. Die Panels sind ueberall gleich
@@ -343,24 +346,142 @@ body {
     align-items: center;
     gap: 16px;
     max-width: var(--ctp-admin-max-width);
-    margin: 20px 0 0;
+    /* Immer am unteren Fensterrand, abgehoben von den Einstellungen
+     * (Nutzerentscheidung 2027-01-02). Der Rahmen dafuer steht darunter. */
+    position: sticky;
+    bottom: var(--ctp-admin-edge);
+    z-index: 20;
+    margin: auto 0 0;
     /* Eine Karte wie die darueber, auf denselben Kanten. */
     padding: 14px 24px;
     border: 1px solid var(--ctp-admin-border);
     border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
-    box-shadow: var(--ctp-admin-shadow);
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.18);
 }
 
-/* Mit offenen Aenderungen schwebt sie am unteren Fensterrand und toent sich
- * leicht gelb: sichtbar anders als im Ruhezustand, aber kein Alarm. */
+/*
+ * Auf kurzen Seiten haelt `sticky` allein die Leiste nicht unten: Seite,
+ * Formular und Spalte fuellen deshalb das Fenster, die Leiste steht an ihrem
+ * Ende. Ohne :has() folgt sie auf kurzen Seiten direkt auf die Karten.
+ */
+.ctp-admin:has(.ctp-save-bar) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 10px);
+    padding-bottom: var(--ctp-admin-edge);
+}
+
+.ctp-admin:has(.ctp-save-bar) .ctp-tabnav {
+    margin-bottom: 0;
+}
+
+/* In einer Flexbox fallen Aussenabstaende nicht zusammen: ohne das stuende der
+ * Titel 10px tiefer als auf den Seiten ohne Leiste. */
+.ctp-admin:has(.ctp-save-bar) .ctp-admin-title {
+    margin-top: 10px;
+}
+
+.ctp-admin .ctp-settings-form:has(.ctp-save-bar) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+.ctp-admin .ctp-settings-form > :not(.ctp-save-bar) {
+    margin-block: 0 20px;
+}
+
+.ctp-settings-form > .ctp-split {
+    flex: 1 0 auto;
+}
+
+.ctp-admin .ctp-settings-form > .ctp-split:has(.ctp-save-bar) {
+    margin-bottom: 0;
+}
+
+.ctp-split__main:has(.ctp-save-bar) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.ctp-split__main > .ctp-panel:has(+ .ctp-save-bar) {
+    margin-bottom: 20px;
+}
+
+/* Folgt auf das Formular noch etwas („Updates“), haelt die ganze Seite die
+ * Leiste unten statt nur das Formular. */
+.ctp-admin .ctp-settings-form:has(.ctp-save-bar):not(:last-child) {
+    display: contents;
+}
+
+.ctp-settings-form:not(:last-child) > .ctp-save-bar {
+    order: 1;
+}
+
+.ctp-admin:has(.ctp-save-bar) > .ctp-panel,
+.ctp-admin .ctp-settings-form:not(:last-child) > .ctp-panel {
+    margin-block: 20px 0;
+}
+
+/* Platz der WordPress-Fusszeile, sonst stuende die Leiste darueber. */
+body:has(.ctp-save-bar) #wpfooter {
+    display: none;
+}
+
+body:has(.ctp-save-bar) #wpbody-content {
+    padding-bottom: 0;
+}
+
+/* Mit Tab angesprungene Felder nicht hinter der Leiste. */
+html:has(.ctp-save-bar) {
+    scroll-padding-bottom: 110px;
+}
+
+/* Einspaltig steht die Vorschau unter den Karten und die Leiste unter beiden. */
+@media (max-width: 1279px) {
+    .ctp-split:has(.ctp-save-bar) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .ctp-split__main:has(.ctp-save-bar) {
+        display: contents;
+    }
+
+    .ctp-split__main > .ctp-save-bar {
+        order: 1;
+    }
+
+    .ctp-split__aside {
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 782px) {
+    .ctp-admin {
+        --ctp-admin-edge: 10px;
+    }
+}
+
+/* Sehr niedrige Fenster (Handy quer, starker Zoom): Die Leiste naehme zu viel
+ * Platz weg. */
+@media (max-height: 480px) {
+    .ctp-save-bar {
+        position: static;
+    }
+}
+
+/* Mit offenen Aenderungen toent sie sich leicht gelb: sichtbar anders als im
+ * Ruhezustand, aber kein Alarm. */
 .ctp-settings-form--dirty .ctp-save-bar {
-    position: sticky;
-    bottom: 16px;
-    z-index: 20;
     border-color: color-mix(in srgb, #dba617 45%, var(--ctp-admin-border));
     background: color-mix(in srgb, #dba617 5%, var(--ctp-admin-surface));
-    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.18);
 }
 
 .ctp-save-bar .button {
