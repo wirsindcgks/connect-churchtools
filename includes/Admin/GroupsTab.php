@@ -25,9 +25,9 @@ use Throwable;
  * der Statuszeile, dieselben Knoepfe und Hinweise. Wer hier etwas aendert,
  * sieht beim Gegenstueck in SettingsPage nach.
  *
- * Eine eigene Klasse statt weiterer Methoden in SettingsPage - die steht bei
- * gut 5.300 Zeilen, und die Gruppen teilen mit ihr nur den Rahmen (Reiterreihe,
- * Statuszeile, Speicherleiste). Dieselbe Trennung wie bei der Option (siehe
+ * Eine eigene Klasse statt weiterer Methoden in SettingsPage - die
+ * Gruppen teilen mit ihr nur den Rahmen (Reiterreihe, Statuszeile,
+ * Speicherleiste). Dieselbe Trennung wie bei der Option (siehe
  * GroupSettings).
  */
 final class GroupsTab

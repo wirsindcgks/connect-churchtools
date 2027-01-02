@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Frontend;
 
-use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SettingsSanitizer;
 use ChurchToolsPlugin\Frontend\DetailSeo;
 use ChurchToolsPlugin\Frontend\EventDetailPage;
 use ChurchToolsPlugin\Frontend\GroupDetailPage;
@@ -183,7 +183,7 @@ final class PostDetailPageTest extends TestCase
 
         $input = [$key[$choosing] => 60];
         $saved = match ($choosing) {
-            'events' => (new SettingsPage())->sanitizeSettings($input),
+            'events' => SettingsSanitizer::sanitize($input),
             'groups' => GroupSettings::sanitize($input),
             'posts' => PostSettings::sanitize($input),
         };

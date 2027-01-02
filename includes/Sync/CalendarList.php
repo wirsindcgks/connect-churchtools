@@ -74,9 +74,9 @@ final class CalendarList
         if ($changed) {
             // register_setting() hooks sanitize_option_{option} onto every
             // update_option() call for this option, not just Settings API form
-            // submissions — without bypassing it (Settings::writeUnsanitized()), sanitizeSettings() would run
+            // submissions — without bypassing it (Settings::writeUnsanitized()), SettingsSanitizer::sanitize() would run
             // $merged (already-trusted, freshly-fetched data) back through
-            // sanitizeCalendars()'s "only IDs already known" allowlist and silently
+            // SettingsSanitizer::sanitizeCalendars()'s "only IDs already known" allowlist and silently
             // drop every calendar on the very first fetch (nothing was "known" yet).
             Settings::writeUnsanitized(array_merge($settings, ['calendars' => $merged]));
         }
@@ -100,7 +100,7 @@ final class CalendarList
      * takes its settings with it is deliberate: from here a revoked read permission
      * and a deleted calendar look identical, and "verschwindet aus der Liste" is the
      * right answer to both. Only the all-or-nothing case is guarded, by the caller
-     * (see ajaxFetchCalendars()), because there the same ambiguity costs every
+     * (see SettingsAjax::ajaxFetchCalendars()), because there the same ambiguity costs every
      * calendar at once. `default_color` is always overwritten
      * with ChurchTools' current value (never carried over from $existing) so the
      * "Auf Standardfarbe zurücksetzen" button (renderCalendarCard()) keeps pointing

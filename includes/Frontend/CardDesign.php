@@ -122,7 +122,7 @@ final class CardDesign
         string $buttonColor = '',
         string $ground = '#ffffff'
     ): array {
-        // Defensive fallback: sanitizeSettings() already guarantees a valid
+        // Defensive fallback: SettingsSanitizer::sanitize() already guarantees a valid
         // order gets stored, but this method has no access to that guarantee
         // on its own (e.g. if called with a stale/foreign array).
         if (!self::isValidOrder($elementOrder)) {
@@ -174,7 +174,7 @@ final class CardDesign
         }
 
         // Deliberately a plain format check, not full CSS-color validation —
-        // SettingsPage::sanitizeSettings() already runs sanitize_hex_color()
+        // SettingsSanitizer::sanitize() already runs sanitize_hex_color()
         // before this ever gets stored; this is just a defensive backstop
         // against a stale/foreign value, same role isValidOrder() plays above.
         if ((bool) preg_match('/^#[0-9a-f]{6}$/i', $accentColor)) {

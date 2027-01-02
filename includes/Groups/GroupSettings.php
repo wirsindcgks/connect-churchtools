@@ -14,7 +14,7 @@ use ChurchToolsPlugin\Settings;
  * uebernommen werden und wie oft.
  *
  * Eine eigene Option statt zweier weiterer Schluessel in `ctp_settings`, aus
- * zwei Gruenden. SettingsPage::sanitizeSettings() gibt eine feste
+ * zwei Gruenden. SettingsSanitizer::sanitize() gibt eine feste
  * Schluesselliste zurueck, jeder neue Schluessel muesste dort nachgetragen
  * werden, sonst verschwindet er beim naechsten Speichern irgendeines anderen
  * Reiters still. Und die Gruppen haben einen eigenen Takt: Installer haengt an
@@ -121,14 +121,14 @@ final class GroupSettings
     }
 
     /**
-     * Wie SettingsPage::sanitizeCalendars(): Aus dem Formular kommt nur der
+     * Wie SettingsSanitizer::sanitizeCalendars(): Aus dem Formular kommt nur der
      * Haken. Name und Hash stehen nicht im Formular und werden nie von dort
      * uebernommen - der Hash landet im Pfad eines API-Aufrufs, und was dort
      * steht, soll nur aus einer ChurchTools-Antwort stammen koennen. Eine ID,
      * die nicht in der gespeicherten Liste steht, faellt heraus.
      *
      * Ein fehlender Schluessel heisst „nicht abgeschickt", nicht „leeren" -
-     * dieselbe Regel wie in sanitizeSettings(). Wichtig beim ersten Speichern:
+     * dieselbe Regel wie in SettingsSanitizer::sanitize(). Wichtig beim ersten Speichern:
      * Da laeuft dieser Sanitizer zweimal, der zweite Durchlauf sieht die
      * Ausgabe des ersten. `enabled` ist dann schon ein bool und bleibt es.
      */

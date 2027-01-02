@@ -21,7 +21,7 @@ use ChurchToolsPlugin\Settings;
  *
  * Bis 1.38 Teil von SettingsPage, herausgeloest wie GroupsTab/PostsTab
  * (5.1 im Review-Plan). Gespeichert wird weiter ueber
- * SettingsPage::sanitizeSettings(), die Felder gehoeren zur Option
+ * SettingsSanitizer::sanitize(), die Felder gehoeren zur Option
  * `ctp_settings`.
  */
 final class DesignTab
@@ -216,7 +216,7 @@ final class DesignTab
      * Beschreibung und bei 1440×900 gut fünf Bildschirme Höhe, das Fünffache
      * des nächstgrößten Tabs. Jeder Bereich bringt jetzt sein eigenes <form>
      * mit, was aus demselben Grund trägt wie bei den Tabs darüber:
-     * sanitizeSettings() lässt Schlüssel, die nicht im $_POST stehen, stehen
+     * SettingsSanitizer::sanitize() lässt Schlüssel, die nicht im $_POST stehen, stehen
      * (array_key_exists-Rückfall), und jede Checkbox trägt ihren versteckten
      * `0`-Zwilling, damit „abgehakt" von „nicht auf dieser Seite"
      * unterscheidbar bleibt.
@@ -502,7 +502,7 @@ final class DesignTab
      * Hidden "[]" marker before the checkboxes, same reasoning as
      * renderKeepDataOnUninstallField()'s single hidden input: without it, an
      * all-unchecked submit posts no "hidden_elements" key at all, which
-     * sanitizeSettings() would read as "this tab wasn't submitted" and keep
+     * SettingsSanitizer::sanitize() would read as "this tab wasn't submitted" and keep
      * whatever was previously hidden instead of actually clearing it.
      */
     public static function renderFieldVisibilityField(): void

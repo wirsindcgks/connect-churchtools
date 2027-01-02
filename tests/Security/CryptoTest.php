@@ -50,7 +50,7 @@ final class CryptoTest extends TestCase
     }
 
     /**
-     * Das Praefix ist der einzige Weg, auf dem SettingsPage::apiKeyToStore()
+     * Das Praefix ist der einzige Weg, auf dem ConnectionInput::apiKeyToStore()
      * einen bereits verschluesselten Wert erkennt - ohne es verschluesselt
      * WordPress' doppelter Sanitizer-Aufruf beim ersten Speichern den Token
      * ein zweites Mal (siehe Crypto::PREFIX).

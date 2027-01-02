@@ -17,7 +17,7 @@ use DateTimeImmutable;
  *
  * Bis 1.38 Teil von SettingsPage, herausgeloest wie GroupsTab/PostsTab
  * (5.1 im Review-Plan). Gespeichert wird weiter ueber
- * SettingsPage::sanitizeSettings(), die Felder gehoeren zur Option
+ * SettingsSanitizer::sanitize(), die Felder gehoeren zur Option
  * `ctp_settings`.
  */
 final class RoomsTab
@@ -110,7 +110,7 @@ final class RoomsTab
                                  * Verstecktes Feld vor jedem Kaestchen: Ein
                                  * leeres Kaestchen sendet gar nichts, und ohne
                                  * diese Null waere das Abwaehlen des letzten
-                                 * Raums nicht speicherbar - sanitizeSettings()
+                                 * Raums nicht speicherbar - SettingsSanitizer::sanitize()
                                  * saehe dann keinen `resources`-Schluessel und
                                  * truege die alten Haken unveraendert weiter.
                                  */

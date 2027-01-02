@@ -7,6 +7,7 @@ namespace ChurchToolsPlugin;
 use ChurchToolsPlugin\Admin\GroupsTab;
 use ChurchToolsPlugin\Admin\PostsTab;
 use ChurchToolsPlugin\Admin\PrivacyPolicy;
+use ChurchToolsPlugin\Admin\SettingsAjax;
 use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Admin\SetupChecklist;
 use ChurchToolsPlugin\Admin\SiteHealth;
@@ -63,6 +64,7 @@ final class Plugin
 
         if (is_admin()) {
             (new SettingsPage())->register();
+            (new SettingsAjax())->register();
             (new SetupChecklist())->register();
             (new GroupsTab())->register();
             (new PostsTab())->register();

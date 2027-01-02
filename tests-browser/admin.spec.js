@@ -129,6 +129,15 @@ test('Backend: axe Textkontrast', async ({ page }) => {
 	expect(found).toEqual([]);
 });
 
+// Ohne Registrierung antwortet admin-ajax.php mit 400 statt mit der
+// abgelehnten Nonce.
+test('Backend: alle Aktionen sind angemeldet und verlangen die Nonce', async ({ page }) => {
+	for (const action of ['test_connection', 'fetch_calendars', 'fetch_resources', 'fetch_tags', 'run_sync', 'check_updates']) {
+		const response = await page.request.post('/wp-admin/admin-ajax.php', { form: { action: `ctp_${action}` } });
+		expect.soft(response.status(), action).toBe(403);
+	}
+});
+
 test('Backend: Schalter per Tastatur mit sichtbarem Fokus', async ({ page }) => {
 	await page.goto(admin('churchtools-plugin-events', '&tab=calendars'));
 
