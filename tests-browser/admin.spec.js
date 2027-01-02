@@ -133,7 +133,7 @@ test('Backend: axe', async ({ page }) => {
 // Ohne Registrierung antwortet admin-ajax.php mit 400 statt mit der
 // abgelehnten Nonce.
 test('Backend: alle Aktionen sind angemeldet und verlangen die Nonce', async ({ page }) => {
-	for (const action of ['test_connection', 'fetch_calendars', 'fetch_resources', 'fetch_tags', 'run_sync', 'check_updates']) {
+	for (const action of ['check_instance', 'test_connection', 'fetch_calendars', 'fetch_resources', 'fetch_tags', 'run_sync', 'check_updates']) {
 		const response = await page.request.post('/wp-admin/admin-ajax.php', { form: { action: `ctp_${action}` } });
 		expect.soft(response.status(), action).toBe(403);
 	}
@@ -834,8 +834,7 @@ test('Backend: von rechts nach links', async ({ page }) => {
 		.evaluate((item) => getComputedStyle(item, '::before').right)).toBe('2px');
 
 	await open(admin('churchtools-plugin-settings'));
-	const [scheme, field] = await Promise.all(['code >> nth=0', 'input'].map((part) => page.locator(`.ctp-instance-row >> ${part}`).boundingBox()));
-	expect.soft(scheme.x).toBeLessThan(field.x);
+	await expect.soft(page.locator('#ctp-instance')).toHaveCSS('direction', 'ltr');
 
 	await open(calendars());
 	await expect.soft(page.locator('.ctp-color-hex').first()).toHaveCSS('direction', 'ltr');
@@ -853,4 +852,59 @@ test('Backend: von rechts nach links', async ({ page }) => {
 	const [picker, hex] = await Promise.all(['.ctp-color-input', '.ctp-color-hex']
 		.map((part) => page.locator(`p.ctp-color-field ${part}`).first().boundingBox()));
 	expect.soft(picker.x - hex.x - hex.width).toBeGreaterThanOrEqual(6);
+});
+
+test('Backend: die Adresse wird beim Verlassen des Felds geprueft', async ({ page }) => {
+	const sent = [];
+	let release;
+
+	await page.route('**/admin-ajax.php', async (route) => {
+		const data = new URLSearchParams(route.request().postData() || '');
+
+		if (data.get('action') !== 'ctp_check_instance') {
+			return route.continue();
+		}
+		sent.push(Object.fromEntries(data));
+
+		if (data.get('instance') === 'langsam.church.tools') {
+			await new Promise((resolve) => {
+				release = resolve;
+			});
+		}
+
+		return route.fulfill({ json: { success: data.get('instance') !== 'falsch', data: { message: `Antwort ${data.get('instance')}` } } });
+	});
+
+	await page.goto(admin('churchtools-plugin-settings'));
+	const field = page.locator('#ctp-instance');
+	const result = page.locator('#ctp-instance-result');
+	const leave = async (value) => {
+		await field.fill(value);
+		await field.blur();
+	};
+
+	await page.locator('#ctp-api-key').fill('geheim');
+	await leave('muster.krz.tools');
+	await expect(result).toHaveText('Antwort muster.krz.tools');
+	await expect(result).toHaveClass(/is-success/);
+	expect(Object.keys(sent[0]).sort()).toEqual(['action', 'instance', 'nonce']);
+
+	await leave('falsch');
+	await expect(result).toHaveClass(/is-error/);
+
+	// Weitertippen nimmt das Ergebnis weg, ein leeres Feld fragt nicht.
+	await field.fill('');
+	await expect(result).toBeEmpty();
+	await field.blur();
+	expect(sent).toHaveLength(2);
+
+	// Die spaete Antwort auf die aeltere Adresse zaehlt nicht mehr.
+	await leave('langsam.church.tools');
+	await expect.poll(() => typeof release).toBe('function');
+	await leave('neu.church.tools');
+	await expect(result).toHaveText('Antwort neu.church.tools');
+	const late = page.waitForResponse((response) => (response.request().postData() || '').includes('langsam'));
+	release();
+	await (await late).finished();
+	await expect(result).toHaveText('Antwort neu.church.tools');
 });

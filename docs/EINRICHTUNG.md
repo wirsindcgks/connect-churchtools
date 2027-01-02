@@ -20,7 +20,7 @@ Die **Übersicht** zeigt die ersten vier Schritte als Checkliste; sie verschwind
 
 ### 1. Verbindung herstellen
 
-Das Plugin braucht den Namen der ChurchTools-Instanz und einen API-Key. Der API-Key ist ein Login-Token aus ChurchTools, und zwar das der Person, die dort gerade angemeldet ist.
+Das Plugin braucht die Adresse eures ChurchTools und einen API-Key. Der API-Key ist ein Login-Token aus ChurchTools, und zwar das der Person, die dort gerade angemeldet ist.
 
 1. In ChurchTools einen eigenen Benutzer nur für die Website anlegen, der die gewünschten Kalender und Räume sehen darf und sonst nichts. Fehlen dir die Rechte dafür, macht das eure ChurchTools-Administration.
 2. Mit diesem Benutzer in ChurchTools anmelden, am einfachsten in einem privaten Browserfenster. Mit dem eigenen Konto bekäme die Website alle eigenen Rechte.
@@ -32,14 +32,14 @@ Das Plugin braucht den Namen der ChurchTools-Instanz und einen API-Key. Der API-
 
    <img src="screenshots/login-token-anzeigen.png" width="540" alt="Abschnitt „Login-Token“ in „Mein Profil“ mit dem Knopf „Login-Token anzeigen“">
 
-5. In WordPress unter *Einstellungen → Verbindung* den Instanz-Namen eintragen – bei `https://musterkirche.church.tools` also `musterkirche` – und das Token als API-Key einfügen. Leitet ChurchTools im Browser auf eine Adresse unter `krz.tools` weiter, die ganze Adresse eintragen, z. B. `musterkirche.krz.tools`. Andere Adressen unterstützt das Plugin nicht.
+5. In WordPress unter *Einstellungen → Verbindung* die Adresse eures ChurchTools eintragen, am einfachsten aus der Adresszeile des Browsers kopiert, z. B. `musterkirche.church.tools` oder `musterkirche.krz.tools`. Andere Adressen unterstützt das Plugin nicht. Neben dem Feld steht danach, ob dort ein ChurchTools antwortet. Dann das Token als API-Key einfügen.
 6. **Verbindung testen** klicken und danach speichern.
 
 Das Token ist so vertraulich wie ein Passwort: nicht per E-Mail oder Chat verschicken und auf Bildschirmfotos abdecken. Wer später eine andere Instanz einträgt, gibt deren API-Key gleich mit ein: Der gespeicherte Key wird an keine andere Adresse geschickt.
 
 Der Key darf alles, was seine Person darf, und läuft nicht ab, daher der eigene Benutzer. Ihn **nicht in Gruppen aufnehmen**: Als Mitglied sähe er auch interne Beiträge. Das Plugin filtert sie heraus, aber was der Key nicht sieht, kann nicht durchrutschen.
 
-**Verbindung testen** prüft Instanz-Namen und API-Key, auch ungespeichert, und zeigt seit 2.7, was der Key sieht: Kalender, Räume, Homepages, Tags und Beiträge. Steht dort „keine sichtbar“, fehlt das Recht in ChurchTools.
+**Verbindung testen** prüft Adresse und API-Key, auch ungespeichert, und zeigt seit 2.7, was der Key sieht: Kalender, Räume, Homepages, Tags und Beiträge. Steht dort „keine sichtbar“, fehlt das Recht in ChurchTools.
 
 ### 2. Kalender auswählen
 
@@ -90,7 +90,7 @@ Termine und Beiträge gleichen sich ab Werk stündlich ab, Gruppen täglich; jed
 
 - Die **Übersicht** zeigt je Bereich den letzten Abgleich und Fehler im Klartext, auch nicht übernommene Bilder.
 - **Einstellungen → Protokoll** zeigt den Verlauf der letzten 30 Tage.
-- **Werkzeuge → Website-Zustand** führt seit 2.7 den Test „Verbindung zu ChurchTools“. Der Bericht dort eignet sich für Supportanfragen: Er enthält weder Key noch Instanz-Name.
+- **Werkzeuge → Website-Zustand** führt seit 2.7 den Test „Verbindung zu ChurchTools“. Der Bericht dort eignet sich für Supportanfragen: Er enthält weder Key noch Adresse.
 
 ## Zuverlässig abgleichen
 

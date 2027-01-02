@@ -248,6 +248,7 @@ final class SettingsPage
         wp_enqueue_script('ctp-admin', CTP_PLUGIN_URL . 'assets/js/admin.js', ['wp-a11y'], CTP_VERSION, true);
         wp_localize_script('ctp-admin', 'ctpAdmin', [
             'nonces' => [
+                'checkInstance' => wp_create_nonce('ctp_check_instance'),
                 'testConnection' => wp_create_nonce('ctp_test_connection'),
                 'fetchCalendars' => wp_create_nonce('ctp_fetch_calendars'),
                 'fetchResources' => wp_create_nonce('ctp_fetch_resources'),
@@ -329,7 +330,7 @@ final class SettingsPage
         $syncPage = self::PAGE_SLUG . '_sync';
 
         add_settings_section('ctp_instance', __('ChurchTools-Instanz', 'churchtools-plugin'), '__return_false', $connectionPage);
-        add_settings_field('instance', __('Instanz', 'churchtools-plugin'), [$this, 'renderInstanceField'], $connectionPage, 'ctp_instance', ['label_for' => 'ctp-instance']);
+        add_settings_field('instance', __('Adresse', 'churchtools-plugin'), [$this, 'renderInstanceField'], $connectionPage, 'ctp_instance', ['label_for' => 'ctp-instance']);
 
         add_settings_section('ctp_api', __('API-Key & Verbindungstest', 'churchtools-plugin'), '__return_false', $connectionPage);
         add_settings_field('api_key', __('API-Key', 'churchtools-plugin'), [$this, 'renderApiKeyField'], $connectionPage, 'ctp_api', ['label_for' => 'ctp-api-key']);
@@ -354,21 +355,18 @@ final class SettingsPage
 
     public function renderInstanceField(): void
     {
-        $instance = (string) Settings::get()['instance'];
-
-        // Steht der ganze Host im Feld, waere die Endung dahinter falsch;
-        // beim Tippen schaltet admin.js sie um.
+        // Immer der ganze Host: Mit einer festen Endung hinter dem Feld sah
+        // .krz.tools wie nicht vorgesehen aus. Ob dort ein ChurchTools
+        // antwortet, fragt admin.js beim Verlassen des Felds ab.
         printf(
-            '<span class="ctp-instance-row">'
-            . '<code>https://</code>'
-            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" placeholder="musterkirche" />'
-            . '<code id="ctp-instance-suffix"%4$s>.church.tools</code>'
+            '<span class="ctp-field-with-button">'
+            . '<input type="text" id="ctp-instance" name="%1$s[instance]" value="%2$s" class="regular-text" dir="ltr" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="musterkirche.church.tools" aria-describedby="ctp-instance-help" />'
+            . '<span class="ctp-inline-status" id="ctp-instance-result" role="status" aria-live="polite"></span>'
             . '</span>'
-            . '<p class="description">%3$s</p>',
+            . '<p class="description" id="ctp-instance-help">%3$s</p>',
             esc_attr(self::OPTION_KEY),
-            esc_attr($instance),
-            esc_html__('Der Name, z. B. „musterkirche“, bei krz.tools die ganze Adresse.', 'churchtools-plugin'),
-            str_contains($instance, '.') ? ' hidden' : ''
+            esc_attr(Settings::instanceHost((string) Settings::get()['instance'])),
+            esc_html__('Aus der Adresszeile des Browsers kopieren, endet auf .church.tools oder .krz.tools.', 'churchtools-plugin')
         );
     }
 

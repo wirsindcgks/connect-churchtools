@@ -127,14 +127,55 @@
 		list.hidden = list.children.length === 0;
 	}
 
-	// Mit ganzem Host im Feld ("musterkirche.krz.tools") waere die feste
-	// Endung dahinter falsch.
-	document.getElementById('ctp-instance')?.addEventListener('input', function () {
-		var suffix = document.getElementById('ctp-instance-suffix');
+	/*
+	 * Antwortet unter der Adresse ein ChurchTools? Gefragt wird beim Verlassen
+	 * des Felds und ohne Key, gespeichert werden darf trotzdem. Beim
+	 * Weitertippen verschwindet das Ergebnis; eine Antwort auf einen aelteren
+	 * Stand zaehlt nicht mehr (ctpInstanceCheck).
+	 */
+	var ctpInstanceCheck = 0;
 
-		if (suffix) {
-			suffix.hidden = this.value.indexOf('.') !== -1;
+	document.getElementById('ctp-instance')?.addEventListener('input', function () {
+		ctpInstanceCheck++;
+		ctpSetStatus(document.getElementById('ctp-instance-result'), '', '');
+	});
+
+	document.getElementById('ctp-instance')?.addEventListener('change', function () {
+		var result = document.getElementById('ctp-instance-result');
+		var check = ++ctpInstanceCheck;
+
+		if (this.value.trim() === '') {
+			ctpSetStatus(result, '', '');
+			return;
 		}
+
+		ctpSetStatus(result, 'busy', labels.checking);
+
+		fetch(ajaxurl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action: 'ctp_check_instance',
+				nonce: nonces.checkInstance,
+				instance: this.value,
+			}),
+		})
+			.then(function (response) { return response.json(); })
+			.then(function (data) {
+				if (check === ctpInstanceCheck) {
+					ctpSetStatus(
+						result,
+						data.success ? 'success' : 'error',
+						(data.data && data.data.message) ? data.data.message : labels.checkFailed
+					);
+				}
+			})
+			.catch(function () {
+				if (check === ctpInstanceCheck) {
+					ctpSetStatus(result, 'error', labels.checkFailed);
+				}
+			});
 	});
 
 	document.getElementById('ctp-test-connection')?.addEventListener('click', function () {

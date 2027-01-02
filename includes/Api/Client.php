@@ -410,15 +410,16 @@ final class Client
      * Weiterleitung auf ihren eigentlichen Host (am 2026-12-31 gemessen: 302
      * auf denselben Namen unter krz.tools). Gefolgt wird auch dann nicht; den
      * Host nennt die Meldung aber nur, wenn das Plugin ihn annimmt - eine
-     * beliebige Adresse aus einer Antwort soll niemand eintragen.
+     * beliebige Adresse aus einer Antwort soll niemand eintragen (siehe
+     * InstanceProbe::movedTo()).
      *
      * @param string|string[] $location
      */
     private function redirectMessage(int $code, string|array $location): string
     {
-        $target = is_string($location) ? strtolower((string) wp_parse_url($location, PHP_URL_HOST)) : '';
+        $target = InstanceProbe::movedTo($this->baseUrl, $location);
 
-        if (Settings::instanceFromHost($target) !== null && $target !== strtolower((string) wp_parse_url($this->baseUrl, PHP_URL_HOST))) {
+        if ($target !== null) {
             return sprintf(
                 /* translators: %s: host name ChurchTools redirects to */
                 __('Diese Instanz liegt unter „%s“. Bitte diese Adresse unter „Einstellungen → Verbindung“ eintragen und den API-Key dazu neu eingeben.', 'churchtools-plugin'),
@@ -428,7 +429,7 @@ final class Client
 
         return sprintf(
             /* translators: %d: HTTP status code of the redirect */
-            __('ChurchTools hat auf eine andere Adresse umgeleitet (HTTP %d). Aus Sicherheitsgründen folgt das Plugin keiner Weiterleitung – bitte den Instanznamen prüfen.', 'churchtools-plugin'),
+            __('ChurchTools hat auf eine andere Adresse umgeleitet (HTTP %d). Aus Sicherheitsgründen folgt das Plugin keiner Weiterleitung – bitte die Adresse prüfen.', 'churchtools-plugin'),
             $code
         );
     }
@@ -449,7 +450,7 @@ final class Client
         }
 
         if ($code === 404) {
-            return __('ChurchTools hat hier nichts gefunden (HTTP 404). Bitte den Instanznamen prüfen. Stimmt er, gibt es den Eintrag oder die Funktion in ChurchTools nicht.', 'churchtools-plugin');
+            return __('ChurchTools hat hier nichts gefunden (HTTP 404). Bitte die Adresse prüfen. Stimmt sie, gibt es den Eintrag oder die Funktion in ChurchTools nicht.', 'churchtools-plugin');
         }
 
         if ($code === 429) {
@@ -496,7 +497,7 @@ final class Client
      */
     private static function transportMessage(string $original): string
     {
-        $sentence = __('ChurchTools ist nicht erreichbar. Bitte den Instanznamen prüfen und es später erneut versuchen.', 'churchtools-plugin');
+        $sentence = __('ChurchTools ist nicht erreichbar. Bitte die Adresse prüfen und es später erneut versuchen.', 'churchtools-plugin');
 
         if ($original === '') {
             return $sentence;

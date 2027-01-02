@@ -233,6 +233,17 @@ final class Settings
     }
 
     /**
+     * Die Instanz als ganzer Host, wie ihn der Browser zeigt - die Anzeige im
+     * Formular. Gespeichert bleibt die Kurzform aus instanceFromHost().
+     */
+    public static function instanceHost(string $instance): string
+    {
+        $baseUrl = self::buildBaseUrl($instance);
+
+        return $baseUrl !== '' ? substr($baseUrl, strlen('https://')) : $instance;
+    }
+
+    /**
      * Die Instanz zu einem Host, so wie sie gespeichert wird: nur der Name
      * unter church.tools, unter den uebrigen INSTANCE_DOMAINS der ganze Host.
      *

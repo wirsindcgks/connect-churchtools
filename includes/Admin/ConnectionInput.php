@@ -66,7 +66,7 @@ final class ConnectionInput
         }
 
         if ($error === '' && ($instance === '' || $apiKey === '')) {
-            $error = __('Bitte Instanz und API-Key eingeben.', 'churchtools-plugin');
+            $error = __('Bitte Adresse und API-Key eingeben.', 'churchtools-plugin');
         }
 
         return [
@@ -117,7 +117,7 @@ final class ConnectionInput
      *
      * @return string|null '' fuer ein leeres Feld, null fuer keinen Instanznamen.
      */
-    private static function parseInstance(string $raw): ?string
+    public static function parseInstance(string $raw): ?string
     {
         $raw = trim($raw);
         if ($raw === '') {
@@ -135,11 +135,11 @@ final class ConnectionInput
             : null;
     }
 
-    private static function invalidInstanceMessage(string $raw): string
+    public static function invalidInstanceMessage(string $raw): string
     {
         return sprintf(
             /* translators: %s: what was typed into the instance field */
-            __('„%s“ ist kein Instanzname. Das Plugin unterstützt nur Adressen der Form name.church.tools oder name.krz.tools.', 'churchtools-plugin'),
+            __('„%s“ ist keine ChurchTools-Adresse. Sie lautet name.church.tools oder name.krz.tools.', 'churchtools-plugin'),
             mb_substr(sanitize_text_field($raw), 0, 100)
         );
     }
@@ -147,9 +147,9 @@ final class ConnectionInput
     private static function foreignInstanceMessage(string $storedInstance): string
     {
         return sprintf(
-            /* translators: %s: name of the stored ChurchTools instance */
-            __('Der hinterlegte API-Key gehört zur Instanz „%s“ und wird an keine andere geschickt. Für eine andere Instanz bitte deren Key mit eingeben.', 'churchtools-plugin'),
-            $storedInstance
+            /* translators: %s: host name of the stored ChurchTools instance */
+            __('Der hinterlegte API-Key gehört zu „%s“ und wird an keine andere Adresse geschickt. Für eine andere Adresse bitte deren Key mit eingeben.', 'churchtools-plugin'),
+            Settings::instanceHost($storedInstance)
         );
     }
 

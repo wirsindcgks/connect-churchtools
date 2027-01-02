@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Admin;
 
 use ChurchToolsPlugin\Admin\SettingsAjax;
+use ChurchToolsPlugin\Security\Crypto;
 use CtpTestJsonResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -13,6 +14,7 @@ use ReflectionMethod;
 final class SettingsAjaxTest extends TestCase
 {
     private const ACTIONS = [
+        'ctp_check_instance' => 'ajaxCheckInstance',
         'ctp_test_connection' => 'ajaxTestConnection',
         'ctp_fetch_calendars' => 'ajaxFetchCalendars',
         'ctp_fetch_resources' => 'ajaxFetchResources',
@@ -26,9 +28,16 @@ final class SettingsAjaxTest extends TestCase
         ctp_test_reset_options();
         $GLOBALS['ctp_test_caps'] = [];
         $_POST = [];
+        ctp_test_reset_http();
     }
 
-    public function testRegisterHooksExactlyTheSixActions(): void
+    protected function tearDown(): void
+    {
+        $_POST = [];
+        $GLOBALS['ctp_test_caps'] = [];
+    }
+
+    public function testRegisterHooksExactlyTheseActions(): void
     {
         $vorher = $GLOBALS['ctp_test_hooks'];
         $GLOBALS['ctp_test_hooks'] = [];
@@ -88,5 +97,46 @@ final class SettingsAjaxTest extends TestCase
 
         $this->assertStringContainsString("check_ajax_referer('" . $action . "', 'nonce');", $code);
         $this->assertStringContainsString("current_user_can('manage_options')", $code);
+    }
+
+    /** Auch mit getipptem und gespeichertem Key geht keiner mit. */
+    public function testCheckInstanceAsksTheTypedAddressWithoutAnyKey(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('gespeicherter-token')]);
+        $_POST = ['instance' => 'https://Beispiel.krz.tools/calendar', 'api_key' => 'getippter-token'];
+        ctp_test_queue_raw_http('{"version":"3.140.2","siteName":"Beispielkirche"}');
+
+        $response = $this->checkInstance();
+
+        $this->assertTrue($response->success);
+        $this->assertSame(['message' => 'ChurchTools gefunden: Beispielkirche'], $response->data);
+        $this->assertCount(1, ctp_test_http_calls());
+        $this->assertSame('https://beispiel.krz.tools/api/info', ctp_test_http_calls()[0]['url']);
+        $this->assertStringNotContainsString('token', (string) wp_json_encode(ctp_test_http_calls()));
+    }
+
+    /** Kein Abruf fuer Hosts ausserhalb der Liste. */
+    public function testCheckInstanceCallsNothingForAForeignHost(): void
+    {
+        foreach (['example.org', '127.0.0.1', 'musterkirche.church.tools@example.org', ''] as $typed) {
+            $_POST = ['instance' => $typed];
+
+            $this->assertFalse($this->checkInstance()->success);
+        }
+
+        $this->assertSame([], ctp_test_http_calls());
+    }
+
+    private function checkInstance(): CtpTestJsonResponse
+    {
+        $GLOBALS['ctp_test_caps'] = ['manage_options'];
+
+        try {
+            (new SettingsAjax())->ajaxCheckInstance();
+        } catch (CtpTestJsonResponse $response) {
+            return $response;
+        }
+
+        $this->fail('Keine Antwort.');
     }
 }
