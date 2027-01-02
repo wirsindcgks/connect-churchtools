@@ -82,6 +82,9 @@ derselben Stelle.*
    2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
 4. Speicherleiste als Karte unter den Einstellungen, auf denselben Kanten, der einzige Hauptknopf auf Seiten zum Einstellen. Mit offenen
    Änderungen tönt sie sich leicht gelb und schwebt, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
+5. Breite (Nutzer, 2027-01-02): Die Seite wächst mit dem Fenster bis 1760 px, die Vorschau von 340 auf 440 px, Kacheln stehen je nach Platz
+   zu zweit oder zu dritt. Felder auf Einstellungsseiten stehen ab genügend Platz in zwei Spalten statt in einer langen Spalte mit Leere
+   rechts. Lesetext bleibt auf Lesemaß.
 
 **Reihenfolge:** (a) gemeinsame Bausteine und „Räume“ als Muster, dem Nutzer zeigen; (b) Tags, Kalender, Homepages; (c) Übersicht und
 Synchronisation; (d) Listen, Einbinden, Eigene Seiten, Einstellungen mit Design; (e) Texte und Bilder der Anleitung.
