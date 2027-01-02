@@ -80,7 +80,7 @@
 	// "Kalender laden" sits on the "Kalender" tab — reading .value off a
 	// getElementById() that returned null threw a TypeError there and left
 	// the button stuck on "Lade…" forever. Both fields are optional to
-	// begin with: effectiveConnection() falls back to the stored values
+	// begin with: ConnectionInput::effective() falls back to the stored values
 	// whenever a field wasn't submitted.
 	function ctpFieldValue(id) {
 		var field = document.getElementById(id);

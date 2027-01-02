@@ -36,7 +36,7 @@ final class Crypto
      * dass es die Option noch gar nicht gibt, und reicht an add_option()
      * weiter, das erneut sanitisiert (wp-includes/option.php). Der zweite
      * Durchlauf sieht damit die Ausgabe des ersten, und ohne dieses Praefix
-     * kann SettingsPage::sanitizeSettings() nicht erkennen, dass der API-Key
+     * kann SettingsSanitizer::sanitize() nicht erkennen, dass der API-Key
      * darin bereits verschluesselt ist. Der Token lag danach doppelt
      * verschluesselt in der Datenbank und entschluesselte sich zu base64-Text
      * statt zum Token - ChurchTools antwortete auf jede Anfrage mit

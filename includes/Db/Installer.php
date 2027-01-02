@@ -20,7 +20,7 @@ final class Installer
      * The recurrences the "Sync-Intervall" select offers — kept here
      * rather than in SettingsPage because this class is what actually hands
      * them to wp_schedule_event(); the select's own whitelist in
-     * sanitizeSettings() validates against this same list.
+     * SettingsSanitizer::sanitize() validates against this same list.
      *
      * Termine und Gruppen bieten dieselbe Auswahl (Nutzerentscheidung
      * 2026-09-15: „Das Plugin soll sich egal ob Events oder Gruppen gleich

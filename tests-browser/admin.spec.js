@@ -794,3 +794,12 @@ test('Backend: Schalter- und Radio-Kacheln sehen aus wie die Kalender', async ({
 		await expect.poll(() => look(face(0)), `${selector}: nicht gewaehlt`).toEqual(off);
 	}
 });
+
+// Ohne Registrierung antwortet admin-ajax.php mit 400 statt mit der
+// abgelehnten Nonce.
+test('Backend: alle Aktionen sind angemeldet und verlangen die Nonce', async ({ page }) => {
+	for (const action of ['test_connection', 'fetch_calendars', 'fetch_resources', 'fetch_tags', 'run_sync', 'check_updates']) {
+		const response = await page.request.post('/wp-admin/admin-ajax.php', { form: { action: `ctp_${action}` } });
+		expect.soft(response.status(), action).toBe(403);
+	}
+});

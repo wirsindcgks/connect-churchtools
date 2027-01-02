@@ -15,7 +15,7 @@ use ChurchToolsPlugin\Sync\SyncEngine;
  *
  * Bis 1.38 Teil von SettingsPage, herausgeloest wie GroupsTab/PostsTab
  * (5.1 im Review-Plan). Gespeichert wird weiter ueber
- * SettingsPage::sanitizeSettings() (sanitizeCalendars()).
+ * SettingsSanitizer::sanitize() (SettingsSanitizer::sanitizeCalendars()).
  */
 final class CalendarsTab
 {
@@ -45,7 +45,7 @@ final class CalendarsTab
      *
      * Kein Settings-API-Abschnitt mehr, sondern direkt gerendert: die
      * Feldnamen sind unveraendert (ctp_settings[calendars][ID][...]), also
-     * greifen settings_fields() und sanitizeCalendars() genau wie zuvor.
+     * greifen settings_fields() und SettingsSanitizer::sanitizeCalendars() genau wie zuvor.
      */
     public static function render(): void
     {

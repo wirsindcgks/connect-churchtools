@@ -172,7 +172,7 @@ final class SyncEngine
         // ChurchTools API being down, a 401, a network error) would otherwise fatal
         // the cron request with nobody noticing except via debug.log. Catching here
         // means both the cron path and the manual "Jetzt synchronisieren" button
-        // (ajaxRunSync(), which calls this method directly) get a persisted,
+        // (SettingsAjax::ajaxRunSync(), which calls this method directly) get a persisted,
         // user-visible error instead.
         try {
             $startedAt = microtime(true);
@@ -395,7 +395,7 @@ final class SyncEngine
      * Geprueft wird die Form, nicht nur der Typ: is_array() allein sagt nichts
      * ueber die Schluessel, und die drei Aufrufer greifen alle direkt auf
      * 'time' bzw. 'message' zu (Admin\OverviewTab::render(),
-     * SettingsPage::ajaxRunSync(), SyncHealthNotice::problem()). Ohne diese
+     * SettingsAjax::ajaxRunSync(), SyncHealthNotice::problem()). Ohne diese
      * Pruefung braeuchte jeder von ihnen sein eigenes ?? '' - und ein
      * vergessenes waere eine Warnung auf einer Admin-Seite. In der Option kann
      * durchaus etwas anderes liegen: ein Wert aus einer aelteren Version, ein
@@ -676,7 +676,7 @@ final class SyncEngine
 
         // Drei Laeufe - aber auch die Zeit, die drei planmaessige Laeufe
         // brauchen. Ohne die zweite Bedingung waere der Ausweg ueber den Knopf
-        // "Jetzt synchronisieren" in Sekunden erreichbar: ajaxRunSync() ruft
+        // "Jetzt synchronisieren" in Sekunden erreichbar: SettingsAjax::ajaxRunSync() ruft
         // run() direkt auf, drei Klicks eines ratlosen Admins waeren drei
         // Laeufe - und geloescht wuerde ausgerechnet dann, wenn jemand gerade
         // *wegen* der Stoerung am Suchen ist. Die Begruendung fuer das

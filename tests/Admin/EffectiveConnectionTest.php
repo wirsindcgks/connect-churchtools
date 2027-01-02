@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Tests\Admin;
 
-use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\ConnectionInput;
 use ChurchToolsPlugin\Security\Crypto;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -95,7 +95,7 @@ final class EffectiveConnectionTest extends TestCase
 
     private function effectiveConnection(): array
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'effectiveConnection');
+        $method = new ReflectionMethod(ConnectionInput::class, 'effective');
 
         return $method->invoke(null);
     }

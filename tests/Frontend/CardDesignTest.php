@@ -209,7 +209,7 @@ final class CardDesignTest extends TestCase
     }
 
     /**
-     * A defensive backstop (see cssVariables()' docblock) — sanitizeSettings()
+     * A defensive backstop (see cssVariables()' docblock) — SettingsSanitizer::sanitize()
      * already validates accent_color with sanitize_hex_color() before it's ever
      * stored, this just guards a stale/foreign value reaching styleAttribute().
      */

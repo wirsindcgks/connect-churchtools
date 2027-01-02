@@ -15,7 +15,7 @@ use ChurchToolsPlugin\Sync\TagList;
  * Auswahl in Filter und Eventfinder.
  *
  * Gebaut wie der Reiter „Raeume": Kacheln mit Schalter und eine Vorschau, gespeichert ueber
- * SettingsPage::sanitizeSettings() in `ctp_settings`. Anders als dort wirkt
+ * SettingsSanitizer::sanitize() in `ctp_settings`. Anders als dort wirkt
  * ein Haken sofort, ohne Abgleich - die Termine tragen die IDs aller ihrer
  * Tags schon mit (Sync\TagList).
  */

@@ -260,7 +260,7 @@ final class Settings
     /**
      * Resolves shortcode/block calendar references, which may be a mix of numeric
      * ChurchTools calendar IDs and calendar names, into known calendar IDs. Only
-     * calendars the admin has fetched into settings (see Admin\SettingsPage::ajaxFetchCalendars()) can be
+     * calendars the admin has fetched into settings (see Admin\SettingsAjax::ajaxFetchCalendars()) can be
      * matched by name — unknown IDs typed by hand still work since the sync itself
      * validates them against ChurchTools.
      */
@@ -296,7 +296,7 @@ final class Settings
      * Schreibt Einstellungen, die nicht aus dem Formular kommen, am Sanitizer
      * vorbei - frisch aus ChurchTools geholte Listen, Migrationen.
      *
-     * Der Sanitizer (Admin\SettingsPage::sanitizeSettings()) haengt ueber
+     * Der Sanitizer (Admin\SettingsSanitizer::sanitize()) haengt ueber
      * register_setting() an *jedem* update_option() dieser Option, nicht nur an
      * Formularen. Er liesse etwa beim ersten Laden keine einzige Kalender-ID
      * durch, weil noch keine „bekannt" ist. Frueher hing jeder Aufrufer ihn mit

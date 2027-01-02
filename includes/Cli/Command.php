@@ -165,7 +165,7 @@ final class Command
     /**
      * Ohne aktiven Kalender gelingt der Lauf auch dann, wenn die Kalenderliste
      * sich nicht holen liess - dann zaehlt deren Fehler, wie beim Knopf „Jetzt
-     * synchronisieren" (SettingsPage::ajaxRunSync()).
+     * synchronisieren" (SettingsAjax::ajaxRunSync()).
      *
      * @return array{time: string, message: string}|null
      */

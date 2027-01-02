@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Admin;
 
 use ChurchToolsPlugin\Admin\DesignTab;
+use ChurchToolsPlugin\Admin\ConnectionInput;
 use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SettingsSanitizer;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Frontend\CardDesign;
 use ChurchToolsPlugin\Frontend\DesignPreset;
@@ -508,7 +510,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_post(43, 'page', 'publish');
 
-        $this->assertSame(43, SettingsPage::sanitizeSettings(['detail_page_id' => '43'])['detail_page_id']);
+        $this->assertSame(43, SettingsSanitizer::sanitize(['detail_page_id' => '43'])['detail_page_id']);
     }
 
     #[DataProvider('unusablePageProvider')]
@@ -516,7 +518,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_post(43, $type, $status);
 
-        $this->assertSame(0, SettingsPage::sanitizeSettings(['detail_page_id' => '43'])['detail_page_id'], $why);
+        $this->assertSame(0, SettingsSanitizer::sanitize(['detail_page_id' => '43'])['detail_page_id'], $why);
     }
 
     public static function unusablePageProvider(): array
@@ -530,7 +532,7 @@ final class SettingsPageTest extends TestCase
 
     public function testDetailPageIdFallsBackToNoneForAnIdThatDoesNotExist(): void
     {
-        $this->assertSame(0, SettingsPage::sanitizeSettings(['detail_page_id' => '999'])['detail_page_id']);
+        $this->assertSame(0, SettingsSanitizer::sanitize(['detail_page_id' => '999'])['detail_page_id']);
     }
 
     /**
@@ -540,7 +542,7 @@ final class SettingsPageTest extends TestCase
     public function testWithoutADetailPageTheSettingStaysAtNone(): void
     {
         $this->assertSame(0, Settings::defaults()['detail_page_id']);
-        $this->assertSame(0, SettingsPage::sanitizeSettings([])['detail_page_id']);
+        $this->assertSame(0, SettingsSanitizer::sanitize([])['detail_page_id']);
     }
 
     /**
@@ -550,12 +552,12 @@ final class SettingsPageTest extends TestCase
      */
     private function parseInstance(string $raw): ?string
     {
-        return (new ReflectionMethod(SettingsPage::class, 'parseInstance'))->invoke(null, $raw);
+        return (new ReflectionMethod(ConnectionInput::class, 'parseInstance'))->invoke(null, $raw);
     }
 
     /**
      * "Admins paste a full URL out of habit" is the documented reason this
-     * normalization exists (see SettingsPage::parseInstance() docblock).
+     * normalization exists (see ConnectionInput::parseInstance() docblock).
      */
     #[DataProvider('validInstances')]
     public function testParseInstanceAcceptsNamesAndAddresses(string $raw, string $expected): void
@@ -618,8 +620,8 @@ final class SettingsPageTest extends TestCase
 
     public function testAFullHostIsStoredAsItIs(): void
     {
-        $first = SettingsPage::sanitizeSettings(['instance' => 'https://musterkirche.krz.tools/', 'api_key' => 'token']);
-        $second = SettingsPage::sanitizeSettings($first);
+        $first = SettingsSanitizer::sanitize(['instance' => 'https://musterkirche.krz.tools/', 'api_key' => 'token']);
+        $second = SettingsSanitizer::sanitize($first);
 
         $this->assertSame('musterkirche.krz.tools', $second['instance']);
         $this->assertSame([], ctp_test_settings_errors());
@@ -646,10 +648,10 @@ final class SettingsPageTest extends TestCase
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'sync_days_ahead' => 90]);
         $input = ['instance' => 'example.org', 'sync_days_ahead' => '30'];
 
-        $first = SettingsPage::sanitizeSettings($input);
+        $first = SettingsSanitizer::sanitize($input);
         // Wie beim allerersten Speichern: Der zweite Durchlauf bekommt die
         // Ausgabe des ersten.
-        $second = SettingsPage::sanitizeSettings($first);
+        $second = SettingsSanitizer::sanitize($first);
 
         $this->assertSame('musterkirche', $second['instance']);
         $this->assertSame(30, $second['sync_days_ahead']);
@@ -669,7 +671,7 @@ final class SettingsPageTest extends TestCase
             ctp_test_reset_options();
             ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
 
-            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'sync_days_ahead' => '30'] + $key);
+            $result = SettingsSanitizer::sanitize(['instance' => 'andere-gemeinde', 'sync_days_ahead' => '30'] + $key);
 
             $this->assertSame('musterkirche', $result['instance']);
             $this->assertSame($stored, $result['api_key']);
@@ -683,7 +685,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
 
-        $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => 'neuer-token']);
+        $result = SettingsSanitizer::sanitize(['instance' => 'andere-gemeinde', 'api_key' => 'neuer-token']);
 
         $this->assertSame('andere-gemeinde', $result['instance']);
         $this->assertSame('neuer-token', Crypto::decrypt($result['api_key']));
@@ -696,7 +698,7 @@ final class SettingsPageTest extends TestCase
         $stored = Crypto::encrypt('alter-token');
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => $stored]);
 
-        $result = SettingsPage::sanitizeSettings(['instance' => 'andere.example.org', 'api_key' => 'neuer-token']);
+        $result = SettingsSanitizer::sanitize(['instance' => 'andere.example.org', 'api_key' => 'neuer-token']);
 
         $this->assertSame('musterkirche', $result['instance']);
         $this->assertSame($stored, $result['api_key']);
@@ -706,12 +708,12 @@ final class SettingsPageTest extends TestCase
     /** Bei der Ersteinrichtung muss niemand den Key ein zweites Mal eingeben. */
     public function testWithoutAStoredInstanceTheKeySurvivesATypo(): void
     {
-        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org', 'api_key' => 'neuer-token']);
+        $first = SettingsSanitizer::sanitize(['instance' => 'example.org', 'api_key' => 'neuer-token']);
         $this->assertSame('', $first['instance']);
         $this->assertSame('neuer-token', Crypto::decrypt($first['api_key']));
 
         ctp_test_set_option('ctp_settings', $first);
-        $second = SettingsPage::sanitizeSettings(['instance' => 'musterkirche', 'api_key' => '']);
+        $second = SettingsSanitizer::sanitize(['instance' => 'musterkirche', 'api_key' => '']);
 
         $this->assertSame('musterkirche', $second['instance']);
         $this->assertSame($first['api_key'], $second['api_key']);
@@ -722,13 +724,13 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => Crypto::encrypt('alter-token')]);
 
-        $cleared = SettingsPage::sanitizeSettings(['instance' => '', 'api_key' => '']);
+        $cleared = SettingsSanitizer::sanitize(['instance' => '', 'api_key' => '']);
 
         $this->assertSame(['', ''], [$cleared['instance'], $cleared['api_key']]);
         $this->assertSame('warning', ctp_test_settings_errors()[0]['type']);
 
         ctp_test_set_option('ctp_settings', $cleared);
-        $next = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde', 'api_key' => '']);
+        $next = SettingsSanitizer::sanitize(['instance' => 'andere-gemeinde', 'api_key' => '']);
 
         $this->assertSame(['andere-gemeinde', ''], [$next['instance'], $next['api_key']]);
     }
@@ -747,7 +749,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => '']);
 
-        $this->assertSame('andere-gemeinde', SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde'])['instance']);
+        $this->assertSame('andere-gemeinde', SettingsSanitizer::sanitize(['instance' => 'andere-gemeinde'])['instance']);
         $this->assertSame([], ctp_test_settings_errors());
     }
 
@@ -758,7 +760,7 @@ final class SettingsPageTest extends TestCase
         putenv('CTP_API_KEY=key-aus-der-konfiguration');
 
         try {
-            $result = SettingsPage::sanitizeSettings(['instance' => 'andere-gemeinde']);
+            $result = SettingsSanitizer::sanitize(['instance' => 'andere-gemeinde']);
         } finally {
             putenv('CTP_API_KEY');
         }
@@ -770,8 +772,8 @@ final class SettingsPageTest extends TestCase
 
     public function testTheFirstSaveWithAnInvalidInstanceReportsItOnce(): void
     {
-        $first = SettingsPage::sanitizeSettings(['instance' => 'example.org']);
-        $second = SettingsPage::sanitizeSettings($first);
+        $first = SettingsSanitizer::sanitize(['instance' => 'example.org']);
+        $second = SettingsSanitizer::sanitize($first);
 
         $this->assertSame('', $second['instance']);
         $this->assertCount(1, ctp_test_settings_errors());
@@ -781,14 +783,14 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche']);
 
-        $this->assertSame('', SettingsPage::sanitizeSettings(['instance' => ' '])['instance']);
+        $this->assertSame('', SettingsSanitizer::sanitize(['instance' => ' '])['instance']);
         $this->assertSame([], ctp_test_settings_errors());
     }
 
     /** settings_errors() gibt die Meldung ungefiltert aus. */
     public function testTheTypedValueIsEscapedInTheMessage(): void
     {
-        SettingsPage::sanitizeSettings(['instance' => '<script>alert(1)</script> a"b & c' . str_repeat('x', 200)]);
+        SettingsSanitizer::sanitize(['instance' => '<script>alert(1)</script> a"b & c' . str_repeat('x', 200)]);
 
         $message = ctp_test_settings_errors()[0]['message'];
         $this->assertStringNotContainsString('<', $message);
@@ -804,7 +806,7 @@ final class SettingsPageTest extends TestCase
     {
         $script = 'require ' . var_export(dirname(__DIR__) . '/bootstrap.php', true) . ';'
             . 'echo function_exists("add_settings_error") ? "da" : "fehlt", "|",'
-            . '\\' . SettingsPage::class . '::sanitizeSettings(["instance" => "example.org"])["instance"], "|ok";';
+            . '\\' . SettingsSanitizer::class . '::sanitize(["instance" => "example.org"])["instance"], "|ok";';
 
         $process = proc_open(
             [PHP_BINARY, '-r', $script],
@@ -876,7 +878,7 @@ final class SettingsPageTest extends TestCase
      */
     public function testSanitizeSettingsDefaultsSyncDaysAheadToOneYear(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([]);
+        $sanitized = SettingsSanitizer::sanitize([]);
 
         $this->assertSame(365, $sanitized['sync_days_ahead']);
         $this->assertSame(Settings::defaults()['sync_days_ahead'], $sanitized['sync_days_ahead']);
@@ -884,7 +886,7 @@ final class SettingsPageTest extends TestCase
 
     public function testSanitizeSettingsAcceptsCustomSyncDaysAhead(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['sync_days_ahead' => '30']);
+        $sanitized = SettingsSanitizer::sanitize(['sync_days_ahead' => '30']);
 
         $this->assertSame(30, $sanitized['sync_days_ahead']);
     }
@@ -892,22 +894,22 @@ final class SettingsPageTest extends TestCase
     /**
      * A sync window of zero (or negative) days would make SyncEngine::run() fetch
      * an inverted/empty date range — floor it at 1, same enforcement pattern as
-     * retention_days' max(0, ...) just above it in sanitizeSettings().
+     * retention_days' max(0, ...) just above it in SettingsSanitizer::sanitize().
      */
     public function testSanitizeSettingsEnforcesMinimumSyncDaysAheadOfOne(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['sync_days_ahead' => '0']);
+        $sanitized = SettingsSanitizer::sanitize(['sync_days_ahead' => '0']);
         $this->assertSame(1, $sanitized['sync_days_ahead']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['sync_days_ahead' => '-5']);
+        $sanitized = SettingsSanitizer::sanitize(['sync_days_ahead' => '-5']);
         $this->assertSame(1, $sanitized['sync_days_ahead']);
     }
 
     public function testSanitizeSettingsCapsSyncDaysAheadAtTwoYears(): void
     {
-        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '730'])['sync_days_ahead']);
-        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '731'])['sync_days_ahead']);
-        $this->assertSame(730, SettingsPage::sanitizeSettings(['sync_days_ahead' => '99999'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsSanitizer::sanitize(['sync_days_ahead' => '730'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsSanitizer::sanitize(['sync_days_ahead' => '731'])['sync_days_ahead']);
+        $this->assertSame(730, SettingsSanitizer::sanitize(['sync_days_ahead' => '99999'])['sync_days_ahead']);
     }
 
     /** Ein schon gespeicherter groesserer Wert gilt weiter, bis jemand den Reiter speichert. */
@@ -915,7 +917,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 1000]);
 
-        $this->assertSame(1000, SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['sync_days_ahead']);
+        $this->assertSame(1000, SettingsSanitizer::sanitize(['instance' => 'musterkirche'])['sync_days_ahead']);
     }
 
     public function testTheApiKeyFieldLinksToAnExistingStepOfTheGuide(): void
@@ -958,7 +960,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['sync_days_ahead' => 90]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['instance' => 'musterkirche']);
+        $sanitized = SettingsSanitizer::sanitize(['instance' => 'musterkirche']);
 
         $this->assertSame(90, $sanitized['sync_days_ahead']);
     }
@@ -973,12 +975,12 @@ final class SettingsPageTest extends TestCase
     public function testLiveLabelIsPresetRatherThanOptIn(): void
     {
         $this->assertSame('Jetzt', Settings::defaults()['live_label']);
-        $this->assertSame('Jetzt', SettingsPage::sanitizeSettings([])['live_label']);
+        $this->assertSame('Jetzt', SettingsSanitizer::sanitize([])['live_label']);
     }
 
     public function testSanitizeSettingsAcceptsACustomLiveLabel(): void
     {
-        $this->assertSame('Live', SettingsPage::sanitizeSettings(['live_label' => '  Live  '])['live_label']);
+        $this->assertSame('Live', SettingsSanitizer::sanitize(['live_label' => '  Live  '])['live_label']);
     }
 
     /**
@@ -991,7 +993,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['live_label' => 'Jetzt']);
 
-        $this->assertSame('', SettingsPage::sanitizeSettings(['live_label' => ''])['live_label']);
+        $this->assertSame('', SettingsSanitizer::sanitize(['live_label' => ''])['live_label']);
     }
 
     /** Ein Tab, der das Feld nicht rendert, darf es nicht loeschen. */
@@ -999,20 +1001,20 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['live_label' => 'Läuft gerade']);
 
-        $this->assertSame('Läuft gerade', SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['live_label']);
+        $this->assertSame('Läuft gerade', SettingsSanitizer::sanitize(['instance' => 'musterkirche'])['live_label']);
     }
 
     /** Die Pille teilt sich die Zeile mit dem Terminnamen, siehe LiveBadge. */
     public function testLiveLabelIsCappedAndStrippedOfMarkup(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['live_label' => '<b>' . str_repeat('a', 80) . '</b>']);
+        $sanitized = SettingsSanitizer::sanitize(['live_label' => '<b>' . str_repeat('a', 80) . '</b>']);
 
         $this->assertSame(str_repeat('a', LiveBadge::MAX_LABEL_LENGTH), $sanitized['live_label']);
     }
 
     public function testSanitizeSettingsAcceptsValidDesignPreset(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['design_preset' => 'warm']);
+        $sanitized = SettingsSanitizer::sanitize(['design_preset' => 'warm']);
 
         $this->assertSame('warm', $sanitized['design_preset']);
     }
@@ -1021,7 +1023,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['design_preset' => 'ruhig']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['design_preset' => 'barock']);
+        $sanitized = SettingsSanitizer::sanitize(['design_preset' => 'barock']);
 
         $this->assertSame('ruhig', $sanitized['design_preset']);
     }
@@ -1040,7 +1042,7 @@ final class SettingsPageTest extends TestCase
 
     public function testSanitizeSettingsAcceptsValidCornerStyle(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['corner_style' => 'square']);
+        $sanitized = SettingsSanitizer::sanitize(['corner_style' => 'square']);
 
         $this->assertSame('square', $sanitized['corner_style']);
     }
@@ -1049,7 +1051,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['corner_style' => 'square']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['corner_style' => 'triangular']);
+        $sanitized = SettingsSanitizer::sanitize(['corner_style' => 'triangular']);
 
         $this->assertSame('square', $sanitized['corner_style']);
     }
@@ -1057,13 +1059,13 @@ final class SettingsPageTest extends TestCase
     /**
      * sanitizeElementOrder() is private — reflection over widening visibility
      * just for tests, same rationale as parseInstance() above: it's the
-     * one piece of logic in sanitizeSettings() worth pinning down directly,
+     * one piece of logic in SettingsSanitizer::sanitize() worth pinning down directly,
      * here because it deliberately breaks the file's usual "fall back to the
-     * existing stored value" convention (see its docblock in SettingsPage.php).
+     * existing stored value" convention (see its docblock in SettingsSanitizer.php).
      */
     private function sanitizeElementOrder(string $raw): array
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeElementOrder');
+        $method = new ReflectionMethod(SettingsSanitizer::class, 'sanitizeElementOrder');
 
         return $method->invoke(null, $raw);
     }
@@ -1079,7 +1081,7 @@ final class SettingsPageTest extends TestCase
     /**
      * A garbled element_order must snap to the hardcoded default, not to
      * whatever was previously stored — this is the one field in
-     * sanitizeSettings() that intentionally doesn't fall back to $existing.
+     * SettingsSanitizer::sanitize() that intentionally doesn't fall back to $existing.
      */
     public function testSanitizeElementOrderFallsBackToDefaultOnDuplicateKey(): void
     {
@@ -1145,14 +1147,14 @@ final class SettingsPageTest extends TestCase
 
     public function testSanitizeSettingsDefaultsToNoHiddenElements(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([]);
+        $sanitized = SettingsSanitizer::sanitize([]);
 
         $this->assertSame([], $sanitized['hidden_elements']);
     }
 
     public function testSanitizeSettingsAcceptsHiddenElements(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['hidden_elements' => ['subtitle', 'excerpt']]);
+        $sanitized = SettingsSanitizer::sanitize(['hidden_elements' => ['subtitle', 'excerpt']]);
 
         $this->assertSame(['subtitle', 'excerpt'], $sanitized['hidden_elements']);
     }
@@ -1168,7 +1170,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['hidden_elements' => ['time']]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['hidden_elements' => []]);
+        $sanitized = SettingsSanitizer::sanitize(['hidden_elements' => []]);
 
         $this->assertSame([], $sanitized['hidden_elements']);
     }
@@ -1177,7 +1179,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['hidden_elements' => ['subtitle']]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['instance' => 'musterkirche']);
+        $sanitized = SettingsSanitizer::sanitize(['instance' => 'musterkirche']);
 
         $this->assertSame(['subtitle'], $sanitized['hidden_elements']);
     }
@@ -1194,7 +1196,7 @@ final class SettingsPageTest extends TestCase
             9 => ['name' => 'Familie', 'color' => 'blue', 'enabled' => true],
         ]]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['tags' => [
+        $sanitized = SettingsSanitizer::sanitize(['tags' => [
             4 => ['enabled' => '1', 'name' => '<script>', 'color' => 'evil'],
             77 => ['enabled' => '1', 'name' => 'erfunden'],
         ]]);
@@ -1211,7 +1213,7 @@ final class SettingsPageTest extends TestCase
 
         $this->assertSame(
             [4 => ['name' => 'Freizeit', 'color' => 'green', 'enabled' => true]],
-            SettingsPage::sanitizeSettings(['instance' => 'musterkirche'])['tags']
+            SettingsSanitizer::sanitize(['instance' => 'musterkirche'])['tags']
         );
     }
 
@@ -1224,11 +1226,11 @@ final class SettingsPageTest extends TestCase
         $this->assertTrue(Settings::defaults()['detail_tags_enabled']);
         $this->assertTrue(Settings::defaults()['card_tags_enabled']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['detail_tags_enabled' => '0', 'card_tags_enabled' => '0']);
+        $sanitized = SettingsSanitizer::sanitize(['detail_tags_enabled' => '0', 'card_tags_enabled' => '0']);
         $this->assertFalse($sanitized['detail_tags_enabled']);
         $this->assertFalse($sanitized['card_tags_enabled']);
 
-        $this->assertTrue(SettingsPage::sanitizeSettings([])['card_tags_enabled']);
+        $this->assertTrue(SettingsSanitizer::sanitize([])['card_tags_enabled']);
     }
 
     /**
@@ -1256,8 +1258,8 @@ final class SettingsPageTest extends TestCase
     public function testShareButtonIsOffUntilItIsSwitchedOn(): void
     {
         $this->assertFalse(Settings::defaults()['detail_share_enabled']);
-        $this->assertFalse(SettingsPage::sanitizeSettings([])['detail_share_enabled']);
-        $this->assertTrue(SettingsPage::sanitizeSettings(['detail_share_enabled' => '1'])['detail_share_enabled']);
+        $this->assertFalse(SettingsSanitizer::sanitize([])['detail_share_enabled']);
+        $this->assertTrue(SettingsSanitizer::sanitize(['detail_share_enabled' => '1'])['detail_share_enabled']);
     }
 
     /** „Weitere Informationen" und der Kartenlink führen von der Website weg: erst einschalten. */
@@ -1265,9 +1267,9 @@ final class SettingsPageTest extends TestCase
     {
         foreach (['detail_link_enabled', 'map_link_enabled'] as $key) {
             $this->assertFalse(Settings::defaults()[$key], $key);
-            $this->assertFalse(SettingsPage::sanitizeSettings([])[$key], $key);
-            $this->assertTrue(SettingsPage::sanitizeSettings([$key => '1'])[$key], $key);
-            $this->assertFalse(SettingsPage::sanitizeSettings([$key => '0'])[$key], $key);
+            $this->assertFalse(SettingsSanitizer::sanitize([])[$key], $key);
+            $this->assertTrue(SettingsSanitizer::sanitize([$key => '1'])[$key], $key);
+            $this->assertFalse(SettingsSanitizer::sanitize([$key => '0'])[$key], $key);
         }
     }
 
@@ -1278,9 +1280,9 @@ final class SettingsPageTest extends TestCase
     public function testServiceTitlesAreOffUntilTheyAreSwitchedOn(): void
     {
         $this->assertFalse(Settings::defaults()['title_service_additions']);
-        $this->assertFalse(SettingsPage::sanitizeSettings([])['title_service_additions']);
-        $this->assertTrue(SettingsPage::sanitizeSettings(['title_service_additions' => '1'])['title_service_additions']);
-        $this->assertFalse(SettingsPage::sanitizeSettings(['title_service_additions' => '0'])['title_service_additions']);
+        $this->assertFalse(SettingsSanitizer::sanitize([])['title_service_additions']);
+        $this->assertTrue(SettingsSanitizer::sanitize(['title_service_additions' => '1'])['title_service_additions']);
+        $this->assertFalse(SettingsSanitizer::sanitize(['title_service_additions' => '0'])['title_service_additions']);
     }
 
     /**
@@ -1293,7 +1295,7 @@ final class SettingsPageTest extends TestCase
      */
     public function testStaleOrderSubmitKeepsItsArrangementInsteadOfSnappingToTheDefault(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([
+        $sanitized = SettingsSanitizer::sanitize([
             'detail_element_order' => 'description,media,title,calendar,location,time,date,subtitle',
         ]);
 
@@ -1305,7 +1307,7 @@ final class SettingsPageTest extends TestCase
 
     public function testSanitizeSettingsDefaultsButtonColorToDisabled(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([]);
+        $sanitized = SettingsSanitizer::sanitize([]);
 
         $this->assertFalse($sanitized['button_color_enabled']);
         $this->assertSame('#111827', $sanitized['button_color']);
@@ -1313,7 +1315,7 @@ final class SettingsPageTest extends TestCase
 
     public function testSanitizeSettingsAcceptsAButtonColor(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([
+        $sanitized = SettingsSanitizer::sanitize([
             'button_color_enabled' => '1',
             'button_color' => '#FF8800',
         ]);
@@ -1326,21 +1328,21 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['button_color' => '#123456']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['button_color' => 'rgb(1,2,3)']);
+        $sanitized = SettingsSanitizer::sanitize(['button_color' => 'rgb(1,2,3)']);
 
         $this->assertSame('#123456', $sanitized['button_color']);
     }
 
     public function testSanitizeSettingsDefaultsMediaAspectRatioToWide(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings([]);
+        $sanitized = SettingsSanitizer::sanitize([]);
 
         $this->assertSame('wide', $sanitized['media_aspect_ratio']);
     }
 
     public function testSanitizeSettingsAcceptsValidMediaAspectRatio(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['media_aspect_ratio' => 'square']);
+        $sanitized = SettingsSanitizer::sanitize(['media_aspect_ratio' => 'square']);
 
         $this->assertSame('square', $sanitized['media_aspect_ratio']);
     }
@@ -1349,14 +1351,14 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['media_aspect_ratio' => 'square']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['media_aspect_ratio' => 'panoramic']);
+        $sanitized = SettingsSanitizer::sanitize(['media_aspect_ratio' => 'panoramic']);
 
         $this->assertSame('square', $sanitized['media_aspect_ratio']);
     }
 
     public function testSanitizeSettingsAcceptsAccentColorEnabled(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['accent_color_enabled' => '1']);
+        $sanitized = SettingsSanitizer::sanitize(['accent_color_enabled' => '1']);
 
         $this->assertTrue($sanitized['accent_color_enabled']);
     }
@@ -1370,14 +1372,14 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['accent_color_enabled' => true]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['accent_color_enabled' => '0']);
+        $sanitized = SettingsSanitizer::sanitize(['accent_color_enabled' => '0']);
 
         $this->assertFalse($sanitized['accent_color_enabled']);
     }
 
     public function testSanitizeSettingsAcceptsValidAccentColor(): void
     {
-        $sanitized = SettingsPage::sanitizeSettings(['accent_color' => '#ff8800']);
+        $sanitized = SettingsSanitizer::sanitize(['accent_color' => '#ff8800']);
 
         $this->assertSame('#ff8800', $sanitized['accent_color']);
     }
@@ -1386,7 +1388,7 @@ final class SettingsPageTest extends TestCase
     {
         ctp_test_set_option('ctp_settings', ['accent_color' => '#ff8800']);
 
-        $sanitized = SettingsPage::sanitizeSettings(['accent_color' => 'not-a-color']);
+        $sanitized = SettingsSanitizer::sanitize(['accent_color' => 'not-a-color']);
 
         $this->assertSame('#ff8800', $sanitized['accent_color']);
     }
@@ -1407,8 +1409,8 @@ final class SettingsPageTest extends TestCase
      */
     public function testFirstSaveDoesNotEncryptTheApiKeyTwice(): void
     {
-        $first = SettingsPage::sanitizeSettings(['api_key' => 'ein-frisch-eingetragener-token']);
-        $second = SettingsPage::sanitizeSettings($first);
+        $first = SettingsSanitizer::sanitize(['api_key' => 'ein-frisch-eingetragener-token']);
+        $second = SettingsSanitizer::sanitize($first);
 
         $this->assertTrue(Crypto::isCiphertext($second['api_key']));
         $this->assertSame('ein-frisch-eingetragener-token', Crypto::decrypt($second['api_key']));
@@ -1425,8 +1427,8 @@ final class SettingsPageTest extends TestCase
     {
         $order = 'date,time,location,media,title,calendar,subtitle,excerpt';
 
-        $first = SettingsPage::sanitizeSettings(['element_order' => $order]);
-        $second = SettingsPage::sanitizeSettings($first);
+        $first = SettingsSanitizer::sanitize(['element_order' => $order]);
+        $second = SettingsSanitizer::sanitize($first);
 
         $this->assertSame(explode(',', $order), $second['element_order']);
         $this->assertNotSame(CardDesign::DEFAULT_ORDER, $second['element_order']);
@@ -1442,7 +1444,7 @@ final class SettingsPageTest extends TestCase
         $stored = Crypto::encrypt('bereits-gespeicherter-token');
         ctp_test_set_option('ctp_settings', ['api_key' => $stored]);
 
-        $sanitized = SettingsPage::sanitizeSettings(['instance' => 'musterkirche']);
+        $sanitized = SettingsSanitizer::sanitize(['instance' => 'musterkirche']);
 
         $this->assertSame($stored, $sanitized['api_key']);
     }
@@ -1593,7 +1595,7 @@ final class SettingsPageTest extends TestCase
      */
     public function testSanitizeCalendarsKeepsThePublicFlagAcrossASave(): void
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeCalendars');
+        $method = new ReflectionMethod(SettingsSanitizer::class, 'sanitizeCalendars');
 
         $existing = [
             7 => ['name' => 'Intern', 'enabled' => true, 'color' => '#123456', 'default_color' => '#123456', 'is_public' => false],
@@ -1881,7 +1883,7 @@ final class SettingsPageTest extends TestCase
      */
     public function testSanitizeResourcesOnlyAcceptsKnownIdsAndKeepsTheirNames(): void
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeResources');
+        $method = new ReflectionMethod(SettingsSanitizer::class, 'sanitizeResources');
 
         $sanitized = $method->invoke(null, [
             23 => ['enabled' => '1', 'name' => 'Untergeschobener Name'],
@@ -1926,11 +1928,11 @@ final class SettingsPageTest extends TestCase
      * Ein leeres Kaestchen sendet nichts. Der Reiter stellt deshalb jedem ein
      * verstecktes `enabled=0` voran - ohne das waere das Abwaehlen des letzten
      * Raums nicht speicherbar, weil `resources` dann ganz fehlte und
-     * sanitizeSettings() die alten Haken unveraendert weitertruege.
+     * SettingsSanitizer::sanitize() die alten Haken unveraendert weitertruege.
      */
     public function testUntickingEveryRoomIsSaved(): void
     {
-        $method = new ReflectionMethod(SettingsPage::class, 'sanitizeResources');
+        $method = new ReflectionMethod(SettingsSanitizer::class, 'sanitizeResources');
 
         $sanitized = $method->invoke(null, [
             23 => ['enabled' => '0'],

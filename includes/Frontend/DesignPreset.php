@@ -53,7 +53,7 @@ final class DesignPreset
     /**
      * Backstop gegen einen fremden/veralteten Optionswert — dieselbe Rolle,
      * die CardDesign::isValidOrder() für die Reihenfolge spielt.
-     * SettingsPage::sanitizeSettings() prüft bereits beim Speichern.
+     * SettingsSanitizer::sanitize() prüft bereits beim Speichern.
      */
     public static function sanitize(string $preset): string
     {

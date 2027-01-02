@@ -6,7 +6,7 @@ namespace ChurchToolsPlugin\Tests\Admin;
 
 use ChurchToolsPlugin\Admin\OverviewTab;
 use ChurchToolsPlugin\Admin\RoomsTab;
-use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SettingsAjax;
 use ChurchToolsPlugin\Admin\SetupChecklist;
 use ChurchToolsPlugin\Security\Crypto;
 use ChurchToolsPlugin\Tests\Support\SqliteWpdb;
@@ -291,7 +291,7 @@ final class SetupChecklistTest extends TestCase
         ctp_test_queue_http([]);
 
         try {
-            (new SettingsPage())->ajaxRunSync();
+            (new SettingsAjax())->ajaxRunSync();
         } catch (CtpTestJsonResponse $response) {
             return $response;
         }

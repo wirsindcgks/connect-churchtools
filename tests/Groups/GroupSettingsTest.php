@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Groups;
 
 use ChurchToolsPlugin\Admin\SettingsPage;
+use ChurchToolsPlugin\Admin\SettingsSanitizer;
 use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Groups\GroupSettings;
@@ -263,9 +264,9 @@ final class GroupSettingsTest extends TestCase
         $this->assertSame($once, GroupSettings::sanitize($once));
         $this->assertCount(1, ctp_test_settings_errors());
 
-        $events = SettingsPage::sanitizeSettings(['detail_page_id' => '51']);
+        $events = SettingsSanitizer::sanitize(['detail_page_id' => '51']);
         $this->assertSame(50, $events['detail_page_id']);
-        $this->assertSame(50, SettingsPage::sanitizeSettings($events)['detail_page_id']);
+        $this->assertSame(50, SettingsSanitizer::sanitize($events)['detail_page_id']);
         $this->assertCount(2, ctp_test_settings_errors());
     }
 }

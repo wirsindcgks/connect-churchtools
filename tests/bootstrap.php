@@ -150,7 +150,7 @@ function sanitize_title(string $title): string
 }
 
 /**
- * Beiträge, so weit die Prüfung in SettingsPage::sanitizeSettings() für
+ * Beiträge, so weit die Prüfung in SettingsSanitizer::sanitize() für
  * „detail_page_id" sie befragt: Typ und Status. Tests legen sie über
  * ctp_test_set_post() an.
  */
@@ -299,11 +299,11 @@ function ctp_test_reset_transients(): void
 }
 
 /**
- * SettingsPage::sanitizeSettings() calls this directly for "accent_color" (and
- * indirectly, via sanitizeCalendars(), for each calendar's "color") — a faithful
+ * SettingsSanitizer::sanitize() calls this directly for "accent_color" (and
+ * indirectly, via SettingsSanitizer::sanitizeCalendars(), for each calendar's "color") — a faithful
  * port of WP core's own implementation (3/6-digit hex or empty string, null
  * otherwise), not a simplified stand-in, since the exact null-vs-'' distinction is
- * what sanitizeSettings() branches on.
+ * what SettingsSanitizer::sanitize() branches on.
  */
 /**
  * WordPress' home_url(): Basisadresse der Seite. Gebraucht ueber
@@ -318,7 +318,7 @@ function home_url(string $path = ''): string
 
 /**
  * WordPress' absint(): Betrag der Ganzzahl. Gebraucht von
- * SettingsPage::sanitizeCalendars().
+ * SettingsSanitizer::sanitizeCalendars().
  *
  * @param mixed $maybeInt
  */
