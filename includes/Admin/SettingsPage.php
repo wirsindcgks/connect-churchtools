@@ -1169,6 +1169,10 @@ final class SettingsPage
      */
     public static function namedAction(string $action, string $subject): string
     {
+        if (trim($subject) === '') {
+            return $action;
+        }
+
         /* translators: 1: text of a button, 2: what it applies to, e.g. a calendar name */
         return sprintf(__('%1$s: %2$s', 'churchtools-plugin'), $action, $subject);
     }

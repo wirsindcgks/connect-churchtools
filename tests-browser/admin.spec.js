@@ -838,4 +838,10 @@ test('Backend: von rechts nach links', async ({ page }) => {
 		});
 	expect.soft(await knob(1), 'an').toBe(2);
 	expect.soft(await knob(3), 'aus').toBe(16);
+
+	// Das Hex-Feld steht links vom Farbfeld und haelt Abstand.
+	await open(admin('churchtools-plugin-settings', '&tab=design'));
+	const [picker, hex] = await Promise.all(['.ctp-color-input', '.ctp-color-hex']
+		.map((part) => page.locator(`p.ctp-color-field ${part}`).first().boundingBox()));
+	expect.soft(picker.x - hex.x - hex.width).toBeGreaterThanOrEqual(6);
 });

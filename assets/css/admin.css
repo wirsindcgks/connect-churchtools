@@ -1185,6 +1185,15 @@ html:has(.ctp-save-bar) {
     text-transform: lowercase;
 }
 
+/* Das Feld selbst laeuft von links nach rechts, sein Abstand nicht. */
+[dir="rtl"] .ctp-color-field .ctp-color-hex {
+    margin-inline: 0 6px;
+}
+
+[dir="rtl"] .ctp-calendar-card__row .ctp-color-hex {
+    margin-inline: 0;
+}
+
 .ctp-color-field .ctp-color-reset {
     margin-inline-start: 8px;
     vertical-align: middle;
