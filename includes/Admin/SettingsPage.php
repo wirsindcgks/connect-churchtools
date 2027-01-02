@@ -245,7 +245,7 @@ final class SettingsPage
         // Bis 1.38 ein Inline-Skript am Ende von renderPage(). Vor
         // admin-design.js eingereiht, damit die Reihenfolge der Listener am
         // Dokument dieselbe bleibt wie damals (Inline-Block vor dem Footer).
-        wp_enqueue_script('ctp-admin', CTP_PLUGIN_URL . 'assets/js/admin.js', [], CTP_VERSION, true);
+        wp_enqueue_script('ctp-admin', CTP_PLUGIN_URL . 'assets/js/admin.js', ['wp-a11y'], CTP_VERSION, true);
         wp_localize_script('ctp-admin', 'ctpAdmin', [
             'nonces' => [
                 'testConnection' => wp_create_nonce('ctp_test_connection'),
@@ -329,18 +329,18 @@ final class SettingsPage
         $syncPage = self::PAGE_SLUG . '_sync';
 
         add_settings_section('ctp_instance', __('ChurchTools-Instanz', 'churchtools-plugin'), '__return_false', $connectionPage);
-        add_settings_field('instance', __('Instanz', 'churchtools-plugin'), [$this, 'renderInstanceField'], $connectionPage, 'ctp_instance');
+        add_settings_field('instance', __('Instanz', 'churchtools-plugin'), [$this, 'renderInstanceField'], $connectionPage, 'ctp_instance', ['label_for' => 'ctp-instance']);
 
         add_settings_section('ctp_api', __('API-Key & Verbindungstest', 'churchtools-plugin'), '__return_false', $connectionPage);
-        add_settings_field('api_key', __('API-Key', 'churchtools-plugin'), [$this, 'renderApiKeyField'], $connectionPage, 'ctp_api');
+        add_settings_field('api_key', __('API-Key', 'churchtools-plugin'), [$this, 'renderApiKeyField'], $connectionPage, 'ctp_api', ['label_for' => 'ctp-api-key']);
 
         // Section-Callback statt '__return_false': er rendert genau zwischen
         // Ueberschrift und Feldtabelle - die Stelle, an der die Aktionsleiste
         // auf jedem anderen Tab auch steht (siehe renderActionBar()).
         add_settings_section('ctp_sync', __('Sync-Einstellungen', 'churchtools-plugin'), [self::class, 'renderSyncIntro'], $syncPage);
-        add_settings_field('sync_interval', __('Sync-Intervall', 'churchtools-plugin'), [$this, 'renderSyncIntervalField'], $syncPage, 'ctp_sync');
-        add_settings_field('sync_days_ahead', __('Sync-Zeitraum (Tage in die Zukunft)', 'churchtools-plugin'), [$this, 'renderSyncDaysAheadField'], $syncPage, 'ctp_sync');
-        add_settings_field('retention_days', __('Aufbewahrung nach Terminende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync');
+        add_settings_field('sync_interval', __('Sync-Intervall', 'churchtools-plugin'), [$this, 'renderSyncIntervalField'], $syncPage, 'ctp_sync', ['label_for' => 'ctp-sync-interval']);
+        add_settings_field('sync_days_ahead', __('Sync-Zeitraum (Tage in die Zukunft)', 'churchtools-plugin'), [$this, 'renderSyncDaysAheadField'], $syncPage, 'ctp_sync', ['label_for' => 'ctp-sync-days-ahead']);
+        add_settings_field('retention_days', __('Aufbewahrung nach Terminende (Tage)', 'churchtools-plugin'), [$this, 'renderRetentionField'], $syncPage, 'ctp_sync', ['label_for' => 'ctp-retention-days']);
         add_settings_field('title_service_additions', __('Dienste im Termintitel', 'churchtools-plugin'), [$this, 'renderTitleServiceAdditionsField'], $syncPage, 'ctp_sync');
 
         // Gilt fuer Termine *und* Gruppen (siehe uninstall.php) und stand bis
@@ -444,7 +444,7 @@ final class SettingsPage
      */
     public static function renderIntervalSelect(string $name, string $current): void
     {
-        echo '<select name="' . esc_attr($name) . '">';
+        echo '<select id="ctp-sync-interval" name="' . esc_attr($name) . '">';
         foreach (self::syncIntervalLabels() as $value => $label) {
             printf(
                 '<option value="%1$s" %2$s>%3$s</option>',
@@ -471,7 +471,7 @@ final class SettingsPage
         // Ein groesserer Wert von frueher darf das Speichern des Reiters nicht
         // im Browser blockieren; der Sanitizer begrenzt ihn dabei.
         printf(
-            '<input type="number" min="1" max="%4$s" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
+            '<input type="number" id="ctp-sync-days-ahead" min="1" max="%4$s" name="%1$s[sync_days_ahead]" value="%2$s" class="small-text" /> %3$s',
             esc_attr(self::OPTION_KEY),
             esc_attr((string) $days),
             esc_html__('Tage', 'churchtools-plugin'),
@@ -482,7 +482,7 @@ final class SettingsPage
     public function renderRetentionField(): void
     {
         printf(
-            '<input type="number" min="0" name="%1$s[retention_days]" value="%2$s" class="small-text" /> %3$s',
+            '<input type="number" id="ctp-retention-days" min="0" name="%1$s[retention_days]" value="%2$s" class="small-text" /> %3$s',
             esc_attr(self::OPTION_KEY),
             esc_attr((string) Settings::get()['retention_days']),
             esc_html__('Tage', 'churchtools-plugin')
@@ -608,6 +608,21 @@ final class SettingsPage
     }
 
     /**
+     * Vorlesename fuer einen Knopf, der je Zeile wiederkehrt: „Kopieren:
+     * Gottesdienst“. Der sichtbare Text bleibt vorn, sonst findet ihn die
+     * Sprachsteuerung nicht.
+     */
+    public static function namedAction(string $action, string $subject): string
+    {
+        if (trim($subject) === '') {
+            return $action;
+        }
+
+        /* translators: 1: text of a button, 2: what it applies to, e.g. a calendar name */
+        return sprintf(__('%1$s: %2$s', 'churchtools-plugin'), $action, $subject);
+    }
+
+    /**
      * Die Leiste am Fuss jedes Einstellungsformulars. Sie klebt am unteren
      * Fensterrand,
      * und das ist der ganze Zweck: Der Speichern-Knopf stand unter allem
@@ -625,7 +640,7 @@ final class SettingsPage
     {
         ?>
         <div class="ctp-save-bar">
-            <p class="ctp-save-bar__state">
+            <p class="ctp-save-bar__state" role="status">
                 <span class="ctp-save-bar__saved"><?php esc_html_e('Keine offenen Änderungen', 'churchtools-plugin'); ?></span>
                 <span class="ctp-save-bar__dirty"><?php esc_html_e('Nicht gespeicherte Änderungen', 'churchtools-plugin'); ?></span>
             </p>

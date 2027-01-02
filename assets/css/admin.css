@@ -634,7 +634,8 @@ html:has(.ctp-save-bar) {
     width: 32px;
     min-width: 32px;
     height: 18px;
-    margin: 0 8px 0 0;
+    margin: 0;
+    margin-inline-end: 8px;
     border: 0;
     border-radius: 9px;
     background: var(--ctp-admin-control-border);
@@ -647,7 +648,7 @@ html:has(.ctp-save-bar) {
     content: '';
     position: absolute;
     top: 2px;
-    left: 2px;
+    inset-inline-start: 2px;
     float: none;
     width: 14px;
     height: 14px;
@@ -663,6 +664,10 @@ html:has(.ctp-save-bar) {
 
 .ctp-admin .ctp-panel input[type="checkbox"]:checked::before {
     transform: translateX(14px);
+}
+
+[dir="rtl"] .ctp-admin .ctp-panel input[type="checkbox"]:checked::before {
+    transform: translateX(-14px);
 }
 
 .ctp-admin .ctp-panel input[type="checkbox"]:focus-visible {
@@ -973,7 +978,9 @@ html:has(.ctp-save-bar) {
 }
 
 /* Connection tab */
+/* Eine Adresse liest sich auch in Sprachen von rechts nach links von links. */
 .ctp-instance-row {
+    direction: ltr;
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1010,7 +1017,7 @@ html:has(.ctp-save-bar) {
     font-size: 16px;
     line-height: 1;
     align-self: center;
-    margin-right: 2px;
+    margin-inline-end: 2px;
 }
 
 .ctp-connection-checks li.is-ok::before {
@@ -1168,8 +1175,9 @@ html:has(.ctp-save-bar) {
 /* Monospace so the six hex digits line up column-wise down the calendar table
  * and a typo is easy to spot; width is sized to exactly "#rrggbb". */
 .ctp-color-field .ctp-color-hex {
+    direction: ltr;
     width: 8.5em;
-    margin-left: 6px;
+    margin-inline-start: 6px;
     padding: 3px 8px;
     vertical-align: middle;
     font-family: Consolas, Monaco, monospace;
@@ -1177,8 +1185,17 @@ html:has(.ctp-save-bar) {
     text-transform: lowercase;
 }
 
+/* Das Feld selbst laeuft von links nach rechts, sein Abstand nicht. */
+[dir="rtl"] .ctp-color-field .ctp-color-hex {
+    margin-inline: 0 6px;
+}
+
+[dir="rtl"] .ctp-calendar-card__row .ctp-color-hex {
+    margin-inline: 0;
+}
+
 .ctp-color-field .ctp-color-reset {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     vertical-align: middle;
 }
 
@@ -1191,19 +1208,19 @@ html:has(.ctp-save-bar) {
 
 .ctp-image-field .ctp-image-select,
 .ctp-image-field .ctp-image-remove {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     vertical-align: middle;
 }
 
 /* In der Kalenderkachel sind Farb- und Bildzeile Flex-Container (siehe
  * .ctp-calendar-card__controls) - dort setzt `gap` die Abstaende, und die
- * margin-lefts oben wuerden sich addieren. Ausserhalb der Kachel (Design-Tab,
+ * Abstaende oben wuerden sich addieren. Ausserhalb der Kachel (Design-Tab,
  * Akzentfarbe in einem <p>) bleiben sie unveraendert in Kraft. */
 .ctp-calendar-card__row .ctp-color-hex,
 .ctp-calendar-card__row .ctp-color-reset,
 .ctp-calendar-card__row .ctp-image-select,
 .ctp-calendar-card__row .ctp-image-remove {
-    margin-left: 0;
+    margin-inline-start: 0;
 }
 
 .ctp-calendar-card__row .ctp-color-hex {
@@ -1288,14 +1305,14 @@ html:has(.ctp-save-bar) {
         grid-template-columns: 120px minmax(0, 1fr);
         grid-template-rows: 1fr auto auto 1fr;
         column-gap: 16px;
-        padding-left: 36px;
+        padding-inline-start: 36px;
     }
 
     /* Mittig auf der eigenen Spur statt in der Ecke - die Karte ist quer
        niedrig genug, dass die Mitte die ruhigere Stelle ist. */
     .ctp-design-layout .ctp-preset-input {
         top: 50%;
-        left: 13px;
+        inset-inline-start: 13px;
         transform: translateY(-50%);
     }
 
@@ -1341,7 +1358,7 @@ html:has(.ctp-save-bar) {
 .ctp-preset-input {
     position: absolute;
     top: 14px;
-    left: 14px;
+    inset-inline-start: 14px;
     z-index: 1;
     margin: 0;
 }
@@ -1591,7 +1608,7 @@ html:has(.ctp-save-bar) {
 
 .ctp-panel .form-table tr.ctp-field--full > td {
     width: 100%;
-    padding-left: 0;
+    padding-inline-start: 0;
 }
 
 /*
@@ -1604,7 +1621,7 @@ html:has(.ctp-save-bar) {
  */
 .ctp-panel .form-table th {
     width: var(--ctp-admin-label);
-    padding-right: 12px;
+    padding-inline-end: 12px;
     font-weight: 550;
 }
 
@@ -1703,7 +1720,7 @@ html:has(.ctp-save-bar) {
 }
 
 .ctp-order-item__remove {
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: 0 0.4em;
     border: none;
     background: none;
@@ -1728,7 +1745,7 @@ html:has(.ctp-save-bar) {
 /* Deliberately a .button-link, not a .button: restoring the default is a
  * destructive-ish escape hatch, not a peer of "+ Trennlinie einfügen". */
 .ctp-order-reset {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--ctp-admin-muted);
 }
 
@@ -1737,7 +1754,7 @@ html:has(.ctp-save-bar) {
 }
 
 .ctp-radio-inline {
-    margin-right: 1.5em;
+    margin-inline-end: 1.5em;
 }
 
 /* Der Klickverhalten-Block (renderClickBehaviorField()) hat diese Klasse seit
@@ -1764,7 +1781,8 @@ html:has(.ctp-save-bar) {
 
 .ctp-changelog-excerpt li {
     position: relative;
-    padding: 4px 0 4px 16px;
+    padding: 4px 0;
+    padding-inline-start: 16px;
     color: var(--ctp-admin-text);
 }
 
@@ -1786,7 +1804,7 @@ html:has(.ctp-save-bar) {
 .ctp-changelog-excerpt li::before {
     content: '';
     position: absolute;
-    left: 2px;
+    inset-inline-start: 2px;
     top: 12px;
     width: 6px;
     height: 6px;
@@ -1964,7 +1982,7 @@ html:has(.ctp-save-bar) {
     height: 0.7em;
     border-radius: 50%;
     vertical-align: middle;
-    margin-right: 6px;
+    margin-inline-end: 6px;
 }
 
 /* Reiter „Protokoll" (Admin\SettingsPage::renderLogTab()) - Filter und Pager
@@ -2206,7 +2224,8 @@ html:has(.ctp-save-bar) {
 .ctp-panel .ctp-toolbar .button .dashicons {
     width: 16px;
     height: 16px;
-    margin: -2px 4px 0 0;
+    margin: -2px 0 0;
+    margin-inline-end: 4px;
     font-size: 16px;
     line-height: 16px;
     vertical-align: middle;

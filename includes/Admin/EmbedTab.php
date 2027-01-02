@@ -93,7 +93,7 @@ final class EmbedTab
                     <li>
                         <span class="ctp-shortcode-label"><?php echo esc_html($example['label']); ?></span>
                         <code><?php echo esc_html($example['code']); ?></code>
-                        <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>">
+                        <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($example['code']); ?>" aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Kopieren', 'churchtools-plugin'), $example['label'])); ?>">
                             <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
                         </button>
                     </li>

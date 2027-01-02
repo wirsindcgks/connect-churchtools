@@ -175,6 +175,7 @@ final class CalendarsTab
         $enabled = !empty($calendar['enabled']);
         $shortcode = sprintf('[ctp_events calendar="%s"]', $calendar['name']);
         $checkboxId = sprintf('ctp-calendar-enabled-%d', $id);
+        $nameId = $checkboxId . '-name';
         $defaultColor = $calendar['default_color'] ?? $calendar['color'];
         ?>
         <li
@@ -192,7 +193,7 @@ final class CalendarsTab
                         value="1"
                         <?php checked($enabled); ?>
                     />
-                    <label class="ctp-calendar-card__name" for="<?php echo esc_attr($checkboxId); ?>">
+                    <label class="ctp-calendar-card__name" id="<?php echo esc_attr($nameId); ?>" for="<?php echo esc_attr($checkboxId); ?>">
                         <?php echo esc_html($calendar['name']); ?>
                     </label>
                     <?php
@@ -234,7 +235,7 @@ final class CalendarsTab
                             class="ctp-color-input"
                             name="<?php echo esc_attr($fieldBase); ?>[color]"
                             value="<?php echo esc_attr($calendar['color']); ?>"
-                            aria-label="<?php esc_attr_e('Farbe wählen', 'churchtools-plugin'); ?>"
+                            aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Farbe wählen', 'churchtools-plugin'), (string) $calendar['name'])); ?>"
                         />
                         <input
                             type="text"
@@ -243,11 +244,12 @@ final class CalendarsTab
                             maxlength="7"
                             spellcheck="false"
                             autocomplete="off"
-                            aria-label="<?php esc_attr_e('Farbe als Hex-Code', 'churchtools-plugin'); ?>"
+                            aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Farbe als Hex-Code', 'churchtools-plugin'), (string) $calendar['name'])); ?>"
                         />
                         <button
                             type="button"
                             class="button-link ctp-color-reset"
+                            aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Zurücksetzen', 'churchtools-plugin'), (string) $calendar['name'])); ?>"
                             data-default-color="<?php echo esc_attr($defaultColor); ?>"
                             title="<?php esc_attr_e('Auf die Farbe zurücksetzen, die dieser Kalender in ChurchTools hat', 'churchtools-plugin'); ?>"
                             <?php echo strcasecmp($defaultColor, $calendar['color']) === 0 ? 'hidden' : ''; ?>
@@ -262,10 +264,10 @@ final class CalendarsTab
                     <div class="ctp-calendar-card__controls">
                         <input type="hidden" class="ctp-image-id" name="<?php echo esc_attr($fieldBase); ?>[default_image_id]" value="<?php echo esc_attr((string) $imageId); ?>" />
                         <img class="ctp-image-preview" src="<?php echo esc_url($imageUrl); ?>" alt="" <?php echo $imageUrl ? '' : 'hidden'; ?> />
-                        <button type="button" class="button button-small ctp-image-select">
+                        <button type="button" class="button button-small ctp-image-select" aria-describedby="<?php echo esc_attr($nameId); ?>">
                             <?php echo $imageUrl ? esc_html__('Ersetzen', 'churchtools-plugin') : esc_html__('Bild wählen', 'churchtools-plugin'); ?>
                         </button>
-                        <button type="button" class="button-link ctp-image-remove" <?php echo $imageUrl ? '' : 'hidden'; ?>>
+                        <button type="button" class="button-link ctp-image-remove" aria-describedby="<?php echo esc_attr($nameId); ?>" <?php echo $imageUrl ? '' : 'hidden'; ?>>
                             <?php esc_html_e('Entfernen', 'churchtools-plugin'); ?>
                         </button>
                     </div>
@@ -278,6 +280,7 @@ final class CalendarsTab
                     type="button"
                     class="button button-small ctp-copy-shortcode"
                     data-shortcode="<?php echo esc_attr($shortcode); ?>"
+                    aria-label="<?php echo esc_attr(SettingsPage::namedAction(__('Kopieren', 'churchtools-plugin'), (string) $calendar['name'])); ?>"
                     title="<?php esc_attr_e('Shortcode für genau diesen Kalender kopieren', 'churchtools-plugin'); ?>"
                 >
                     <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>

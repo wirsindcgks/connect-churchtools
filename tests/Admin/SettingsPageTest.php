@@ -2009,4 +2009,10 @@ final class SettingsPageTest extends TestCase
         $this->assertStringContainsString(esc_html(ApiKey::decryptionErrorMessage()), $html);
         $this->assertStringNotContainsString('Hinterlegt', $html);
     }
+
+    public function testNamedActionNamesItsSubject(): void
+    {
+        $this->assertSame('Kopieren: Jugend', SettingsPage::namedAction('Kopieren', 'Jugend'));
+        $this->assertSame('Kopieren', SettingsPage::namedAction('Kopieren', ' '));
+    }
 }

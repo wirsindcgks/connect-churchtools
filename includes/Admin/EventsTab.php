@@ -296,7 +296,7 @@ final class EventsTab
                     <?php echo esc_html($event['title']); ?>
                 </a>
                 <?php if (!empty($event['attachment_id'])) : ?>
-                    <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                    <span class="dashicons dashicons-format-image ctp-row-icon" role="img" aria-label="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
                 <?php endif; ?>
                 <?php if ($event['subtitle'] !== '') : ?>
                     <br /><span class="ctp-muted-text"><?php echo esc_html($event['subtitle']); ?></span>
@@ -341,7 +341,7 @@ final class EventsTab
                     <?php echo esc_html($series['title']); ?>
                 </a>
                 <?php if (!empty($series['attachment_id'])) : ?>
-                    <span class="dashicons dashicons-format-image ctp-row-icon" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
+                    <span class="dashicons dashicons-format-image ctp-row-icon" role="img" aria-label="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>" title="<?php esc_attr_e('Bild importiert', 'churchtools-plugin'); ?>"></span>
                 <?php endif; ?>
                 <?php if ($series['subtitle'] !== '' && $series['subtitle'] !== null) : ?>
                     <br /><span class="ctp-muted-text"><?php echo esc_html($series['subtitle']); ?></span>
