@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2026-12-31)**: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.11.1** veröffentlicht (Release-PR, Patch aus #132: spitze Klammern im Seitentitel der Terminseite, Sicherheitskorrektur; DB 1.16.0). `composer test` grün (1404 Tests). ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2027-01-02)**: Version **2.13.0** veröffentlicht (Release-PR, Minor aus #147 und #148: neues Aussehen und einheitlicher Aufbau im Backend – Details in [`2.13.md`](docs/archiv/2.13.md); DB 1.16.0). `composer test` grün (1540 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -24,78 +24,6 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
   3. Prüfen: `npm run build` byte-gleich, Ausgabe von `wp-scripts lint-js`, `lint-style` und `lint-md-docs` gleich wie vorher, `npm ls --all` ohne neue `invalid`.
   4. Geht es nur mit einem Hauptversionssprung und der Strang läuft hier nie (z. B. e2e-Werkzeuge): GHSA mit Begründung und Datum in `.github/audit-allowlist.txt`. Meldet der Lauf eine Ausnahme als erledigt, die Zeile entfernen.
 
-## Laufend: Neues Aussehen für das Backend
-
-*Entwurf und Fragerunde am 2027-01-01. Anlass: Das Backend wirkt altmodisch. Vorbild ist die Ruhe von shadcn/ui, umgesetzt mit eigenem CSS:
-kein React, keine neue Abhängigkeit. Zwei PRs nacheinander, erst Optik, dann Aufbau.*
-
-**Entschieden vom Nutzer (2027-01-01):**
-
-- **Reiter als graue Umschaltleiste,** ohne Linien, der aktive als weiße Fläche. Ersetzt „klassische Buttons ohne die neuen Styles“ vom
-  2026-09-11; „keine Linien“ gilt weiter.
-- **Hauptknöpfe, Schalter und Auswahl in der Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins.
-- **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation.
-- **So wenig Text wie möglich: höchstens ein Satz je Einstellung,** und nur, wo Überschrift und Beschriftung nicht reichen. Kein „Mehr dazu“,
-  Erklärungen stehen in `docs/`. Hinweise zu Datenschutz und Datenverlust bleiben sichtbar, ebenfalls in einem Satz. *(verschärft am 2027-01-02)*
-
-### PR 1: Optik
-
-`assets/css/admin.css` und die Kopfzeile in `SettingsPage::renderPage()`. Felder, Namen und Speichern bleiben unverändert.
-
-- Überschriften in normaler Schreibung, Felder und Knöpfe einheitlich gerundet, Blau nur für die Hauptaktion.
-- Kennzahlen als eine geteilte Karte, Werte auf einer Linie, auch wenn eine Beschriftung umbricht.
-- Tabellen mit feinen Zeilen statt Streifen. Links bleiben als Links erkennbar.
-- Häkchen als Schalter, im HTML weiter `input type="checkbox"`. Auswahllisten (Kalender, Tags, Räume, Homepages) eigens ansehen.
-- Speicherleiste schwebt nur bei ungespeicherten Änderungen, der Knopf bleibt immer erreichbar.
-- Farbe: `--ctp-admin-accent` wird `var(--wp-admin-theme-color, #2271b1)`. WordPress 6.6 setzt die Variable im Backend noch nicht (nachgesehen
-  am 2027-01-01), dort gilt das Standardblau. Hauptknöpfe färbt WordPress selbst, in jeder Version passend zum Profil.
-- Das Symbol vor dem Seitentitel entfällt. „Tags“ bekommt die Speicherleiste, die alle anderen Reiter schon haben.
-- Neuer Browsertest `tests-browser/admin.spec.js`: jeder Reiter bei vier Breiten ohne Überlauf, dazu Kontrast mit axe.
-- `tests/Admin/SettingsPageTest.php` hält das alte Aussehen der Reiter fest (ab Zeile 388) und wird auf die neue Leiste umgestellt, nicht gelöscht.
-
-*Nachtrag nach der Rückmeldung des Nutzers (2027-01-02): Schalter zu weit weg vom Namen, Kalenderraster zu dicht, insgesamt zusammengestückelt.*
-
-- Räume und Tags als Liste statt Tabelle: Schalter und Name direkt nebeneinander, die ganze Zeile klickbar, auf breiten Seiten mehrspaltig.
-  Homepages bleiben eine Tabelle, mit schmaler Schalterspalte.
-- Kalenderkacheln entzerrt: höchstens drei je Reihe über die volle Breite, Kopf, Einstellungen und Shortcode als getrennte Abschnitte,
-  „Zurücksetzen“ nur bei abweichender Farbe, das Hex-Feld zeigt auch bei Farbnamen aus ChurchTools einen Hex-Wert.
-- Ein Hauptknopf je Seite: Wo gespeichert wird, sind „… laden“ und „Änderungen übernehmen“ Nebenknöpfe.
-
-**Fertig, wenn** alle 20 Reiter bei 1440, 1024, 782 und 390 px ohne Überlauf sind, Tastaturfokus sichtbar ist, Text 4,5:1 und Bedienelemente 3:1
-Kontrast haben, erzwungene Farben und reduzierte Bewegung funktionieren und zwei Farbschemata geprüft sind.
-
-### PR 2: Aufbau
-
-*Ziel (Rückmeldung vom 2027-01-02): Die Seiten sollen nicht mehr nach nacheinander angebauten Funktionen aussehen. Jede folgt demselben Bauplan:
-ein Satz, worum es geht; der Inhalt; eine Karte je Thema; Hinweise direkt bei dem, was sie erklären; Stand und Nachladen immer an
-derselben Stelle.*
-
-*Begonnen am 2027-01-02 auf `feature/backend-aufbau`, gestapelt auf PR 1 (#147). Nach dessen Squash-Merge neu auf `main` setzen.*
-
-**Bauplan einer Seite, von oben nach unten:**
-
-1. Kopf: nur der Titel.
-2. Reiter, darunter Kennzahlen, wo sie helfen. Dann Warnungen.
-3. Ein gemeinsamer Rahmen (`.ctp-frame`) in voller Seitenbreite, auf jeder Seite gleich (Nutzer, 2027-01-02). Darin ein Abschnitt je Thema,
-   durch Linien getrennt: Überschrift, höchstens ein Satz, darunter der Knopf („… laden“, „Jetzt synchronisieren“) mit seinem Stand, dann der
-   Inhalt. Ein- und Auswahl als Kacheln, der Schalter direkt neben dem Namen. Schalter und Radiofelder überall wie bei den Kalendern:
-   gewählt weiß ohne farbigen Rand, alles andere zurückgenommen (Nutzer, 2027-01-02).
-   Rechts im selben Rahmen eine abgeteilte Spalte mit Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
-   2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
-4. Speicherleiste als Karte auf den Kanten des Rahmens, auch unter der Vorschau, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum
-   Einstellen. Mit offenen Änderungen tönt sie sich leicht gelb, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
-5. Breite (Nutzer, 2027-01-02): Die Seite wächst mit dem Fenster bis 1760 px, die Vorschau von 340 auf 440 px, Kacheln stehen je nach Platz
-   zu zweit oder zu dritt. Felder auf Einstellungsseiten stehen ab genügend Platz in zwei Spalten statt in einer langen Spalte mit Leere
-   rechts. Lesetext bleibt auf Lesemaß.
-
-**Stand 2027-01-02: umgesetzt und geprüft,** alle Reiter nach diesem Bauplan. Dazu Icons rechts in den Kacheln (Tür, Etikett in der Farbe des
-Tags, Kalender in der Kalenderfarbe, Haus), die Übersicht dreispaltig, Knöpfe „Nach oben“ und „Nach unten“ im Design-Tab, und die Rückfrage,
-bevor ein Knopf die Seite mit offenen Änderungen neu lädt. Höchstens ein Satz je Einstellung hält `tests/Admin/ShortTextTest.php` fest, den
-Rahmen `tests-browser/admin.spec.js`. `docs/screenshots/` zeigt kein Backend, dort war nichts zu erneuern.
-
-Bekannte Grenzen: Die Raumvorschau bietet höchstens sechs Räume als Buchung an. Ab 13 Tags sind die Kacheln kompakt, ohne Icon und damit
-ohne Tag-Farbe.
-
 ## Offene Punkte
 
 *Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft.*
@@ -110,9 +38,12 @@ ohne Tag-Farbe.
   selben Tag, ob ihm an den eigenen Seiten etwas fehlt.
 - [ ] **Eigene Seiten auf einer echten Website prüfen** (2.12.0): Vorschau beim Teilen in einem Messenger, Sperre für Suchmaschinen mit installiertem
   Yoast oder Rank Math, Elternseite mit Seitenbaukasten, `click` im echten WPBakery-Builder, Sitemaps in der Search Console.
+- [ ] **Frontend-Feinschliff (#146)** am Handy ansehen und freigeben; nicht in 2.13.0 enthalten.
 
 **Technik, bei Gelegenheit**
 
+- [ ] **Backend nach 2.13.0:** Sprachen von rechts nach links und einen Durchgang mit Screenreader prüfen. Bekannte Grenzen: Die Raumvorschau
+  bietet höchstens sechs Räume an; ab 13 Tags sind die Kacheln kompakt, ohne Icon und Tag-Farbe.
 - [ ] **Link am Termin und Treffpunkt der Gruppe mit echten Daten prüfen** (2.11.0): Im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
 - [ ] **Kalendername je Einbindung abschaltbar** (Idee aus dem Fork, kbg.10/12); auf der Kachel geht es schon über *Design*.
 - [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2205 Zeilen), `SyncEngine` (1414), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
@@ -170,6 +101,7 @@ Kommentare im Code und ältere Texte nennen oft nur `plan.md` und ein Kürzel. H
 | [`2.10.md`](docs/archiv/2.10.md) | Barrierefreiheit (Messung, Z1–Z4), Aufteilung von `plan.md` (P1–P2), `raw_data` und Bildgrößen (R1–R2), Weg zum Login-Token (N4, umgesetzt) |
 | [`2.11.md`](docs/archiv/2.11.md) | Ideen aus dem Fork: Beiträge ausbauen, Link und Karte am Termin, Treffpunkt der Gruppen, weiterleitende Instanzen (`krz.tools`) |
 | [`2.12.md`](docs/archiv/2.12.md) | Eigene Seiten für Gruppen und Beiträge samt Sitemaps (Stücke A–D) |
+| [`2.13.md`](docs/archiv/2.13.md) | Neues Aussehen für das Backend (PR 1 Optik, PR 2 Aufbau) |
 
 | Kürzel | Datei |
 | --- | --- |
