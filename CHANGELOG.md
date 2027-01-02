@@ -5,6 +5,28 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.13.0] - 2027-01-02
+
+Das Backend hat ein neues Aussehen. An der Website ändert sich nichts, und alle Einstellungen bleiben, wie sie sind.
+
+### Added
+
+- **Vorschau bei Räumen und Tags.** Neben den Schaltern siehst du gleich, was am Termin steht, noch vor dem Speichern.
+- **Reihenfolge per Knopf.** Unter „Einstellungen → Design“ lassen sich die Elemente auch mit „Nach oben“ und „Nach unten“ sortieren, nicht nur durch Ziehen.
+
+### Changed
+
+- **Neues Aussehen für alle Seiten.** Jede Seite ist gleich aufgebaut und nutzt breite Fenster aus. Häkchen sind jetzt Schalter, direkt neben dem Namen. Knöpfe und Schalter folgen der Farbe aus deinem WordPress-Profil (in WordPress 6.6 sind die Schalter immer blau).
+- **Kürzere Texte.** Je Einstellung steht höchstens ein Satz. Ausführliche Erklärungen findest du in der Dokumentation.
+- **Speichern immer im Blick.** „Änderungen speichern“ steht fest am unteren Fensterrand und zeigt an, ob etwas offen ist. Machst du alles rückgängig, verschwindet der Hinweis.
+- **Icons an Kalendern, Tags, Räumen und Homepages,** bei Kalendern und Tags in ihrer Farbe.
+
+### Fixed
+
+- **Offene Änderungen gehen nicht mehr unbemerkt verloren.** Knöpfe, die die Seite neu laden, fragen vorher nach. „Alle aktivieren“, das Standardbild und die Reihenfolge zählen jetzt auch als Änderung.
+- **Nicht mehr lesbarer API-Key.** Die Meldung steht jetzt direkt am Feld unter „Einstellungen → Verbindung“.
+- **Farbnamen aus ChurchTools** wie „black“ erscheinen bei den Kalendern als Hex-Wert.
+
 ## [2.12.0] - 2026-12-31
 
 Gruppen und Beiträge können jetzt wie Termine eigene Seiten haben. Nach dem Update ist das zunächst aus, bestehende Seiten bleiben, wie sie sind.

@@ -4,7 +4,7 @@ Tags: churchtools, calendar, events, sync
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -317,6 +317,16 @@ Neu: Termine mit Anmeldegruppe in ChurchTools zeigen in der Detailansicht einen 
 Hauptversion: Das Plugin heißt jetzt „Connect ChurchTools“ und braucht PHP 8.3 und WordPress 6.6 – auf älteren Systemen bietet WordPress das Update nicht an. Shortcodes, Blöcke, Einstellungen und Adressen bleiben erhalten. Wer direkt von einer Version vor 1.27.0 aktualisiert, trägt den API-Key unter „Einstellungen → Verbindung“ einmal neu ein. Im Leitfaden zur Datenschutzerklärung steht der Textvorschlag danach unter dem neuen Namen; den Eintrag unter dem alten Namen ChurchTools Events meldet WordPress als entfernt und deaktiviert – der Text ist derselbe, an der Datenschutzerklärung muss nichts geändert werden.
 
 == Changelog ==
+
+= 2.13.0 =
+
+* Neu: Vorschau bei Räumen und Tags, noch vor dem Speichern.
+* Neu: Reihenfolge im Design auch per Knopf änderbar, nicht nur durch Ziehen.
+* Geändert: Neues Aussehen für alle Seiten im Backend, mit Schaltern, kürzeren Texten und Icons. Einstellungen und Website bleiben unverändert.
+* Geändert: „Änderungen speichern“ steht immer am unteren Fensterrand und zeigt offene Änderungen an.
+* Behoben: Knöpfe, die die Seite neu laden, fragen bei offenen Änderungen nach.
+* Behoben: Ein nicht mehr lesbarer API-Key wird direkt am Feld gemeldet.
+* Behoben: Farbnamen aus ChurchTools erscheinen bei den Kalendern als Hex-Wert.
 
 = 2.12.0 =
 
