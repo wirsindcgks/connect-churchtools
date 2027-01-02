@@ -6,7 +6,7 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Rahmendaten
 
-- **Aktueller Stand (2027-01-02)**: Version **2.13.0** veröffentlicht (Release-PR, Minor aus #147 und #148: neues Aussehen und einheitlicher Aufbau im Backend – Details in [`2.13.md`](docs/archiv/2.13.md); DB 1.16.0). `composer test` grün (1540 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Davor: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
+- **Aktueller Stand (2027-01-02)**: Version **2.13.0** veröffentlicht (Release-PR, Minor aus #147 und #148: neues Aussehen und einheitlicher Aufbau im Backend – Details in [`2.13.md`](docs/archiv/2.13.md); DB 1.16.0). `composer test` grün (1540 Tests), Browsertests grün, Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. **Live seit 2027-01-02.** Davor: Version **2.12.0** veröffentlicht (Release-PR, Minor aus #131 und #133 bis #135: eigene Seiten für Gruppen und Beiträge samt Sitemaps – Details in [`2.12.md`](docs/archiv/2.12.md); DB 1.16.0). **Live seit 2026-12-31** (Nutzer: „Unser Prod ist aktualisiert“). `composer test` grün (1475 Tests), Browsertests grün (43), Integrationstests auf SQLite, MariaDB und MySQL. ChurchTools 3.140.2 geprüft, nichts Neues. Die Gesamtanalyse zu 2.8.1 mit Stand je Befund liegt in [`docs/analyse.md`](docs/analyse.md). *Hier stehen nur die aktuelle und die vorige Version (seit 2026-12-24), Älteres im Changelog und in der Git-Geschichte.*
 - **Lizenz**: GPL-2.0-or-later
 - **Ziel-Instanz für Tests**: das ChurchTools-**Testsystem** (seit 2026-10-07; dort darf angelegt werden, „TEST“ im Titel, hinterher löschen). Die produktive Instanz der Gemeinde nur lesend und nur nach Rückfrage. Ihr Name steht hier nicht, das Repository ist öffentlich.
 - **PHP**: 8.3+, **WordPress**: 6.6+ (seit 2.0.0)
@@ -26,12 +26,23 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 ## Offene Punkte
 
-*Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft.*
+*Zusammengestellt am 2026-12-25 aus allen Abschnitten und am Code geprüft, durchgegangen am 2027-01-02.*
+
+**Gebaut, wartet auf Merge und Release** (2027-01-02, je ein PR, unabhängig voneinander)
+
+- [x] **Kalendername je Einbindung** (#150): `calendar_name="0"` in `[ctp_events]`, Schalter im Block, Auswahl in WPBakery. `1` heißt „wie unter
+  Design“ und hebt eine Ausblendung dort nicht auf.
+- [x] **C6 – Große Klassen teilen** (#151, #152): aus `SettingsPage` (1999 → rund 1180 Zeilen) sind `SettingsSanitizer`, `ConnectionInput` und `SettingsAjax`
+  herausgelöst, aus `SyncEngine` (1367 → 859) `ImageImport` und `OccurrenceMapper`. `DesignTab` (1141) bleibt: fast nur Felder, ein Schnitt brächte nichts.
+- [x] **Entwicklungswerkzeuge** (#153): `@wordpress/scripts` 38, ESLint 10 und Stylelint 18 gehen nur gemeinsam; ersetzt die Dependabot-PRs #141 bis #145.
+- [x] **Backend: Screenreader und rechts nach links** (#154): Felder ohne Beschriftung (Instanz, API-Key, Intervall, Zeitraum, Aufbewahrung, Elternseite,
+  Kennzeichen) haben eine, wiederkehrende Knöpfe nennen ihren Bezug („Kopieren: Jugend“), und die Darstellung spiegelt sich richtig. axe prüft jetzt
+  alle Reiter gegen WCAG 2.2 A und AA. Gemessen am Zugänglichkeitsbaum, nicht mit einem echten Screenreader.
 
 **Wartet auf den Nutzer**
 
 - [ ] **Login-Token ohne Admin-Rechte:** im Testsystem mit einem Benutzer mit wenigen Rechten nachsehen, ob „Mein Profil“ den Abschnitt „Login-Token“ zeigt (die Bilder in der Anleitung stammen von einem Admin-Konto). Wenn nicht: nötiges Recht in `docs/EINRICHTUNG.md`, Schritt 1, nennen.
-- [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
+- [ ] **Pflicht-Checks:** `browser` und `integration-db` ins Ruleset für `main`, wenn sie einige Wochen stabil gelaufen sind (Vorschlag: ab Mitte Januar 2027). Stand 2027-01-02: seit dem 2026-12-25 je 101 Läufe, `integration-db` ohne Ausfall, `browser` mit zwei, beide auf Zweigen (ESLint 10 allein, Farben der Barrierefreiheit), keiner auf `main`. Verlangt sind dort heute `lint`, `test`, `analyse`, `integration` und `build`.
 - [ ] **Issue-Formulare ansehen** unter *Issues → New issue*; die Darstellung hat noch niemand geprüft.
 - [ ] **Antwort von Jannes in Issue #72,** zweimal gefragt am 2026-12-31: Test an seiner `krz.tools`-Instanz (ob die Verbindung klappt und ob
   Bilder und Beiträge ankommen, `PostSync` verwirft andere Hosts als den der Instanz) und, seit dem Hinweis auf 2.12.0 am
@@ -42,15 +53,14 @@ Was gilt und warum, steht in [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md);
 
 **Technik, bei Gelegenheit**
 
-- [ ] **Backend nach 2.13.0:** Sprachen von rechts nach links und einen Durchgang mit Screenreader prüfen. Bekannte Grenzen: Die Raumvorschau
+- [ ] **Backend mit einem echten Screenreader durchgehen** (VoiceOver oder NVDA). Bekannte Grenzen seit 2.13.0: Die Raumvorschau
   bietet höchstens sechs Räume an; ab 13 Tags sind die Kacheln kompakt, ohne Icon und Tag-Farbe.
-- [ ] **Link am Termin und Treffpunkt der Gruppe mit echten Daten prüfen** (2.11.0): Im Testsystem trägt kein Termin einen Link und keine Gruppe einen Treffpunkt.
-- [ ] **Kalendername je Einbindung abschaltbar** (Idee aus dem Fork, kbg.10/12); auf der Kachel geht es schon über *Design*.
-- [ ] **C6 – Große Klassen teilen:** `SettingsPage` (2205 Zeilen), `SyncEngine` (1414), `DesignTab` (1137). Reiter und Inline-Skript sind seit 1.39.0 herausgelöst (5.1 im Archiv, dort noch als offen angekreuzt).
-- [ ] **PHPCS 4,** sobald WPCS es erlaubt.
-- [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt.
+- [x] **Link am Termin und Treffpunkt der Gruppe mit echten Daten** (2.11.0): am 2027-01-02 im Testsystem geprüft, Testdaten angelegt und wieder gelöscht.
+  Link-Button, Kartenlink und Treffpunkt stimmen; die Straße fehlt am Treffpunkt, solange „Straße anzeigen“ an der Homepage aus ist.
+- [ ] **PHPCS 4,** sobald WPCS es erlaubt. Zuletzt geprüft 2027-01-02: WPCS 3.4.1 verlangt weiter PHPCS 3.
+- [ ] **npm-Overrides entfernen,** sobald `@wordpress/scripts` die Versionen selbst mitbringt. Mit 38 (#153) entfällt der für `copy-webpack-plugin`; ohne die übrigen meldet `npm audit` 11 Advisories.
 - [ ] **WPBakery systematisch durchgehen:** alle Felder im echten Builder setzen und im Frontend prüfen. Lokal nicht möglich, das Plugin ist kostenpflichtig.
-- [ ] **Brücke gelegentlich prüfen:** ob Git am alten Repository wieder frei ist – `curl -s 'https://github.com/cgksmedia/churchtools-plugin.git/info/refs?service=git-upload-pack' | head -1` meldet sonst „is disabled“. Zuletzt geprüft 2026-12-25: weiter gesperrt. Wenn frei: entarchivieren, `update.json` mit `download_url` auf das aktuelle ZIP im neuen Repo nach `alt` pushen, wieder archivieren.
+- [ ] **Brücke gelegentlich prüfen:** ob Git am alten Repository wieder frei ist – `curl -s 'https://github.com/cgksmedia/churchtools-plugin.git/info/refs?service=git-upload-pack' | head -1` meldet sonst „is disabled“. Zuletzt geprüft 2027-01-02: weiter gesperrt. Wenn frei: entarchivieren, `update.json` mit `download_url` auf das aktuelle ZIP im neuen Repo nach `alt` pushen, wieder archivieren.
 
 **Zurückgestellt, mit Bedingung**
 
