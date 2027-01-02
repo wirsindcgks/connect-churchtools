@@ -757,7 +757,7 @@ test('Backend: Kalender - das Icon folgt der Farbe', async ({ page }) => {
 	await expect(icon).toHaveCSS('color', 'rgb(51, 102, 153)');
 });
 
-test('Backend: Schalter-Kacheln sehen aus wie die Kalender', async ({ page }) => {
+test('Backend: Schalter- und Radio-Kacheln sehen aus wie die Kalender', async ({ page }) => {
 	const look = (locator) =>
 		locator.evaluate((element) => {
 			const style = getComputedStyle(element);
@@ -777,5 +777,20 @@ test('Backend: Schalter-Kacheln sehen aus wie die Kalender', async ({ page }) =>
 			await page.mouse.move(0, 0);
 			await expect.poll(() => look(tile), `${tab}: ${state ? 'ein' : 'aus'}`).toEqual(expected);
 		}
+	}
+
+	const radios = [
+		[admin('churchtools-plugin-events', '&tab=rooms'), '.ctp-tile:has(input[type="radio"])'],
+		[admin('churchtools-plugin-settings', '&tab=design'), '.ctp-preset-option'],
+	];
+	for (const [url, selector] of radios) {
+		await page.goto(url);
+		const options = page.locator(selector);
+		const face = (index) =>
+			selector === '.ctp-preset-option' ? options.nth(index).locator('.ctp-preset-body') : options.nth(index);
+		await options.nth(1).locator('input').check({ force: true });
+		await page.mouse.move(0, 0);
+		await expect.poll(() => look(face(1)), `${selector}: gewaehlt`).toEqual(on);
+		await expect.poll(() => look(face(0)), `${selector}: nicht gewaehlt`).toEqual(off);
 	}
 });

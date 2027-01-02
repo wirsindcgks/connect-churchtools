@@ -1364,20 +1364,27 @@ html:has(.ctp-save-bar) {
     display: block;
     padding: 12px;
     border: 1px solid var(--ctp-admin-border);
-    border-radius: 10px;
+    border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
 }
 
 .ctp-preset-option:hover .ctp-preset-body {
-    border-color: var(--ctp-admin-accent);
+    border-color: var(--ctp-admin-control-border);
 }
 
-/* Der Rahmen allein reicht als Markierung nicht - er ist eine Farbaenderung
-   an einer Linie, die ohnehin da ist. Der zusaetzliche Ring verdoppelt sie
-   optisch, ohne die Karte um einen Pixel groesser zu machen. */
-.ctp-preset-input:checked + .ctp-preset-body {
-    border-color: var(--ctp-admin-accent);
-    box-shadow: 0 0 0 1px var(--ctp-admin-accent);
+/* Wie die Kacheln (.ctp-tile): kein farbiger Rand, nicht Gewaehltes tritt zurueck. */
+.ctp-preset-input:not(:checked) + .ctp-preset-body {
+    background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
+}
+
+.ctp-preset-input:not(:checked) + .ctp-preset-body .ctp-preset-name {
+    color: var(--ctp-admin-muted);
+}
+
+@media (forced-colors: active) {
+    .ctp-preset-input:checked + .ctp-preset-body {
+        border: 3px double Highlight;
+    }
 }
 
 .ctp-preset-input:focus-visible + .ctp-preset-body {
@@ -2142,25 +2149,18 @@ html:has(.ctp-save-bar) {
     }
 }
 
-/* Schalter wie bei den Kalendern: Eingeschaltet ist der Normalfall ohne
- * farbigen Rand, ausgeschaltet tritt die Kachel zurueck. */
-.ctp-tile:has(input[type="checkbox"]:not(:checked)) {
+/* Schalter und Radiofelder wie bei den Kalendern: Gewaehlt ist der Normalfall
+ * ohne farbigen Rand, alles andere tritt zurueck. */
+.ctp-tile:not(:has(input:checked)) {
     background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
 }
 
-.ctp-tile:has(input[type="checkbox"]:not(:checked)) .ctp-tile__name {
+.ctp-tile:not(:has(input:checked)) .ctp-tile__name {
     color: var(--ctp-admin-muted);
 }
 
-.ctp-tile:has(input[type="checkbox"]:not(:checked)) .ctp-tile__icon {
+.ctp-tile:not(:has(input:checked)) .ctp-tile__icon {
     opacity: 0.5;
-}
-
-/* Eine aus mehreren (Radiofeld): Der Ring zeigt die Wahl, wie bei den Stilen. */
-.ctp-tile:has(input[type="radio"]:checked) {
-    border-color: var(--ctp-admin-accent);
-    background: color-mix(in srgb, var(--ctp-admin-accent) 5%, var(--ctp-admin-surface));
-    box-shadow: 0 0 0 1px var(--ctp-admin-accent);
 }
 
 .ctp-tile:has(input:checked) .ctp-tile__icon {
