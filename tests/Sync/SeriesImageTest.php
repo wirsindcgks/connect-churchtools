@@ -6,7 +6,7 @@ namespace ChurchToolsPlugin\Tests\Sync;
 
 use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
-use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\ImageImport;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use WP_Error;
@@ -109,7 +109,7 @@ final class SeriesImageTest extends TestCase
 
         $failures = new ImageImportFailures();
 
-        $this->assertNull(SyncEngine::importImage('https://musterkirche.church.tools/images/7281/abc', '_ctp_source_image_url', 'churchtools-event-', $failures));
+        $this->assertNull(ImageImport::importImage('https://musterkirche.church.tools/images/7281/abc', '_ctp_source_image_url', 'churchtools-event-', $failures));
         $this->assertSame(['Die Antwort ist kein Bild' => 1], $failures->reasons());
     }
 
@@ -120,7 +120,7 @@ final class SeriesImageTest extends TestCase
 
         $failures = new ImageImportFailures();
 
-        $this->assertNull(SyncEngine::importImage('https://musterkirche.church.tools/images/7281/abc', '_ctp_source_image_url', 'churchtools-event-', $failures));
+        $this->assertNull(ImageImport::importImage('https://musterkirche.church.tools/images/7281/abc', '_ctp_source_image_url', 'churchtools-event-', $failures));
         $this->assertSame(['Sorry, you are not allowed to upload this file type.' => 1], $failures->reasons());
     }
 
@@ -150,7 +150,7 @@ final class SeriesImageTest extends TestCase
 
     private function syncSeriesImage(EventRepository $repository, int $ctEventId, string $imageUrl, ?ImageImportFailures $failures = null): void
     {
-        $method = new ReflectionMethod(SyncEngine::class, 'syncSeriesImage');
+        $method = new ReflectionMethod(ImageImport::class, 'syncSeriesImage');
         $method->invoke(null, $repository, $ctEventId, $imageUrl, $failures);
     }
 }

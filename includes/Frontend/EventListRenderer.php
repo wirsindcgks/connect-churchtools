@@ -824,7 +824,7 @@ final class EventListRenderer
      * garantiert kaputtes Bild und verhinderte obendrein das Standardbild des
      * Kalenders, weil `image_url` ja belegt war (Nutzerbefund 2026-09-02: „Beim
      * 3. Event scheint etwas am Bild kaputt zu sein"). Und wo die Adresse
-     * doch laedt (seit dem Bilddienst, siehe SyncEngine::mapOccurrence()),
+     * doch laedt (seit dem Bilddienst, siehe OccurrenceMapper::map()),
      * spraeche sie gegen das Versprechen des Plugins, dass Besucher nichts
      * von der ChurchTools-Domain laden.
      *

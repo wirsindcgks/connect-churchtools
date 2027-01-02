@@ -70,7 +70,7 @@ final class CardImage
 
     /**
      * Wird an jedes selbst importierte Bild geschrieben, sobald es die Groessen
-     * oben hat (siehe SyncEngine::importImage() und ImageSizeBackfill). Steigt
+     * oben hat (siehe ImageImport::importImage() und ImageSizeBackfill). Steigt
      * diese Zahl, weil SIZES sich aendert, gelten alle vorhandenen Bilder wieder
      * als nachzugenerieren.
      */

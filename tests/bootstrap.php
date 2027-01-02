@@ -257,7 +257,7 @@ function wp_parse_args($args, $defaults = [])
 }
 
 /**
- * SyncEngine::toMysqlDate() converts ChurchTools' UTC timestamps into this
+ * OccurrenceMapper::toMysqlDate() converts ChurchTools' UTC timestamps into this
  * timezone before storing them. Fixed to a non-UTC zone so a test asserting on the
  * converted value would actually catch a missing/broken conversion.
  */
@@ -337,7 +337,7 @@ function sanitize_hex_color(string $color): ?string
 }
 
 /**
- * SyncEngine::syncSeriesImage() reads the "_ctp_source_image_url" postmeta it
+ * ImageImport::syncSeriesImage() reads the "_ctp_source_image_url" postmeta it
  * stamped onto an imported attachment to decide whether the image changed.
  * Tests seed it via ctp_test_set_post_meta().
  */
@@ -486,7 +486,7 @@ function ctp_test_install_wpdb(): \ChurchToolsPlugin\Tests\Support\SqliteWpdb
  * constant to exist. Pointed at the plugin directory rather than at a WordPress
  * root, since nothing reachable from a template does anything with the value —
  * the two callers that build paths from it (Installer::createTables(),
- * SyncEngine::syncSeriesImage()) load wp-admin includes and are out of reach of
+ * ImageImport::syncSeriesImage()) load wp-admin includes and are out of reach of
  * these tests either way.
  */
 define('ABSPATH', dirname(__DIR__) . '/');
@@ -1077,7 +1077,7 @@ class WP_Error
 }
 
 /**
- * Der Ersatz für die Mediathek-Funktionen, die SyncEngine::importImage()
+ * Der Ersatz für die Mediathek-Funktionen, die ImageImport::importImage()
  * braucht. download_url() und media_handle_sideload() nehmen ihr Ergebnis aus
  * einer Warteschlange wie wp_remote_request(); eine leere Schlange ist ein
  * Fehler, damit ein unerwarteter Download auffällt.

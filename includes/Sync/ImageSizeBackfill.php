@@ -52,7 +52,7 @@ final class ImageSizeBackfill
     public static function run(): void
     {
         $ids = (new EventRepository())->attachmentIdsMissingSizes(
-            [SyncEngine::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY],
+            [ImageImport::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY],
             CardImage::SIZES_VERSION,
             CardImage::VERSION_META_KEY,
             self::BATCH

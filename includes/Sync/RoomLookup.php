@@ -215,7 +215,7 @@ final class RoomLookup
 
     /**
      * Buchungen kommen wie Termine mit Zulu-Zeitstempeln; die Termintabelle
-     * fuehrt Site-Zeit (siehe SyncEngine::toMysqlDate()). Ohne die Umrechnung
+     * fuehrt Site-Zeit (siehe OccurrenceMapper::toMysqlDate()). Ohne die Umrechnung
      * traefen abendliche Termine an der Datumsgrenze auf den falschen Tag.
      *
      * Zusammengefuehrt wird ueber das *Datum*, nicht die Uhrzeit: Ein Raum ist

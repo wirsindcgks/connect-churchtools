@@ -8,11 +8,11 @@ use ChurchToolsPlugin\Api\Client;
 use ChurchToolsPlugin\Log;
 use ChurchToolsPlugin\Security\ApiKey;
 use ChurchToolsPlugin\Settings;
+use ChurchToolsPlugin\Sync\ImageImport;
 use ChurchToolsPlugin\Sync\ImageImportBudget;
 use ChurchToolsPlugin\Sync\ImageImportFailures;
 use ChurchToolsPlugin\Sync\Markdown;
 use ChurchToolsPlugin\Sync\RunLock;
-use ChurchToolsPlugin\Sync\SyncEngine;
 use DateTimeImmutable;
 use RuntimeException;
 use Throwable;
@@ -62,7 +62,7 @@ final class PostSync
     /**
      * Eigener Merker, aus demselben Grund wie bei den Gruppen: Der Termin-Sync
      * haelt jedes Bild mit '_ctp_source_image_url' ohne Terminzeile fuer
-     * verwaist (siehe SyncEngine::importImage()).
+     * verwaist (siehe ImageImport::importImage()).
      */
     public const IMAGE_META_KEY = '_ctp_post_source_image_url';
 
@@ -285,7 +285,7 @@ final class PostSync
             'guid' => (string) ($post['guid'] ?? ''),
             'title' => $title,
             'content' => $content,
-            // Lokale Zeit wie in der Termintabelle (siehe SyncEngine::toMysqlDate()),
+            // Lokale Zeit wie in der Termintabelle (siehe OccurrenceMapper::toMysqlDate()),
             // damit mysql2date() im Template das Datum der Website zeigt.
             'published' => self::toMysqlDate($published),
             'expires' => $expires,
@@ -360,7 +360,7 @@ final class PostSync
                 continue;
             }
 
-            $sized = SyncEngine::sizedImageUrl($url);
+            $sized = ImageImport::sizedImageUrl($url);
 
             if (!in_array($sized, $urls, true)) {
                 $urls[] = $sized;
@@ -562,7 +562,7 @@ final class PostSync
                 continue;
             }
 
-            $imported = SyncEngine::importImage($url, self::IMAGE_META_KEY, 'churchtools-post-', $failures, $budget);
+            $imported = ImageImport::importImage($url, self::IMAGE_META_KEY, 'churchtools-post-', $failures, $budget);
 
             if ($imported !== null) {
                 $next[$url] = $imported;

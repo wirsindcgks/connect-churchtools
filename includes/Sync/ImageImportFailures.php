@@ -8,7 +8,7 @@ namespace ChurchToolsPlugin\Sync;
  * Sammelt, woran Bild-Importe eines Laufs gescheitert sind, und haelt das als
  * Warnung fest.
  *
- * Anlass (2026-09-15): SyncEngine::importImage() gab bei jedem Fehler still
+ * Anlass (2026-09-15): ImageImport::importImage() gab bei jedem Fehler still
  * null zurueck. ChurchTools beantwortete den Bilddownload zwei Wochen lang mit
  * 401, jede Terminserie mit neuem Bild blieb ohne Bild - und weder der
  * Sync-Status noch die Uebersicht zeigten etwas, weil der Lauf selbst gelang.
@@ -18,7 +18,7 @@ namespace ChurchToolsPlugin\Sync;
  * „Letzte Synchronisation" rueckt deshalb weiter, und SyncHealthNotice meldet
  * nichts. Stehen bleibt die Warnung, solange ein Lauf noch scheitert: Ein
  * gescheiterter Import wird bei jedem Lauf wiederholt (siehe
- * SyncEngine::syncSeriesImage()), der erste Lauf ohne Fehlschlag raeumt sie ab.
+ * ImageImport::syncSeriesImage()), der erste Lauf ohne Fehlschlag raeumt sie ab.
  *
  * Gezaehlt je Grund, nicht je Bild: Scheitern alle Bilder am selben 401, ist
  * das ein Befund und keine Liste von 35 Zeilen.

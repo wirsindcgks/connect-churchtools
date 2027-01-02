@@ -171,7 +171,7 @@ final class CalendarList
      * Angehakte Kalender, die ChurchTools selbst nicht als oeffentlich fuehrt.
      *
      * Bewusst nur gemeldet und nicht stillschweigend uebergangen: Anders als
-     * ein interner Termin (den SyncEngine::mapOccurrence() gar nicht erst
+     * ein interner Termin (den OccurrenceMapper::map() gar nicht erst
      * speichert) ist ein angehakter Kalender eine ausdrueckliche Entscheidung
      * im WordPress-Backend. Verschwaende sein Inhalt wortlos, suchte man den
      * Grund an der falschen Stelle - und die Person, die das Haekchen gesetzt

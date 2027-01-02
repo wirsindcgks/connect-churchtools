@@ -71,7 +71,7 @@ final class Ics
      *
      * Bewusst *kein* RRULE, obwohl hier eine Serie beisammen liegt: ChurchTools
      * liefert kein Wiederholungsmuster, sondern ein Envelope je tatsächlichem
-     * Vorkommnis, und mapOccurrence() speichert das genauso. Aus den Abständen
+     * Vorkommnis, und OccurrenceMapper::map() speichert das genauso. Aus den Abständen
      * eine Regel zu erschließen wäre Raten, und an den echten Daten ginge es
      * schief — „Gottesdienst“ steht mit 10 Terminen über vier Monate, das sind
      * erkennbar keine sauberen sieben Tage. Ausgeschriebene Einzeltermine sind
@@ -194,7 +194,7 @@ final class Ics
          *
          * Die Uhrzeit der gespeicherten Werte bleibt hier außen vor. Seit
          * 2.5.1 steht ein ganztägiger Termin als 00:00:00 bis 23:59:59 da
-         * (SyncEngine::calendarDate()), davor als UTC-Mitternacht in
+         * (OccurrenceMapper::calendarDate()), davor als UTC-Mitternacht in
          * Berliner Zeit (01:00 oder 02:00) - gemeint ist in beiden Fällen
          * nur der Tag.
          */

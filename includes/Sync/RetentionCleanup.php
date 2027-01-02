@@ -30,7 +30,7 @@ final class RetentionCleanup
         $retentionDays = Settings::get()['retention_days'];
 
         // current_datetime() matches the WordPress-configured timezone that
-        // SyncEngine::toMysqlDate() stores end_date in — using the PHP-default
+        // OccurrenceMapper::toMysqlDate() stores end_date in — using the PHP-default
         // timezone here instead could cut the cutoff off by hours.
         $cutoff = current_datetime()->modify("-{$retentionDays} days");
 

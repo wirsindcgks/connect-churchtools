@@ -12,7 +12,7 @@ use Throwable;
  * Ein Protokoll fuer das, was sonst still bleibt.
  *
  * Anlass (2026-09-15): ChurchTools beantwortete den Bilddownload zwei Wochen
- * lang mit 401, SyncEngine::importImage() gab dabei still `null` zurueck, und
+ * lang mit 401, ImageImport::importImage() gab dabei still `null` zurueck, und
  * der Lauf galt als gelungen - der Ausfall blieb unbemerkt, bis ihn ein
  * Nutzer meldete. Die Sofortmassnahme (ImageImportFailures) zeigt seitdem,
  * *was* gerade fehlt; sie sagt nicht, seit wann, wie oft, oder ob ein Lauf
@@ -32,7 +32,7 @@ use Throwable;
  * weder als eigener Kontext-Wert (sanitizeValue()) noch eingebettet in der
  * freien Meldung (sanitizeMessage()) -, und eine Adresse im Kontext verliert
  * ihren Abfrageteil - der kann ein Token tragen (siehe `fileUrl` in
- * ChurchToolsPlugin\Sync\SyncEngine::importImage()).
+ * ChurchToolsPlugin\Sync\ImageImport::importImage()).
  */
 final class Log
 {

@@ -8,7 +8,7 @@ use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Db\Installer;
 use ChurchToolsPlugin\Groups\GroupSync;
 use ChurchToolsPlugin\Posts\PostSync;
-use ChurchToolsPlugin\Sync\SyncEngine;
+use ChurchToolsPlugin\Sync\ImageImport;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -202,14 +202,14 @@ final class EventRepositoryTest extends TestCase
         $this->assertSame([1, 2], $remaining());
 
         $this->assertSame([], $this->query(fn () => $repository->orphanedAttachmentIds()));
-        $this->assertSame([], $this->query(fn () => $repository->attachmentIdsMissingSizes([SyncEngine::IMAGE_META_KEY], '1', '_ctp_sizes_version')));
+        $this->assertSame([], $this->query(fn () => $repository->attachmentIdsMissingSizes([ImageImport::IMAGE_META_KEY], '1', '_ctp_sizes_version')));
         $this->assertSame(2, $this->query(fn () => $repository->deleteAll()));
         $this->assertSame([], $remaining());
     }
 
     public function testImagesMissingSizesAreFoundForAllThreeKinds(): void
     {
-        $keys = [SyncEngine::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY];
+        $keys = [ImageImport::IMAGE_META_KEY, GroupSync::IMAGE_META_KEY, PostSync::IMAGE_META_KEY];
         $ids = [];
 
         try {
