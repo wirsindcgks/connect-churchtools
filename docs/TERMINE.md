@@ -23,6 +23,24 @@ Bilder zeigt die [Übersicht](../README.md#so-sieht-das-aus).
 
 Alle drei durchsuchen den ganzen synchronisierten Zeitraum und funktionieren hinter einem Caching-Plugin.
 
+## Optionen
+
+Für `[ctp_events]`; Block und WPBakery-Element bieten dasselbe. Das Aussehen kommt aus *Einstellungen → Design*.
+
+| Attribut | Wirkung |
+| --- | --- |
+| `calendar`, `tags` | nur diese Kalender bzw. Tags |
+| `layout` | `list`, `grid`, `upcoming` oder `month` |
+| `limit` | Liste und Raster: höchstens so viele je Ladeschritt. „Nächster Termin“: Anzahl insgesamt, `0` = 10. Monat: ohne Wirkung |
+| `months` | Monate je Schritt; `0` = Wert aus *Design → Listen*. Ein leerer Zeitraum springt zum nächsten Monat mit Terminen |
+| `paging` | `0` blendet „Weitere Termine laden“ aus |
+| `columns` | 2 bis 6, nur Raster, je Kachel mindestens 240px |
+| `click` | `popup`, `page`, `none` oder `default` |
+| `filter` | Kalenderfilter ab zwei Kalendern (Liste, Raster, Monat) |
+| `search` | Suche in Titel, Untertitel und Ort (Liste, Raster) |
+| `month_dividers` | Monatsüberschriften |
+| `finder` | Eventfinder, auch `eventfinder`; ersetzt `filter` und enthält die Suche. Im Monat ohne Zeitraum und Suche |
+
 ## Beispiele
 
 **Startseite: der nächste Termin, groß, mit drei weiteren darunter**
@@ -136,7 +154,7 @@ Ab Werk aus. Legt den Termin als Kalenderdatei ab. Bei einer Serie fragt der Kno
 
 ### Abonnieren
 
-Ab Werk aus. Trägt alle künftigen Termine des Kalenders dauerhaft ein; Verschiebungen und Absagen kommen von selbst an. Der öffentliche Feed enthält genau das, was auch auf der Website steht.
+Ab Werk aus. Trägt alle künftigen Termine des Kalenders dauerhaft ein; Verschiebungen und Absagen kommen von selbst an. Wer Abonnieren einschaltet, schaltet Importieren am besten ab: Im Popup passen zwei Knöpfe gut, drei wird eng. Der öffentliche Feed enthält genau das, was auch auf der Website steht.
 
 ## Adressen der Terminseiten
 
@@ -152,7 +170,7 @@ ChurchTools hängt für jede **zugesagte** Einteilung die „Ergänzung für Ter
 
 ## Suchmaschinen
 
-Jeder Termin trägt strukturierte Daten (schema.org/Event) samt Anmeldung, steht in einer eigenen Sitemap und hat eine Vorschau fürs Teilen. Als Ort steht dort die volle Anschrift mit Koordinaten, wo ChurchTools sie kennt; bei einem gebuchten Raum die der Gemeinde.
+Jeder Termin trägt strukturierte Daten (schema.org/Event) samt Anmeldung, steht in einer eigenen Sitemap und hat eine Vorschau fürs Teilen. Als Ort steht dort die volle Anschrift mit Koordinaten, wo ChurchTools sie kennt; bei einem gebuchten Raum die der Gemeinde, sofern das Feld „Ort“ der Ressource in ChurchTools denselben Gebäudenamen trägt wie die Anschrift der Gemeinde.
 
 ## Eigenes Layout
 

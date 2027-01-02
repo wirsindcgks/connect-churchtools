@@ -43,7 +43,9 @@ Der Key darf alles, was seine Person darf, und läuft nicht ab, daher der eigene
 
 ### 2. Kalender auswählen
 
-*Termine → Kalender*: **Kalender von ChurchTools laden** und anhaken. Je Kalender optional eine **Farbe** und ein **Standardbild** für Termine ohne eigenes Bild.
+*Termine → Kalender*: **Kalender laden** und anhaken. Je Kalender optional eine **Farbe** und ein **Standardbild** für Termine ohne eigenes Bild.
+
+Jeder Abgleich holt auch die Kalenderliste neu; Farben und Bilder bleiben. Warnt das Plugin bei einem Kalender „Kein Gemeindekalender“, erscheinen seine Termine trotzdem: hier ausschalten oder in ChurchTools als Gemeindekalender führen.
 
 ### 3. Erstmals abgleichen
 
@@ -66,13 +68,17 @@ Den Block „Termine (ChurchTools)“, das WPBakery-Element oder den Shortcode e
 
 Einzeleinstellungen gelten vor der Vorlage. Alles gilt auch für Gruppen und Beiträge.
 
+- **Reihenfolge:** ziehen oder mit den Pfeilknöpfen. Trenner und Abstände lassen sich beliebig oft einfügen und mit × entfernen. Ein Bild steht über oder unter dem Text, nie dazwischen.
+- **Sichtbarkeit:** Der Titel bleibt immer. Popup und eigene Seite folgen dem Aufbau der Detailansicht. In der Liste steht der Kalendername rechts vom Text, schmal darunter.
+- **Farben:** Die Akzentfarbe gilt für Symbole, Datumsfelder, Rahmen und aktive Finder-Knöpfe, wenn kein Kalender eine Farbe vorgibt. Die Buttonfarbe füllt Finder-, Nachlade- und Schließen-Knopf; die Schrift wird von selbst schwarz oder weiß.
+
 ### 6. Eigene Terminseiten (optional)
 
-Unter *Detailansicht* bei *Bei Klick auf eine Kachel* „Eigene Seite“ wählen und bei *Adresse der Terminseite* eine bestehende Seite, meist die mit der Terminliste. Die Termine liegen dann unter deren Adresse (`/termine/gottesdienst-06-09-2026/`), in der Vorlage des Theme. Ohne gewählte Seite lautet die Adresse `/churchtools-termin/4021/`, und auf Block-Themes fehlt die Vorlage.
+Unter *Detailansicht* bei *Bei Klick auf eine Kachel* „Eigene Seite“ wählen und bei *Adresse der Terminseite* eine bestehende Seite, meist die mit der Terminliste. Die Termine liegen dann unter deren Adresse (`/termine/gottesdienst-06-09-2026/`), in der Vorlage des Theme. Startseite und Beitragsseite des Blogs stehen nicht zur Wahl. Ohne gewählte Seite lautet die Adresse `/churchtools-termin/4021/`, und auf Block-Themes fehlt die Vorlage.
 
 ### 7. Gruppen zeigen (optional)
 
-*Gruppen → Homepages*: **Homepages von ChurchTools laden**, aktivieren, speichern. Weiter unter [Gruppen anzeigen](GRUPPEN.md).
+*Gruppen → Homepages*: **Homepages laden**, aktivieren, speichern. Weiter unter [Gruppen anzeigen](GRUPPEN.md).
 
 ### 8. Beiträge zeigen (optional)
 
@@ -106,4 +112,4 @@ define( 'CTP_API_KEY', '…' );
 
 in `wp-config.php` oder eine Umgebungsvariable `CTP_API_KEY` haben Vorrang; das Feld im Backend ist dann gesperrt.
 
-Sonst liegt der Key verschlüsselt in der Datenbank. Nach einem Umzug mit neuen WordPress-Salts muss er einmal neu eingegeben werden; das Backend weist darauf hin. Beim Deinstallieren wird er immer gelöscht, auch wenn die übrigen Daten bleiben (Schalter unter *Einstellungen → Updates*).
+Sonst liegt der Key verschlüsselt in der Datenbank. Nach einem Umzug mit neuen WordPress-Salts muss er einmal neu eingegeben werden; das Backend weist darauf hin. Beim Deinstallieren wird er immer gelöscht, auch wenn die übrigen Daten bleiben (Schalter unter *Einstellungen → Updates*). Beim bloßen Deaktivieren bleibt alles erhalten.

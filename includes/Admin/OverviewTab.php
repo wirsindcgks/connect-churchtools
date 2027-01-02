@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Admin;
 
-use ChurchToolsPlugin\Db\EventRepository;
 use ChurchToolsPlugin\Sync\SyncEngine;
 
 /**
@@ -45,11 +44,13 @@ final class OverviewTab
                 </p>
             </div>
         <?php endif; ?>
+        <div class="ctp-frame">
         <?php
         if ($setupSteps !== null) {
             SetupChecklist::render($setupSteps);
         }
         ?>
+        <div class="ctp-panel-row">
         <div class="ctp-panel">
             <?php // Seit der Teilung in Bereiche (2026-09-14) neben dem Panel „Gruppen" darunter - vorher „Verbindung & Betrieb", obwohl alles darin die Termine betrifft. ?>
             <h2><?php esc_html_e('Termine', 'churchtools-plugin'); ?></h2>
@@ -60,11 +61,7 @@ final class OverviewTab
              * und „Synchronisation“ ihre Aktion anbieten (siehe
              * renderActionBar()).
              */
-            SettingsPage::renderActionBar(
-                'ctp-run-sync',
-                __('Jetzt synchronisieren', 'churchtools-plugin'),
-                __('Holt die Termine aller aktiven Kalender sofort, unabhängig vom Intervall.', 'churchtools-plugin')
-            );
+            SettingsPage::renderActionBar('ctp-run-sync', __('Jetzt synchronisieren', 'churchtools-plugin'));
             ?>
             <?php if ($lastError !== null) : ?>
                 <div class="notice notice-error inline">
@@ -145,10 +142,6 @@ final class OverviewTab
                     ),
                 ],
                 [
-                    'label' => __('Gespeicherte Termine', 'churchtools-plugin'),
-                    'value' => (string) (new EventRepository())->count(),
-                ],
-                [
                     'label' => __('Letzte Synchronisation', 'churchtools-plugin'),
                     'value' => $facts['last_sync_label'],
                 ],
@@ -181,6 +174,7 @@ final class OverviewTab
         <?php GroupsTab::renderOverviewPanel(); ?>
 
         <?php PostsTab::renderOverviewPanel(); ?>
+        </div>
 
         <div class="ctp-panel">
             <h2><?php esc_html_e('Version', 'churchtools-plugin'); ?></h2>
@@ -217,12 +211,13 @@ final class OverviewTab
                         <li><?php echo esc_html($item['lead']); ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <p class="description">
+                <p class="ctp-note">
                     <a href="<?php echo esc_url(SettingsPage::tabUrl('updates')); ?>">
                         <?php esc_html_e('Alle Änderungen unter „Einstellungen → Updates“', 'churchtools-plugin'); ?>
                     </a>
                 </p>
             <?php endif; ?>
+        </div>
         </div>
         <?php
     }

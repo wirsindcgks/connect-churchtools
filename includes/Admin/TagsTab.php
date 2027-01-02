@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ChurchToolsPlugin\Admin;
 
+use ChurchToolsPlugin\Frontend\CardDesign;
+use ChurchToolsPlugin\Frontend\DesignPreset;
 use ChurchToolsPlugin\Settings;
 use ChurchToolsPlugin\Sync\TagList;
 
@@ -12,13 +14,16 @@ use ChurchToolsPlugin\Sync\TagList;
  * ChurchTools auf der Website erscheinen - als Kennzeichen am Termin und als
  * Auswahl in Filter und Eventfinder.
  *
- * Gebaut wie der Reiter „Raeume": eine Liste mit Haken, gespeichert ueber
+ * Gebaut wie der Reiter „Raeume": Kacheln mit Schalter und eine Vorschau, gespeichert ueber
  * SettingsPage::sanitizeSettings() in `ctp_settings`. Anders als dort wirkt
  * ein Haken sofort, ohne Abgleich - die Termine tragen die IDs aller ihrer
  * Tags schon mit (Sync\TagList).
  */
 final class TagsTab
 {
+    /** Ab mehr Tags als diesen werden die Kacheln kompakt (wie bei den Raeumen). */
+    private const COMPACT_ABOVE = 12;
+
     public static function render(): void
     {
         $tags = Settings::get()['tags'] ?? [];
@@ -26,51 +31,40 @@ final class TagsTab
         uasort($tags, static fn (array $a, array $b): int => strnatcasecmp((string) $a['name'], (string) $b['name']));
 
         $fetched = (string) get_option(TagList::FETCHED_OPTION, '');
+        $compact = count($tags) > self::COMPACT_ABOVE;
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
+            <div class="ctp-frame<?php echo $tags === [] ? '' : ' ctp-split'; ?>">
+            <div<?php echo $tags === [] ? '' : ' class="ctp-split__main"'; ?>>
             <div class="ctp-panel">
                 <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
-                <h2><?php esc_html_e('Tags auf der Website', 'churchtools-plugin'); ?></h2>
+                <h2 id="ctp-tags-heading"><?php esc_html_e('Tags auf der Website', 'churchtools-plugin'); ?></h2>
 
                 <p class="description">
-                    <?php esc_html_e('Angehakte Tags erscheinen als farbiges Kennzeichen am Termin und zur Auswahl in Kalenderfilter und Eventfinder. Tags ohne Haken bleiben unsichtbar, denn in ChurchTools sind sie oft interne Markierungen.', 'churchtools-plugin'); ?>
-                </p>
-
-                <p class="description">
-                    <?php esc_html_e('Fest auf Tags beschränken: Attribut tags im Shortcode oder Auswahl „Tags“ in Block und WPBakery-Element. Wo Kennzeichen erscheinen, regelt „Einstellungen → Design“.', 'churchtools-plugin'); ?>
+                    <?php esc_html_e('Eingeschaltete Tags erscheinen am Termin und in den Filtern.', 'churchtools-plugin'); ?>
                 </p>
 
                 <?php
                 SettingsPage::renderActionBar(
                     'ctp-fetch-tags',
-                    __('Tags von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Die Haken bleiben dabei erhalten.', 'churchtools-plugin'),
+                    __('Tags laden', 'churchtools-plugin'),
+                    $fetched === '' ? '' : sprintf(
+                        /* translators: %s: date and time the tag list was last fetched */
+                        __('Zuletzt geladen: %s', 'churchtools-plugin'),
+                        (string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched)
+                    ),
                     // Ohne Tags gibt es nichts zu speichern, dann ist Laden die Hauptaktion.
-                    $tags === []
+                    $tags === [],
+                    'image-rotate'
                 );
                 ?>
 
                 <?php if ($tags === []) : ?>
                     <div class="notice notice-info inline">
-                        <p>
-                            <?php esc_html_e('Es sind keine Termin-Tags bekannt. Entweder hat die Instanz noch keine angelegt, oder die Liste wurde noch nicht geladen.', 'churchtools-plugin'); ?>
-                        </p>
+                        <p><?php esc_html_e('Noch keine Tags geladen.', 'churchtools-plugin'); ?></p>
                     </div>
                 <?php else : ?>
-                    <?php if ($fetched !== '') : ?>
-                        <p class="description">
-                            <?php
-                            printf(
-                                /* translators: %s: date and time the tag list was last fetched */
-                                esc_html__('Zuletzt geladen: %s', 'churchtools-plugin'),
-                                esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched))
-                            );
-                            ?>
-                        </p>
-                    <?php endif; ?>
-
-                    <p class="ctp-switch-list__label" id="ctp-tags-list-label"><?php esc_html_e('Auf der Website zeigen', 'churchtools-plugin'); ?></p>
-                    <ul class="ctp-switch-list" role="list" aria-labelledby="ctp-tags-list-label">
+                    <ul class="ctp-tile-grid<?php echo $compact ? ' ctp-tile-grid--compact' : ''; ?>" role="list" aria-labelledby="ctp-tags-heading">
                         <?php foreach ($tags as $id => $tag) : ?>
                             <li>
                                 <?php
@@ -83,34 +77,88 @@ final class TagsTab
                                     name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
                                     value="0"
                                 >
-                                <input
-                                    type="checkbox"
-                                    id="ctp-tag-<?php echo esc_attr((string) $id); ?>"
-                                    name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
-                                    value="1"
-                                    <?php checked(!empty($tag['enabled'])); ?>
-                                >
-                                <label for="ctp-tag-<?php echo esc_attr((string) $id); ?>" class="ctp-tag-list__name">
-                                    <span
-                                        class="ctp-tag-list__swatch ctp-tag-list__swatch--<?php echo esc_attr(TagList::sanitizeColor((string) ($tag['color'] ?? ''))); ?>"
-                                        aria-hidden="true"
-                                    ></span>
-                                    <?php echo esc_html((string) $tag['name']); ?>
+                                <label for="ctp-tag-<?php echo esc_attr((string) $id); ?>" class="ctp-tile">
+                                    <input
+                                        type="checkbox"
+                                        id="ctp-tag-<?php echo esc_attr((string) $id); ?>"
+                                        name="<?php echo esc_attr(SettingsPage::OPTION_KEY); ?>[tags][<?php echo esc_attr((string) $id); ?>][enabled]"
+                                        value="1"
+                                        data-tag="<?php echo esc_attr((string) $id); ?>"
+                                        <?php checked(!empty($tag['enabled'])); ?>
+                                    >
+                                    <span class="ctp-tile__name"><?php echo esc_html((string) $tag['name']); ?></span>
+                                    <?php
+                                    if (!$compact) {
+                                        $color = TagList::sanitizeColor((string) ($tag['color'] ?? ''));
+                                        // `basic` und `accent` haben keine eigene Farbe, wie bei den Raeumen.
+                                        $colored = in_array($color, ['basic', 'accent'], true) ? '' : ' ctp-tile__icon--colored';
+                                        SettingsPage::renderTileIcon('tag', 'ctp-tag-icon--' . $color . $colored);
+                                    }
+                                    ?>
                                 </label>
                             </li>
                         <?php endforeach; ?>
                     </ul>
-
-                    <p class="description">
-                        <?php esc_html_e('Die Farbe kommt aus ChurchTools. Tags ohne eigene Farbe erscheinen in der Farbe des Kalenders.', 'churchtools-plugin'); ?>
-                    </p>
                 <?php endif; ?>
             </div>
 
+            </div>
+            <?php if ($tags !== []) : ?>
+                <?php self::renderPreview($tags); ?>
+            <?php endif; ?>
+            </div>
             <?php if ($tags !== []) : ?>
                 <?php SettingsPage::renderSaveBar(); ?>
             <?php endif; ?>
         </form>
+        <?php
+    }
+
+    /**
+     * Eine Beispielkachel mit den eingeschalteten Tags, mit demselben Markup
+     * wie templates/partials/event-tags.php und in derselben Reihenfolge wie
+     * TagList::enabled(). Alle bekannten Tags stehen bereit, die
+     * ausgeschalteten versteckt; assets/js/admin.js schaltet sie um. Ist das
+     * Kennzeichen auf Kacheln im Design abgeschaltet, zeigt die Vorschau keins.
+     *
+     * @param array<int|string, array<string, mixed>> $tags Nach Namen sortiert.
+     */
+    private static function renderPreview(array $tags): void
+    {
+        $settings = Settings::get();
+        $onCards = !empty($settings['card_tags_enabled']);
+        $any = array_filter($tags, static fn (array $tag): bool => !empty($tag['enabled'])) !== [];
+        $style = CardDesign::styleAttribute(
+            $settings['element_order'],
+            $settings['corner_style'],
+            $settings['media_aspect_ratio'],
+            $settings['accent_color_enabled'] ? $settings['accent_color'] : '',
+            $settings['button_color_enabled'] ? $settings['button_color'] : ''
+        );
+        ?>
+        <div class="ctp-panel ctp-split__aside ctp-room-preview ctp-tag-preview">
+            <div class="ctp-room-preview__head">
+                <h2><?php esc_html_e('Vorschau', 'churchtools-plugin'); ?></h2>
+            </div>
+            <div class="ctp-room-preview__stage">
+                <div class="ctp-room-preview__card">
+                    <div class="ctp-room-preview__image" aria-hidden="true"></div>
+                    <div class="ctp-room-preview__body ctp-events <?php echo esc_attr(DesignPreset::bodyClass((string) $settings['design_preset'])); ?>" style="<?php echo esc_attr($style); ?>">
+                        <p class="ctp-room-preview__title"><?php esc_html_e('Gottesdienst', 'churchtools-plugin'); ?></p>
+                        <?php if ($onCards) : ?>
+                            <div class="ctp-events__tags" role="list" aria-label="<?php esc_attr_e('Tags', 'churchtools-plugin'); ?>" aria-live="polite">
+                                <?php foreach ($tags as $id => $tag) : ?>
+                                    <span class="ctp-events__tag ctp-events__tag--<?php echo esc_attr(TagList::sanitizeColor((string) ($tag['color'] ?? ''))); ?>" role="listitem" data-tag="<?php echo esc_attr((string) $id); ?>" <?php echo empty($tag['enabled']) ? 'hidden' : ''; ?>><?php echo esc_html((string) $tag['name']); ?></span>
+                                <?php endforeach; ?>
+                            </div>
+                            <p class="ctp-note" id="ctp-tag-preview-none" <?php echo $any ? 'hidden' : ''; ?>><?php esc_html_e('Ohne Tags', 'churchtools-plugin'); ?></p>
+                        <?php else : ?>
+                            <p class="ctp-note"><?php esc_html_e('Auf Kacheln unter „Design“ ausgeschaltet.', 'churchtools-plugin'); ?></p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
         <?php
     }
 

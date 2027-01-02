@@ -55,6 +55,13 @@ final class DocumentationLabelsTest extends TestCase
         'Delay JavaScript',
         'JS bis zur Interaktion verzögern',
         'Zu lange',
+        // ChurchTools selbst: der Weg zum Login-Token und die Einstellungen am Dienst
+        'Mein Profil',
+        'Login-Token anzeigen',
+        'Ergänzung für Termin-Titel',
+        'Verstecke den Namen der eingetragenen Personen',
+        // Ueberschrift in der readme.txt
+        'Gutenberg-Block',
         // GitHub
         'Source code (zip)',
         'PHPUnit und PHPCS auf dem Hauptzweig',

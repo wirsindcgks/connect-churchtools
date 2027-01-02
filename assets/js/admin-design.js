@@ -11,6 +11,46 @@
 (function () {
 	'use strict';
 
+	var labels = window.ctpDesignLabels || {
+		divider: 'Trennlinie', spacer: 'Abstand', remove: 'Entfernen', up: 'Nach oben: %s', down: 'Nach unten: %s',
+	};
+
+	// Am oberen Rand gibt es kein „Nach oben", am unteren kein „Nach unten".
+	function updateMoveButtons(target) {
+		var items = target.querySelectorAll('li[data-key]');
+		Array.prototype.forEach.call(items, function (item, index) {
+			item.querySelector('[data-move="up"]').disabled = index === 0;
+			item.querySelector('[data-move="down"]').disabled = index === items.length - 1;
+		});
+	}
+
+	/*
+	 * „Nach oben" und „Nach unten" verschieben den Eintrag um eine Stelle. Das
+	 * Verschieben nimmt dem Knopf den Fokus; er bekommt ihn zurueck, am Rand
+	 * der Knopf in die andere Richtung.
+	 */
+	function wireMoveButtons(target, moved) {
+		target.addEventListener('click', function (event) {
+			var button = event.target.closest('[data-move]');
+			if (!button) {
+				return;
+			}
+
+			var item = button.closest('li[data-key]');
+			var direction = button.getAttribute('data-move');
+			if (direction === 'up') {
+				target.insertBefore(item, item.previousElementSibling);
+			} else {
+				target.insertBefore(item.nextElementSibling, item);
+			}
+			updateMoveButtons(target);
+			(button.disabled
+				? item.querySelector('[data-move="' + (direction === 'up' ? 'down' : 'up') + '"]')
+				: button).focus();
+			moved();
+		});
+	}
+
 	var detailList = document.getElementById('ctp-design-detail-order');
 	var detailHiddenInput = document.getElementById('ctp-design-detail-order-input');
 	var detailPreview = document.getElementById('ctp-design-detail-preview');
@@ -45,8 +85,15 @@
 			event.preventDefault();
 		});
 
+		wireMoveButtons(detailList, function () {
+			syncDetailOrderInput();
+			updateDetailPreview();
+			listChanged(detailList);
+		});
+
 		detailList.addEventListener('dragend', function () {
 			draggedDetailItem = null;
+			updateMoveButtons(detailList);
 			syncDetailOrderInput();
 			updateDetailPreview();
 			// Nicht erst bei „drop": Die Reihenfolge steht schon seit „dragover",
@@ -223,8 +270,6 @@
 
 	var ELEMENT_KEYS = ['media', 'calendar', 'title', 'subtitle', 'excerpt', 'date', 'time', 'location'];
 	var SEPARATOR_TYPES = ['spacer', 'divider'];
-	var labels = window.ctpDesignLabels || { divider: 'Trennlinie', spacer: 'Abstand', remove: 'Entfernen' };
-
 	var list = document.getElementById('ctp-design-order');
 	var hiddenInput = document.getElementById('ctp-design-order-input');
 	var preview = document.getElementById('ctp-design-preview');
@@ -285,8 +330,15 @@
 			event.preventDefault();
 		});
 
+		wireMoveButtons(list, function () {
+			syncOrderInput();
+			updatePreview();
+			listChanged(list);
+		});
+
 		list.addEventListener('dragend', function () {
 			dragged = null;
+			updateMoveButtons(list);
 			syncOrderInput();
 			updatePreview();
 			if (listKeys(list) !== keysBefore) {
@@ -305,6 +357,7 @@
 			var item = removeButton.closest('li[draggable]');
 			if (item) {
 				item.remove();
+				updateMoveButtons(list);
 				syncOrderInput();
 				updatePreview();
 				listChanged(list);
@@ -324,7 +377,26 @@
 			handle.className = 'dashicons dashicons-menu';
 			handle.setAttribute('aria-hidden', 'true');
 			item.appendChild(handle);
-			item.appendChild(document.createTextNode(labels[type] || type));
+			var name = document.createElement('span');
+			name.className = 'ctp-order-item__label';
+			name.textContent = labels[type] || type;
+			item.appendChild(name);
+
+			var moves = document.createElement('span');
+			moves.className = 'ctp-order-item__moves';
+			['up', 'down'].forEach(function (direction) {
+				var move = document.createElement('button');
+				move.type = 'button';
+				move.className = 'ctp-order-item__move';
+				move.setAttribute('data-move', direction);
+				move.setAttribute('aria-label', labels[direction].replace('%s', name.textContent));
+				var icon = document.createElement('span');
+				icon.className = 'dashicons dashicons-arrow-' + direction + '-alt2';
+				icon.setAttribute('aria-hidden', 'true');
+				move.appendChild(icon);
+				moves.appendChild(move);
+			});
+			item.appendChild(moves);
 
 			var removeButton = document.createElement('button');
 			removeButton.type = 'button';
@@ -334,6 +406,7 @@
 			item.appendChild(removeButton);
 
 			list.appendChild(item);
+			updateMoveButtons(list);
 			syncOrderInput();
 			updatePreview();
 			listChanged(list);
@@ -752,6 +825,8 @@
 				targetList.appendChild(item);
 			}
 		});
+
+		updateMoveButtons(targetList);
 
 		if (targetList === list) {
 			syncOrderInput();

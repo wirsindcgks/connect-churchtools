@@ -66,6 +66,7 @@ Nicht wiederholt wird, was schon anderswo verbindlich steht:
 - **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation. *(2027-01-01)*
 - **So wenig Text wie möglich: höchstens ein Satz je Einstellung,** und nur, wo Überschrift und Beschriftung nicht reichen. Erklärungen stehen in der Doku. Hinweise zu Datenschutz und Datenverlust bleiben sichtbar. *(2027-01-02)*
 - **Auswahl als Kacheln, daneben eine Vorschau,** wo man die Wirkung sieht (Räume, Tags, Design). Eine schlichte Liste auf voller Breite wirkte leer. *(2027-01-02)*
+- **Jede Backend-Seite hat denselben Rahmen in voller Breite,** mit oder ohne Vorschauspalte; einzelne Karten endeten je Seite an anderen Kanten. *(2027-01-02)*
 - **Das Backend nutzt die Fensterbreite bis 1760 px,** durch mehr Spalten, nicht durch längere Zeilen. *(2027-01-02)*
 - **Eigenes CSS statt einer UI-Bibliothek.** shadcn/ui und Verwandte brauchen React; übernommen ist nur die Gestaltung. *(2027-01-01)*
 

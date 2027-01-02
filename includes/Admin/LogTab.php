@@ -41,7 +41,7 @@ final class LogTab
         <div class="ctp-panel">
             <h2><?php esc_html_e('Protokoll', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Was Migrationen, Synchronisation und Bild-Importe wirklich getan haben – Fehler, Warnungen und eine Zusammenfassung je Lauf. Aufbewahrt werden höchstens 30 Tage oder 1000 Einträge.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Höchstens 30 Tage oder 1000 Einträge.', 'churchtools-plugin'); ?>
             </p>
 
             <?php self::renderLogFilterBar($filters); ?>

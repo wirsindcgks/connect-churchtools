@@ -114,57 +114,59 @@ final class EventsTab
             ],
         ]);
         ?>
-        <div class="ctp-panel">
-            <h2><?php esc_html_e('Gespeicherte Termine', 'churchtools-plugin'); ?></h2>
-            <?php self::renderEventsFilterBar($filters, $calendars); ?>
+        <div class="ctp-frame">
+            <div class="ctp-panel">
+                <h2><?php esc_html_e('Gespeicherte Termine', 'churchtools-plugin'); ?></h2>
+                <?php self::renderEventsFilterBar($filters, $calendars); ?>
 
-            <?php if ($events === []) : ?>
-                <p class="ctp-empty-state">
-                    <?php if ($stats['total'] === 0) : ?>
-                        <?php esc_html_e('Noch keine Termine synchronisiert.', 'churchtools-plugin'); ?>
-                    <?php else : ?>
-                        <?php esc_html_e('Keine Termine passen zu diesem Filter.', 'churchtools-plugin'); ?>
-                    <?php endif; ?>
-                </p>
-            <?php else : ?>
-                <table class="widefat striped ctp-events-table">
-                    <thead>
-                        <tr>
-                            <th><?php esc_html_e('Titel', 'churchtools-plugin'); ?></th>
-                            <th>
-                                <?php
-                                echo $isSeriesView
-                                    ? esc_html__('Termine der Serie', 'churchtools-plugin')
-                                    : esc_html__('Zeitraum', 'churchtools-plugin');
-                                ?>
-                            </th>
-                            <th><?php esc_html_e('Kalender', 'churchtools-plugin'); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($isSeriesView) : ?>
-                            <?php foreach ($events as $series) : ?>
-                                <?php self::renderSeriesOverviewRow($series, $calendars); ?>
-                            <?php endforeach; ?>
+                <?php if ($events === []) : ?>
+                    <p class="ctp-empty-state">
+                        <?php if ($stats['total'] === 0) : ?>
+                            <?php esc_html_e('Noch keine Termine synchronisiert.', 'churchtools-plugin'); ?>
                         <?php else : ?>
-                            <?php $currentMonth = null; ?>
-                            <?php foreach ($events as $event) : ?>
-                                <?php $month = mysql2date('Y-m', $event['start_date']); ?>
-                                <?php if ($month !== $currentMonth) : ?>
-                                    <?php $currentMonth = $month; ?>
-                                    <tr class="ctp-events-table__month">
-                                        <th colspan="3" scope="colgroup">
-                                            <?php echo esc_html(date_i18n('F Y', (int) mysql2date('U', $event['start_date']))); ?>
-                                        </th>
-                                    </tr>
-                                <?php endif; ?>
-                                <?php self::renderEventOverviewRow($event, $calendars); ?>
-                            <?php endforeach; ?>
+                            <?php esc_html_e('Keine Termine passen zu diesem Filter.', 'churchtools-plugin'); ?>
                         <?php endif; ?>
-                    </tbody>
-                </table>
-                <?php self::renderEventsPager($filters, $paged, $lastPage, $totalMatching); ?>
-            <?php endif; ?>
+                    </p>
+                <?php else : ?>
+                    <table class="widefat striped ctp-events-table">
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e('Titel', 'churchtools-plugin'); ?></th>
+                                <th>
+                                    <?php
+                                    echo $isSeriesView
+                                        ? esc_html__('Termine der Serie', 'churchtools-plugin')
+                                        : esc_html__('Zeitraum', 'churchtools-plugin');
+                                    ?>
+                                </th>
+                                <th><?php esc_html_e('Kalender', 'churchtools-plugin'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if ($isSeriesView) : ?>
+                                <?php foreach ($events as $series) : ?>
+                                    <?php self::renderSeriesOverviewRow($series, $calendars); ?>
+                                <?php endforeach; ?>
+                            <?php else : ?>
+                                <?php $currentMonth = null; ?>
+                                <?php foreach ($events as $event) : ?>
+                                    <?php $month = mysql2date('Y-m', $event['start_date']); ?>
+                                    <?php if ($month !== $currentMonth) : ?>
+                                        <?php $currentMonth = $month; ?>
+                                        <tr class="ctp-events-table__month">
+                                            <th colspan="3" scope="colgroup">
+                                                <?php echo esc_html(date_i18n('F Y', (int) mysql2date('U', $event['start_date']))); ?>
+                                            </th>
+                                        </tr>
+                                    <?php endif; ?>
+                                    <?php self::renderEventOverviewRow($event, $calendars); ?>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                    <?php self::renderEventsPager($filters, $paged, $lastPage, $totalMatching); ?>
+                <?php endif; ?>
+            </div>
         </div>
         <?php
     }
@@ -409,9 +411,9 @@ final class EventsTab
         $backUrl = self::eventsOverviewUrl();
 
         if ($event === null) {
-            printf('<div class="ctp-panel"><p>%s</p>', esc_html__('Termin nicht gefunden.', 'churchtools-plugin'));
+            printf('<div class="ctp-frame"><div class="ctp-panel"><p>%s</p>', esc_html__('Termin nicht gefunden.', 'churchtools-plugin'));
             printf(
-                '<p class="ctp-back-link"><a href="%s"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>%s</a></p></div>',
+                '<p class="ctp-back-link"><a href="%s"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>%s</a></p></div></div>',
                 esc_url($backUrl),
                 esc_html__('Zurück zur Übersicht', 'churchtools-plugin')
             );
@@ -437,72 +439,74 @@ final class EventsTab
                 <?php esc_html_e('Zurück zur Übersicht', 'churchtools-plugin'); ?>
             </a>
         </p>
-        <div class="ctp-panel">
-            <h2 class="ctp-event-detail-title">
-                <?php echo esc_html($event['title']); ?>
-                <?php if ($event['subtitle'] !== '') : ?>
-                    <span class="ctp-event-detail-subtitle">
-                        <?php echo esc_html($event['subtitle']); ?>
-                    </span>
+        <div class="ctp-frame">
+            <div class="ctp-panel">
+                <h2 class="ctp-event-detail-title">
+                    <?php echo esc_html($event['title']); ?>
+                    <?php if ($event['subtitle'] !== '') : ?>
+                        <span class="ctp-event-detail-subtitle">
+                            <?php echo esc_html($event['subtitle']); ?>
+                        </span>
+                    <?php endif; ?>
+                </h2>
+
+                <?php if ($displayImageUrl !== '') : ?>
+                    <p>
+                        <img
+                            src="<?php echo esc_url($displayImageUrl); ?>"
+                            alt=""
+                            class="ctp-event-detail-image"
+                        />
+                    </p>
                 <?php endif; ?>
-            </h2>
 
-            <?php if ($displayImageUrl !== '') : ?>
-                <p>
-                    <img
-                        src="<?php echo esc_url($displayImageUrl); ?>"
-                        alt=""
-                        class="ctp-event-detail-image"
-                    />
-                </p>
-            <?php endif; ?>
-
-            <table class="widefat striped ctp-keyvalue-table">
-                <tbody>
-                    <tr>
-                        <th><?php esc_html_e('Zeitraum', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php if (!empty($event['all_day'])) : ?>
-                                <?php echo esc_html((string) mysql2date(get_option('date_format'), $event['start_date'])); ?>
-                                (<?php esc_html_e('ganztägig', 'churchtools-plugin'); ?>)
-                            <?php else : ?>
-                                <?php
-                                $dateTimeFormat = get_option('date_format') . ' ' . get_option('time_format');
-                                echo esc_html((string) mysql2date($dateTimeFormat, $event['start_date']));
-                                ?>
-                                &ndash;
-                                <?php echo esc_html((string) mysql2date($dateTimeFormat, $event['end_date'])); ?>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th><?php esc_html_e('Kalender', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php if (!empty($calendar['color'])) : ?>
-                                <span class="ctp-cal-dot" style="background-color:<?php echo esc_attr($calendar['color']); ?>" aria-hidden="true"></span>
-                            <?php endif; ?>
-                            <?php echo esc_html($calendar['name'] ?? sprintf('#%d', $calendarId)); ?>
-                        </td>
-                    </tr>
-                    <?php if ($event['location'] !== '') : ?>
+                <table class="widefat striped ctp-keyvalue-table">
+                    <tbody>
                         <tr>
-                            <th><?php esc_html_e('Ort', 'churchtools-plugin'); ?></th>
-                            <td><?php echo esc_html($event['location']); ?></td>
+                            <th><?php esc_html_e('Zeitraum', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php if (!empty($event['all_day'])) : ?>
+                                    <?php echo esc_html((string) mysql2date(get_option('date_format'), $event['start_date'])); ?>
+                                    (<?php esc_html_e('ganztägig', 'churchtools-plugin'); ?>)
+                                <?php else : ?>
+                                    <?php
+                                    $dateTimeFormat = get_option('date_format') . ' ' . get_option('time_format');
+                                    echo esc_html((string) mysql2date($dateTimeFormat, $event['start_date']));
+                                    ?>
+                                    &ndash;
+                                    <?php echo esc_html((string) mysql2date($dateTimeFormat, $event['end_date'])); ?>
+                                <?php endif; ?>
+                            </td>
                         </tr>
-                    <?php endif; ?>
-                    <?php if ($event['description'] !== '') : ?>
                         <tr>
-                            <th><?php esc_html_e('Beschreibung', 'churchtools-plugin'); ?></th>
-                            <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EventFormatter::descriptionHtml() runs the raw value through wp_kses() with its own allowlist before adding any markup of its own (see its docblock). ?>
-                            <td><?php echo EventFormatter::descriptionHtml($event['description']); ?></td>
+                            <th><?php esc_html_e('Kalender', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php if (!empty($calendar['color'])) : ?>
+                                    <span class="ctp-cal-dot" style="background-color:<?php echo esc_attr($calendar['color']); ?>" aria-hidden="true"></span>
+                                <?php endif; ?>
+                                <?php echo esc_html($calendar['name'] ?? sprintf('#%d', $calendarId)); ?>
+                            </td>
                         </tr>
-                    <?php endif; ?>
-                    <tr>
-                        <th><?php esc_html_e('ChurchTools-ID', 'churchtools-plugin'); ?></th>
-                        <td><?php echo (int) $event['ct_event_id']; ?></td>
-                    </tr>
-                </tbody>
-            </table>
+                        <?php if ($event['location'] !== '') : ?>
+                            <tr>
+                                <th><?php esc_html_e('Ort', 'churchtools-plugin'); ?></th>
+                                <td><?php echo esc_html($event['location']); ?></td>
+                            </tr>
+                        <?php endif; ?>
+                        <?php if ($event['description'] !== '') : ?>
+                            <tr>
+                                <th><?php esc_html_e('Beschreibung', 'churchtools-plugin'); ?></th>
+                                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- EventFormatter::descriptionHtml() runs the raw value through wp_kses() with its own allowlist before adding any markup of its own (see its docblock). ?>
+                                <td><?php echo EventFormatter::descriptionHtml($event['description']); ?></td>
+                            </tr>
+                        <?php endif; ?>
+                        <tr>
+                            <th><?php esc_html_e('ChurchTools-ID', 'churchtools-plugin'); ?></th>
+                            <td><?php echo (int) $event['ct_event_id']; ?></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
         <?php
     }

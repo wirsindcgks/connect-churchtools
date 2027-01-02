@@ -58,7 +58,7 @@ final class DesignTab
          * settings_fields(SettingsPage::PAGE_SLUG) in render().
          */
         $designStylePage = SettingsPage::PAGE_SLUG . '_design_style';
-        add_settings_section('ctp_design_style', __('Stil', 'churchtools-plugin'), [self::class, 'renderDesignStyleIntro'], $designStylePage);
+        add_settings_section('ctp_design_style', __('Stil', 'churchtools-plugin'), '__return_false', $designStylePage);
         // Ohne Beschriftungsspalte: Die vier Karten tragen ihren Namen selbst,
         // und eine Spalte mit dem Wort „Vorlage" daneben nimmt ihnen ein Achtel
         // der Breite, ohne etwas zu sagen (siehe .ctp-field--full in admin.css).
@@ -69,7 +69,7 @@ final class DesignTab
         // Zweiter Abschnitt auf derselben Seite: Was die Vorlage vorgibt und
         // hier ueberschrieben wird, steht damit unmittelbar unter ihr statt
         // eine Bildschirmhoehe weiter unten.
-        add_settings_section('ctp_design_look', __('Farben und Formen', 'churchtools-plugin'), [self::class, 'renderLookIntro'], $designStylePage);
+        add_settings_section('ctp_design_look', __('Farben und Formen', 'churchtools-plugin'), '__return_false', $designStylePage);
         add_settings_field('corner_style', __('Ecken', 'churchtools-plugin'), [self::class, 'renderCornerStyleField'], $designStylePage, 'ctp_design_look');
         add_settings_field('accent_color', __('Akzentfarbe', 'churchtools-plugin'), [self::class, 'renderAccentColorField'], $designStylePage, 'ctp_design_look');
         add_settings_field('button_color', __('Buttonfarbe', 'churchtools-plugin'), [self::class, 'renderButtonColorField'], $designStylePage, 'ctp_design_look');
@@ -128,7 +128,7 @@ final class DesignTab
         add_settings_field('detail_element_order', __('Reihenfolge in der Detailansicht', 'churchtools-plugin'), [self::class, 'renderDetailElementOrderField'], $designDetailPage, 'ctp_design_detail_order');
 
         $designListPage = SettingsPage::PAGE_SLUG . '_design_list';
-        add_settings_section('ctp_design_list', __('Listen', 'churchtools-plugin'), [self::class, 'renderListIntro'], $designListPage);
+        add_settings_section('ctp_design_list', __('Listen', 'churchtools-plugin'), '__return_false', $designListPage);
         add_settings_field('paging_months', __('Zeitraum pro Seite', 'churchtools-plugin'), [self::class, 'renderPagingMonthsField'], $designListPage, 'ctp_design_list');
     }
 
@@ -176,13 +176,17 @@ final class DesignTab
             settings_fields(SettingsPage::PAGE_SLUG);
             ?>
             <?php if ($section === 'list') : ?>
-                <div class="ctp-panel">
-                    <?php do_settings_sections(SettingsPage::PAGE_SLUG . '_design_list'); ?>
+                <div class="ctp-frame">
+                    <div class="ctp-panel">
+                        <?php do_settings_sections(SettingsPage::PAGE_SLUG . '_design_list'); ?>
+                    </div>
                 </div>
             <?php else : ?>
-                <div class="ctp-design-layout">
-                    <div class="ctp-panel">
-                        <?php do_settings_sections(SettingsPage::PAGE_SLUG . '_design_' . $section); ?>
+                <div class="ctp-frame ctp-split ctp-design-layout">
+                    <div class="ctp-split__main">
+                        <div class="ctp-panel">
+                            <?php do_settings_sections(SettingsPage::PAGE_SLUG . '_design_' . $section); ?>
+                        </div>
                     </div>
                     <?php
                     if ($section === 'detail') {
@@ -255,13 +259,8 @@ final class DesignTab
             esc_html__('Monate', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Liste und Grid zeigen zunächst den angebrochenen aktuellen Monat plus so viele weitere Monate.', 'churchtools-plugin')
+            . esc_html__('„Nächster Termin“ zeigt unabhängig davon eine feste Anzahl.', 'churchtools-plugin')
             . '</p>';
-        echo '<ul class="description ctp-hint-list">'
-            . '<li>' . esc_html__('Jeder Klick auf „Weitere Termine laden“ holt den nächsten Zeitraum; kürzere laden schneller.', 'churchtools-plugin') . '</li>'
-            . '<li>' . esc_html__('Ein leerer Zeitraum springt zum nächsten Monat mit Terminen.', 'churchtools-plugin') . '</li>'
-            . '<li>' . esc_html__('„Nächster Termin“ zeigt unabhängig davon eine feste Anzahl (Attribut „limit“).', 'churchtools-plugin') . '</li>'
-            . '</ul>';
     }
 
     /**
@@ -291,6 +290,30 @@ final class DesignTab
         ];
     }
 
+    /**
+     * Sortieren ohne Maus: je Eintrag „Nach oben" und „Nach unten", am Rand
+     * der Liste gesperrt. assets/js/admin-design.js verschiebt und haelt den
+     * Fokus am Eintrag.
+     */
+    private static function renderMoveButtons(string $label, bool $first, bool $last): void
+    {
+        $directions = [
+            /* translators: %s: name of an entry in the order list */
+            'up' => [__('Nach oben: %s', 'churchtools-plugin'), 'arrow-up-alt2', $first],
+            /* translators: %s: name of an entry in the order list */
+            'down' => [__('Nach unten: %s', 'churchtools-plugin'), 'arrow-down-alt2', $last],
+        ];
+        ?>
+        <span class="ctp-order-item__moves">
+            <?php foreach ($directions as $direction => [$name, $icon, $atEdge]) : ?>
+                <button type="button" class="ctp-order-item__move" data-move="<?php echo esc_attr($direction); ?>" aria-label="<?php echo esc_attr(sprintf($name, $label)); ?>" <?php echo $atEdge ? 'disabled' : ''; ?>>
+                    <span class="dashicons dashicons-<?php echo esc_attr($icon); ?>" aria-hidden="true"></span>
+                </button>
+            <?php endforeach; ?>
+        </span>
+        <?php
+    }
+
     public static function renderElementOrderField(): void
     {
         $labels = self::elementOrderLabels();
@@ -302,7 +325,7 @@ final class DesignTab
             class="ctp-order-list"
             data-default-order="<?php echo esc_attr(implode(',', CardDesign::DEFAULT_ORDER)); ?>"
         >
-            <?php foreach ($order as $key) : ?>
+            <?php foreach (array_values($order) as $position => $key) : ?>
                 <?php $isSeparator = CardDesign::isSeparator($key); ?>
                 <li
                     draggable="true"
@@ -310,15 +333,15 @@ final class DesignTab
                     class="ctp-order-item<?php echo $isSeparator ? ' ctp-order-item--separator' : ''; ?>"
                 >
                     <span class="dashicons dashicons-menu" aria-hidden="true"></span>
+                    <?php $itemLabel = $isSeparator ? ($separatorLabels[CardDesign::separatorType($key)] ?? $key) : ($labels[$key] ?? $key); ?>
+                    <span class="ctp-order-item__label"><?php echo esc_html($itemLabel); ?></span>
+                    <?php self::renderMoveButtons($itemLabel, $position === 0, $position === count($order) - 1); ?>
                     <?php if ($isSeparator) : ?>
-                        <?php echo esc_html($separatorLabels[CardDesign::separatorType($key)] ?? $key); ?>
                         <button
                             type="button"
                             class="ctp-order-item__remove"
                             aria-label="<?php esc_attr_e('Entfernen', 'churchtools-plugin'); ?>"
                         >&times;</button>
-                    <?php else : ?>
-                        <?php echo esc_html($labels[$key] ?? $key); ?>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
@@ -345,33 +368,8 @@ final class DesignTab
                 <?php esc_html_e('Standard wiederherstellen', 'churchtools-plugin'); ?>
             </button>
         </p>
+        <p class="description"><?php esc_html_e('Zum Sortieren ziehen.', 'churchtools-plugin'); ?></p>
         <?php
-        /*
-         * Vier Aussagen, die vorher als ein einziger Absatz unter dem Feld
-         * standen und dort niemand zu Ende gelesen hat. Als Liste ist jede
-         * Regel einzeln auffindbar - der Satz, den man gerade braucht, steht
-         * in seiner eigenen Zeile.
-         */
-        ?>
-        <p class="description"><?php esc_html_e('Reihenfolge per Drag&Drop ändern (Maus oder Trackpad, nicht per Touch):', 'churchtools-plugin'); ?></p>
-        <ul class="description ctp-hint-list">
-            <li><?php esc_html_e('Das Bild steht über oder unter dem Text, nie dazwischen.', 'churchtools-plugin'); ?></li>
-            <li><?php esc_html_e('Trennlinien und Abstände lassen sich beliebig oft einfügen und per „×“ wieder entfernen.', 'churchtools-plugin'); ?></li>
-            <li><?php esc_html_e('In der Liste und bei „Weitere Termine“ steht der Kalendername immer rechts neben dem Text, auf schmalen Bildschirmen darunter.', 'churchtools-plugin'); ?></li>
-        </ul>
-        <?php
-    }
-
-    /**
-     * Section intro for the global block — the one place on this tab where a
-     * setting's effect is not visible in a preview right next to it, so it says
-     * where to look instead.
-     */
-    public static function renderDesignStyleIntro(): void
-    {
-        echo '<p class="description">'
-            . esc_html__('Die Grundlage für alle Ansichten: Rundungen, Schatten, Ränder und das Verhalten unter der Maus.', 'churchtools-plugin')
-            . '</p>';
     }
 
     /**
@@ -386,19 +384,19 @@ final class DesignTab
         return [
             'standard' => [
                 'label' => __('Standard', 'churchtools-plugin'),
-                'description' => __('Weiche Rundungen, ruhiger Schatten, umrandetes Kalender-Etikett. Die bisherige Optik – wer nichts umstellt, bekommt genau das.', 'churchtools-plugin'),
+                'description' => __('Weiche Rundungen, ruhiger Schatten, umrandetes Etikett.', 'churchtools-plugin'),
             ],
             'ruhig' => [
                 'label' => __('Ruhig', 'churchtools-plugin'),
-                'description' => __('Zurückhaltend und architektonisch: feine Linien statt Schatten, fast keine Rundung, keine Bewegung beim Überfahren. Der Kalendername steht als farbiger Text da.', 'churchtools-plugin'),
+                'description' => __('Feine Linien statt Schatten, fast keine Rundung.', 'churchtools-plugin'),
             ],
             'warm' => [
                 'label' => __('Warm', 'churchtools-plugin'),
-                'description' => __('Großzügig und einladend: starke Rundungen, ein weicherer Schatten, mehr Luft zwischen den Kacheln, gefülltes Kalender-Etikett. Beim Überfahren hebt sich die Kachel und das Bild zoomt leicht.', 'churchtools-plugin'),
+                'description' => __('Starke Rundungen, mehr Luft, gefülltes Etikett.', 'churchtools-plugin'),
             ],
             'strukturiert' => [
                 'label' => __('Strukturiert', 'churchtools-plugin'),
-                'description' => __('Kontrastreich und redaktionell: rechtwinklig, ohne Schatten, dafür eine kräftige Kante in der Kalenderfarbe und deutliche Trennlinien.', 'churchtools-plugin'),
+                'description' => __('Rechtwinklig, ohne Schatten, kräftige Kante in Kalenderfarbe.', 'churchtools-plugin'),
             ],
         ];
     }
@@ -452,25 +450,6 @@ final class DesignTab
         echo '</div>';
     }
 
-    /**
-     * Der Vorrang zwischen Vorlage und Einzeleinstellung ist die eine Regel,
-     * die man hier kennen muss — sie steht deshalb dort, wo man sie braucht,
-     * und nicht in der Beschreibung eines der drei Felder.
-     */
-    public static function renderLookIntro(): void
-    {
-        echo '<p class="description">'
-            . esc_html__('Setzt sich gegen die Vorlage durch – „Eckig“ ergibt eckige Ecken auch in einer Vorlage mit runden.', 'churchtools-plugin')
-            . '</p>';
-    }
-
-    public static function renderListIntro(): void
-    {
-        echo '<p class="description">'
-            . esc_html__('Wie viel Liste und Grid auf einmal laden und was „Weitere Termine laden“ nachholt.', 'churchtools-plugin')
-            . '</p>';
-    }
-
     public static function renderCornerStyleField(): void
     {
         $current = Settings::get()['corner_style'];
@@ -488,6 +467,8 @@ final class DesignTab
                 esc_html($label)
             );
         }
+
+        echo '<p class="description">' . esc_html__('Gilt auch gegen die Vorlage.', 'churchtools-plugin') . '</p>';
     }
 
     /**
@@ -513,7 +494,7 @@ final class DesignTab
             (int) LiveBadge::MAX_LABEL_LENGTH
         );
         echo '<p class="description">'
-            . esc_html__('Steht neben dem Namen, solange ein Termin gerade stattfindet – in allen Ansichten. Leer lassen schaltet das Kennzeichen ab.', 'churchtools-plugin')
+            . esc_html__('Leer schaltet das Kennzeichen ab.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -539,7 +520,7 @@ final class DesignTab
             );
         }
         echo '<p class="description">'
-            . esc_html__('Angehakte Felder erscheinen nicht auf der Kachel, der Titel bleibt immer. Für Popup und eigene Seite gilt „Aufbau der Detailansicht“.', 'churchtools-plugin')
+            . esc_html__('Gilt nur für die Kachel.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -563,7 +544,7 @@ final class DesignTab
         }
         echo '</select>';
         echo '<p class="description">'
-            . esc_html__('Für Grid-Kachel und „Nächster Termin“ – die Liste zeigt kein Bild.', 'churchtools-plugin')
+            . esc_html__('Die Liste zeigt kein Bild.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -604,7 +585,7 @@ final class DesignTab
             esc_html__('Zurücksetzen', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Für Icons, Datumsbadges, Ränder und aktive Eventfinder-Buttons. Termine mit eigener Kalenderfarbe behalten diese.', 'churchtools-plugin')
+            . esc_html__('Kalenderfarben gehen vor.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -639,9 +620,6 @@ final class DesignTab
             esc_attr(Settings::defaults()['button_color']),
             esc_html__('Zurücksetzen', 'churchtools-plugin')
         );
-        echo '<p class="description">'
-            . esc_html__('Füllung von Eventfinder-, Nachlade- und Schließen-Button, wenn ausgewählt oder unter der Maus. Die Schrift darauf wird automatisch schwarz oder weiß.', 'churchtools-plugin')
-            . '</p>';
     }
 
     public static function renderClickBehaviorField(): void
@@ -662,9 +640,6 @@ final class DesignTab
                 esc_html($label)
             );
         }
-        echo '<p class="description">'
-            . esc_html__('Gilt überall, wo Termine eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Termine → Einbinden“).', 'churchtools-plugin')
-            . '</p>';
     }
 
     /**
@@ -693,17 +668,14 @@ final class DesignTab
 
         if ($current > 0 && get_post_status($current) === 'publish') {
             printf(
-                '<p class="description">%s <code>%s</code></p>',
+                '<p class="ctp-note">%s <code>%s</code></p>',
                 esc_html__('Termine liegen dann unter:', 'churchtools-plugin'),
                 esc_html(trailingslashit((string) get_permalink($current)) . 'gottesdienst-06-09-2026/')
             );
         }
 
         echo '<p class="description">'
-            . esc_html__('Die Seite selbst bleibt, wie sie ist; nur mit angehängtem Termin zeigt sie diesen. Alte Termin-Adressen leiten weiter.', 'churchtools-plugin')
-            . '</p>';
-        echo '<p class="description">'
-            . esc_html__('Empfohlen – ohne sie steht die Terminseite außerhalb der Vorlage des Themes. Startseite und Beitragsseite stehen nicht zur Wahl.', 'churchtools-plugin')
+            . esc_html__('Ohne Seite fehlt die Vorlage des Themes.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -761,9 +733,6 @@ final class DesignTab
             checked(!empty($settings['card_signup_enabled']), true, false),
             esc_html__('Auch in Liste und Kacheln anzeigen', 'churchtools-plugin')
         );
-        echo '<p class="description">'
-            . esc_html__('Nur bei Terminen mit öffentlicher Anmeldegruppe in ChurchTools; führt auf deren Anmeldeseite. Freie Plätze stehen daneben.', 'churchtools-plugin')
-            . '</p>';
     }
 
     /**
@@ -814,12 +783,6 @@ final class DesignTab
             checked(!empty(Settings::get()['detail_share_enabled']), true, false),
             esc_html__('„Teilen“-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
         );
-        echo '<p class="description">'
-            . esc_html__('Öffnet auf dem Telefon das Teilen-Menü, am Rechner kopiert er die Adresse. Ohne Drittanbieter-Skript und ohne Zählpixel.', 'churchtools-plugin')
-            . '</p>';
-        echo '<p class="description">'
-            . esc_html__('Nur in der Detailansicht, nicht auf den Kacheln – wo genau, legt die Reihenfolge darunter fest.', 'churchtools-plugin')
-            . '</p>';
     }
 
     /** Das Häkchen für „Weitere Informationen", den Link des Termins (siehe Sync\EventLink). */
@@ -832,9 +795,6 @@ final class DesignTab
             checked(!empty(Settings::get()['detail_link_enabled']), true, false),
             esc_html__('„Weitere Informationen“-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
         );
-        echo '<p class="description">'
-            . esc_html__('Führt zur Adresse im Feld „Link“ des Termins. Interne ChurchTools-Seiten lässt das Plugin weg, Besucher sähen dort nur die Anmeldung.', 'churchtools-plugin')
-            . '</p>';
     }
 
     /** Das Häkchen für den Kartenlink am Ort (siehe Frontend\MapLink). */
@@ -848,7 +808,7 @@ final class DesignTab
             esc_html__('Beim Ort eines Termins und beim Treffpunkt einer Gruppe einen Link zu Google Maps anzeigen', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Nur, wenn ChurchTools eine Straße oder Koordinaten kennt. Es wird keine Karte eingebettet: Daten gehen erst beim Klick an Google.', 'churchtools-plugin')
+            . esc_html__('Daten gehen erst beim Klick an Google.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -867,10 +827,7 @@ final class DesignTab
             esc_html__('„Importieren"-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Lädt den Termin als Kalenderdatei herunter, die Handy, Outlook und Thunderbird direkt öffnen.', 'churchtools-plugin')
-            . '</p>';
-        echo '<p class="description">'
-            . esc_html__('Eine Momentaufnahme: Spätere Änderungen kommen erst mit erneutem Herunterladen im Kalender an.', 'churchtools-plugin')
+            . esc_html__('Spätere Änderungen kommen dabei nicht an.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -895,10 +852,7 @@ final class DesignTab
             esc_html__('„Abonnieren"-Button in Popup und eigener Terminseite anzeigen', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Trägt alle künftigen Termine dauerhaft in den Kalender des Besuchers ein – Verschiebungen und Absagen kommen von selbst an.', 'churchtools-plugin')
-            . '</p>';
-        echo '<p class="description">'
-            . esc_html__('Zwei Buttons passen nebeneinander, drei werden im Popup eng. Wer diesen einschaltet, schaltet „Importieren“ am besten ab.', 'churchtools-plugin')
+            . esc_html__('Änderungen und Absagen kommen von selbst an.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -938,10 +892,11 @@ final class DesignTab
             class="ctp-order-list"
             data-default-order="<?php echo esc_attr(implode(',', DetailDesign::DEFAULT_ORDER)); ?>"
         >
-            <?php foreach ($order as $key) : ?>
+            <?php foreach (array_values($order) as $position => $key) : ?>
                 <li draggable="true" data-key="<?php echo esc_attr($key); ?>" class="ctp-order-item">
                     <span class="dashicons dashicons-menu" aria-hidden="true"></span>
-                    <?php echo esc_html($labels[$key] ?? $key); ?>
+                    <span class="ctp-order-item__label"><?php echo esc_html($labels[$key] ?? $key); ?></span>
+                    <?php self::renderMoveButtons($labels[$key] ?? $key, $position === 0, $position === count($order) - 1); ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -957,7 +912,7 @@ final class DesignTab
             </button>
         </p>
         <p class="description">
-            <?php esc_html_e('Reihenfolge der Felder in Popup und eigener Seite, per Drag&Drop änderbar (Maus oder Trackpad, nicht per Touch).', 'churchtools-plugin'); ?>
+            <?php esc_html_e('Zum Sortieren ziehen.', 'churchtools-plugin'); ?>
         </p>
         <?php
     }
@@ -988,10 +943,10 @@ final class DesignTab
         // erscheint; ein Beispiel-Termin am 24.12. laeuft ohnehin nie gerade.
         $liveLabel = LiveBadge::sanitizeLabel((string) $settings['live_label']);
         ?>
-        <div class="ctp-panel">
+        <div class="ctp-panel ctp-split__aside">
             <h2><?php esc_html_e('Vorschau', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Vorschau als Grid-Kachel – die Einstellung gilt gleichermaßen für Grid, Liste und „Nächster Termin“.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Gilt auch für Liste und „Nächster Termin“.', 'churchtools-plugin'); ?>
             </p>
             <div class="ctp-events ctp-events--grid ctp-design-preview-frame <?php echo esc_attr(DesignPreset::bodyClass((string) $settings['design_preset'])); ?>" id="ctp-design-preview" style="<?php echo esc_attr($style); ?>">
                 <ul class="ctp-events__list">
@@ -1130,11 +1085,8 @@ final class DesignTab
          */
         $clickBehavior = (string) $settings['click_behavior'];
         ?>
-        <div class="ctp-panel">
+        <div class="ctp-panel ctp-split__aside">
             <h2><?php esc_html_e('Vorschau Detailansicht', 'churchtools-plugin'); ?></h2>
-            <p class="description">
-                <?php esc_html_e('Gilt für Popup und eigene Seite gleichermaßen – nur der Rahmen darum unterscheidet sie.', 'churchtools-plugin'); ?>
-            </p>
             <div class="ctp-design-preview-backdrop">
                 <div
                     class="ctp-events ctp-events__detail ctp-design-preview-frame <?php echo esc_attr(DesignPreset::bodyClass((string) $settings['design_preset'])); ?>"

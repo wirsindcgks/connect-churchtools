@@ -8,7 +8,7 @@ const path = require('path');
 const { test, expect } = require('@playwright/test');
 
 const AXE = require.resolve('axe-core/axe.min.js');
-const WIDTHS = [1440, 1024, 782, 390];
+const WIDTHS = [1920, 1440, 1024, 782, 390];
 const AREAS = ['', '-events', '-groups', '-posts', '-settings'].map((area) => `churchtools-plugin${area}`);
 
 const admin = (page, query = '') => `/wp-admin/admin.php?page=${page}${query}`;
@@ -471,7 +471,30 @@ for (const [page_, tab, button] of [
 	});
 }
 
-test('Backend: Raeume - die Speicherleiste endet auf den Kanten der Karten', async ({ page }) => {
+test('Backend: Update-Pruefung fragt bei offenen Aenderungen nach', async ({ page }) => {
+	const dialogs = [];
+	page.on('dialog', (dialog) => {
+		dialogs.push(dialog.message());
+
+		return dialog.dismiss();
+	});
+
+	await page.goto(admin('churchtools-plugin-settings', '&tab=updates'));
+	await page.locator('.ctp-settings-form input[type="checkbox"]').first().click();
+	await page.locator('#ctp-check-updates').click();
+	expect(dialogs).toHaveLength(1);
+	await expect(page.locator('#ctp-check-updates')).toBeEnabled();
+});
+
+test('Backend: Design - ohne Klickverhalten bleibt keine leere Vorschauspalte', async ({ page }) => {
+	await page.goto(admin('churchtools-plugin-settings', '&tab=design&section=detail'));
+	await page.locator('.ctp-design-click-input[value="none"]').check({ force: true });
+	await expect(page.locator('.ctp-split__aside')).toBeHidden();
+	const [frame, main] = await page.evaluate(() => ['.ctp-frame', '.ctp-split__main'].map((selector) => document.querySelector(selector).getBoundingClientRect().right));
+	expect(Math.abs(frame - main)).toBeLessThanOrEqual(2);
+});
+
+test('Backend: Raeume - die Speicherleiste endet auf den Kanten des Rahmens', async ({ page }) => {
 	await page.goto(rooms());
 
 	const edges = (selector) => page.locator(selector).first().evaluate((element) => {
@@ -480,7 +503,7 @@ test('Backend: Raeume - die Speicherleiste endet auf den Kanten der Karten', asy
 		return [left, right];
 	});
 
-	expect(await edges('.ctp-save-bar')).toEqual(await edges('.ctp-split__main > .ctp-panel'));
+	expect(await edges('.ctp-save-bar')).toEqual(await edges('.ctp-frame'));
 });
 
 test('Backend: Raeume - ein Hauptknopf, kein Ueberlauf', async ({ page }) => {
@@ -576,7 +599,7 @@ test('Backend: Raeume - Speichern behaelt Schalter und Auswahl', async ({ page }
 test('Backend: Raeume - kein Ueberlauf, Vorschau daneben oder darunter, axe', async ({ page }) => {
 	await page.goto(rooms());
 
-	for (const width of [1920, ...WIDTHS]) {
+	for (const width of WIDTHS) {
 		await page.setViewportSize({ width, height: 900 });
 		expect.soft(await overflow(page), `${width}`).toBe('');
 
@@ -597,4 +620,139 @@ test('Backend: Raeume - kein Ueberlauf, Vorschau daneben oder darunter, axe', as
 	});
 
 	expect(found).toEqual([]);
+});
+
+test('Backend: Rahmen und Speicherleiste stehen auf jedem Reiter auf denselben Kanten', async ({ page }) => {
+	test.setTimeout(240000);
+	const urls = await tabs(page);
+
+	await page.goto(admin('churchtools-plugin-settings', '&tab=design'));
+	urls.push(...await page.locator('a.ctp-subtab:not(.ctp-subtab--active)')
+		.evaluateAll((elements) => elements.map((element) => element.href)));
+
+	const found = [];
+	const reference = {};
+	for (const url of urls) {
+		await page.goto(url);
+		for (const width of [1920, 1440, 1024, 390]) {
+			await page.setViewportSize({ width, height: 900 });
+			const edges = await page.evaluate(() => ['.ctp-frame', '.ctp-save-bar'].map((selector) => (
+				[...document.querySelectorAll(selector)].map((element) => {
+					const { left, right } = element.getBoundingClientRect();
+
+					return `${Math.round(left)}-${Math.round(right)}`;
+				})
+			)));
+			const [frames, bars] = edges;
+
+			reference[width] = reference[width] || frames[0];
+			if (frames.length !== 1 || [...frames, ...bars].some((edge) => edge !== reference[width])) {
+				found.push(`${label(url)} | ${width} | Rahmen ${frames} | Leiste ${bars} | erwartet ${reference[width]}`);
+			}
+		}
+	}
+
+	expect(found).toEqual([]);
+});
+
+// Wie viele Spalten: verschiedene linke Kanten.
+const columns = (page, selector) => page.locator(selector)
+	.evaluateAll((elements) => new Set(elements.map((element) => Math.round(element.getBoundingClientRect().left))).size);
+
+for (const [name, area, tab, selector] of [
+	['Synchronisation', 'events', 'sync', '.ctp-panel--columns .form-table tr'],
+	['Verbindung', 'settings', 'connection', '.ctp-panel--pair > h2'],
+]) {
+	test(`Backend: ${name} - zwei Spalten breit, eine schmal`, async ({ page }) => {
+		await page.goto(admin(`churchtools-plugin-${area}`, `&tab=${tab}`));
+
+		await page.setViewportSize({ width: 1920, height: 900 });
+		expect(await columns(page, selector)).toBe(2);
+		await page.setViewportSize({ width: 390, height: 900 });
+		expect(await columns(page, selector)).toBe(1);
+	});
+}
+
+test('Backend: Tags - die Vorschau folgt den Schaltern', async ({ page }) => {
+	await page.goto(admin('churchtools-plugin-events', '&tab=tags'));
+	const form = page.locator('form.ctp-settings-form');
+	const boxes = page.locator('.ctp-tile-grid input[type="checkbox"]');
+	const shown = page.locator('.ctp-tag-preview .ctp-events__tag:visible');
+	const all = await boxes.count();
+
+	await expect(shown).toHaveCount(all);
+	await boxes.first().click();
+	await expect(shown).toHaveCount(all - 1);
+	await expect(form).toHaveClass(DIRTY);
+	await expect(page.locator('#ctp-tag-preview-none')).toBeHidden();
+	await boxes.first().click();
+	await expect(shown).toHaveCount(all);
+	await expect(form).not.toHaveClass(DIRTY);
+
+	for (let index = 0; index < all; index++) {
+		await boxes.nth(index).click();
+	}
+	await expect(shown).toHaveCount(0);
+	await expect(page.locator('#ctp-tag-preview-none')).toBeVisible();
+
+	for (const width of WIDTHS) {
+		await page.setViewportSize({ width, height: 900 });
+		const main = await page.locator('.ctp-split__main').boundingBox();
+		const aside = await page.locator('.ctp-split__aside').boundingBox();
+		expect.soft(aside.x > main.x + main.width - 2, `daneben bei ${width}`).toBe(width >= 1280);
+	}
+});
+
+for (const [section, id] of [['tile', 'ctp-design-order'], ['detail', 'ctp-design-detail-order']]) {
+	test(`Backend: Design - Reihenfolge per Knopf und Tastatur (${section})`, async ({ page }) => {
+		await page.goto(admin('churchtools-plugin-settings', `&tab=design&section=${section}`));
+		const form = page.locator('form.ctp-settings-form');
+		const items = page.locator(`#${id} li[data-key]`);
+		const keys = () => items.evaluateAll((list) => list.map((item) => item.dataset.key));
+		const input = page.locator(`#${id}-input`);
+		const before = await keys();
+		const count = before.length;
+
+		await expect(items.first().locator('[data-move="up"]')).toBeDisabled();
+		await expect(items.last().locator('[data-move="down"]')).toBeDisabled();
+
+		const first = page.locator(`#${id} li[data-key="${before[0]}"]`);
+		await first.locator('[data-move="down"]').focus();
+		await page.keyboard.press('Enter');
+		expect((await keys()).slice(0, 2)).toEqual([before[1], before[0]]);
+		await expect(input).toHaveValue((await keys()).join(','));
+		await expect(first.locator('[data-move="down"]')).toBeFocused();
+		await expect(form).toHaveClass(DIRTY);
+		await expect(page.locator('.ctp-save-bar__dirty')).toBeVisible();
+
+		await first.locator('[data-move="up"]').click();
+		expect(await keys()).toEqual(before);
+		await expect(form).not.toHaveClass(DIRTY);
+		// Am Rand ist der Knopf gesperrt, der Fokus steht auf dem anderen.
+		await expect(first.locator('[data-move="down"]')).toBeFocused();
+
+		for (let step = 1; step < count; step++) {
+			await page.keyboard.press('Space');
+		}
+		expect((await keys())[count - 1]).toBe(before[0]);
+		await expect(first.locator('[data-move="up"]')).toBeFocused();
+		await expect(first.locator('[data-move="down"]')).toBeDisabled();
+
+		const box = await first.locator('[data-move="up"]').boundingBox();
+		expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+	});
+}
+
+test('Backend: Kalender - das Icon folgt der Farbe', async ({ page }) => {
+	await page.goto(calendars());
+	const card = page.locator('.ctp-calendar-card[data-id="1"]');
+	const icon = card.locator('.ctp-tile__icon');
+
+	await expect(icon).toHaveCSS('color', 'rgb(31, 95, 139)');
+	await card.locator('.ctp-color-hex').fill('#123456');
+	await expect(icon).toHaveCSS('color', 'rgb(18, 52, 86)');
+	await card.locator('.ctp-color-input').fill('#654321');
+	await expect(icon).toHaveCSS('color', 'rgb(101, 67, 33)');
+	await card.locator('.ctp-color-reset').click();
+	await expect(icon).toHaveCSS('color', 'rgb(51, 102, 153)');
 });

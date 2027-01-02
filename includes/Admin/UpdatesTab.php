@@ -61,118 +61,132 @@ final class UpdatesTab
         $hasUpdate = $update['version'] !== null && version_compare($update['version'], CTP_VERSION, '>');
         $releases = self::changelogReleases();
         ?>
-        <div class="ctp-panel">
-            <h2><?php esc_html_e('Plugin-Updates über GitHub', 'churchtools-plugin'); ?></h2>
-            <?php
-            SettingsPage::renderActionBar(
-                'ctp-check-updates',
-                __('Jetzt auf Updates prüfen', 'churchtools-plugin'),
-                __('Verwirft die zwischengespeicherte Update-Prüfung von WordPress und fragt GitHub sofort neu.', 'churchtools-plugin')
-            );
-            ?>
+        <form method="post" action="options.php" class="ctp-settings-form">
+            <div class="ctp-frame">
+                <div class="ctp-panel">
+                    <h2><?php esc_html_e('Plugin-Updates über GitHub', 'churchtools-plugin'); ?></h2>
+                    <?php
+                    SettingsPage::renderActionBar(
+                        'ctp-check-updates',
+                        __('Jetzt auf Updates prüfen', 'churchtools-plugin'),
+                        sprintf(
+                            /* translators: 1: installed version, 2: available version or "aktuell", 3: date of the last update check */
+                            __('Installiert: %1$s · Verfügbar: %2$s · Geprüft: %3$s', 'churchtools-plugin'),
+                            CTP_VERSION,
+                            $hasUpdate ? (string) $update['version'] : __('aktuell', 'churchtools-plugin'),
+                            $update['checked'] > 0
+                                ? (string) wp_date(get_option('date_format') . ' ' . get_option('time_format'), $update['checked'])
+                                : __('noch nie', 'churchtools-plugin')
+                        ),
+                        // Den Hauptknopf stellt die Speicherleiste darunter.
+                        false
+                    );
+                    ?>
 
-            <?php if ($hasUpdate) : ?>
-                <div class="notice notice-warning inline">
-                    <p>
+                    <?php if ($hasUpdate) : ?>
+                        <div class="notice notice-warning inline">
+                            <p>
+                                <?php
+                                printf(
+                                    /* translators: %s: newer version number available via GitHub */
+                                    esc_html__('Version %s steht bereit.', 'churchtools-plugin'),
+                                    esc_html((string) $update['version'])
+                                );
+                                ?>
+                                <a href="<?php echo esc_url(admin_url('plugins.php')); ?>">
+                                    <?php esc_html_e('Zur Plugins-Übersicht', 'churchtools-plugin'); ?>
+                                </a>
+                            </p>
+                        </div>
+                    <?php endif; ?>
+
+                    <p class="description">
                         <?php
                         printf(
-                            /* translators: %s: newer version number available via GitHub */
-                            esc_html__('Version %s steht bereit. Einspielen lässt sie sich über die Plugins-Übersicht von WordPress.', 'churchtools-plugin'),
-                            esc_html((string) $update['version'])
+                            /* translators: %s: link to the plugin's GitHub repository */
+                            esc_html__('Updates kommen von %s.', 'churchtools-plugin'),
+                            '<a href="' . esc_url(self::REPO_URL) . '" target="_blank" rel="noopener noreferrer">GitHub</a>'
                         );
                         ?>
-                        <a href="<?php echo esc_url(admin_url('plugins.php')); ?>">
-                            <?php esc_html_e('Zur Plugins-Übersicht', 'churchtools-plugin'); ?>
+                    </p>
+
+                    <p class="ctp-quicklinks">
+                        <a href="<?php echo esc_url(self::REPO_URL); ?>" target="_blank" rel="noopener noreferrer">
+                            <span class="dashicons dashicons-randomize" aria-hidden="true"></span>
+                            <?php esc_html_e('Repository auf GitHub', 'churchtools-plugin'); ?>
+                        </a>
+                        <a href="<?php echo esc_url(self::REPO_URL . 'releases'); ?>" target="_blank" rel="noopener noreferrer">
+                            <span class="dashicons dashicons-media-archive" aria-hidden="true"></span>
+                            <?php esc_html_e('Alle Releases', 'churchtools-plugin'); ?>
+                        </a>
+                        <a href="<?php echo esc_url(self::REPO_URL . 'blob/main/CHANGELOG.md'); ?>" target="_blank" rel="noopener noreferrer">
+                            <span class="dashicons dashicons-media-text" aria-hidden="true"></span>
+                            <?php esc_html_e('Vollständiger Changelog', 'churchtools-plugin'); ?>
+                        </a>
+                        <a href="<?php echo esc_url(self::REPO_URL . 'issues'); ?>" target="_blank" rel="noopener noreferrer">
+                            <span class="dashicons dashicons-sos" aria-hidden="true"></span>
+                            <?php esc_html_e('Problem melden', 'churchtools-plugin'); ?>
                         </a>
                     </p>
                 </div>
-            <?php endif; ?>
 
-            <p class="description">
                 <?php
-                printf(
-                    /* translators: %s: link to the plugin's GitHub repository */
-                    esc_html__('Updates kommen aus den GitHub-Releases von %s, nicht von WordPress.org. Ein Zugangstoken ist nicht nötig.', 'churchtools-plugin'),
-                    '<a href="' . esc_url(self::REPO_URL) . '" target="_blank" rel="noopener noreferrer">wirsindcgks/connect-churchtools</a>'
-                );
+                /*
+                 * Der einzige Schalter, der das Plugin als Ganzes betrifft - Termine
+                 * und Gruppen gleichermassen. Bis 2026-09-15 stand er unter
+                 * „Events → Synchronisation", wo ihn bei den Gruppen niemand sucht.
+                 */
                 ?>
-            </p>
+                <div class="ctp-panel">
+                    <?php
+                    settings_fields(SettingsPage::PAGE_SLUG);
+                    do_settings_sections(SettingsPage::PAGE_SLUG . '_uninstall');
+                    ?>
+                </div>
 
-            <p class="ctp-quicklinks">
-                <a href="<?php echo esc_url(self::REPO_URL); ?>" target="_blank" rel="noopener noreferrer">
-                    <span class="dashicons dashicons-randomize" aria-hidden="true"></span>
-                    <?php esc_html_e('Repository auf GitHub', 'churchtools-plugin'); ?>
-                </a>
-                <a href="<?php echo esc_url(self::REPO_URL . 'releases'); ?>" target="_blank" rel="noopener noreferrer">
-                    <span class="dashicons dashicons-media-archive" aria-hidden="true"></span>
-                    <?php esc_html_e('Alle Releases', 'churchtools-plugin'); ?>
-                </a>
-                <a href="<?php echo esc_url(self::REPO_URL . 'blob/main/CHANGELOG.md'); ?>" target="_blank" rel="noopener noreferrer">
-                    <span class="dashicons dashicons-media-text" aria-hidden="true"></span>
-                    <?php esc_html_e('Vollständiger Changelog', 'churchtools-plugin'); ?>
-                </a>
-                <a href="<?php echo esc_url(self::REPO_URL . 'issues'); ?>" target="_blank" rel="noopener noreferrer">
-                    <span class="dashicons dashicons-sos" aria-hidden="true"></span>
-                    <?php esc_html_e('Problem melden', 'churchtools-plugin'); ?>
-                </a>
-            </p>
-        </div>
+                <?php if ($releases !== []) : ?>
+                    <div class="ctp-panel">
+                        <h2><?php esc_html_e('Änderungen der letzten Versionen', 'churchtools-plugin'); ?></h2>
+                        <?php foreach ($releases as $release) : ?>
+                            <div class="ctp-release">
+                                <h3 class="ctp-release__head">
+                                    <span class="ctp-release__version">
+                                        <?php echo esc_html($release['version']); ?>
+                                    </span>
+                                    <?php if ($release['version'] === CTP_VERSION) : ?>
+                                        <span class="ctp-release__badge"><?php esc_html_e('installiert', 'churchtools-plugin'); ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($release['date'] !== '') : ?>
+                                        <span class="ctp-release__date"><?php echo esc_html($release['date']); ?></span>
+                                    <?php endif; ?>
+                                </h3>
+                                <?php if ($release['items'] === []) : ?>
+                                    <p class="ctp-empty-state"><?php esc_html_e('Keine Stichpunkte hinterlegt.', 'churchtools-plugin'); ?></p>
+                                <?php else : ?>
+                                    <ul class="ctp-changelog-excerpt ctp-changelog-excerpt--full">
+                                        <?php foreach ($release['items'] as $item) : ?>
+                                            <li>
+                                                <strong><?php echo esc_html($item['lead']); ?></strong>
+                                                <?php if ($item['text'] !== '') : ?>
+                                                    <span class="ctp-release__detail"><?php echo esc_html($item['text']); ?></span>
+                                                <?php endif; ?>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
-        <?php
-        /*
-         * Der einzige Schalter, der das Plugin als Ganzes betrifft - Termine
-         * und Gruppen gleichermassen. Bis 2026-09-15 stand er unter
-         * „Events → Synchronisation", wo ihn bei den Gruppen niemand sucht.
-         */
-        ?>
-        <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php
-                settings_fields(SettingsPage::PAGE_SLUG);
-                do_settings_sections(SettingsPage::PAGE_SLUG . '_uninstall');
-                ?>
+                <div class="ctp-panel">
+                    <p class="ctp-note ctp-independence">
+                        <?php esc_html_e('Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.', 'churchtools-plugin'); ?>
+                    </p>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
-
-        <?php if ($releases !== []) : ?>
-            <div class="ctp-panel">
-                <h2><?php esc_html_e('Änderungen der letzten Versionen', 'churchtools-plugin'); ?></h2>
-                <?php foreach ($releases as $release) : ?>
-                    <div class="ctp-release">
-                        <h3 class="ctp-release__head">
-                            <span class="ctp-release__version">
-                                <?php echo esc_html($release['version']); ?>
-                            </span>
-                            <?php if ($release['version'] === CTP_VERSION) : ?>
-                                <span class="ctp-release__badge"><?php esc_html_e('installiert', 'churchtools-plugin'); ?></span>
-                            <?php endif; ?>
-                            <?php if ($release['date'] !== '') : ?>
-                                <span class="ctp-release__date"><?php echo esc_html($release['date']); ?></span>
-                            <?php endif; ?>
-                        </h3>
-                        <?php if ($release['items'] === []) : ?>
-                            <p class="ctp-empty-state"><?php esc_html_e('Keine Stichpunkte hinterlegt.', 'churchtools-plugin'); ?></p>
-                        <?php else : ?>
-                            <ul class="ctp-changelog-excerpt ctp-changelog-excerpt--full">
-                                <?php foreach ($release['items'] as $item) : ?>
-                                    <li>
-                                        <strong><?php echo esc_html($item['lead']); ?></strong>
-                                        <?php if ($item['text'] !== '') : ?>
-                                            <span class="ctp-release__detail"><?php echo esc_html($item['text']); ?></span>
-                                        <?php endif; ?>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-
-        <p class="description ctp-independence">
-            <?php esc_html_e('Connect ChurchTools ist ein unabhängiges Projekt und steht in keiner Verbindung zur ChurchTools Innovations GmbH, der Herstellerin von ChurchTools. ChurchTools ist eine Marke der ChurchTools Innovations GmbH.', 'churchtools-plugin'); ?>
-        </p>
         <?php
     }
 
@@ -284,7 +298,8 @@ final class UpdatesTab
             return ['lead' => mb_strimwidth($line, 0, 200, '…'), 'text' => ''];
         }
 
-        $lead = trim($matches[1]);
+        // „**Eigene Seite je Gruppe,** zum …": Das Komma gehoert zur Naht.
+        $lead = rtrim(trim($matches[1]), ',;');
         // Fuehrende Satzzeichen des Uebergangs (":" oder ",") gehoeren zur
         // Naht, nicht zum Folgesatz.
         $text = trim((string) preg_replace('/^[\s:,–-]+/u', '', $matches[2]));

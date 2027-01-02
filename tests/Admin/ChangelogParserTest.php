@@ -92,6 +92,11 @@ final class ChangelogParserTest extends TestCase
         $this->assertSame('Ohne Punkt geschrieben.', $this->split('**Ohne Punkt geschrieben** Erklärung.')['lead']);
     }
 
+    public function testDropsTheCommaAtTheSeam(): void
+    {
+        $this->assertSame('Eigene Seite je Gruppe.', $this->split('**Eigene Seite je Gruppe,** zum Verschicken.')['lead']);
+    }
+
     /**
      * Eine Zeile ohne fetten Satz am Anfang kann trotzdem eine Fettung
      * mittendrin haben. Die stand im Backend eine Zeit lang als „**" da, weil

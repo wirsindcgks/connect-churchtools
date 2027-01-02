@@ -96,7 +96,7 @@ final class RoomsPageTest extends TestCase
         $this->assertSame(['2', '3', '1'], $chips[2]);
         $this->assertSame(['true', 'true', 'false'], $chips[1]);
         $this->assertStringContainsString('data-empty="Kein Ort">Saal, Küche</span>', $html);
-        preg_match('/<div class="ctp-panel ctp-split__aside.*?<\/form>/s', $html, $aside);
+        preg_match('/<div class="ctp-panel ctp-split__aside.*?<div class="ctp-save-bar">/s', $html, $aside);
         $this->assertStringNotContainsString('name="', $aside[0] ?? 'name="');
     }
 

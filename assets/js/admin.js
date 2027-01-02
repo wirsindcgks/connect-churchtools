@@ -409,6 +409,34 @@
 	})();
 
 	/*
+	 * Die Vorschau im Tab „Tags": Alle bekannten Tags stehen in der Kachel,
+	 * sichtbar sind die eingeschalteten.
+	 */
+	(function () {
+		var preview = document.querySelector('.ctp-tag-preview .ctp-events__tags');
+
+		if (!preview) {
+			return;
+		}
+
+		var form = preview.closest('form');
+		var none = document.getElementById('ctp-tag-preview-none');
+
+		function update() {
+			var any = false;
+
+			Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"][data-tag]'), function (box) {
+				preview.querySelector('[data-tag="' + box.dataset.tag + '"]').hidden = !box.checked;
+				any = any || box.checked;
+			});
+			none.hidden = any;
+		}
+
+		form.addEventListener('change', update);
+		window.addEventListener('pageshow', update);
+	})();
+
+	/*
 	 * Die beiden Knoepfe des Bereichs „Gruppen" („Homepages" und
 	 * „Synchronisation", dazu die Uebersicht). Gleiches Muster wie
 	 * „Kalender laden" und „Jetzt synchronisieren", nur ohne Instanz- und
@@ -555,6 +583,17 @@
 		button.hidden = hide;
 	}
 
+	// Das Icon im Kopf der Karte traegt die Farbe aus dem Feld darunter.
+	function ctpSyncColorIcon(field) {
+		var swatch = field.querySelector('.ctp-color-input');
+		var icon = field.closest('.ctp-calendar-card')?.querySelector('.ctp-tile__icon');
+
+		if (swatch && icon) {
+			icon.classList.add('ctp-tile__icon--colored');
+			icon.style.setProperty('--ctp-icon-color', swatch.value);
+		}
+	}
+
 	document.querySelectorAll('.ctp-calendar-card .ctp-color-field').forEach(function (field) {
 		var swatch = field.querySelector('.ctp-color-input');
 		var hex = field.querySelector('.ctp-color-hex');
@@ -581,6 +620,7 @@
 				hex.value = event.target.value;
 			}
 			ctpSyncColorReset(field);
+			ctpSyncColorIcon(field);
 
 			return;
 		}
@@ -681,6 +721,10 @@
 	});
 
 	document.getElementById('ctp-check-updates')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-check-updates-result');
 		button.disabled = true;

@@ -53,10 +53,8 @@ final class RoomsTab
         $compact = count($resources) > self::COMPACT_ABOVE;
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <?php if ($resources !== []) : ?>
-                <div class="ctp-split">
-                <div class="ctp-split__main">
-            <?php endif; ?>
+            <div class="ctp-frame<?php echo $resources === [] ? '' : ' ctp-split'; ?>">
+            <div<?php echo $resources === [] ? '' : ' class="ctp-split__main"'; ?>>
             <div class="ctp-panel">
                 <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
                 <h2 id="ctp-rooms-heading"><?php esc_html_e('Räume als Ort', 'churchtools-plugin'); ?></h2>
@@ -133,9 +131,7 @@ final class RoomsTab
                                     >
                                     <span class="ctp-tile__name"><?php echo esc_html($resource['name']); ?></span>
                                     <?php if (!$compact) : ?>
-                                        <span class="ctp-tile__icon" aria-hidden="true">
-                                            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M3 17.5h14M5.5 17.5v-15h9v15"/><path d="M11.75 10h.5" stroke-linecap="round"/></svg>
-                                        </span>
+                                        <?php SettingsPage::renderTileIcon('door'); ?>
                                     <?php endif; ?>
                                 </label>
                             </li>
@@ -160,12 +156,12 @@ final class RoomsTab
             <?php if ($resources !== []) : ?>
                 <?php self::renderModeCard(); ?>
             <?php endif; ?>
-            <?php SettingsPage::renderSaveBar(); ?>
+            </div>
             <?php if ($resources !== []) : ?>
-                </div>
                 <?php self::renderPreview($resources); ?>
-                </div>
             <?php endif; ?>
+            </div>
+            <?php SettingsPage::renderSaveBar(); ?>
         </form>
         <?php
     }

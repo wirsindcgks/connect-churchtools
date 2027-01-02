@@ -76,27 +76,24 @@ derselben Stelle.*
 
 1. Kopf: nur der Titel.
 2. Reiter, darunter Kennzahlen, wo sie helfen. Dann Warnungen.
-3. Eine Karte je Thema: Überschrift, höchstens ein Satz, darunter der Knopf („… laden“, „Jetzt synchronisieren“) mit seinem Stand, dann der
+3. Ein gemeinsamer Rahmen (`.ctp-frame`) in voller Seitenbreite, auf jeder Seite gleich (Nutzer, 2027-01-02). Darin ein Abschnitt je Thema,
+   durch Linien getrennt: Überschrift, höchstens ein Satz, darunter der Knopf („… laden“, „Jetzt synchronisieren“) mit seinem Stand, dann der
    Inhalt. Ein- und Auswahl als Kacheln, eingeschaltete in der Akzentfarbe hervorgehoben, der Schalter direkt neben dem Namen.
-   Rechts eine Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
+   Rechts im selben Rahmen eine abgeteilte Spalte mit Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
    2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
-4. Speicherleiste als Karte auf den Kanten der Einstellungen, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum
+4. Speicherleiste als Karte auf den Kanten des Rahmens, auch unter der Vorschau, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum
    Einstellen. Mit offenen Änderungen tönt sie sich leicht gelb, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
 5. Breite (Nutzer, 2027-01-02): Die Seite wächst mit dem Fenster bis 1760 px, die Vorschau von 340 auf 440 px, Kacheln stehen je nach Platz
    zu zweit oder zu dritt. Felder auf Einstellungsseiten stehen ab genügend Platz in zwei Spalten statt in einer langen Spalte mit Leere
    rechts. Lesetext bleibt auf Lesemaß.
 
-**Reihenfolge:** (a) gemeinsame Bausteine und „Räume“ als Muster, dem Nutzer zeigen; (b) Tags, Kalender, Homepages; (c) Übersicht und
-Synchronisation; (d) Listen, Einbinden, Eigene Seiten, Einstellungen mit Design; (e) Texte und Bilder der Anleitung.
+**Stand 2027-01-02: umgesetzt und geprüft,** alle Reiter nach diesem Bauplan. Dazu Icons rechts in den Kacheln (Tür, Etikett in der Farbe des
+Tags, Kalender in der Kalenderfarbe, Haus), die Übersicht dreispaltig, Knöpfe „Nach oben“ und „Nach unten“ im Design-Tab, und die Rückfrage,
+bevor ein Knopf die Seite mit offenen Änderungen neu lädt. Höchstens ein Satz je Einstellung hält `tests/Admin/ShortTextTest.php` fest, den
+Rahmen `tests-browser/admin.spec.js`. `docs/screenshots/` zeigt kein Backend, dort war nichts zu erneuern.
 
-- Räume: Auswahl und „Wenn mehrere Räume gebucht sind“ als zwei Karten, die Knöpfe für Laden und Übernehmen nicht mehr übereinander.
-- Texte mit „Haken“ und „angehakt“ an die Schalter anpassen.
-- Kennzahlen entfallen auf Verbindung, Kalender, Design und den übrigen Einstellungsreitern. Was nur dort stand, zieht in den Inhalt um.
-- Übersicht ohne doppelte Angaben: Die Zahl der Termine steht heute zweimal da.
-- Alle Texte drastisch kürzen, Seite für Seite.
-- Reihenfolge im Design-Tab auch per Knopf, für Tastatur und Touch.
-- Warnung, bevor „Kalender laden“ und ähnliche Knöpfe die Seite mit ungespeicherten Änderungen neu laden.
-- Bilder in der Anleitung (`docs/screenshots/`) erneuern, soweit sie das Backend zeigen.
+Bekannte Grenzen: Die Raumvorschau bietet höchstens sechs Räume als Buchung an. Ab 13 Tags sind die Kacheln kompakt, ohne Icon und damit
+ohne Tag-Farbe.
 
 ## Offene Punkte
 
