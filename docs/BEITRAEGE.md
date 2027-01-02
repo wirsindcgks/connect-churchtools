@@ -55,7 +55,7 @@ Beispiele mit den eigenen Gruppen stehen unter *Beiträge → Einbinden*.
 Seit 2.12 kann jeder Beitrag eine eigene Adresse haben, zum Verschicken mit eigener Vorschau: `/<elternseite>/<titel>-<nummer>/`. Ab Werk aus, ein Update ändert nichts.
 
 1. Unter *ChurchTools → Beiträge → Eigene Seiten* bei „Adresse der Beitragsseiten“ eine Seite wählen, am besten die mit der Beitragsliste. Die Elternseiten der Termine und Gruppen gehen nicht.
-2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click`.
+2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click`. Ohne gewählte Seite öffnet „Eigene Seite“ das Popup.
 
 Gut zu wissen:
 

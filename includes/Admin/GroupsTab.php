@@ -129,52 +129,6 @@ final class GroupsTab
     }
 
     /**
-     * Statuszeile des Reiters „Homepages" - wie die des Reiters „Kalender".
-     *
-     * @return array<int, array{icon: string, value: string, label: string, tone?: string}>
-     */
-    public static function selectionCards(): array
-    {
-        $facts = self::facts();
-        $known = count($facts['settings']['homepages']);
-        $fetched = (string) get_option(GroupSync::HOMEPAGES_FETCHED_OPTION, '');
-
-        return [
-            [
-                'icon' => 'groups',
-                'value' => (string) $known,
-                'label' => __('Bekannte Homepages', 'churchtools-plugin'),
-            ],
-            [
-                'icon' => 'yes-alt',
-                'value' => sprintf(
-                    /* translators: 1: number of enabled group homepages, 2: total number of known group homepages */
-                    __('%1$d von %2$d', 'churchtools-plugin'),
-                    count($facts['enabled']),
-                    $known
-                ),
-                'label' => __('Zur Synchronisation aktiviert', 'churchtools-plugin'),
-                // Anders als bei den Kalendern nicht gelb ohne Auswahl: Die
-                // meisten Installationen zeigen keine Gruppen, und das ist
-                // kein Fehler.
-                'tone' => $facts['enabled'] !== [] ? 'ok' : '',
-            ],
-            [
-                'icon' => 'list-view',
-                'value' => (string) $facts['groups_from_enabled'],
-                'label' => __('Gruppen aus aktiven Homepages', 'churchtools-plugin'),
-            ],
-            [
-                'icon' => 'download',
-                'value' => $fetched !== ''
-                    ? (string) mysql2date($facts['date_format'], $fetched)
-                    : __('noch nie', 'churchtools-plugin'),
-                'label' => __('Homepage-Liste zuletzt geladen', 'churchtools-plugin'),
-            ],
-        ];
-    }
-
-    /**
      * Statuszeile des Reiters „Synchronisation" - wie die der Termine, ohne
      * Zeitraum und Aufbewahrung, die es nur dort gibt.
      *
@@ -222,36 +176,34 @@ final class GroupsTab
         $homepages = $settings['homepages'];
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
-                <h2><?php esc_html_e('Homepage-Auswahl', 'churchtools-plugin'); ?></h2>
+            <div class="ctp-frame">
+                <div class="ctp-panel">
+                    <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
+                    <h2 id="ctp-homepages-heading"><?php esc_html_e('Homepages', 'churchtools-plugin'); ?></h2>
 
-                <p class="description">
-                    <?php esc_html_e('Ersetzt den iframe einer Gruppen-Homepage. Welche Gruppen erscheinen, entscheidet die Homepage in ChurchTools. Übernommen werden Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, Plätze und Bild, auf Wunsch auch der Treffpunkt (Gruppen → Synchronisation) – keine Leiter und nichts über Personen.', 'churchtools-plugin'); ?>
-                </p>
+                    <p class="description">
+                        <?php esc_html_e('Gruppen ausgeschalteter Homepages entfernt der nächste Abgleich samt Bildern.', 'churchtools-plugin'); ?>
+                    </p>
 
-                <?php
-                SettingsPage::renderActionBar(
-                    'ctp-fetch-group-homepages',
-                    __('Homepages von ChurchTools laden', 'churchtools-plugin'),
-                    __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort.', 'churchtools-plugin'),
-                    false
-                );
-                ?>
+                    <?php
+                    $fetched = (string) get_option(GroupSync::HOMEPAGES_FETCHED_OPTION, '');
+                    SettingsPage::renderActionBar(
+                        'ctp-fetch-group-homepages',
+                        __('Homepages laden', 'churchtools-plugin'),
+                        $fetched === '' ? '' : sprintf(
+                            /* translators: %s: date and time the homepage list was last fetched */
+                            __('Zuletzt geladen: %s', 'churchtools-plugin'),
+                            (string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched)
+                        ),
+                        false,
+                        'image-rotate'
+                    );
+                    ?>
 
-                <?php if ($homepages === []) : ?>
-                    <p class="ctp-empty-state"><?php esc_html_e('Noch keine Homepages geladen.', 'churchtools-plugin'); ?></p>
-                <?php else : ?>
-                    <table class="widefat striped ctp-group-homepages">
-                        <thead>
-                            <tr>
-                                <th scope="col"><?php esc_html_e('Aktiv', 'churchtools-plugin'); ?></th>
-                                <th scope="col"><?php esc_html_e('Homepage', 'churchtools-plugin'); ?></th>
-                                <th scope="col"><?php esc_html_e('Gruppen', 'churchtools-plugin'); ?></th>
-                                <th scope="col"><?php esc_html_e('Shortcode', 'churchtools-plugin'); ?></th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <?php if ($homepages === []) : ?>
+                        <p class="ctp-empty-state"><?php esc_html_e('Noch keine Homepages geladen.', 'churchtools-plugin'); ?></p>
+                    <?php else : ?>
+                        <ul class="ctp-tile-grid ctp-group-homepages" role="list" aria-labelledby="ctp-homepages-heading">
                             <?php foreach ($homepages as $id => $homepage) : ?>
                                 <?php
                                 $fieldName = sprintf('%s[homepages][%d][enabled]', GroupSettings::OPTION_KEY, (int) $id);
@@ -261,41 +213,44 @@ final class GroupsTab
                                 $shortcode = sprintf('[ctp_groups homepage="%s"]', $usableName ? $homepage['name'] : (string) $id);
                                 $isEnabled = !empty($homepage['enabled']);
                                 ?>
-                                <tr>
-                                    <td>
+                                <li>
+                                    <div class="ctp-tile ctp-tile--card">
                                         <?php // Verstecktes Feld vor dem Kaestchen, damit das Abwaehlen der letzten Homepage speicherbar ist (siehe Reiter „Räume"). ?>
                                         <input type="hidden" name="<?php echo esc_attr($fieldName); ?>" value="0">
-                                        <input
-                                            type="checkbox"
-                                            id="ctp-group-homepage-<?php echo esc_attr((string) $id); ?>"
-                                            name="<?php echo esc_attr($fieldName); ?>"
-                                            value="1"
-                                            <?php checked($isEnabled); ?>
-                                        >
-                                    </td>
-                                    <td>
-                                        <label for="ctp-group-homepage-<?php echo esc_attr((string) $id); ?>">
-                                            <?php echo esc_html($homepage['name'] !== '' ? $homepage['name'] : sprintf('#%d', (int) $id)); ?>
+                                        <label for="ctp-group-homepage-<?php echo esc_attr((string) $id); ?>" class="ctp-tile__head">
+                                            <input
+                                                type="checkbox"
+                                                id="ctp-group-homepage-<?php echo esc_attr((string) $id); ?>"
+                                                name="<?php echo esc_attr($fieldName); ?>"
+                                                value="1"
+                                                <?php checked($isEnabled); ?>
+                                            >
+                                            <span class="ctp-tile__name"><?php echo esc_html($homepage['name'] !== '' ? $homepage['name'] : sprintf('#%d', (int) $id)); ?></span>
+                                            <?php SettingsPage::renderTileIcon('home'); ?>
                                         </label>
-                                    </td>
-                                    <td>
-                                        <?php echo $isEnabled ? esc_html((string) count(GroupSync::groupsFor((int) $id))) : '—'; ?>
-                                    </td>
-                                    <td>
-                                        <code><?php echo esc_html($shortcode); ?></code>
-                                        <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($shortcode); ?>">
-                                            <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
-                                        </button>
-                                    </td>
-                                </tr>
+                                        <?php if ($isEnabled) : ?>
+                                            <p class="ctp-note">
+                                                <?php
+                                                printf(
+                                                    /* translators: %d: number of stored groups of this homepage */
+                                                    esc_html__('Gruppen: %d', 'churchtools-plugin'),
+                                                    count(GroupSync::groupsFor((int) $id))
+                                                );
+                                                ?>
+                                            </p>
+                                        <?php endif; ?>
+                                        <div class="ctp-tile__foot">
+                                            <code><?php echo esc_html($shortcode); ?></code>
+                                            <button type="button" class="button button-small ctp-copy-shortcode" data-shortcode="<?php echo esc_attr($shortcode); ?>">
+                                                <?php esc_html_e('Kopieren', 'churchtools-plugin'); ?>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </li>
                             <?php endforeach; ?>
-                        </tbody>
-                    </table>
-
-                    <p class="description">
-                        <?php esc_html_e('Nur aktive Homepages werden synchronisiert. Gruppen einer gerade deaktivierten Homepage entfernt der nächste Sync samt Bildern.', 'churchtools-plugin'); ?>
-                    </p>
-                <?php endif; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -322,60 +277,61 @@ final class GroupsTab
         ];
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
-                <h2><?php esc_html_e('Sync-Einstellungen', 'churchtools-plugin'); ?></h2>
+            <div class="ctp-frame">
+                <div class="ctp-panel ctp-panel--columns">
+                    <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
+                    <h2><?php esc_html_e('Sync-Einstellungen', 'churchtools-plugin'); ?></h2>
 
-                <?php
-                SettingsPage::renderSyncHead(
-                    'ctp-run-group-sync',
-                    SyncHealthNotice::groupProblem(),
-                    GroupSync::getImageWarning(),
-                    'groups'
-                );
-                ?>
+                    <?php
+                    SettingsPage::renderSyncHead(
+                        'ctp-run-group-sync',
+                        SyncHealthNotice::groupProblem(),
+                        GroupSync::getImageWarning(),
+                        'groups'
+                    );
+                    ?>
 
-                <table class="form-table" role="presentation">
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Treffpunkt', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist (siehe Reiter „Räume"). ?>
-                            <input type="hidden" name="<?php echo esc_attr($placesFieldName); ?>" value="0">
-                            <label for="ctp-group-show-places">
-                                <input type="checkbox" id="ctp-group-show-places" name="<?php echo esc_attr($placesFieldName); ?>" value="1" <?php checked($settings['show_places']); ?>>
-                                <?php esc_html_e('Treffpunkt der Gruppen übernehmen und anzeigen', 'churchtools-plugin'); ?>
-                            </label>
-                            <p class="description">
-                                <?php esc_html_e('Der Treffpunkt ist dann öffentlich auf der Website sichtbar; Hauskreise treffen sich oft privat. Ob die Straße dabei ist, bestimmt ChurchTools an der Gruppen-Homepage.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="ctp-group-cta"><?php esc_html_e('Button nach ChurchTools', 'churchtools-plugin'); ?></label></th>
-                        <td>
-                            <select id="ctp-group-cta" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[cta]'); ?>">
-                                <?php foreach (GroupSettings::CTA_MODES as $mode) : ?>
-                                    <option value="<?php echo esc_attr($mode); ?>" <?php selected($settings['cta'], $mode); ?>><?php echo esc_html($ctaLabels[$mode]); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <p class="description">
-                                <?php esc_html_e('Ohne den Button kommen Besucher nicht zur Anmeldung in ChurchTools.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php
-                            SettingsPage::renderIntervalSelect(
-                                GroupSettings::OPTION_KEY . '[sync_interval]',
-                                $settings['sync_interval'],
-                                __('Die freien Plätze auf den Kacheln sind so alt wie der letzte Lauf. Die Anmeldung in ChurchTools zeigt immer den echten Stand.', 'churchtools-plugin')
-                            );
-                            ?>
-                        </td>
-                    </tr>
-                </table>
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Treffpunkt', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist (siehe Reiter „Räume"). ?>
+                                <input type="hidden" name="<?php echo esc_attr($placesFieldName); ?>" value="0">
+                                <label for="ctp-group-show-places">
+                                    <input type="checkbox" id="ctp-group-show-places" name="<?php echo esc_attr($placesFieldName); ?>" value="1" <?php checked($settings['show_places']); ?>>
+                                    <?php esc_html_e('Treffpunkt der Gruppen übernehmen und anzeigen', 'churchtools-plugin'); ?>
+                                </label>
+                                <p class="description">
+                                    <?php esc_html_e('Wird öffentlich sichtbar, auch bei Hauskreisen in Privatwohnungen.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="ctp-group-cta"><?php esc_html_e('Button nach ChurchTools', 'churchtools-plugin'); ?></label></th>
+                            <td>
+                                <select id="ctp-group-cta" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[cta]'); ?>">
+                                    <?php foreach (GroupSettings::CTA_MODES as $mode) : ?>
+                                        <option value="<?php echo esc_attr($mode); ?>" <?php selected($settings['cta'], $mode); ?>><?php echo esc_html($ctaLabels[$mode]); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <p class="description">
+                                    <?php esc_html_e('Ohne den Button kommen Besucher nicht zur Anmeldung in ChurchTools.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php
+                                SettingsPage::renderIntervalSelect(
+                                    GroupSettings::OPTION_KEY . '[sync_interval]',
+                                    $settings['sync_interval']
+                                );
+                                ?>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -392,81 +348,86 @@ final class GroupsTab
         $settings = GroupSettings::get();
         $current = $settings['page_id'];
         $clickLabels = [
-            'none' => __('Keine – Kacheln sind nicht klickbar', 'churchtools-plugin'),
-            'popup' => __('Popup – öffnet die Gruppe in einem Fenster auf derselben Seite', 'churchtools-plugin'),
-            'page' => __('Eigene Seite – verlinkt auf eine eigene Adresse je Gruppe', 'churchtools-plugin'),
+            'none' => __('Keine', 'churchtools-plugin'),
+            'popup' => __('Popup', 'churchtools-plugin'),
+            'page' => __('Eigene Seite', 'churchtools-plugin'),
         ];
         $indexFieldName = GroupSettings::OPTION_KEY . '[page_index]';
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
-                <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
+            <div class="ctp-frame">
+                <div class="ctp-panel ctp-panel--columns">
+                    <?php settings_fields(GroupSettings::OPTION_GROUP); ?>
+                    <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
 
-                <table class="form-table" role="presentation">
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php foreach ($clickLabels as $mode => $label) : ?>
-                                <label class="ctp-radio-block">
-                                    <input type="radio" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
-                                    <?php echo esc_html($label); ?>
-                                </label>
-                            <?php endforeach; ?>
-                            <p class="description">
-                                <?php esc_html_e('Gilt überall, wo Gruppen eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Gruppen → Einbinden“).', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Adresse der Gruppenseiten', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php
-                            DesignTab::renderPageDropdown(
-                                GroupSettings::OPTION_KEY . '[page_id]',
-                                $current,
-                                esc_html__('— Keine — keine Gruppenseiten', 'churchtools-plugin'),
-                                [(int) (Settings::get()['detail_page_id'] ?? 0), PostSettings::get()['page_id']]
-                            );
-                            ?>
-                            <?php if (GroupDetailPage::hasPages()) : ?>
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <div class="ctp-tile-grid ctp-tile-grid--three" role="radiogroup" aria-label="<?php esc_attr_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?>">
+                                    <?php foreach ($clickLabels as $mode => $label) : ?>
+                                        <label class="ctp-tile">
+                                            <input type="radio" name="<?php echo esc_attr(GroupSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
+                                            <span class="ctp-tile__name"><?php echo esc_html($label); ?></span>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Adresse der Gruppenseiten', 'churchtools-plugin'); ?></th>
+                            <td>
                                 <?php
-                                $groups = GroupSync::selectableGroups();
-                                $example = $groups !== []
-                                    ? GroupDetailPage::urlForGroup(reset($groups))
-                                    : trailingslashit((string) get_permalink($current)) . 'posaunenchor-123/';
+                                DesignTab::renderPageDropdown(
+                                    GroupSettings::OPTION_KEY . '[page_id]',
+                                    $current,
+                                    esc_html__('— Keine — keine Gruppenseiten', 'churchtools-plugin'),
+                                    [(int) (Settings::get()['detail_page_id'] ?? 0), PostSettings::get()['page_id']]
+                                );
                                 ?>
-                                <p class="description">
-                                    <?php esc_html_e('Gruppen liegen dann unter:', 'churchtools-plugin'); ?>
-                                    <code><?php echo esc_html($example); ?></code>
-                                </p>
-                                <?php if ($settings['page_index']) : ?>
-                                    <p class="description">
-                                        <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
-                                        <a href="<?php echo esc_url(DetailSitemaps::url('gruppen')); ?>"><?php echo esc_html(DetailSitemaps::url('gruppen')); ?></a>
+                                <?php if (GroupDetailPage::hasPages()) : ?>
+                                    <?php
+                                    $groups = GroupSync::selectableGroups();
+                                    $example = $groups !== []
+                                        ? GroupDetailPage::urlForGroup(reset($groups))
+                                        : trailingslashit((string) get_permalink($current)) . 'posaunenchor-123/';
+                                    ?>
+                                    <p class="ctp-note">
+                                        <?php esc_html_e('Gruppen liegen dann unter:', 'churchtools-plugin'); ?>
+                                        <code><?php echo esc_html($example); ?></code>
                                     </p>
+                                    <?php if ($settings['page_index']) : ?>
+                                        <p class="ctp-note">
+                                            <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
+                                            <a href="<?php echo esc_url(DetailSitemaps::url('gruppen')); ?>"><?php echo esc_html(DetailSitemaps::url('gruppen')); ?></a>
+                                        </p>
+                                    <?php endif; ?>
                                 <?php endif; ?>
-                            <?php endif; ?>
-                            <p class="description">
-                                <?php esc_html_e('Am besten die Seite mit der Gruppenliste wählen. Wird sie später umbenannt, laufen schon verschickte Links ins Leere. Ohne Seite öffnet „Eigene Seite“ das Popup.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
-                            <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
-                            <label for="ctp-group-page-index">
-                                <input type="checkbox" id="ctp-group-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
-                                <?php esc_html_e('Gruppenseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
-                            </label>
-                            <p class="description">
-                                <?php esc_html_e('Ab Werk aus, weil Gruppennamen oft Personen nennen. Freigegeben sind auch Beschreibung und, falls eingeschaltet, Treffpunkte auffindbar. Neuigkeiten stehen dann nur auf der Seite, wenn auch die Beitragsseiten freigegeben sind.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                </table>
+                                <p class="description">
+                                    <?php esc_html_e('Wird die Seite später umbenannt, führen alte Links ins Leere.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
+                                <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
+                                <label for="ctp-group-page-index">
+                                    <input type="checkbox" id="ctp-group-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
+                                    <?php esc_html_e('Gruppenseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
+                                </label>
+                                <p class="description">
+                                    <?php
+                                    echo esc_html($settings['show_places']
+                                        ? __('Gruppennamen und Beschreibungen werden auffindbar, auch Treffpunkte.', 'churchtools-plugin')
+                                        : __('Gruppennamen und Beschreibungen werden auffindbar.', 'churchtools-plugin'));
+                                    ?>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -502,7 +463,7 @@ final class GroupsTab
                     <?php
                     printf(
                         /* translators: %s: link to the "Homepages" tab */
-                        esc_html__('Es werden keine Gruppen übernommen. Unter %s lässt sich eine Gruppen-Homepage aus ChurchTools auswählen.', 'churchtools-plugin'),
+                        esc_html__('Es werden keine Gruppen übernommen, bis unter %s eine Homepage ausgewählt ist.', 'churchtools-plugin'),
                         '<a href="' . esc_url(SettingsPage::tabUrl('groups')) . '">' . esc_html__('Gruppen → Homepages', 'churchtools-plugin') . '</a>'
                     );
                     ?>
@@ -518,7 +479,7 @@ final class GroupsTab
             ?>
             <div class="ctp-panel">
                 <h2><?php echo esc_html($homepage['name'] !== '' ? $homepage['name'] : sprintf('#%d', (int) $id)); ?></h2>
-                <p class="description">
+                <p class="ctp-note">
                     <?php if ($entry === null || (string) ($entry['fetched'] ?? '') === '') : ?>
                         <?php esc_html_e('Noch nicht synchronisiert.', 'churchtools-plugin'); ?>
                     <?php else : ?>
@@ -605,18 +566,14 @@ final class GroupsTab
                     <?php
                     printf(
                         /* translators: %s: link to the "Homepages" tab */
-                        esc_html__('Es werden keine Gruppen übernommen. Unter %s lässt sich eine Gruppen-Homepage aus ChurchTools auswählen.', 'churchtools-plugin'),
+                        esc_html__('Es werden keine Gruppen übernommen, bis unter %s eine Homepage ausgewählt ist.', 'churchtools-plugin'),
                         '<a href="' . esc_url(SettingsPage::tabUrl('groups')) . '">' . esc_html__('Gruppen → Homepages', 'churchtools-plugin') . '</a>'
                     );
                     ?>
                 </p>
             <?php else : ?>
                 <?php
-                SettingsPage::renderActionBar(
-                    'ctp-run-group-sync',
-                    __('Jetzt synchronisieren', 'churchtools-plugin'),
-                    __('Holt die Gruppen aller aktiven Homepages sofort, unabhängig vom Intervall.', 'churchtools-plugin')
-                );
+                SettingsPage::renderActionBar('ctp-run-group-sync', __('Jetzt synchronisieren', 'churchtools-plugin'));
                 ?>
                 <?php if ($problem !== null) : ?>
                     <div class="notice notice-<?php echo esc_attr($problem['type']); ?> inline">
@@ -634,10 +591,6 @@ final class GroupsTab
                             count($facts['enabled']),
                             count($facts['settings']['homepages'])
                         ),
-                    ],
-                    [
-                        'label' => __('Gespeicherte Gruppen', 'churchtools-plugin'),
-                        'value' => (string) $facts['group_count'],
                     ],
                     [
                         'label' => __('Letzte Synchronisation', 'churchtools-plugin'),
@@ -719,15 +672,9 @@ final class GroupsTab
         }
         ?>
         <div class="ctp-panel">
-            <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
+            <h2><?php esc_html_e('Einbinden', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Gruppen (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
-            </p>
-            <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet die Gruppe im Popup oder auf einer eigenen Seite (siehe „Eigene Seiten“). Zur Anmeldung in ChurchTools führt der Button „In ChurchTools ansehen“; wo er steht, wählt man unter „Synchronisation“.', 'churchtools-plugin'); ?>
-            </p>
-            <p class="description">
-                <?php esc_html_e('Wählbar sind nur Gruppen der aktiven Homepages, denn was öffentlich ist, entscheidet ChurchTools.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Block oder WPBakery-Element – alle zeigen dasselbe.', 'churchtools-plugin'); ?>
             </p>
         </div>
 
@@ -739,16 +686,13 @@ final class GroupsTab
                         <?php
                         printf(
                             /* translators: %s: link to the "Homepages" tab */
-                            esc_html__('Noch keine Gruppen-Homepage aktiv. Unter %s laden und aktivieren, dann stehen hier fertige Shortcodes.', 'churchtools-plugin'),
+                            esc_html__('Fertige Shortcodes stehen hier, sobald unter %s eine Homepage aktiv ist.', 'churchtools-plugin'),
                             '<a href="' . esc_url(SettingsPage::tabUrl('groups')) . '">' . esc_html__('Gruppen → Homepages', 'churchtools-plugin') . '</a>'
                         );
                         ?>
                     </p>
                 </div>
             <?php else : ?>
-                <p class="description">
-                    <?php esc_html_e('Fertige Shortcodes mit den aktiven Homepages dieser Instanz.', 'churchtools-plugin'); ?>
-                </p>
                 <ul class="ctp-shortcode-examples">
                     <?php foreach ($examples as $example) : ?>
                         <li>
@@ -776,42 +720,42 @@ final class GroupsTab
                 <tbody>
                     <tr>
                         <td><code>homepage</code></td>
-                        <td><?php esc_html_e('Name oder ID der Gruppen-Homepage. Leer = alle aktiven Homepages.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Name oder ID, leer = alle aktiven.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
                         <td><code>groups</code></td>
-                        <td><?php esc_html_e('Einzelne Gruppen nach ID, kommagetrennt, in dieser Reihenfolge (IDs stehen unter „Gruppen → Gruppenliste“). Gilt statt homepage. Nur Gruppen der aktiven Homepages.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Gruppen-IDs, kommagetrennt, in dieser Reihenfolge; gilt statt homepage.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
                         <td><code>source</code></td>
-                        <td><?php esc_html_e('homepage oder groups: welche der beiden Angaben gilt. Leer = groups, sobald Gruppen angegeben sind, sonst homepage. Das WPBakery-Element setzt es selbst.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('homepage oder groups, leer = automatisch.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
                         <td><code>layout</code></td>
-                        <td><?php esc_html_e('grid: Kachelraster mit Auszug. featured: je Gruppe eine große Kachel mit dem ganzen Text, Bild daneben.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('grid = Raster, featured = große Kachel.', 'churchtools-plugin'); ?></td>
                         <td><code>grid</code></td>
                     </tr>
                     <tr>
                         <td><code>click</code></td>
-                        <td><?php esc_html_e('popup, page oder none: was ein Klick auf die Kachel tut. default = wie unter „Gruppen → Eigene Seiten“.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('popup, page, none oder default (wie unter „Eigene Seiten“).', 'churchtools-plugin'); ?></td>
                         <td><code>default</code></td>
                     </tr>
                     <tr>
                         <td><code>columns</code></td>
-                        <td><?php esc_html_e('Höchstens so viele Spalten (2–6), wie in den Inhaltsbereich passen – je Kachel mindestens 240px. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Höchstzahl der Spalten (2–6), nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>
                     </tr>
                     <tr>
                         <td><code>search</code></td>
-                        <td><?php esc_html_e('Freitext-Suchleiste anzeigen (nur grid, durchsucht Name, Kategorie, Wochentag, Zielgruppe und Beschreibung)', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Suchfeld, nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>finder</code></td>
-                        <td><?php esc_html_e('Gruppenfinder: Knöpfe für Kategorie, Wochentag und Zielgruppe (nur grid). Mit search steht das Suchfeld im Gruppenfinder.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Knöpfe für Kategorie, Wochentag und Zielgruppe, nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                 </tbody>

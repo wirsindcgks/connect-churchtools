@@ -178,20 +178,6 @@ final class SettingsPageTest extends TestCase
         $this->assertSame('status', $this->currentTab(), 'Unbekannte Seite: Uebersicht.');
     }
 
-    /** Jede Bereichsseite traegt ihre eigene Unterzeile, keine faellt auf die der Uebersicht zurueck. */
-    public function testEveryAreaHasItsOwnHeader(): void
-    {
-        $method = new ReflectionMethod(SettingsPage::class, 'areaHeader');
-        $zeilen = [];
-
-        foreach (array_keys($this->invokePrivate('areas')) as $area) {
-            $header = $method->invoke(null, $area);
-            $zeilen[] = $header['tagline'];
-        }
-
-        $this->assertSame($zeilen, array_unique($zeilen));
-    }
-
     /**
      * Jeder Bereich des Design-Tabs muss auch Felder haben: Die Navigation
      * baut sich aus designSections(), die Inhalte holt DesignTab::render() dagegen
@@ -938,7 +924,7 @@ final class SettingsPageTest extends TestCase
         (new SettingsPage())->renderApiKeyField();
         $html = (string) ob_get_clean();
 
-        $this->assertStringContainsString('Login-Token anzeigen', $html);
+        $this->assertStringContainsString('Login-Token eines eigenen ChurchTools-Benutzers mit wenig Rechten', $html);
         $this->assertStringContainsString('docs/EINRICHTUNG.md#1-verbindung-herstellen"', $html);
 
         $guide = (string) file_get_contents(dirname(__DIR__, 2) . '/docs/EINRICHTUNG.md');
@@ -2009,5 +1995,16 @@ final class SettingsPageTest extends TestCase
         foreach ($shapes[0] as $shape) {
             $this->assertStringContainsString('fill="', $shape);
         }
+    }
+
+    public function testAnUnreadableKeySaysSoAtItsField(): void
+    {
+        ctp_test_set_option('ctp_settings', ['instance' => 'musterkirche', 'api_key' => 'ctp2:unlesbar']);
+        ob_start();
+        (new SettingsPage())->renderApiKeyField();
+        $html = (string) ob_get_clean();
+
+        $this->assertStringContainsString(esc_html(ApiKey::decryptionErrorMessage()), $html);
+        $this->assertStringNotContainsString('Hinterlegt', $html);
     }
 }

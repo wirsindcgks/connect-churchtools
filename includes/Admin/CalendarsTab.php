@@ -54,97 +54,104 @@ final class CalendarsTab
         $counts = self::calendarEventCounts();
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-            <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
-            <h2><?php esc_html_e('Kalenderauswahl', 'churchtools-plugin'); ?></h2>
-            <?php
-            SettingsPage::renderActionBar(
-                'ctp-fetch-calendars',
-                __('Kalender von ChurchTools laden', 'churchtools-plugin'),
-                __('Jede Synchronisation gleicht die Liste automatisch mit ab – dieser Button holt sie sofort. Eingestellte Farben und Standardbilder bleiben dabei erhalten.', 'churchtools-plugin'),
-                false
-            );
-            ?>
-
-            <?php $calendarError = SyncEngine::getLastCalendarError(); ?>
-            <?php if ($calendarError !== null) : ?>
+            <div class="ctp-frame">
+                <div class="ctp-panel">
+                <?php settings_fields(SettingsPage::PAGE_SLUG); ?>
+                <h2><?php esc_html_e('Kalender', 'churchtools-plugin'); ?></h2>
+                <p class="description">
+                    <?php esc_html_e('Termine ausgeschalteter Kalender entfernt der nächste Abgleich.', 'churchtools-plugin'); ?>
+                </p>
                 <?php
-                /*
-                 * Der Sync zieht die Kalenderliste inzwischen bei jedem Lauf
-                 * mit nach (siehe SyncEngine::refreshCalendarList()). Scheitert
-                 * das, laeuft der Terminabgleich trotzdem weiter - dieser
-                 * Hinweis ist die einzige Stelle, an der es auffaellt.
-                 */
+                $fetched = (string) get_option(CalendarList::FETCHED_OPTION, '');
+                SettingsPage::renderActionBar(
+                    'ctp-fetch-calendars',
+                    __('Kalender laden', 'churchtools-plugin'),
+                    sprintf(
+                        /* translators: %s: date and time the calendar list was last fetched */
+                        __('Zuletzt geladen: %s', 'churchtools-plugin'),
+                        $fetched !== ''
+                            ? (string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $fetched)
+                            : __('noch nie', 'churchtools-plugin')
+                    ),
+                    false,
+                    'image-rotate'
+                );
                 ?>
-                <div class="notice notice-warning inline">
-                    <p>
-                        <?php
-                        printf(
-                            /* translators: 1: date/time the calendar refresh last failed, 2: error message */
-                            esc_html__('Der automatische Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s', 'churchtools-plugin'),
-                            esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $calendarError['time'])),
-                            esc_html(wp_html_excerpt($calendarError['message'], 400, '…'))
-                        );
-                        ?>
+
+                <?php $calendarError = SyncEngine::getLastCalendarError(); ?>
+                <?php if ($calendarError !== null) : ?>
+                    <?php
+                    /*
+                     * Der Sync zieht die Kalenderliste inzwischen bei jedem Lauf
+                     * mit nach (siehe SyncEngine::refreshCalendarList()). Scheitert
+                     * das, laeuft der Terminabgleich trotzdem weiter - dieser
+                     * Hinweis ist die einzige Stelle, an der es auffaellt.
+                     */
+                    ?>
+                    <div class="notice notice-warning inline">
+                        <p>
+                            <?php
+                            printf(
+                                /* translators: 1: date/time the calendar refresh last failed, 2: error message */
+                                esc_html__('Der automatische Kalenderabgleich ist zuletzt fehlgeschlagen (%1$s): %2$s', 'churchtools-plugin'),
+                                esc_html((string) mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $calendarError['time'])),
+                                esc_html(wp_html_excerpt($calendarError['message'], 400, '…'))
+                            );
+                            ?>
+                        </p>
+                    </div>
+                <?php endif; ?>
+
+                <?php $nonPublic = CalendarList::nonPublicEnabled(); ?>
+                <?php if ($nonPublic !== []) : ?>
+                    <?php // Zahl-neutral formuliert, damit es ohne Plural-Funktion geht. ?>
+                    <div class="notice notice-warning inline">
+                        <p>
+                            <?php
+                            printf(
+                                /* translators: %s: comma-separated list of calendar names */
+                                esc_html__('Kein Gemeindekalender: %s. Die Termine erscheinen trotzdem auf der Website.', 'churchtools-plugin'),
+                                esc_html(implode(', ', $nonPublic))
+                            );
+                            ?>
+                        </p>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($calendars === []) : ?>
+                    <p class="ctp-empty-state"><?php esc_html_e('Noch keine Kalender geladen.', 'churchtools-plugin'); ?></p>
+                <?php else : ?>
+                    <div class="ctp-toolbar ctp-toolbar--secondary">
+                        <label class="screen-reader-text" for="ctp-calendar-search">
+                            <?php esc_html_e('Kalender filtern', 'churchtools-plugin'); ?>
+                        </label>
+                        <input
+                            type="search"
+                            id="ctp-calendar-search"
+                            class="ctp-calendar-search"
+                            placeholder="<?php esc_attr_e('Kalender filtern …', 'churchtools-plugin'); ?>"
+                        />
+                        <span class="ctp-toolbar__spacer"></span>
+                        <button type="button" class="button ctp-calendar-bulk" data-enable="1">
+                            <?php esc_html_e('Alle aktivieren', 'churchtools-plugin'); ?>
+                        </button>
+                        <button type="button" class="button ctp-calendar-bulk" data-enable="0">
+                            <?php esc_html_e('Alle deaktivieren', 'churchtools-plugin'); ?>
+                        </button>
+                    </div>
+
+                    <ul class="ctp-calendar-grid" id="ctp-calendar-grid">
+                        <?php foreach ($calendars as $id => $calendar) : ?>
+                            <?php self::renderCalendarCard((int) $id, $calendar, $counts[(int) $id] ?? ['total' => 0, 'upcoming' => 0]); ?>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p class="ctp-empty-state" id="ctp-calendar-no-match" hidden>
+                        <?php esc_html_e('Kein Kalender passt zu diesem Suchbegriff.', 'churchtools-plugin'); ?>
                     </p>
+
+                <?php endif; ?>
+
                 </div>
-            <?php endif; ?>
-
-            <?php $nonPublic = CalendarList::nonPublicEnabled(); ?>
-            <?php if ($nonPublic !== []) : ?>
-                <?php // Zahl-neutral formuliert, damit es ohne Plural-Funktion geht. ?>
-                <div class="notice notice-warning inline">
-                    <p>
-                        <?php
-                        printf(
-                            /* translators: %s: comma-separated list of calendar names */
-                            esc_html__('In ChurchTools kein Gemeindekalender, sondern ein Gruppen- oder persönlicher Kalender: %s. Die Termine erscheinen trotzdem auf der Website. Hier abwählen oder in ChurchTools als Gemeindekalender führen.', 'churchtools-plugin'),
-                            esc_html(implode(', ', $nonPublic))
-                        );
-                        ?>
-                    </p>
-                </div>
-            <?php endif; ?>
-
-            <?php if ($calendars === []) : ?>
-                <p class="ctp-empty-state"><?php esc_html_e('Noch keine Kalender geladen.', 'churchtools-plugin'); ?></p>
-            <?php else : ?>
-                <div class="ctp-toolbar ctp-toolbar--secondary">
-                    <label class="screen-reader-text" for="ctp-calendar-search">
-                        <?php esc_html_e('Kalender filtern', 'churchtools-plugin'); ?>
-                    </label>
-                    <input
-                        type="search"
-                        id="ctp-calendar-search"
-                        class="ctp-calendar-search"
-                        placeholder="<?php esc_attr_e('Kalender filtern …', 'churchtools-plugin'); ?>"
-                    />
-                    <span class="ctp-toolbar__spacer"></span>
-                    <button type="button" class="button ctp-calendar-bulk" data-enable="1">
-                        <?php esc_html_e('Alle aktivieren', 'churchtools-plugin'); ?>
-                    </button>
-                    <button type="button" class="button ctp-calendar-bulk" data-enable="0">
-                        <?php esc_html_e('Alle deaktivieren', 'churchtools-plugin'); ?>
-                    </button>
-                </div>
-
-                <ul class="ctp-calendar-grid" id="ctp-calendar-grid">
-                    <?php foreach ($calendars as $id => $calendar) : ?>
-                        <?php self::renderCalendarCard((int) $id, $calendar, $counts[(int) $id] ?? ['total' => 0, 'upcoming' => 0]); ?>
-                    <?php endforeach; ?>
-                </ul>
-                <p class="ctp-empty-state" id="ctp-calendar-no-match" hidden>
-                    <?php esc_html_e('Kein Kalender passt zu diesem Suchbegriff.', 'churchtools-plugin'); ?>
-                </p>
-
-                <p class="description">
-                    <?php esc_html_e('Nur aktive Kalender werden synchronisiert. Termine eines gerade deaktivierten Kalenders entfernt der nächste Sync.', 'churchtools-plugin'); ?>
-                </p>
-                <p class="description">
-                    <?php esc_html_e('Das Standardbild erscheint überall dort, wo ein Termin dieses Kalenders kein eigenes Bild mitbringt.', 'churchtools-plugin'); ?>
-                </p>
-            <?php endif; ?>
-
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -188,6 +195,12 @@ final class CalendarsTab
                     <label class="ctp-calendar-card__name" for="<?php echo esc_attr($checkboxId); ?>">
                         <?php echo esc_html($calendar['name']); ?>
                     </label>
+                    <?php
+                    // Gespeichert ist ein Hex-Code oder ein Farbname aus ChurchTools.
+                    $color = (string) $calendar['color'];
+                    $color = preg_match('/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]+)$/i', $color) === 1 ? $color : '';
+                    SettingsPage::renderTileIcon('calendar', $color === '' ? '' : 'ctp-tile__icon--colored', $color);
+                    ?>
                 </div>
 
                 <p class="ctp-calendar-card__facts">
@@ -275,10 +288,7 @@ final class CalendarsTab
     }
 
     /**
-     * Termine je Kalender, einmal pro Seitenaufbau. Der Tab „Kalender“ braucht
-     * dieselbe Auskunft zweimal - fuer die Statuszeile oben und fuer die Zahl
-     * auf jeder Kachel -, und ohne diesen Zwischenspeicher liefe dafuer
-     * zweimal dieselbe Abfrage.
+     * Termine je Kalender, einmal pro Seitenaufbau.
      *
      * @return array<int, array{total: int, upcoming: int}>
      */

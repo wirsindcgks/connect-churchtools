@@ -35,7 +35,8 @@ kein React, keine neue Abhängigkeit. Zwei PRs nacheinander, erst Optik, dann Au
   2026-09-11; „keine Linien“ gilt weiter.
 - **Hauptknöpfe, Schalter und Auswahl in der Farbe aus dem WordPress-Profil,** nicht im Violett des Plugins.
 - **Kennzahlen nur, wo sie helfen:** Übersicht, Listen, Synchronisation.
-- **Hilfetexte: ein Satz sichtbar, der Rest hinter „Mehr dazu“.** Hinweise zu Datenschutz und Datenverlust bleiben immer sichtbar.
+- **So wenig Text wie möglich: höchstens ein Satz je Einstellung,** und nur, wo Überschrift und Beschriftung nicht reichen. Kein „Mehr dazu“,
+  Erklärungen stehen in `docs/`. Hinweise zu Datenschutz und Datenverlust bleiben sichtbar, ebenfalls in einem Satz. *(verschärft am 2027-01-02)*
 
 ### PR 1: Optik
 
@@ -69,15 +70,31 @@ Kontrast haben, erzwungene Farben und reduzierte Bewegung funktionieren und zwei
 ein Satz, worum es geht; der Inhalt; eine Karte je Thema; Hinweise direkt bei dem, was sie erklären; Stand und Nachladen immer an
 derselben Stelle.*
 
-- Hauptaktion oben rechts neben dem Titel (synchronisieren, Kalender laden).
-- Räume: Auswahl und „Wenn mehrere Räume gebucht sind“ als zwei Karten, die Knöpfe für Laden und Übernehmen nicht mehr übereinander.
-- Texte mit „Haken“ und „angehakt“ an die Schalter anpassen.
-- Kennzahlen entfallen auf Verbindung, Kalender, Design und den übrigen Einstellungsreitern. Was nur dort stand, zieht in den Inhalt um.
-- Übersicht ohne doppelte Angaben: Die Zahl der Termine steht heute zweimal da.
-- „Mehr dazu“ für lange Hilfetexte (`<details>`), Text für Text durchgesehen.
-- Reihenfolge im Design-Tab auch per Knopf, für Tastatur und Touch.
-- Warnung, bevor „Kalender laden“ und ähnliche Knöpfe die Seite mit ungespeicherten Änderungen neu laden.
-- Bilder in der Anleitung (`docs/screenshots/`) erneuern, soweit sie das Backend zeigen.
+*Begonnen am 2027-01-02 auf `feature/backend-aufbau`, gestapelt auf PR 1 (#147). Nach dessen Squash-Merge neu auf `main` setzen.*
+
+**Bauplan einer Seite, von oben nach unten:**
+
+1. Kopf: nur der Titel.
+2. Reiter, darunter Kennzahlen, wo sie helfen. Dann Warnungen.
+3. Ein gemeinsamer Rahmen (`.ctp-frame`) in voller Seitenbreite, auf jeder Seite gleich (Nutzer, 2027-01-02). Darin ein Abschnitt je Thema,
+   durch Linien getrennt: Überschrift, höchstens ein Satz, darunter der Knopf („… laden“, „Jetzt synchronisieren“) mit seinem Stand, dann der
+   Inhalt. Ein- und Auswahl als Kacheln, der Schalter direkt neben dem Namen. Schalter und Radiofelder überall wie bei den Kalendern:
+   gewählt weiß ohne farbigen Rand, alles andere zurückgenommen (Nutzer, 2027-01-02).
+   Rechts im selben Rahmen eine abgeteilte Spalte mit Vorschau, wo man einer Einstellung die Wirkung ansieht: Räume, Tags, Design. (Entwurf „A + C“, vom Nutzer gewählt am
+   2027-01-02. Verworfen: Aktion im Seitenkopf, schlichte Liste auf voller Breite, zwei Spalten mit Überschrift links.)
+4. Speicherleiste als Karte auf den Kanten des Rahmens, auch unter der Vorschau, immer am unteren Fensterrand, der einzige Hauptknopf auf Seiten zum
+   Einstellen. Mit offenen Änderungen tönt sie sich leicht gelb, bis gespeichert oder alles wieder wie vorher ist (Nutzer, 2027-01-02). Seiten ohne Vorschau behalten die volle Breite, auch die Leiste.
+5. Breite (Nutzer, 2027-01-02): Die Seite wächst mit dem Fenster bis 1760 px, die Vorschau von 340 auf 440 px, Kacheln stehen je nach Platz
+   zu zweit oder zu dritt. Felder auf Einstellungsseiten stehen ab genügend Platz in zwei Spalten statt in einer langen Spalte mit Leere
+   rechts. Lesetext bleibt auf Lesemaß.
+
+**Stand 2027-01-02: umgesetzt und geprüft,** alle Reiter nach diesem Bauplan. Dazu Icons rechts in den Kacheln (Tür, Etikett in der Farbe des
+Tags, Kalender in der Kalenderfarbe, Haus), die Übersicht dreispaltig, Knöpfe „Nach oben“ und „Nach unten“ im Design-Tab, und die Rückfrage,
+bevor ein Knopf die Seite mit offenen Änderungen neu lädt. Höchstens ein Satz je Einstellung hält `tests/Admin/ShortTextTest.php` fest, den
+Rahmen `tests-browser/admin.spec.js`. `docs/screenshots/` zeigt kein Backend, dort war nichts zu erneuern.
+
+Bekannte Grenzen: Die Raumvorschau bietet höchstens sechs Räume als Buchung an. Ab 13 Tags sind die Kacheln kompakt, ohne Icon und damit
+ohne Tag-Farbe.
 
 ## Offene Punkte
 

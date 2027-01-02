@@ -1494,3 +1494,45 @@ function check_ajax_referer($action = -1, $queryArg = false, bool $stop = true):
 {
     return 1;
 }
+
+/** Abschnitte und Felder nacheinander, jeder Callback in seiner eigenen Zelle. */
+function do_settings_sections(string $page): void
+{
+    foreach ($GLOBALS['ctp_test_settings']['callbacks'][$page] ?? [] as $callback) {
+        if (is_callable($callback)) {
+            echo '<table><tr><td>';
+            $callback();
+            echo '</td></tr></table>';
+        }
+    }
+}
+
+/** @param mixed $selected @param mixed $current */
+function selected($selected, $current = true, bool $display = true): string
+{
+    $attribute = (string) $selected === (string) $current ? " selected='selected'" : '';
+    if ($display) {
+        echo $attribute;
+    }
+
+    return $attribute;
+}
+
+/** @param array<string, mixed> $args */
+function wp_dropdown_pages(array $args = []): string
+{
+    echo '<select name="' . esc_attr((string) ($args['name'] ?? 'page_id')) . '"></select>';
+
+    return '';
+}
+
+/** @param mixed $disabled @param mixed $current */
+function disabled($disabled, $current = true, bool $display = true): string
+{
+    $attribute = (string) $disabled === (string) $current ? " disabled='disabled'" : '';
+    if ($display) {
+        echo $attribute;
+    }
+
+    return $attribute;
+}

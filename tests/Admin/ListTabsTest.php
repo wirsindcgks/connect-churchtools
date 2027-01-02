@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ChurchToolsPlugin\Tests\Admin;
 
 use ChurchToolsPlugin\Admin\CalendarsTab;
-use ChurchToolsPlugin\Admin\RoomsTab;
 use ChurchToolsPlugin\Admin\SettingsPage;
 use ChurchToolsPlugin\Admin\TagsTab;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Die Auswahllisten der Reiter „Raeume", „Tags" und „Kalender". Geprueft wird
+ * Die Auswahl der Reiter „Tags" und „Kalender" („Raeume" prueft RoomsPageTest). Geprueft wird
  * das gerenderte Markup.
  */
 final class ListTabsTest extends TestCase
@@ -25,36 +24,79 @@ final class ListTabsTest extends TestCase
         ctp_test_install_wpdb();
     }
 
-    /** @return array<string, array{callable(): void, string, string, string}> */
-    public static function switchListProvider(): array
-    {
-        return [
-            'Raeume' => [[RoomsTab::class, 'render'], 'resources', 'ctp-resource', 'ctp-rooms-list-label'],
-            'Tags' => [[TagsTab::class, 'render'], 'tags', 'ctp-tag', 'ctp-tags-list-label'],
-        ];
-    }
-
     /**
      * Ohne die versteckte 0 *vor* dem Kaestchen liesse sich der letzte Haken
      * nicht abwaehlen; Feldnamen und IDs bleiben, wie sie waren.
      */
-    #[DataProvider('switchListProvider')]
-    public function testEachEntryIsASwitchWithItsNameInOneListItem(callable $render, string $key, string $id, string $label): void
+    public function testEachTagIsAClickableTileWithItsHiddenZero(): void
     {
-        ctp_test_set_option('ctp_settings', [
-            $key => [7 => ['name' => 'Saal <b>', 'enabled' => true, 'color' => 'blue', 'sort_key' => 1]],
-        ]);
+        $this->tags('Saal <b>');
+        $html = $this->capture([TagsTab::class, 'render']);
+        $name = preg_quote('name="ctp_settings[tags][7][enabled]"', '/');
 
-        $html = $this->capture($render);
-        $name = 'name="ctp_settings[' . $key . '][7][enabled]"';
-
-        $this->assertStringContainsString('<ul class="ctp-switch-list" role="list" aria-labelledby="' . $label . '">', $html);
-        $this->assertStringContainsString('id="' . $label . '"', $html);
         $this->assertMatchesRegularExpression(
-            '/<li>.*?type="hidden"\s+' . preg_quote($name, '/') . '\s+value="0".*?type="checkbox"\s+id="' . $id . '-7"\s+' . preg_quote($name, '/') . '\s+value="1".*?<label for="' . $id . '-7".*?Saal &lt;b&gt;.*?<\/li>/s',
+            '/<li>.*?type="hidden"\s+' . $name . '\s+value="0".*?<label for="ctp-tag-7" class="ctp-tile">\s+<input\s+type="checkbox"\s+id="ctp-tag-7"\s+' . $name . '\s+value="1".*?Saal &lt;b&gt;.*?<\/label>\s+<\/li>/s',
             $html
         );
-        $this->assertStringNotContainsString('<table', $html);
+        $this->assertStringNotContainsString('Saal <b>', $html);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function tagColors(): array
+    {
+        return [
+            'eigene Farbe, auch ausgeschaltet' => ['blue', 'ctp-tile__icon ctp-tag-icon--blue ctp-tile__icon--colored"'],
+            'ohne Farbe' => ['basic', 'ctp-tile__icon ctp-tag-icon--basic"'],
+            'Akzent' => ['accent', 'ctp-tile__icon ctp-tag-icon--accent"'],
+            'unbekannt' => ['x" onload="y', 'ctp-tile__icon ctp-tag-icon--basic"'],
+        ];
+    }
+
+    #[DataProvider('tagColors')]
+    public function testTheTagIconCarriesTheColorInsteadOfADot(string $color, string $class): void
+    {
+        ctp_test_set_option('ctp_settings', ['tags' => [7 => ['name' => 'Saal', 'enabled' => false, 'color' => $color]]]);
+        $html = $this->capture([TagsTab::class, 'render']);
+
+        $this->assertStringContainsString('class="' . $class, $html);
+        $this->assertStringNotContainsString('swatch', $html);
+    }
+
+    public function testCompactTagTilesHaveNoIcon(): void
+    {
+        $tags = [];
+        for ($id = 1; $id <= 13; $id++) {
+            $tags[$id] = ['name' => 'Tag ' . $id, 'enabled' => true, 'color' => 'blue'];
+        }
+        ctp_test_set_option('ctp_settings', ['tags' => $tags]);
+
+        $this->assertStringNotContainsString('ctp-tile__icon', $this->capture([TagsTab::class, 'render']));
+    }
+
+    public function testThePreviewShowsOnlyEnabledTags(): void
+    {
+        ctp_test_set_option('ctp_settings', ['tags' => [
+            7 => ['name' => 'Familie', 'color' => 'blue', 'enabled' => true],
+            8 => ['name' => 'Technik', 'color' => 'red', 'enabled' => false],
+        ]]);
+        $html = $this->capture([TagsTab::class, 'render']);
+
+        $this->assertStringContainsString('ctp-events__tag--blue" role="listitem" data-tag="7" >Familie', $html);
+        $this->assertStringContainsString('ctp-events__tag--red" role="listitem" data-tag="8" hidden>Technik', $html);
+        $this->assertStringContainsString('id="ctp-tag-preview-none" hidden', $html);
+        $this->assertStringNotContainsString('name=', substr($html, (int) strpos($html, 'ctp-tag-preview')));
+    }
+
+    public function testThePreviewFollowsTheCardTagSetting(): void
+    {
+        ctp_test_set_option('ctp_settings', [
+            'tags' => [7 => ['name' => 'Familie', 'color' => 'blue', 'enabled' => true]],
+            'card_tags_enabled' => false,
+        ]);
+        $html = $this->capture([TagsTab::class, 'render']);
+
+        $this->assertStringContainsString('Auf Kacheln unter „Design“ ausgeschaltet.', $html);
+        $this->assertStringNotContainsString('ctp-events__tag ', $html);
     }
 
     /** @return array<string, array{string, string, bool}> */
@@ -85,17 +127,11 @@ final class ListTabsTest extends TestCase
     }
 
     /** Je Seite ein Hauptknopf: den stellt hier die Speicherleiste. */
-    #[DataProvider('switchListProvider')]
-    public function testTheButtonsAboveTheListAreSecondary(callable $render, string $key, string $id, string $label): void
+    public function testTheButtonsAboveTheListAreSecondary(): void
     {
-        ctp_test_set_option('ctp_settings', [
-            $key => [7 => ['name' => 'Saal', 'enabled' => true, 'color' => 'blue', 'sort_key' => 1]],
-        ]);
-
-        $html = $this->capture($render);
-
-        preg_match_all('/<button type="button" class="([^"]*)" id="ctp-(?:fetch|sync)-/', $html, $buttons);
-        $this->assertSame($key === 'resources' ? ['button', 'button'] : ['button'], $buttons[1]);
+        $this->tags('Saal');
+        preg_match_all('/<button type="button" class="([^"]*)" id="ctp-(?:fetch|sync)-/', $this->capture([TagsTab::class, 'render']), $buttons);
+        $this->assertSame(['button'], $buttons[1]);
     }
 
     public function testWithoutTagsLoadingIsTheMainAction(): void
@@ -110,6 +146,11 @@ final class ListTabsTest extends TestCase
     {
         $this->assertStringContainsString('class="button button-primary"', $this->capture(static fn () => SettingsPage::renderActionBar('ctp-x', 'X')));
         $this->assertStringContainsString('class="button"', $this->capture(static fn () => SettingsPage::renderActionBar('ctp-x', 'X', '', false)));
+    }
+
+    private function tags(string $name): void
+    {
+        ctp_test_set_option('ctp_settings', ['tags' => [7 => ['name' => $name, 'enabled' => true, 'color' => 'blue']]]);
     }
 
     private function capture(callable $render): string

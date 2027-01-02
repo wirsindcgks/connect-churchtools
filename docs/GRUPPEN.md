@@ -30,7 +30,18 @@ Voraussetzung ist eine aktive Homepage unter *ChurchTools → Gruppen → Homepa
 
 Ohne `homepage` und `groups` erscheinen die Gruppen aller aktiven Homepages, jede einmal, in der Reihenfolge der Homepages (seit 2.11). Steht eine Gruppe auf mehreren, gilt der Eintrag der ersten, auch beim Bild.
 
-`groups` zeigt einzelne Gruppen in der angegebenen Reihenfolge; die IDs stehen unter *Gruppen → Gruppenliste*. Wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, und der Block zeigt sie als „nicht mehr verfügbar“. Alle Optionen und fertige Beispiele stehen unter *Gruppen → Einbinden*.
+`groups` zeigt einzelne Gruppen in der angegebenen Reihenfolge; die IDs stehen unter *Gruppen → Gruppenliste*. Wählbar sind nur Gruppen aktiver Homepages. Fällt eine dort heraus, verschwindet sie von der Seite, und der Block zeigt sie als „nicht mehr verfügbar“. Fertige Beispiele stehen unter *Gruppen → Einbinden*.
+
+| Attribut | Wirkung |
+| --- | --- |
+| `homepage` | Gruppen dieser Homepage |
+| `groups` | einzelne Gruppen nach ID; geht `homepage` vor |
+| `source` | `homepage` oder `groups`, leer = automatisch; setzt das WPBakery-Element selbst |
+| `layout` | `grid` oder `featured` |
+| `columns` | 2 bis 6, nur Raster |
+| `click` | `popup`, `page`, `none` oder `default` |
+| `finder` | `1` = Gruppenfinder, nur Raster; die Suche steht dann darin |
+| `search` | `1` = Suche in Name, Kategorie, Wochentag, Zielgruppe und Beschreibung, nur Raster |
 
 ## Eigene Seiten
 
@@ -39,7 +50,7 @@ Seit 2.12 kann jede Gruppe eine eigene Adresse haben, zum Verschicken mit eigene
 <img src="screenshots/gruppenseite.png" width="600" alt="Eigene Seite einer Gruppe mit Zurück-Knopf, Bild, Name, freien Plätzen, Treffzeit, Zielgruppe, Beschreibung und Button nach ChurchTools">
 
 1. Unter *ChurchTools → Gruppen → Eigene Seiten* bei „Adresse der Gruppenseiten“ eine Seite wählen, am besten die mit der Gruppenliste. Die Elternseiten der Termine und Beiträge gehen nicht.
-2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click` (`popup`, `page`, `none`).
+2. Bei Bedarf „Bei Klick auf eine Kachel“ auf „Eigene Seite“ stellen. Bei „Popup“ öffnet der Klick weiter das Popup; der Verweis der Kachel (neuer Tab, ohne JavaScript) führt auf die Seite. Je Einbindung geht es mit `click` (`popup`, `page`, `none`). Ohne gewählte Seite öffnet „Eigene Seite“ das Popup.
 
 Gut zu wissen:
 
@@ -69,6 +80,7 @@ Knöpfe für Kategorie, Wochentag und Zielgruppe über dem Raster, dazu auf Wuns
 
 - **ChurchTools entscheidet, was erscheint:** die Gruppen, die die Homepage öffentlich zeigt, und Bilder nur, wo sie welche zeigt. Leiter und Angaben über Personen übernimmt das Plugin nie.
 - **Freie Plätze** sind so alt wie der letzte Abgleich (ab Werk täglich, *Gruppen → Synchronisation*). Die Anmeldung in ChurchTools zeigt den echten Stand.
+- **Statt des iframes:** Das Plugin übernimmt je Gruppe Name, Beschreibung, Kategorie, Treffzeit, Zielgruppe, freie Plätze, Bild und, falls eingeschaltet, den Treffpunkt.
 - **Aussehen:** Es gilt *Einstellungen → Design*. Wer dort unter *Kachel* den Kalendernamen ausblendet, blendet hier die Zielgruppe aus.
 - **Treffpunkt:** Mit „Treffpunkt der Gruppen übernehmen und anzeigen“ (*Gruppen → Synchronisation*, ab Werk aus) stehen die Treffpunkte aus ChurchTools auf Kachel (der erste) und im Popup (alle, höchstens fünf), und die Suche findet sie. Sie sind dann öffentlich sichtbar – Hauskreise treffen sich oft privat. Ob die Straße dabei ist, bestimmt „Straße anzeigen“ an der Gruppen-Homepage in ChurchTools. Ausschalten löscht sie sofort; ein Seiten-Cache folgt mit dem nächsten Abgleich. Wer unter *Design* den Ort ausblendet, blendet sie ebenfalls aus. Mit dem „Kartenlink“ (*Einstellungen → Design → Detailansicht*, ab Werk aus) steht im Popup hinter jedem Treffpunkt mit Straße ein Link zu Google Maps.
 - **Button nach ChurchTools:** auf Kachel und im Popup (Standard), nur im Popup oder nirgends (*Gruppen → Synchronisation*). Ohne ihn kommen Besucher nicht zur Anmeldung; nur ohne JavaScript bleibt der Gruppenname ein Link nach ChurchTools, solange es keine [eigenen Seiten](#eigene-seiten) gibt.

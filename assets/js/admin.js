@@ -17,11 +17,12 @@
 	var labels = config.labels;
 
 	/*
-	 * Sobald ein Feld angefasst wurde, sagt die Leiste am Fuss des
-	 * Formulars, dass etwas offen ist. Ohne diesen Hinweis ist der Zustand
-	 * nicht zu erkennen: Im Design-Tab schalten die beiden Vorschauen beim
-	 * Wechseln der Vorlage sofort um, die Seite sieht also fertig aus,
-	 * obwohl noch nichts gespeichert ist.
+	 * Weicht ein Feld vom Stand beim Laden ab, sagt die Leiste am Fuss des
+	 * Formulars, dass etwas offen ist; steht alles wieder wie vorher,
+	 * verschwindet der Hinweis. Ohne ihn ist der Zustand nicht zu erkennen:
+	 * Im Design-Tab schalten die beiden Vorschauen beim Wechseln der Vorlage
+	 * sofort um, die Seite sieht also fertig aus, obwohl noch nichts
+	 * gespeichert ist.
 	 *
 	 * Hier und nicht in admin-design.js, weil die Leiste auf jedem Tab mit
 	 * einem Einstellungsformular steht und jenes Skript nur im Design-Tab
@@ -34,25 +35,45 @@
 	 * Wer ein Feld per Skript aendert, loest dafuer selbst ein bubbelndes
 	 * `change` aus (siehe ctpChanged()).
 	 */
-	Array.prototype.forEach.call(document.querySelectorAll('.ctp-settings-form'), function (form) {
-		var markDirty = function (event) {
-			// Ein Feld ohne Namen wird nicht gespeichert (Kalenderfilter,
-			// Hex-Feld - fuer das meldet sich der Farbwaehler selbst).
-			if (event.target.matches('input, select, textarea') && !event.target.name) {
-				return;
+	function ctpFormState(form) {
+		// Nicht FormData: Das laesst gesperrte Felder aus, und gesperrt wird
+		// hier auch nur fuer die Anzeige. Felder ohne Namen werden nicht
+		// gespeichert (Kalenderfilter, Hex-Feld).
+		return JSON.stringify(Array.prototype.filter.call(form.elements, function (field) {
+			return field.name && field.matches('input, select, textarea');
+		}).map(function (field) {
+			if (field.type === 'checkbox' || field.type === 'radio') {
+				return [field.name, field.value, field.checked];
 			}
-			form.classList.add('ctp-settings-form--dirty');
+			if (field.type === 'select-multiple') {
+				return [field.name, Array.prototype.map.call(field.selectedOptions, function (option) {
+					return option.value;
+				})];
+			}
+
+			return [field.name, field.value];
+		}));
+	}
+
+	Array.prototype.forEach.call(document.querySelectorAll('.ctp-settings-form'), function (form) {
+		var saved = ctpFormState(form);
+		var compare = function () {
+			form.classList.toggle('ctp-settings-form--dirty', ctpFormState(form) !== saved);
 		};
-		form.addEventListener('change', markDirty);
-		form.addEventListener('input', markDirty);
-		// Die Reihenfolge-Editoren aendern ein verstecktes Feld per Skript,
-		// und dabei feuert `change` nicht von selbst - der Zug mit der Maus
-		// ist die Aenderung, die man am ehesten vergisst zu speichern.
-		form.addEventListener('drop', markDirty);
+		form.addEventListener('change', compare);
+		form.addEventListener('input', compare);
+		// Nach „Zurueck" fuellt der Browser die Felder ohne Ereignis wieder.
+		window.addEventListener('pageshow', compare);
 	});
 
 	function ctpChanged(element) {
 		element.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
+	// „… laden“ und „Jetzt synchronisieren“ laden bei Erfolg die Seite neu;
+	// offene Aenderungen waeren dann weg.
+	function ctpMayReload() {
+		return !document.querySelector('.ctp-settings-form--dirty') || window.confirm(labels.discardChanges);
 	}
 
 	// The instance/API-key inputs live on the "Verbindung" tab, but
@@ -155,6 +176,10 @@
 	});
 
 	document.getElementById('ctp-fetch-calendars')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-calendars-result');
 		button.disabled = true;
@@ -189,6 +214,10 @@
 	});
 
 	document.getElementById('ctp-fetch-resources')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-resources-result');
 		button.disabled = true;
@@ -222,6 +251,10 @@
 
 	// Der Knopf „Tags von ChurchTools laden" (2.3) - wie der fuer die Raeume.
 	document.getElementById('ctp-fetch-tags')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-fetch-tags-result');
 		button.disabled = true;
@@ -270,6 +303,7 @@
 
 		var result = document.getElementById('ctp-sync-rooms-result');
 		var summary = document.getElementById('ctp-rooms-summary');
+		var meter = document.getElementById('ctp-rooms-meter');
 
 		function uebernehmen() {
 			button.disabled = true;
@@ -295,6 +329,11 @@
 							summary.textContent = data.data.location_summary;
 						}
 
+						if (meter && data.data && typeof data.data.location_percent === 'number') {
+							meter.firstElementChild.style.width = data.data.location_percent + '%';
+							meter.hidden = false;
+						}
+
 						return;
 					}
 
@@ -316,6 +355,88 @@
 	})();
 
 	/*
+	 * Die Vorschau im Tab „Raeume". Die Rechnung ist dieselbe wie
+	 * Sync\RoomLookup::fromBookings(): genannt wird, was eingeschaltet und
+	 * gebucht ist, in der Reihenfolge der Liste.
+	 */
+	window.ctpRoomLocation = function (rooms, mode) {
+		var booked = rooms.filter(function (room) { return room.booked; });
+		var hits = booked.filter(function (room) { return room.enabled && room.name !== ''; });
+
+		if (mode !== 'all' && (hits.length !== 1 || (mode === 'exclusive' && booked.length > 1))) {
+			return '';
+		}
+
+		return hits.map(function (room) { return room.name; }).join(', ');
+	};
+
+	(function () {
+		var place = document.getElementById('ctp-room-preview-place');
+
+		if (!place) {
+			return;
+		}
+
+		var form = place.closest('form');
+		var chips = form.querySelectorAll('.ctp-chip');
+
+		function update() {
+			var rooms = Array.prototype.map.call(form.querySelectorAll('input[type="checkbox"][data-room]'), function (box) {
+				var chip = form.querySelector('.ctp-chip[data-room="' + box.dataset.room + '"]');
+
+				return {
+					name: box.parentNode.querySelector('.ctp-tile__name').textContent.trim(),
+					enabled: box.checked,
+					booked: chip !== null && chip.getAttribute('aria-pressed') === 'true',
+				};
+			});
+			var mode = form.querySelector('input[type="radio"][name$="[rooms_mode]"]:checked');
+			var text = window.ctpRoomLocation(rooms, mode ? mode.value : 'single');
+
+			place.textContent = text || place.dataset.empty;
+			place.parentNode.classList.toggle('is-empty', text === '');
+		}
+
+		form.addEventListener('change', update);
+		Array.prototype.forEach.call(chips, function (chip) {
+			chip.addEventListener('click', function () {
+				chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+				update();
+			});
+		});
+		// Der Browser stellt beim Zurueckblaettern Formularwerte wieder her.
+		window.addEventListener('pageshow', update);
+	})();
+
+	/*
+	 * Die Vorschau im Tab „Tags": Alle bekannten Tags stehen in der Kachel,
+	 * sichtbar sind die eingeschalteten.
+	 */
+	(function () {
+		var preview = document.querySelector('.ctp-tag-preview .ctp-events__tags');
+
+		if (!preview) {
+			return;
+		}
+
+		var form = preview.closest('form');
+		var none = document.getElementById('ctp-tag-preview-none');
+
+		function update() {
+			var any = false;
+
+			Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"][data-tag]'), function (box) {
+				preview.querySelector('[data-tag="' + box.dataset.tag + '"]').hidden = !box.checked;
+				any = any || box.checked;
+			});
+			none.hidden = any;
+		}
+
+		form.addEventListener('change', update);
+		window.addEventListener('pageshow', update);
+	})();
+
+	/*
 	 * Die beiden Knoepfe des Bereichs „Gruppen" („Homepages" und
 	 * „Synchronisation", dazu die Uebersicht). Gleiches Muster wie
 	 * „Kalender laden" und „Jetzt synchronisieren", nur ohne Instanz- und
@@ -327,6 +448,10 @@
 		['ctp-run-post-sync', 'ctp_run_post_sync', nonces.runPostSync, labels.syncing],
 	].forEach(function (entry) {
 		document.getElementById(entry[0])?.addEventListener('click', function () {
+			if (!ctpMayReload()) {
+				return;
+			}
+
 			var button = this;
 			var result = document.getElementById(entry[0] + '-result');
 			button.disabled = true;
@@ -357,6 +482,10 @@
 	});
 
 	document.getElementById('ctp-run-sync')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-run-sync-result');
 		button.disabled = true;
@@ -454,6 +583,17 @@
 		button.hidden = hide;
 	}
 
+	// Das Icon im Kopf der Karte traegt die Farbe aus dem Feld darunter.
+	function ctpSyncColorIcon(field) {
+		var swatch = field.querySelector('.ctp-color-input');
+		var icon = field.closest('.ctp-calendar-card')?.querySelector('.ctp-tile__icon');
+
+		if (swatch && icon) {
+			icon.classList.add('ctp-tile__icon--colored');
+			icon.style.setProperty('--ctp-icon-color', swatch.value);
+		}
+	}
+
 	document.querySelectorAll('.ctp-calendar-card .ctp-color-field').forEach(function (field) {
 		var swatch = field.querySelector('.ctp-color-input');
 		var hex = field.querySelector('.ctp-color-hex');
@@ -480,6 +620,7 @@
 				hex.value = event.target.value;
 			}
 			ctpSyncColorReset(field);
+			ctpSyncColorIcon(field);
 
 			return;
 		}
@@ -580,6 +721,10 @@
 	});
 
 	document.getElementById('ctp-check-updates')?.addEventListener('click', function () {
+		if (!ctpMayReload()) {
+			return;
+		}
+
 		var button = this;
 		var result = document.getElementById('ctp-check-updates-result');
 		button.disabled = true;

@@ -300,6 +300,12 @@ final class SqliteWpdb
         return $this->pdo->query($query)->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** @return array<string, mixed>|null */
+    public function get_row(string $query, string $output = 'OBJECT'): ?array
+    {
+        return $this->get_results($query, $output)[0] ?? null;
+    }
+
     /** @return array<int, string> */
     public function get_col(string $query): array
     {

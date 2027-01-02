@@ -25,7 +25,10 @@
     --ctp-admin-control-radius: 8px;
     --ctp-admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     --ctp-admin-tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    --ctp-admin-max-width: min(100%, 1440px);
+    /* Abstand des Inhalts zum WordPress-Menue; die Speicherleiste haelt ihn
+     * auch nach unten. */
+    --ctp-admin-edge: 22px;
+    --ctp-admin-max-width: min(100%, 1760px);
     /*
      * Lesemass *innerhalb* eines Panels. Die Panels sind ueberall gleich
      * breit, damit die Seite beim Wechsel des Tabs nicht springt - eine
@@ -61,23 +64,13 @@ body {
     background: #fafafa;
 }
 
-.ctp-admin-header {
-    margin: 20px 0 2px;
-}
-
-.ctp-admin-header h1 {
-    margin: 0;
+.ctp-admin .ctp-admin-title {
+    margin: 20px 0 16px;
     padding: 0;
     color: var(--ctp-admin-text);
     font-size: 24px;
     font-weight: 650;
     letter-spacing: -0.02em;
-}
-
-.ctp-admin-tagline {
-    margin: 0 0 12px;
-    color: var(--ctp-admin-muted);
-    font-size: 14px;
 }
 
 /*
@@ -214,11 +207,6 @@ body {
     }
 }
 
-.ctp-subtabs + .ctp-settings-form > .ctp-design-layout,
-.ctp-subtabs + .ctp-settings-form > .ctp-panel {
-    margin-top: 16px;
-}
-
 /* The shared panel chrome every tab's content sits in — settings forms, the sync
  * status box, the design preview, and the read-only events tables all use this so
  * the page reads as one design instead of some sections having a card and others
@@ -268,38 +256,92 @@ body {
     margin: 20px 0 0;
 }
 
-/* Design tab only: settings form (left) and live preview (right) side by side
- * instead of stacked — the two panels lose their own max-width/margin here so
- * the grid columns are what sizes them, same panel chrome otherwise. Falls
- * back to a single column once there isn't room for both side by side. */
-.ctp-design-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 24px;
+/*
+ * Der gemeinsame Rahmen jeder Seite, immer in voller Seitenbreite, mit und
+ * ohne Vorschau (Nutzerentscheidung 2027-01-02): Vorher endeten die Karten je
+ * nach Seite an einer anderen Kante. Die Panels darin sind Abschnitte mit einer
+ * Linie dazwischen. `clip` statt `hidden`, sonst klebt die Vorschau nicht.
+ */
+.ctp-frame {
+    box-sizing: border-box;
+    overflow: clip;
     max-width: var(--ctp-admin-max-width);
     margin: 20px 0;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: var(--ctp-admin-radius);
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-shadow);
 }
 
-
-/* Every direct child of the grid is a panel, and they are emitted in pairs
- * (editor, its preview) so each row shows a drag&drop list next to the
- * rendering it drives — that adjacency is the whole point of the tab.
- * Stretched so a preview stays visually anchored to the editor in the same row
- * even when the editor is the taller of the two. */
-.ctp-design-layout > .ctp-panel {
-    align-self: stretch;
+.ctp-frame .ctp-panel {
     max-width: none;
     margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
 }
 
-/*
- * Eine Breite fuer den ganzen Tab. Bis 1.5.2 war die Stil-Auswahl ein
- * gewoehnliches .ctp-panel (960px), das Editor-Raster und die globalen
- * Einstellungen darunter dagegen 1400px breit - der rechte Rand sprang also
- * mitten auf der Seite um gut 400px nach aussen. Zusammengehoeriges sieht aber
- * nur dann zusammengehoerig aus, wenn es an derselben Kante endet.
- */
+.ctp-frame .ctp-panel + .ctp-panel {
+    border-top: 1px solid var(--ctp-admin-border);
+}
+
+/* Einstellungen links, Vorschau rechts als abgeteilte Spalte: Den Grund der
+ * rechten Spalte malt der Rahmen, damit er bis unten reicht. Die Vorschau
+ * bleibt beim Scrollen stehen und waechst auf breiten Fenstern mit. */
+.ctp-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26%, 440px);
+    align-items: start;
+    background: var(--ctp-admin-subtle);
+}
+
+.ctp-split__main {
+    align-self: stretch;
+    min-width: 0;
+    border-inline-end: 1px solid var(--ctp-admin-border);
+    background: var(--ctp-admin-surface);
+}
+
+.ctp-split__aside {
+    position: sticky;
+    top: 32px;
+}
+
+/* „Detailansicht" ohne Klickverhalten hat nichts vorzufuehren. */
+.ctp-split:has(> .ctp-split__aside[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Der Kopf der Vorschau ist weiss wie bei „Raeume" und „Tags". */
+.ctp-split__aside > h2:first-child {
+    margin: -24px -24px 20px;
+    padding: 24px;
+    border-bottom: 1px solid var(--ctp-admin-line);
+    background: var(--ctp-admin-surface);
+    font-size: 14px;
+}
+
+.ctp-split__aside > .description {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 1279px) {
+    .ctp-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ctp-split__main {
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--ctp-admin-border);
+    }
+
+    .ctp-split__aside {
+        position: static;
+    }
+}
+
+
 /*
  * Die Speichern-Leiste steht auf jedem Tab mit einem
  * Einstellungsformular und klebt bei offenen Aenderungen am unteren
@@ -314,30 +356,87 @@ body {
     align-items: center;
     gap: 16px;
     max-width: var(--ctp-admin-max-width);
-    margin: 20px 0 0;
-    /* Ohne offene Aenderungen steht die Leiste ruhig im Fluss. Der Rahmen ist
-       schon da, damit sich beim Wechsel nichts verschiebt. */
-    padding: 12px 0;
-    border: 1px solid transparent;
-    border-radius: var(--ctp-admin-radius);
-}
-
-/* Erst mit offenen Aenderungen schwebt sie am unteren Fensterrand. */
-.ctp-settings-form--dirty .ctp-save-bar {
+    /* Immer am unteren Fensterrand, abgehoben von den Einstellungen
+     * (Nutzerentscheidung 2027-01-02). Der Rahmen dafuer steht darunter. */
     position: sticky;
-    bottom: 16px;
+    bottom: var(--ctp-admin-edge);
     z-index: 20;
-    padding: 12px 12px 12px 20px;
-    border-color: var(--ctp-admin-border);
+    margin: auto 0 0;
+    /* Auf den Kanten des Seitenrahmens, also auch unter der Vorschau. */
+    padding: 14px 24px;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
-    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.18);
 }
 
-/* Erzwungene Farben zeichnen auch durchsichtige Rahmen. */
-@media (forced-colors: active) {
-    .ctp-settings-form:not(.ctp-settings-form--dirty) .ctp-save-bar {
-        border-color: Canvas;
+/*
+ * Auf kurzen Seiten haelt `sticky` allein die Leiste nicht unten: Seite und
+ * Formular fuellen deshalb das Fenster, die Leiste steht an ihrem
+ * Ende. Ohne :has() folgt sie auf kurzen Seiten direkt auf die Karten.
+ */
+.ctp-admin:has(.ctp-save-bar) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 10px);
+    padding-bottom: var(--ctp-admin-edge);
+}
+
+.ctp-admin:has(.ctp-save-bar) .ctp-tabnav {
+    margin-bottom: 0;
+}
+
+/* In einer Flexbox fallen Aussenabstaende nicht zusammen: ohne das stuende der
+ * Titel 10px tiefer als auf den Seiten ohne Leiste. */
+.ctp-admin:has(.ctp-save-bar) .ctp-admin-title {
+    margin-top: 10px;
+}
+
+.ctp-admin .ctp-settings-form:has(.ctp-save-bar) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+.ctp-admin .ctp-settings-form > :not(.ctp-save-bar) {
+    margin-block: 0 20px;
+}
+
+/* Platz der WordPress-Fusszeile, sonst stuende die Leiste darueber. */
+body:has(.ctp-save-bar) #wpfooter {
+    display: none;
+}
+
+body:has(.ctp-save-bar) #wpbody-content {
+    padding-bottom: 0;
+}
+
+/* Mit Tab angesprungene Felder nicht hinter der Leiste. */
+html:has(.ctp-save-bar) {
+    scroll-padding-bottom: 110px;
+}
+
+@media (max-width: 782px) {
+    .ctp-admin {
+        --ctp-admin-edge: 10px;
     }
+}
+
+/* Sehr niedrige Fenster (Handy quer, starker Zoom): Die Leiste naehme zu viel
+ * Platz weg. */
+@media (max-height: 480px) {
+    .ctp-save-bar {
+        position: static;
+    }
+}
+
+/* Mit offenen Aenderungen toent sie sich leicht gelb: sichtbar anders als im
+ * Ruhezustand, aber kein Alarm. */
+.ctp-settings-form--dirty .ctp-save-bar {
+    border-color: color-mix(in srgb, #dba617 45%, var(--ctp-admin-border));
+    background: color-mix(in srgb, #dba617 5%, var(--ctp-admin-surface));
 }
 
 .ctp-save-bar .button {
@@ -359,15 +458,22 @@ body {
 }
 
 .ctp-settings-form--dirty .ctp-save-bar__dirty {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ctp-admin-text);
+    font-weight: 500;
+}
+
+.ctp-save-bar__dirty::before {
+    content: '\f534';
     color: var(--ctp-admin-warn);
-    font-weight: 600;
+    font: 18px/1 dashicons, sans-serif;
 }
 
 /* `minmax(0, 1fr)` statt `1fr`: Sonst waechst die Spalte auf die
  * min-content-Breite der Stil-Karten und laeuft auf schmalen Fenstern ueber. */
 @media (max-width: 960px) {
-    .ctp-design-layout,
     .ctp-design-layout .ctp-preset-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -490,7 +596,7 @@ body {
 /* Nur ab 783px; darunter gelten die groesseren Masse von WordPress. */
 @media (min-width: 783px) {
     .ctp-admin .ctp-panel .button,
-    .ctp-admin .ctp-save-bar .button {
+        .ctp-admin .ctp-save-bar .button {
         min-height: 36px;
         padding: 0 14px;
         line-height: 34px;
@@ -634,12 +740,8 @@ body {
     }
 }
 
-.ctp-stat-card .dashicons,
-.ctp-stat-card__swatch {
-    grid-area: 1 / 2;
-}
-
 .ctp-stat-card .dashicons {
+    grid-area: 1 / 2;
     color: var(--ctp-admin-control-border);
     font-size: 16px;
     width: 16px;
@@ -648,14 +750,6 @@ body {
 
 /* Tritt an die Stelle des Dashicons, wo der Wert selbst eine Farbe ist
  * (Akzentfarbe im Tab „Design“) - gleiche Kantenlaenge wie die Symbole. */
-.ctp-stat-card__swatch {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--ctp-admin-border);
-    border-radius: 5px;
-}
-
 .ctp-stat-card__value {
     grid-area: 2 / 1 / auto / -1;
     color: var(--ctp-admin-text);
@@ -1192,8 +1286,8 @@ body {
     .ctp-design-layout .ctp-preset-body {
         display: grid;
         grid-template-columns: 120px minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto 1fr;
         column-gap: 16px;
-        align-content: start;
         padding-left: 36px;
     }
 
@@ -1211,13 +1305,18 @@ body {
      * unterscheidbar machen, nicht vorfuehren. Weniger Polsterung dazu, damit
      * von den 120px moeglichst viel auf die Kachel selbst faellt. */
     .ctp-design-layout .ctp-preset-swatch {
-        grid-row: 1 / span 2;
+        grid-row: 1 / -1;
         align-self: start;
         padding: 10px;
     }
 
     .ctp-design-layout .ctp-preset-name {
+        grid-row: 2;
         margin-top: 0;
+    }
+
+    .ctp-design-layout .ctp-preset-description {
+        grid-row: 3;
     }
 }
 
@@ -1265,20 +1364,27 @@ body {
     display: block;
     padding: 12px;
     border: 1px solid var(--ctp-admin-border);
-    border-radius: 10px;
+    border-radius: var(--ctp-admin-radius);
     background: var(--ctp-admin-surface);
 }
 
 .ctp-preset-option:hover .ctp-preset-body {
-    border-color: var(--ctp-admin-accent);
+    border-color: var(--ctp-admin-control-border);
 }
 
-/* Der Rahmen allein reicht als Markierung nicht - er ist eine Farbaenderung
-   an einer Linie, die ohnehin da ist. Der zusaetzliche Ring verdoppelt sie
-   optisch, ohne die Karte um einen Pixel groesser zu machen. */
-.ctp-preset-input:checked + .ctp-preset-body {
-    border-color: var(--ctp-admin-accent);
-    box-shadow: 0 0 0 1px var(--ctp-admin-accent);
+/* Wie die Kacheln (.ctp-tile): kein farbiger Rand, nicht Gewaehltes tritt zurueck. */
+.ctp-preset-input:not(:checked) + .ctp-preset-body {
+    background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
+}
+
+.ctp-preset-input:not(:checked) + .ctp-preset-body .ctp-preset-name {
+    color: var(--ctp-admin-muted);
+}
+
+@media (forced-colors: active) {
+    .ctp-preset-input:checked + .ctp-preset-body {
+        border: 3px double Highlight;
+    }
 }
 
 .ctp-preset-input:focus-visible + .ctp-preset-body {
@@ -1539,6 +1645,58 @@ body {
 /* Admin-inserted spacer/divider entries (see CardDesign::SEPARATOR_TYPES) —
    dashed border sets them visually apart from the six fixed card elements
    above, which can be reordered but never removed. */
+.ctp-order-item__label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ctp-order-item__moves {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+}
+
+.ctp-admin .ctp-order-item__move {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--ctp-admin-control-border);
+    border-radius: 6px;
+    background: var(--ctp-admin-surface);
+    color: var(--ctp-admin-text);
+    cursor: pointer;
+}
+
+.ctp-admin .ctp-order-item__move .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: inherit;
+}
+
+.ctp-admin .ctp-order-item__move:focus-visible {
+    outline: 2px solid var(--ctp-admin-accent);
+    outline-offset: 1px;
+}
+
+.ctp-admin .ctp-order-item__move:disabled {
+    border-color: var(--ctp-admin-border);
+    color: var(--ctp-admin-control-border);
+    cursor: default;
+}
+
+@media (pointer: coarse) {
+    .ctp-admin .ctp-order-item__move,
+    .ctp-admin .ctp-order-item__remove {
+        min-width: 40px;
+        min-height: 40px;
+    }
+}
+
 .ctp-order-item--separator {
     border-style: dashed;
     color: var(--ctp-admin-muted);
@@ -1576,32 +1734,6 @@ body {
 
 .ctp-order-reset:hover {
     color: var(--ctp-admin-error);
-}
-
-/* Mehrsaetzige Erklaerungen unter einem Feld als Liste statt als Absatz -
- * ein Absatz aus vier Regeln wird nicht zu Ende gelesen, vier Zeilen schon
- * (siehe renderElementOrderField()/renderPagingMonthsField()). */
-ul.ctp-hint-list {
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-ul.ctp-hint-list li {
-    position: relative;
-    padding: 2px 0 2px 14px;
-}
-
-ul.ctp-hint-list li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 10px;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.5;
 }
 
 .ctp-radio-inline {
@@ -1775,11 +1907,6 @@ ul.ctp-hint-list li::before {
 }
 
 /* „Aktiv" nur so breit wie der Schalter, der Name direkt daneben. */
-.ctp-admin .ctp-group-homepages tr > :first-child {
-    width: 1%;
-    white-space: nowrap;
-}
-
 /* Die ID-Spalte vorn (Wert fuer `groups` im Shortcode): so schmal wie eine
  * dreistellige Zahl samt Polsterung - Prozent aus demselben Grund wie oben. */
 .ctp-admin .ctp-group-list th:nth-child(1) {
@@ -1942,85 +2069,492 @@ ul.ctp-hint-list li::before {
 }
 
 /*
- * Reiter „Raeume" und „Tags": Schalter links, Name direkt daneben; das Label
- * fuellt den Rest der Zeile, damit sie ganz klickbar ist. Ab genug Breite
- * mehrspaltig.
+ * Kachel zum Ankreuzen: Das Label ist die ganze Flaeche, das Kaestchen oder
+ * Radiofeld bleibt sichtbar. Ohne :has() fehlt nur die Abstufung.
  */
-.ctp-switch-list__label {
-    margin: 16px 0 4px;
-    color: var(--ctp-admin-muted);
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.ctp-switch-list {
+.ctp-tile-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    column-gap: 32px;
-    margin: 0 0 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(320px, calc((100% - 24px) / 3))), 1fr));
+    gap: 12px;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
 }
 
-.ctp-switch-list li {
+.ctp-tile-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+}
+
+@media (max-width: 782px) {
+    .ctp-tile-grid--three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ctp-tile-grid li {
+    min-width: 0;
+    margin: 0;
+}
+
+.ctp-tile {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0;
-    border-bottom: 1px solid var(--ctp-admin-line);
+    height: 100%;
+    min-height: 66px;
+    padding: 14px 16px;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: var(--ctp-admin-radius);
+    background: var(--ctp-admin-surface);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-.ctp-admin .ctp-panel .ctp-switch-list input[type="checkbox"] {
+.ctp-tile-grid--compact .ctp-tile {
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.ctp-admin .ctp-panel .ctp-tile input[type="checkbox"],
+.ctp-admin .ctp-panel .ctp-tile input[type="radio"] {
+    flex: none;
     margin: 0;
 }
 
-.ctp-switch-list label {
+.ctp-tile__name {
     flex: 1;
     min-width: 0;
-    padding: 10px 0;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
+.ctp-tile__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--ctp-admin-subtle);
+    color: var(--ctp-admin-muted);
+}
+
+@media (hover: hover) {
+    .ctp-tile:hover {
+        border-color: var(--ctp-admin-control-border);
+    }
+}
+
+/* Schalter und Radiofelder wie bei den Kalendern: Gewaehlt ist der Normalfall
+ * ohne farbigen Rand, alles andere tritt zurueck. */
+.ctp-tile:not(:has(input:checked)) {
+    background: color-mix(in srgb, var(--ctp-admin-border) 18%, var(--ctp-admin-surface));
+}
+
+.ctp-tile:not(:has(input:checked)) .ctp-tile__name {
+    color: var(--ctp-admin-muted);
+}
+
+.ctp-tile:not(:has(input:checked)) .ctp-tile__icon {
+    opacity: 0.5;
+}
+
+.ctp-tile:has(input:checked) .ctp-tile__icon {
+    background: color-mix(in srgb, var(--ctp-admin-accent) 12%, var(--ctp-admin-surface));
+    color: var(--ctp-admin-accent);
+}
+
+/* Eigene Farbe (Tag, Kalender): gilt ein- wie ausgeschaltet. */
+.ctp-admin .ctp-panel .ctp-tile__icon.ctp-tile__icon--colored {
+    background: color-mix(in srgb, var(--ctp-icon-color, var(--ctp-tag-swatch)) 12%, var(--ctp-admin-surface));
+    color: var(--ctp-icon-color, var(--ctp-tag-swatch));
+}
+
+.ctp-calendar-card__title .ctp-tile__icon {
+    margin-inline-start: auto;
+}
+
+.ctp-calendar-card.is-disabled .ctp-tile__icon {
+    opacity: 0.5;
+}
+
+.ctp-tile:has(:focus-visible) {
+    outline: 2px solid var(--ctp-admin-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ctp-tile {
+        transition: border-color 0.15s, background-color 0.15s;
+    }
+}
+
+@media (forced-colors: active) {
+    .ctp-tile:has(input[type="radio"]:checked) {
+        border: 3px double Highlight;
+    }
+
+    .ctp-tile:has(:focus-visible) {
+        outline: 3px solid Highlight;
+    }
+}
+
+.ctp-panel .ctp-toolbar .button .dashicons {
+    width: 16px;
+    height: 16px;
+    margin: -2px 4px 0 0;
+    font-size: 16px;
+    line-height: 16px;
+    vertical-align: middle;
+}
+
+/* Reiter „Raeume": wie viele Termine eine Ortsangabe haben. */
 .ctp-rooms-apply {
-    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 18px;
+    color: var(--ctp-admin-muted);
+}
+
+.ctp-rooms-apply p {
+    margin: 0;
+}
+
+.ctp-rooms-apply__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ctp-meter {
+    display: inline-block;
+    overflow: hidden;
+    width: min(130px, 30vw);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ctp-admin-track);
+}
+
+.ctp-meter[hidden] {
+    display: none;
+}
+
+.ctp-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--ctp-admin-accent);
+}
+
+.ctp-admin .ctp-rooms-apply .button-link {
+    min-height: 24px;
+    color: var(--ctp-admin-accent);
+}
+
+.ctp-admin .ctp-rooms-apply .button-link:disabled {
+    color: var(--ctp-admin-muted);
+    cursor: default;
+}
+
+/* Reiter „Raeume": die Vorschau. */
+.ctp-panel.ctp-room-preview {
+    overflow: hidden;
+    padding: 0;
+}
+
+.ctp-room-preview__head {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--ctp-admin-line);
+    background: var(--ctp-admin-surface);
+}
+
+.ctp-panel .ctp-room-preview__head h2 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.ctp-room-preview__label {
+    margin: 12px 0 8px;
+    color: var(--ctp-admin-muted);
+    font-size: 12px;
+}
+
+.ctp-room-preview__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ctp-admin .ctp-chip {
+    min-height: 28px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border: 1px solid var(--ctp-admin-control-border);
+    border-radius: 20px;
+    background: var(--ctp-admin-surface);
+    color: var(--ctp-admin-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.ctp-admin .ctp-chip[aria-pressed="true"] {
+    border-color: var(--ctp-admin-text);
+    background: var(--ctp-admin-text);
+    color: var(--ctp-admin-surface);
+}
+
+.ctp-admin .ctp-chip:focus-visible {
+    outline: 2px solid var(--ctp-admin-accent);
+    outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+    .ctp-admin .ctp-chip,
+    .ctp-admin .ctp-rooms-apply .button-link {
+        min-height: 40px;
+    }
+}
+
+@media (forced-colors: active) {
+    .ctp-admin .ctp-chip[aria-pressed="true"] {
+        border: 3px double Highlight;
+    }
+}
+
+.ctp-room-preview__stage {
+    padding: 20px;
+}
+
+.ctp-room-preview__card {
+    overflow: hidden;
+    border: 1px solid var(--ctp-admin-border);
+    border-radius: 12px;
+    background: var(--ctp-admin-surface);
+    box-shadow: var(--ctp-admin-shadow);
+}
+
+.ctp-room-preview__image {
+    height: 120px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ctp-admin-accent) 70%, #000), color-mix(in srgb, var(--ctp-admin-accent) 45%, #fff));
+}
+
+.ctp-room-preview__body {
+    padding: 16px;
+}
+
+.ctp-room-preview__body p {
+    margin: 0;
+}
+
+.ctp-room-preview__date {
+    color: var(--ctp-admin-muted);
+    font-size: 12px;
+}
+
+.ctp-room-preview__body .ctp-room-preview__title {
+    margin: 2px 0 10px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ctp-room-preview__body .ctp-room-preview__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--ctp-admin-accent) 7%, var(--ctp-admin-surface));
+    color: var(--ctp-admin-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ctp-room-preview__place .dashicons {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ctp-admin-accent);
+    font-size: 16px;
+}
+
+.ctp-room-preview__body .ctp-room-preview__place.is-empty {
+    padding: 0;
+    background: none;
+    color: var(--ctp-admin-muted);
+    font-weight: 400;
+}
+
+.ctp-room-preview__place.is-empty .dashicons {
+    display: none;
+}
+
+/* „Homepages": Kachel mit Zahl und Shortcode; klickbar ist die Kopfzeile. */
+.ctp-tile--card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    cursor: default;
+}
+
+.ctp-tile__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 24px;
+    cursor: pointer;
+}
+
+.ctp-tile--card .ctp-note {
+    margin: 0;
+}
+
+.ctp-tile__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.ctp-tile__foot code {
+    overflow-wrap: anywhere;
+}
+
+/* „Tags": die Vorschau zeigt die Kennzeichen mit den Regeln aus frontend.css. */
+.ctp-tag-preview [hidden] {
+    display: none;
+}
+
+.ctp-tag-preview .ctp-events__tags {
+    margin: 0;
+}
+
+/* Feste Angaben (Adressen, Staende) sehen aus wie Erklaerungen, sind aber keine. */
+.ctp-admin .ctp-note {
+    color: var(--ctp-admin-muted);
+    font-size: 13px;
 }
 
 /*
- * Reiter „Tags" (2.3): ein Farbpunkt je Tag in der Farbe, die ChurchTools ihm
- * gibt - dieselben Werte wie .ctp-events__tag--… in frontend.css. Ohne eigene
- * Farbe (basic/accent) ein grauer Ring: Auf der Website nimmt der Tag dann die
- * Kalenderfarbe, und die steht hier nicht fest.
+ * Einstellungen ohne Vorschau: Felder mit dem Namen darueber, bei genug Platz
+ * in zwei Spalten. Die Reihenfolge im Markup bleibt die Lesereihenfolge.
  */
-.ctp-tag-list__name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
+@media (min-width: 783px) {
+    .ctp-admin .ctp-panel--columns .form-table {
+        display: block;
+        max-width: none;
+    }
+
+    .ctp-panel--columns .form-table > tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, max(420px, calc(50% - 20px))), 1fr));
+        column-gap: 40px;
+    }
+
+    .ctp-panel--columns .form-table tr,
+    .ctp-panel--pair .form-table,
+    .ctp-panel--pair .form-table tbody,
+    .ctp-panel--pair .form-table tr {
+        display: block;
+    }
+
+    /* Der Abstand trennt; Linien endeten hier mitten im Raster. */
+    .ctp-admin .ctp-panel--columns .form-table > tbody > tr + tr {
+        border-top: 0;
+    }
+
+    .ctp-panel--columns .form-table tr:has(.ctp-tile-grid) {
+        grid-column: 1 / -1;
+    }
+
+    .ctp-admin .ctp-panel--columns .form-table :is(th, td),
+    .ctp-admin .ctp-panel--pair .form-table :is(th, td) {
+        display: block;
+        width: auto;
+        padding: 0;
+    }
+
+    .ctp-admin .ctp-panel--columns .form-table th,
+    .ctp-admin .ctp-panel--pair .form-table th {
+        padding-top: 16px;
+    }
+
+    .ctp-admin .ctp-panel--columns .form-table td,
+    .ctp-admin .ctp-panel--pair .form-table td {
+        max-width: var(--ctp-admin-measure);
+        padding: 8px 0 16px;
+    }
 }
 
-.ctp-tag-list__swatch {
-    display: inline-block;
-    width: 0.8em;
-    height: 0.8em;
-    border-radius: 50%;
-    background: var(--ctp-tag-swatch, transparent);
-    box-shadow: inset 0 0 0 2px var(--ctp-tag-swatch, #8c8f94);
+/* Uebersicht: Termine, Gruppen und Beitraege nebeneinander. */
+.ctp-frame > * + .ctp-panel-row,
+.ctp-frame > .ctp-panel-row + .ctp-panel {
+    border-top: 1px solid var(--ctp-admin-border);
 }
 
-.ctp-tag-list__swatch--amber, .ctp-tag-list__swatch--warning { --ctp-tag-swatch: #b45309; }
-.ctp-tag-list__swatch--blue, .ctp-tag-list__swatch--info { --ctp-tag-swatch: #1d4ed8; }
-.ctp-tag-list__swatch--cyan { --ctp-tag-swatch: #0e7490; }
-.ctp-tag-list__swatch--emerald { --ctp-tag-swatch: #047857; }
-.ctp-tag-list__swatch--fuchsia { --ctp-tag-swatch: #a21caf; }
-.ctp-tag-list__swatch--gray { --ctp-tag-swatch: #4b5563; }
-.ctp-tag-list__swatch--green, .ctp-tag-list__swatch--constructive, .ctp-tag-list__swatch--success { --ctp-tag-swatch: #15803d; }
-.ctp-tag-list__swatch--indigo { --ctp-tag-swatch: #4338ca; }
-.ctp-tag-list__swatch--lime { --ctp-tag-swatch: #4d7c0f; }
-.ctp-tag-list__swatch--orange { --ctp-tag-swatch: #c2410c; }
-.ctp-tag-list__swatch--pink { --ctp-tag-swatch: #be185d; }
-.ctp-tag-list__swatch--purple, .ctp-tag-list__swatch--magic { --ctp-tag-swatch: #7e22ce; }
-.ctp-tag-list__swatch--red, .ctp-tag-list__swatch--critical, .ctp-tag-list__swatch--destructive, .ctp-tag-list__swatch--error { --ctp-tag-swatch: #b91c1c; }
-.ctp-tag-list__swatch--rose { --ctp-tag-swatch: #be123c; }
-.ctp-tag-list__swatch--sky { --ctp-tag-swatch: #0369a1; }
-.ctp-tag-list__swatch--teal { --ctp-tag-swatch: #0f766e; }
-.ctp-tag-list__swatch--violet { --ctp-tag-swatch: #6d28d9; }
-.ctp-tag-list__swatch--yellow { --ctp-tag-swatch: #a16207; }
+@media (min-width: 1280px) {
+    .ctp-panel-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ctp-frame .ctp-panel-row > .ctp-panel + .ctp-panel {
+        border-top: 0;
+        border-inline-start: 1px solid var(--ctp-admin-border);
+    }
+
+    .ctp-panel-row .ctp-keyvalue-table th {
+        width: 50%;
+    }
+
+    .ctp-panel-row .ctp-quicklinks {
+        flex-direction: column;
+    }
+}
+
+/* „Verbindung": Instanz und API-Key sind zwei Themen mit je einem Feld. */
+@media (min-width: 1280px) {
+    .ctp-panel--pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        grid-auto-flow: column;
+        align-content: start;
+        column-gap: 48px;
+    }
+
+    .ctp-admin .ctp-panel--pair > h2 {
+        margin-top: 0;
+    }
+}
+
+/* Das Etikett-Icon traegt die Farbe des Tags aus ChurchTools. */
+.ctp-tag-icon--amber, .ctp-tag-icon--warning { --ctp-tag-swatch: #b45309; }
+.ctp-tag-icon--blue, .ctp-tag-icon--info { --ctp-tag-swatch: #1d4ed8; }
+.ctp-tag-icon--cyan { --ctp-tag-swatch: #0e7490; }
+.ctp-tag-icon--emerald { --ctp-tag-swatch: #047857; }
+.ctp-tag-icon--fuchsia { --ctp-tag-swatch: #a21caf; }
+.ctp-tag-icon--gray { --ctp-tag-swatch: #4b5563; }
+.ctp-tag-icon--green, .ctp-tag-icon--constructive, .ctp-tag-icon--success { --ctp-tag-swatch: #15803d; }
+.ctp-tag-icon--indigo { --ctp-tag-swatch: #4338ca; }
+.ctp-tag-icon--lime { --ctp-tag-swatch: #4d7c0f; }
+.ctp-tag-icon--orange { --ctp-tag-swatch: #c2410c; }
+.ctp-tag-icon--pink { --ctp-tag-swatch: #be185d; }
+.ctp-tag-icon--purple, .ctp-tag-icon--magic { --ctp-tag-swatch: #7e22ce; }
+.ctp-tag-icon--red, .ctp-tag-icon--critical, .ctp-tag-icon--destructive, .ctp-tag-icon--error { --ctp-tag-swatch: #b91c1c; }
+.ctp-tag-icon--rose { --ctp-tag-swatch: #be123c; }
+.ctp-tag-icon--sky { --ctp-tag-swatch: #0369a1; }
+.ctp-tag-icon--teal { --ctp-tag-swatch: #0f766e; }
+.ctp-tag-icon--violet { --ctp-tag-swatch: #6d28d9; }
+.ctp-tag-icon--yellow { --ctp-tag-swatch: #a16207; }

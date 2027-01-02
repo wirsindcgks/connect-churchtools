@@ -152,39 +152,9 @@ final class SettingsPage
      * Hauptmenuepunkts: Sobald ein Menuepunkt Untereintraege hat, verlinkt er
      * auf den ersten davon (wp-admin/menu-header.php), und ein Klick auf
      * „ChurchTools" soll weiter dorthin fuehren, wo er immer hinfuehrte.
-     */
-    /**
-     * Die Unterzeile im Kopf jeder Bereichsseite. Die Ueberschrift ist
-     * der Name des Menueeintrags (Nutzerwunsch 2026-09-14: „matche sie auf das
-     * entsprechende Menue") - vorher stand auf jeder Seite „ChurchTools
-     * Events" mit einer Unterzeile ueber Kalender, auch unter „Gruppen".
      *
-     * @return array{tagline: string}
+     * @return non-falsy-string
      */
-    private static function areaHeader(string $area): array
-    {
-        $headers = [
-            'overview' => [
-                'tagline' => __('Der Zustand von Terminen, Gruppen und Beiträgen auf einen Blick.', 'churchtools-plugin'),
-            ],
-            'events' => [
-                'tagline' => __('Termine aus ChurchTools-Kalendern synchronisieren und anzeigen.', 'churchtools-plugin'),
-            ],
-            'groups' => [
-                'tagline' => __('Gruppen aus den Gruppen-Homepages in ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
-            ],
-            'posts' => [
-                'tagline' => __('Beiträge öffentlicher Gruppen aus ChurchTools übernehmen und anzeigen.', 'churchtools-plugin'),
-            ],
-            'settings' => [
-                'tagline' => __('Verbindung, Design und Updates – gilt für Termine, Gruppen und Beiträge.', 'churchtools-plugin'),
-            ],
-        ];
-
-        return $headers[$area] ?? $headers['overview'];
-    }
-
-    /** @return non-falsy-string */
     public static function areaSlug(string $area): string
     {
         return $area === 'overview' ? self::PAGE_SLUG : self::PAGE_SLUG . '-' . $area;
@@ -326,8 +296,14 @@ final class SettingsPage
                 'chooseImage' => __('Bild wählen', 'churchtools-plugin'),
                 'checkFailed' => __('Prüfung fehlgeschlagen', 'churchtools-plugin'),
                 'copied' => __('Kopiert!', 'churchtools-plugin'),
+                'discardChanges' => __('Die Seite lädt danach neu, ungespeicherte Änderungen gehen verloren. Trotzdem fortfahren?', 'churchtools-plugin'),
             ],
         ]);
+
+        // Die Vorschau im Reiter „Tags" zeigt die Kennzeichen wie die Website.
+        if (self::currentTab() === 'tags') {
+            wp_enqueue_style('ctp-admin-design', CTP_PLUGIN_URL . 'assets/css/frontend.css', ['ctp-admin'], CTP_VERSION);
+        }
 
         // Own handle rather than reusing Assets::STYLE_HANDLE — that class'
         // enqueue is conditioned on the current *frontend* request using the
@@ -346,7 +322,13 @@ final class SettingsPage
             // DesignTab::renderElementOrderField()/separatorLabels()) go through the same path.
             wp_localize_script('ctp-admin-design', 'ctpDesignLabels', array_merge(
                 DesignTab::separatorLabels(),
-                ['remove' => __('Entfernen', 'churchtools-plugin')]
+                [
+                    'remove' => __('Entfernen', 'churchtools-plugin'),
+                    /* translators: %s: name of an entry in the order list */
+                    'up' => __('Nach oben: %s', 'churchtools-plugin'),
+                    /* translators: %s: name of an entry in the order list */
+                    'down' => __('Nach unten: %s', 'churchtools-plugin'),
+                ]
             ));
         }
     }
@@ -940,7 +922,7 @@ final class SettingsPage
             . '<p class="description">%3$s</p>',
             esc_attr(self::OPTION_KEY),
             esc_attr($instance),
-            esc_html__('Nur den Instanz-Namen, z. B. „musterkirche“ für https://musterkirche.church.tools. Leitet ChurchTools auf krz.tools weiter, die ganze Adresse: „musterkirche.krz.tools“.', 'churchtools-plugin'),
+            esc_html__('Der Name, z. B. „musterkirche“, bei krz.tools die ganze Adresse.', 'churchtools-plugin'),
             str_contains($instance, '.') ? ' hidden' : ''
         );
     }
@@ -948,21 +930,23 @@ final class SettingsPage
     public function renderApiKeyField(): void
     {
         $fromConfig = ApiKey::isFromConfig();
-        $hasKey = ApiKey::isConfigured();
+        $unreadable = ApiKey::decryptionFailed();
+        $hasKey = ApiKey::isConfigured() && !$unreadable;
 
         if ($fromConfig) {
-            $help = '';
             $placeholder = __('Aus der Serverkonfiguration (CTP_API_KEY)', 'churchtools-plugin');
-            $description = __('Der Key kommt aus wp-config.php oder einer Umgebungsvariable und lässt sich nur dort ändern. Der Test prüft ihn mit der Instanz oben.', 'churchtools-plugin');
+            $help = esc_html__('Kommt aus wp-config.php oder der Serverumgebung.', 'churchtools-plugin');
         } else {
-            $help = sprintf(
-                '<p class="description">%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a></p>',
-                esc_html__('Der API-Key ist ein Login-Token aus ChurchTools: dort oben rechts auf das Profilbild, dann „Mein Profil“ und ganz unten „Login-Token anzeigen“.', 'churchtools-plugin'),
-                esc_url(UpdatesTab::REPO_URL . 'blob/main/docs/EINRICHTUNG.md#1-verbindung-herstellen'),
-                esc_html__('Anleitung mit Bildern', 'churchtools-plugin')
-            );
             $placeholder = $hasKey ? __('Hinterlegt – zum Ändern neuen Key eingeben', 'churchtools-plugin') : '';
-            $description = __('Der Test nimmt die Werte aus den Feldern, auch ungespeichert; ohne Eingabe den gespeicherten Key, aber nur für die gespeicherte Instanz. Empfohlen: ein eigener ChurchTools-Benutzer, der nur die übernommenen Kalender und Räume sieht. Statt in der Datenbank kann der Key als CTP_API_KEY in wp-config.php stehen.', 'churchtools-plugin');
+            $help = sprintf(
+                /* translators: %s: link to the guide with pictures */
+                esc_html__('Login-Token eines eigenen ChurchTools-Benutzers mit wenig Rechten – %s', 'churchtools-plugin'),
+                sprintf(
+                    '<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+                    esc_url(UpdatesTab::REPO_URL . 'blob/main/docs/EINRICHTUNG.md#1-verbindung-herstellen'),
+                    esc_html__('Anleitung mit Bildern', 'churchtools-plugin')
+                )
+            );
         }
 
         // „Verbindung testen“ bleibt bewusst am Feld statt in der
@@ -978,14 +962,18 @@ final class SettingsPage
             . '<span class="ctp-inline-status" id="ctp-test-connection-result" role="status" aria-live="polite"></span>'
             . '</span>'
             . '<ul id="ctp-connection-checks" class="ctp-connection-checks" aria-live="polite" hidden></ul>'
-            . '%6$s<p class="description">%4$s</p>',
+            . '<p class="description">%4$s</p>',
             esc_attr(self::OPTION_KEY),
             esc_attr($placeholder),
             esc_html__('Verbindung testen', 'churchtools-plugin'),
-            esc_html($description),
-            $fromConfig ? ' disabled' : '',
-            wp_kses($help, ['p' => ['class' => []], 'a' => ['href' => [], 'target' => [], 'rel' => []]])
+            wp_kses($help, ['a' => ['href' => [], 'target' => [], 'rel' => []]]),
+            $fromConfig ? ' disabled' : ''
         );
+
+        // Die Fehlermeldungen der anderen Seiten schicken hierher.
+        if ($unreadable) {
+            printf('<div class="notice notice-error inline"><p>%s</p></div>', esc_html(ApiKey::decryptionErrorMessage()));
+        }
     }
 
     /**
@@ -1007,10 +995,9 @@ final class SettingsPage
 
     /**
      * Das Feld „Sync-Intervall" fuer Termine und Gruppen - dieselbe Auswahl,
-     * derselbe Hinweis zu WP-Cron. $extraHint steht als eigener Absatz
-     * darunter, fuer das, was nur einen der beiden betrifft.
+     * derselbe Hinweis zu WP-Cron.
      */
-    public static function renderIntervalSelect(string $name, string $current, string $extraHint = ''): void
+    public static function renderIntervalSelect(string $name, string $current): void
     {
         echo '<select name="' . esc_attr($name) . '">';
         foreach (self::syncIntervalLabels() as $value => $label) {
@@ -1023,12 +1010,8 @@ final class SettingsPage
         }
         echo '</select>';
         echo '<p class="description">'
-            . esc_html__('WP-Cron läuft nur bei Seitenaufrufen, auf ruhigen Websites also seltener. Abhilfe: ein System-Cronjob (siehe readme.txt).', 'churchtools-plugin')
+            . esc_html__('Auf ruhigen Websites läuft der Abgleich seltener.', 'churchtools-plugin')
             . '</p>';
-
-        if ($extraHint !== '') {
-            echo '<p class="description">' . esc_html($extraHint) . '</p>';
-        }
     }
 
     public function renderSyncIntervalField(): void
@@ -1049,9 +1032,6 @@ final class SettingsPage
             esc_html__('Tage', 'churchtools-plugin'),
             esc_attr((string) max(Settings::MAX_SYNC_DAYS_AHEAD, $days))
         );
-        echo '<p class="description">'
-            . esc_html__('Wie weit im Voraus Termine synchronisiert werden. Betrifft nur den Sync-Zeitraum, nicht die Aufbewahrung vergangener Termine.', 'churchtools-plugin')
-            . '</p>';
     }
 
     public function renderRetentionField(): void
@@ -1063,7 +1043,7 @@ final class SettingsPage
             esc_html__('Tage', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Wie lange bereits vergangene Termine noch gespeichert bleiben, bevor der Sync sie entfernt. 0 = sofort nach Ende des Termins löschen.', 'churchtools-plugin')
+            . esc_html__('0 löscht Termine direkt nach ihrem Ende.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -1080,7 +1060,7 @@ final class SettingsPage
             esc_html__('Ergänzungen aus dem Dienstplan an den Termintitel hängen, wie im ChurchTools-Kalender', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Übernimmt die „Ergänzung für Termin-Titel“ zugesagter Dienste aus dem öffentlichen Kalender-Feed. Die Namen werden damit auf der Website öffentlich, auch mit „Verstecke den Namen der eingetragenen Personen“. Wer das nicht will, lässt die Ergänzung am Dienst leer. Wirkt ab dem nächsten Abgleich.', 'churchtools-plugin')
+            . esc_html__('Namen aus dem Dienstplan werden damit öffentlich, auch in ChurchTools verborgene.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -1100,7 +1080,7 @@ final class SettingsPage
             esc_html__('Termine, Gruppen, importierte Bilder und Einstellungen beim Deinstallieren behalten', 'churchtools-plugin')
         );
         echo '<p class="description">'
-            . esc_html__('Gilt nur beim Löschen des Plugins, nicht beim Deaktivieren. Ab Werk aus, damit keine Daten zurückbleiben, die niemand mehr sieht.', 'churchtools-plugin')
+            . esc_html__('Gilt nur beim Löschen des Plugins.', 'churchtools-plugin')
             . '</p>';
     }
 
@@ -1134,11 +1114,8 @@ final class SettingsPage
      */
     public static function renderSyncHead(string $buttonId, ?array $problem, ?array $imageWarning, string $subject): void
     {
-        self::renderActionBar(
-            $buttonId,
-            __('Jetzt synchronisieren', 'churchtools-plugin'),
-            __('Läuft sofort, unabhängig vom Intervall. Änderungen unten vorher speichern.', 'churchtools-plugin')
-        );
+        // Den Hauptknopf stellt die Speicherleiste.
+        self::renderActionBar($buttonId, __('Jetzt synchronisieren', 'churchtools-plugin'), '', false);
 
         if ($problem !== null) {
             printf(
@@ -1159,6 +1136,32 @@ final class SettingsPage
      * (same idea as the live example already shown at the bottom of the
      * Kalender tab) instead of a made-up placeholder name.
      */
+    /** Zeichnungen fuer das Icon-Feld der Kacheln: Strich in `currentColor` auf 20x20. */
+    private const TILE_ICONS = [
+        'door' => '<path d="M3 17.5h14M5.5 17.5v-15h9v15"/><path d="M11.75 10h.5" stroke-linecap="round"/>',
+        'tag' => '<path d="M3 3.5h6.5l7.5 7.5-6 6-8-8z" stroke-linejoin="round"/><path d="M6.75 7h.5" stroke-linecap="round"/>',
+        'calendar' => '<path d="M3.5 4.5h13v12.5h-13zM3.5 8.5h13M7 2.5v4M13 2.5v4"/>',
+        'home' => '<path d="M2.5 9.5l7.5-6.5 7.5 6.5M4.5 8v9h11v-9M8.5 17v-4.5h3v4.5"/>',
+    ];
+
+    /**
+     * Das Icon rechts in einer Kachel oder Karte. Nur Zierde, deshalb
+     * `aria-hidden`; die Bedeutung traegt der Name daneben.
+     *
+     * @param string $icon  Schluessel aus TILE_ICONS.
+     * @param string $class Zusaetzliche Klassen, etwa fuer eine eigene Farbe.
+     * @param string $color CSS-Farbe; leer, wenn die Klasse oder nichts sie bestimmt.
+     */
+    public static function renderTileIcon(string $icon, string $class = '', string $color = ''): void
+    {
+        $style = $color === '' ? '' : '--ctp-icon-color: ' . $color;
+        ?>
+        <span class="ctp-tile__icon<?php echo $class === '' ? '' : ' ' . esc_attr($class); ?>" style="<?php echo esc_attr($style); ?>" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><?php echo self::TILE_ICONS[$icon] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- feste Zeichnungen aus der Konstante, keine Eingaben. ?></svg>
+        </span>
+        <?php
+    }
+
     /**
      * Die Leiste am Fuss jedes Einstellungsformulars. Sie klebt am unteren
      * Fensterrand,
@@ -1252,7 +1255,7 @@ final class SettingsPage
      * `swatch` ersetzt bei Bedarf das Dashicon durch einen Farbpunkt; die
      * Akzentfarbe im Tab „Design“ ist als Hex-Code allein nicht ablesbar.
      *
-     * @param array<int, array{icon: string, value: string, label: string, tone?: string, swatch?: string}> $cards
+     * @param array<int, array{icon: string, value: string, label: string, tone?: string}> $cards
      */
     public static function renderStatStrip(array $cards): void
     {
@@ -1265,11 +1268,7 @@ final class SettingsPage
                 <?php foreach ($cards as $card) : ?>
                     <?php $tone = $card['tone'] ?? ''; ?>
                     <div class="ctp-stat-card<?php echo $tone !== '' ? ' ctp-stat-card--' . esc_attr($tone) : ''; ?>">
-                        <?php if (!empty($card['swatch'])) : ?>
-                            <span class="ctp-stat-card__swatch" style="background-color:<?php echo esc_attr($card['swatch']); ?>" aria-hidden="true"></span>
-                        <?php else : ?>
-                            <span class="dashicons dashicons-<?php echo esc_attr($card['icon']); ?>" aria-hidden="true"></span>
-                        <?php endif; ?>
+                        <span class="dashicons dashicons-<?php echo esc_attr($card['icon']); ?>" aria-hidden="true"></span>
                         <span class="ctp-stat-card__value"><?php echo esc_html($card['value']); ?></span>
                         <span class="ctp-stat-card__label"><?php echo esc_html($card['label']); ?></span>
                     </div>
@@ -1293,74 +1292,6 @@ final class SettingsPage
         switch ($tab) {
             case 'status':
                 self::renderStatStrip(self::statusCardsOverview($facts));
-
-                return;
-            case 'connection':
-                self::renderStatStrip([
-                    [
-                        'icon' => 'admin-links',
-                        'value' => $settings['instance'] !== '' ? $settings['instance'] : '—',
-                        'label' => __('Instanz', 'churchtools-plugin'),
-                        'tone' => $settings['instance'] !== '' ? 'ok' : 'warn',
-                    ],
-                    self::apiKeyCard($facts),
-                    [
-                        'icon' => 'calendar-alt',
-                        'value' => sprintf(
-                            /* translators: 1: number of enabled calendars, 2: total number of known calendars */
-                            __('%1$d von %2$d', 'churchtools-plugin'),
-                            $facts['enabled_count'],
-                            $facts['calendar_count']
-                        ),
-                        'label' => __('Aktive Kalender', 'churchtools-plugin'),
-                    ],
-                    [
-                        'icon' => 'update',
-                        'value' => $facts['last_sync_label'],
-                        'label' => __('Letzte Synchronisation', 'churchtools-plugin'),
-                    ],
-                ]);
-
-                return;
-            case 'calendars':
-                $counts = CalendarsTab::calendarEventCounts();
-                $fetched = (string) get_option(CalendarList::FETCHED_OPTION, '');
-                $enabledIds = Settings::getEnabledCalendarIds();
-                $eventsFromEnabled = 0;
-                foreach ($enabledIds as $enabledId) {
-                    $eventsFromEnabled += $counts[$enabledId]['total'] ?? 0;
-                }
-
-                self::renderStatStrip([
-                    [
-                        'icon' => 'calendar-alt',
-                        'value' => (string) $facts['calendar_count'],
-                        'label' => __('Bekannte Kalender', 'churchtools-plugin'),
-                    ],
-                    [
-                        'icon' => 'yes-alt',
-                        'value' => sprintf(
-                            /* translators: 1: number of enabled calendars, 2: total number of known calendars */
-                            __('%1$d von %2$d', 'churchtools-plugin'),
-                            $facts['enabled_count'],
-                            $facts['calendar_count']
-                        ),
-                        'label' => __('Zur Synchronisation aktiviert', 'churchtools-plugin'),
-                        'tone' => $facts['enabled_count'] > 0 ? 'ok' : 'warn',
-                    ],
-                    [
-                        'icon' => 'list-view',
-                        'value' => (string) $eventsFromEnabled,
-                        'label' => __('Termine aus aktiven Kalendern', 'churchtools-plugin'),
-                    ],
-                    [
-                        'icon' => 'download',
-                        'value' => $fetched !== ''
-                            ? (string) mysql2date($facts['date_format'], $fetched)
-                            : __('noch nie', 'churchtools-plugin'),
-                        'label' => __('Kalenderliste zuletzt geladen', 'churchtools-plugin'),
-                    ],
-                ]);
 
                 return;
             case 'sync':
@@ -1401,47 +1332,8 @@ final class SettingsPage
                 ]);
 
                 return;
-            case 'updates':
-                $update = UpdatesTab::updateStatus();
-                $hasUpdate = $update['version'] !== null && version_compare($update['version'], CTP_VERSION, '>');
-
-                self::renderStatStrip([
-                    [
-                        'icon' => 'admin-plugins',
-                        'value' => CTP_VERSION,
-                        'label' => __('Installierte Version', 'churchtools-plugin'),
-                    ],
-                    [
-                        'icon' => 'cloud-upload',
-                        'value' => $hasUpdate ? (string) $update['version'] : __('aktuell', 'churchtools-plugin'),
-                        'label' => __('Verfügbare Version', 'churchtools-plugin'),
-                        'tone' => $hasUpdate ? 'warn' : 'ok',
-                    ],
-                    [
-                        'icon' => 'clock',
-                        'value' => $update['checked'] > 0
-                            ? (string) wp_date($facts['date_format'], $update['checked'])
-                            : __('noch nie', 'churchtools-plugin'),
-                        'label' => __('Letzte Update-Prüfung', 'churchtools-plugin'),
-                    ],
-                    [
-                        'icon' => 'randomize',
-                        'value' => __('GitHub Releases', 'churchtools-plugin'),
-                        'label' => __('Bezugsquelle', 'churchtools-plugin'),
-                    ],
-                ]);
-
-                return;
-            case 'design':
-                self::renderStatStrip(self::statusCardsDesign($settings));
-
-                return;
             case 'group_list':
                 self::renderStatStrip(GroupsTab::listCards());
-
-                return;
-            case 'groups':
-                self::renderStatStrip(GroupsTab::selectionCards());
 
                 return;
             case 'group_sync':
@@ -1457,91 +1349,6 @@ final class SettingsPage
 
                 return;
         }
-    }
-
-    /**
-     * Die fuenf Entscheidungen, die auf dem Design-Tab gelten, als Statuszeile -
-     * in derselben Form wie auf jedem anderen Tab.
-     *
-     * Sie beantwortet die Frage, die man beim Aufschlagen des Tabs hat: was
-     * ist hier gerade eingestellt? Vorher stand die Antwort verstreut in vier
-     * Bedienelementen, von denen drei erst nach dem Scrollen an den Fuss der
-     * Seite sichtbar waren.
-     *
-     * @param array<string, mixed> $settings
-     *
-     * @return array<int, array{icon: string, value: string, label: string, tone?: string, swatch?: string}>
-     */
-    private static function statusCardsDesign(array $settings): array
-    {
-        $clickLabels = [
-            'none' => __('Keine', 'churchtools-plugin'),
-            'popup' => __('Popup', 'churchtools-plugin'),
-            'page' => __('Eigene Seite', 'churchtools-plugin'),
-        ];
-        $cornerLabels = [
-            'rounded' => __('Rund', 'churchtools-plugin'),
-            'square' => __('Eckig', 'churchtools-plugin'),
-        ];
-        $ratioLabels = [
-            'wide' => __('Breit · 16:9', 'churchtools-plugin'),
-            'square' => __('Quadratisch · 1:1', 'churchtools-plugin'),
-            'tall' => __('Hoch · 4:5', 'churchtools-plugin'),
-        ];
-        $accentEnabled = !empty($settings['accent_color_enabled']);
-        $buttonEnabled = !empty($settings['button_color_enabled']);
-
-        return [
-            [
-                'icon' => 'admin-links',
-                'value' => $clickLabels[$settings['click_behavior']] ?? $settings['click_behavior'],
-                'label' => __('Klickverhalten', 'churchtools-plugin'),
-            ],
-            [
-                'icon' => 'grid-view',
-                'value' => $cornerLabels[$settings['corner_style']] ?? $settings['corner_style'],
-                'label' => __('Ecken', 'churchtools-plugin'),
-            ],
-            [
-                // Farbpunkt statt Dashicon, sobald eine eigene Farbe gesetzt
-                // ist - ein Hex-Code allein sagt niemandem, welche Farbe das
-                // ist. Ohne eigene Farbe gibt es nichts zu zeigen, dann bleibt
-                // es beim Symbol.
-                'icon' => 'art',
-                'swatch' => $accentEnabled ? (string) $settings['accent_color'] : '',
-                'value' => $accentEnabled
-                    ? (string) $settings['accent_color']
-                    : __('vom Theme', 'churchtools-plugin'),
-                'label' => __('Akzentfarbe', 'churchtools-plugin'),
-            ],
-            [
-                // Ohne eigene Buttonfarbe steht hier nicht „vom Theme“ wie bei
-                // der Akzentfarbe: die Buttons erben in dem Fall keine
-                // Theme-Farbe, sie bleiben hell mit dünnem Rand und werden im
-                // gefüllten Zustand schwarz (siehe DesignTab::renderButtonColorField()).
-                'icon' => 'button',
-                'swatch' => $buttonEnabled ? (string) $settings['button_color'] : '',
-                'value' => $buttonEnabled
-                    ? (string) $settings['button_color']
-                    : __('Standard', 'churchtools-plugin'),
-                'label' => __('Buttonfarbe', 'churchtools-plugin'),
-            ],
-            [
-                'icon' => 'format-image',
-                'value' => $ratioLabels[$settings['media_aspect_ratio']] ?? $settings['media_aspect_ratio'],
-                'label' => __('Bild-Seitenverhältnis', 'churchtools-plugin'),
-            ],
-            [
-                // Das eingestellte Wort selbst statt „An"/„Aus": Es ist die
-                // ganze Einstellung, und in Anfuehrungszeichen ist sofort
-                // erkennbar, dass es woertlich so auf der Kachel steht.
-                'icon' => 'clock',
-                'value' => trim((string) $settings['live_label']) !== ''
-                    ? sprintf('„%s“', (string) $settings['live_label'])
-                    : __('Aus', 'churchtools-plugin'),
-                'label' => __('Laufende Termine', 'churchtools-plugin'),
-            ],
-        ];
     }
 
     /**
@@ -1597,7 +1404,7 @@ final class SettingsPage
     }
 
     /**
-     * Die Kachel „API-Key" - auf der Uebersicht und im Reiter „Verbindung".
+     * Die Kachel „API-Key" auf der Uebersicht.
      *
      * @param array<string, mixed> $facts
      *
@@ -1714,11 +1521,14 @@ final class SettingsPage
      * Je Seite gibt es einen Hauptknopf. Wo die Speicherleiste ihn stellt,
      * bekommt der Knopf hier `$primary = false`.
      */
-    public static function renderActionBar(string $buttonId, string $label, string $hint = '', bool $primary = true): void
+    public static function renderActionBar(string $buttonId, string $label, string $hint = '', bool $primary = true, string $icon = ''): void
     {
         ?>
         <div class="ctp-toolbar">
             <button type="button" class="button<?php echo $primary ? ' button-primary' : ''; ?>" id="<?php echo esc_attr($buttonId); ?>">
+                <?php if ($icon !== '') : ?>
+                    <span class="dashicons dashicons-<?php echo esc_attr($icon); ?>" aria-hidden="true"></span>
+                <?php endif; ?>
                 <?php echo esc_html($label); ?>
             </button>
             <span class="ctp-inline-status" id="<?php echo esc_attr($buttonId); ?>-result" role="status" aria-live="polite"></span>
@@ -1752,13 +1562,13 @@ final class SettingsPage
 
         if ($subject === 'groups') {
             /* translators: 1: date/time of the group sync, 2: number of groups whose image failed, 3: reasons with counts */
-            $format = __('Beim letzten Gruppen-Sync (%1$s) ließen sich nicht alle Gruppenbilder übernehmen – betroffene Gruppen: %2$d. Grund: %3$s. Die Gruppen selbst sind aktuell; jeder weitere Sync versucht es erneut.', 'churchtools-plugin');
+            $format = __('Beim letzten Gruppen-Sync (%1$s) fehlten Bilder – betroffene Gruppen: %2$d, Grund: %3$s. Der nächste Sync versucht es erneut.', 'churchtools-plugin');
         } elseif ($subject === 'posts') {
             /* translators: 1: date/time of the post sync, 2: number of post images that failed, 3: reasons with counts */
-            $format = __('Beim letzten Beitrags-Sync (%1$s) ließen sich nicht alle Bilder übernehmen – betroffene Bilder: %2$d. Grund: %3$s. Die Beiträge selbst sind aktuell; jeder weitere Sync versucht es erneut.', 'churchtools-plugin');
+            $format = __('Beim letzten Beitrags-Sync (%1$s) fehlten Bilder – betroffene Bilder: %2$d, Grund: %3$s. Der nächste Sync versucht es erneut.', 'churchtools-plugin');
         } else {
             /* translators: 1: date/time of the sync, 2: number of series whose image failed, 3: reasons with counts */
-            $format = __('Beim letzten Sync (%1$s) ließen sich nicht alle Terminbilder übernehmen – betroffene Serien: %2$d. Grund: %3$s. Die Termine selbst sind aktuell; jeder weitere Sync versucht es erneut.', 'churchtools-plugin');
+            $format = __('Beim letzten Sync (%1$s) fehlten Terminbilder – betroffene Serien: %2$d, Grund: %3$s. Der nächste Sync versucht es erneut.', 'churchtools-plugin');
         }
         ?>
         <div class="notice notice-warning inline">
@@ -1787,14 +1597,8 @@ final class SettingsPage
         <div class="wrap ctp-admin">
             <?php
             $area = self::currentArea();
-            $areaHeader = self::areaHeader($area);
             ?>
-            <div class="ctp-admin-header">
-                <h1><?php echo esc_html(self::areas()[$area]); ?></h1>
-            </div>
-            <p class="ctp-admin-tagline">
-                <?php echo esc_html($areaHeader['tagline']); ?>
-            </p>
+            <h1 class="ctp-admin-title"><?php echo esc_html(self::areas()[$area]); ?></h1>
             <?php // Ohne diese Marke schiebt wp-admin Meldungen hinter das h1, also in die Kopfzeile. ?>
             <hr class="wp-header-end">
             <?php
@@ -1856,6 +1660,15 @@ final class SettingsPage
             $eventId = isset($_GET['event_id']) ? absint($_GET['event_id']) : 0;
             ?>
 
+            <?php
+            // Seiten ohne Formular: derselbe Rahmen wie auf den Einstellungsseiten. Die
+            // Uebersicht setzt ihn selbst, weil ihr Hinweis davor steht.
+            $framed = in_array($tab, ['embed', 'group_list', 'group_embed', 'post_list', 'post_embed', 'log'], true);
+            ?>
+            <?php if ($framed) : ?>
+                <div class="ctp-frame">
+            <?php endif; ?>
+
             <?php if ($tab === 'status') : ?>
                 <?php OverviewTab::render(); ?>
             <?php elseif ($tab === 'embed') : ?>
@@ -1900,14 +1713,20 @@ final class SettingsPage
                 <?php DesignTab::render(); ?>
             <?php else : ?>
                 <form method="post" action="options.php" class="ctp-settings-form">
-                    <div class="ctp-panel">
-                        <?php
-                        settings_fields(self::PAGE_SLUG);
-                        do_settings_sections(self::PAGE_SLUG . '_' . $tab);
-                        ?>
+                    <?php // „Verbindung": zwei Themen nebeneinander, „Synchronisation": Felder in zwei Spalten. ?>
+                    <div class="ctp-frame">
+                        <div class="ctp-panel <?php echo $tab === 'connection' ? 'ctp-panel--pair' : 'ctp-panel--columns'; ?>">
+                            <?php
+                            settings_fields(self::PAGE_SLUG);
+                            do_settings_sections(self::PAGE_SLUG . '_' . $tab);
+                            ?>
+                        </div>
                     </div>
                     <?php $this->renderSaveBar(); ?>
                 </form>
+            <?php endif; ?>
+            <?php if ($framed) : ?>
+                </div>
             <?php endif; ?>
         </div>
         <?php
@@ -2130,6 +1949,7 @@ final class SettingsPage
                 'message' => __('Kein Kalender ist aktiv – die gespeicherten Termine wurden entfernt.', 'churchtools-plugin'),
                 'count' => (new EventRepository())->count(),
                 'location_summary' => RoomsTab::locationSummary(),
+                'location_percent' => RoomsTab::locationPercent(),
                 'last_sync' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string) get_option('ctp_last_sync', '')),
             ]);
         }
@@ -2152,6 +1972,7 @@ final class SettingsPage
             'message' => __('Synchronisation abgeschlossen.', 'churchtools-plugin'),
             'count' => (new EventRepository())->count(),
             'location_summary' => RoomsTab::locationSummary(),
+            'location_percent' => RoomsTab::locationPercent(),
             'last_sync' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string) get_option('ctp_last_sync', '')),
         ]);
     }

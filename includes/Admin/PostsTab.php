@@ -160,7 +160,7 @@ final class PostsTab
     {
         printf(
             /* translators: %s: link to the "Synchronisation" tab of the posts area */
-            esc_html__('Es werden keine Beiträge übernommen. Unter %s lässt sich die Synchronisation einschalten.', 'churchtools-plugin'),
+            esc_html__('Es werden keine Beiträge übernommen, bis unter %s die Synchronisation eingeschaltet ist.', 'churchtools-plugin'),
             '<a href="' . esc_url(SettingsPage::tabUrl('post_sync')) . '">' . esc_html__('Beiträge → Synchronisation', 'churchtools-plugin') . '</a>'
         );
     }
@@ -176,79 +176,73 @@ final class PostsTab
         $popupFieldName = PostSettings::OPTION_KEY . '[group_popup]';
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php settings_fields(PostSettings::OPTION_GROUP); ?>
-                <h2><?php esc_html_e('Sync-Einstellungen', 'churchtools-plugin'); ?></h2>
+            <div class="ctp-frame">
+                <div class="ctp-panel ctp-panel--columns">
+                    <?php settings_fields(PostSettings::OPTION_GROUP); ?>
+                    <h2><?php esc_html_e('Sync-Einstellungen', 'churchtools-plugin'); ?></h2>
 
-                <p class="description">
-                    <?php esc_html_e('Nur Beiträge öffentlicher Gruppen, die für alle sichtbar sind, die die Gruppe sehen. Übernommen werden Titel, Text, Datum, Gruppe und Bilder – keine Verfasser, Kommentare oder Reaktionen.', 'churchtools-plugin'); ?>
-                </p>
+                    <p class="description">
+                        <?php esc_html_e('Übernommen werden nur öffentliche Beiträge, ohne Verfasser und Kommentare.', 'churchtools-plugin'); ?>
+                    </p>
 
-                <?php if ($settings['enabled']) : ?>
-                    <?php
-                    SettingsPage::renderSyncHead(
-                        'ctp-run-post-sync',
-                        SyncHealthNotice::postProblem(),
-                        PostSync::getImageWarning(),
-                        'posts'
-                    );
-                    ?>
-                <?php endif; ?>
+                    <?php if ($settings['enabled']) : ?>
+                        <?php
+                        SettingsPage::renderSyncHead(
+                            'ctp-run-post-sync',
+                            SyncHealthNotice::postProblem(),
+                            PostSync::getImageWarning(),
+                            'posts'
+                        );
+                        ?>
+                    <?php endif; ?>
 
-                <table class="form-table" role="presentation">
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Beiträge synchronisieren', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist (siehe Reiter „Räume"). ?>
-                            <input type="hidden" name="<?php echo esc_attr($fieldName); ?>" value="0">
-                            <label for="ctp-post-sync-enabled">
-                                <input type="checkbox" id="ctp-post-sync-enabled" name="<?php echo esc_attr($fieldName); ?>" value="1" <?php checked($settings['enabled']); ?>>
-                                <?php esc_html_e('Beiträge öffentlicher Gruppen aus ChurchTools übernehmen', 'churchtools-plugin'); ?>
-                            </label>
-                            <p class="description">
-                                <?php esc_html_e('Ausgeschaltet fragt das Plugin ChurchTools nicht nach Beiträgen. Wer ausschaltet, entfernt mit dem nächsten Lauf die übernommenen Beiträge samt Bildern.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Gruppen-Popup', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <input type="hidden" name="<?php echo esc_attr($popupFieldName); ?>" value="0">
-                            <label for="ctp-post-group-popup">
-                                <input type="checkbox" id="ctp-post-group-popup" name="<?php echo esc_attr($popupFieldName); ?>" value="1" <?php checked($settings['group_popup']); ?>>
-                                <?php esc_html_e('Neueste Beiträge im Gruppen-Popup zeigen', 'churchtools-plugin'); ?>
-                            </label>
-                            <p class="description">
-                                <?php esc_html_e('Das Popup einer Gruppe zeigt unter der Beschreibung bis zu drei Beiträge dieser Gruppe zum Aufklappen.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="ctp-post-max-posts"><?php esc_html_e('Anzahl Beiträge', 'churchtools-plugin'); ?></label></th>
-                        <td>
-                            <input type="number" id="ctp-post-max-posts" class="small-text" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[max_posts]'); ?>" value="<?php echo (int) $settings['max_posts']; ?>" min="1" max="<?php echo (int) PostSettings::MAX_POSTS_LIMIT; ?>">
-                            <p class="description">
-                                <?php esc_html_e('So viele der neuesten Beiträge werden gespeichert. Mehr Beiträge heißt mehr Bilder in der Mediathek; bei weniger verschwinden die ältesten samt Bildern und eigenen Seiten beim nächsten Lauf.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php
-                            SettingsPage::renderIntervalSelect(
-                                PostSettings::OPTION_KEY . '[sync_interval]',
-                                $settings['sync_interval'],
-                                sprintf(
-                                    /* translators: %d: maximum number of posts kept */
-                                    __('Neue Beiträge erscheinen spätestens nach diesem Intervall auf der Website. Vorgehalten werden die neuesten %d.', 'churchtools-plugin'),
-                                    $settings['max_posts']
-                                )
-                            );
-                            ?>
-                        </td>
-                    </tr>
-                </table>
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Beiträge synchronisieren', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist (siehe Reiter „Räume"). ?>
+                                <input type="hidden" name="<?php echo esc_attr($fieldName); ?>" value="0">
+                                <label for="ctp-post-sync-enabled">
+                                    <input type="checkbox" id="ctp-post-sync-enabled" name="<?php echo esc_attr($fieldName); ?>" value="1" <?php checked($settings['enabled']); ?>>
+                                    <?php esc_html_e('Beiträge öffentlicher Gruppen aus ChurchTools übernehmen', 'churchtools-plugin'); ?>
+                                </label>
+                                <p class="description">
+                                    <?php esc_html_e('Beim Ausschalten entfernt der nächste Abgleich alle Beiträge samt Bildern.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Gruppen-Popup', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <input type="hidden" name="<?php echo esc_attr($popupFieldName); ?>" value="0">
+                                <label for="ctp-post-group-popup">
+                                    <input type="checkbox" id="ctp-post-group-popup" name="<?php echo esc_attr($popupFieldName); ?>" value="1" <?php checked($settings['group_popup']); ?>>
+                                    <?php esc_html_e('Neueste Beiträge im Gruppen-Popup zeigen', 'churchtools-plugin'); ?>
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="ctp-post-max-posts"><?php esc_html_e('Anzahl Beiträge', 'churchtools-plugin'); ?></label></th>
+                            <td>
+                                <input type="number" id="ctp-post-max-posts" class="small-text" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[max_posts]'); ?>" value="<?php echo (int) $settings['max_posts']; ?>" min="1" max="<?php echo (int) PostSettings::MAX_POSTS_LIMIT; ?>">
+                                <p class="description">
+                                    <?php esc_html_e('Ältere entfernt der nächste Abgleich samt Bildern und eigenen Seiten.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Sync-Intervall', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php
+                                SettingsPage::renderIntervalSelect(
+                                    PostSettings::OPTION_KEY . '[sync_interval]',
+                                    $settings['sync_interval']
+                                );
+                                ?>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -265,81 +259,82 @@ final class PostsTab
         $settings = PostSettings::get();
         $current = $settings['page_id'];
         $clickLabels = [
-            'none' => __('Keine – Kacheln sind nicht klickbar', 'churchtools-plugin'),
-            'popup' => __('Popup – öffnet den Beitrag in einem Fenster auf derselben Seite', 'churchtools-plugin'),
-            'page' => __('Eigene Seite – verlinkt auf eine eigene Adresse je Beitrag', 'churchtools-plugin'),
+            'none' => __('Keine', 'churchtools-plugin'),
+            'popup' => __('Popup', 'churchtools-plugin'),
+            'page' => __('Eigene Seite', 'churchtools-plugin'),
         ];
         $indexFieldName = PostSettings::OPTION_KEY . '[page_index]';
         ?>
         <form method="post" action="options.php" class="ctp-settings-form">
-            <div class="ctp-panel">
-                <?php settings_fields(PostSettings::OPTION_GROUP); ?>
-                <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
+            <div class="ctp-frame">
+                <div class="ctp-panel ctp-panel--columns">
+                    <?php settings_fields(PostSettings::OPTION_GROUP); ?>
+                    <h2><?php esc_html_e('Eigene Seiten', 'churchtools-plugin'); ?></h2>
 
-                <table class="form-table" role="presentation">
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php foreach ($clickLabels as $mode => $label) : ?>
-                                <label class="ctp-radio-block">
-                                    <input type="radio" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
-                                    <?php echo esc_html($label); ?>
-                                </label>
-                            <?php endforeach; ?>
-                            <p class="description">
-                                <?php esc_html_e('Gilt überall, wo Beiträge eingebunden sind – außer ein Eintrag setzt click selbst (siehe „Beiträge → Einbinden“).', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Adresse der Beitragsseiten', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php
-                            DesignTab::renderPageDropdown(
-                                PostSettings::OPTION_KEY . '[page_id]',
-                                $current,
-                                esc_html__('— Keine — keine Beitragsseiten', 'churchtools-plugin'),
-                                [(int) (Settings::get()['detail_page_id'] ?? 0), GroupSettings::get()['page_id']]
-                            );
-                            ?>
-                            <?php if (PostDetailPage::hasPages()) : ?>
+                    <table class="form-table" role="presentation">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <div class="ctp-tile-grid ctp-tile-grid--three" role="radiogroup" aria-label="<?php esc_attr_e('Bei Klick auf eine Kachel', 'churchtools-plugin'); ?>">
+                                    <?php foreach ($clickLabels as $mode => $label) : ?>
+                                        <label class="ctp-tile">
+                                            <input type="radio" name="<?php echo esc_attr(PostSettings::OPTION_KEY . '[click]'); ?>" value="<?php echo esc_attr($mode); ?>" <?php checked($settings['click'], $mode); ?>>
+                                            <span class="ctp-tile__name"><?php echo esc_html($label); ?></span>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Adresse der Beitragsseiten', 'churchtools-plugin'); ?></th>
+                            <td>
                                 <?php
-                                $posts = PostSync::visiblePosts();
-                                $example = $posts !== []
-                                    ? PostDetailPage::urlForPost($posts[0])
-                                    : trailingslashit((string) get_permalink($current)) . 'sommerfest-123/';
+                                DesignTab::renderPageDropdown(
+                                    PostSettings::OPTION_KEY . '[page_id]',
+                                    $current,
+                                    esc_html__('— Keine — keine Beitragsseiten', 'churchtools-plugin'),
+                                    [(int) (Settings::get()['detail_page_id'] ?? 0), GroupSettings::get()['page_id']]
+                                );
                                 ?>
-                                <p class="description">
-                                    <?php esc_html_e('Beiträge liegen dann unter:', 'churchtools-plugin'); ?>
-                                    <code><?php echo esc_html($example); ?></code>
-                                </p>
-                                <?php if ($settings['page_index']) : ?>
-                                    <p class="description">
-                                        <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
-                                        <a href="<?php echo esc_url(DetailSitemaps::url('beitraege')); ?>"><?php echo esc_html(DetailSitemaps::url('beitraege')); ?></a>
+                                <?php if (PostDetailPage::hasPages()) : ?>
+                                    <?php
+                                    $posts = PostSync::visiblePosts();
+                                    $example = $posts !== []
+                                        ? PostDetailPage::urlForPost($posts[0])
+                                        : trailingslashit((string) get_permalink($current)) . 'sommerfest-123/';
+                                    ?>
+                                    <p class="ctp-note">
+                                        <?php esc_html_e('Beiträge liegen dann unter:', 'churchtools-plugin'); ?>
+                                        <code><?php echo esc_html($example); ?></code>
                                     </p>
+                                    <?php if ($settings['page_index']) : ?>
+                                        <p class="ctp-note">
+                                            <?php esc_html_e('Sitemap:', 'churchtools-plugin'); ?>
+                                            <a href="<?php echo esc_url(DetailSitemaps::url('beitraege')); ?>"><?php echo esc_html(DetailSitemaps::url('beitraege')); ?></a>
+                                        </p>
+                                    <?php endif; ?>
                                 <?php endif; ?>
-                            <?php endif; ?>
-                            <p class="description">
-                                <?php esc_html_e('Am besten die Seite mit der Beitragsliste wählen. Wird sie später umbenannt, laufen schon verschickte Links ins Leere. Ohne Seite öffnet „Eigene Seite“ das Popup. Seiten gibt es nur für die gespeicherten Beiträge; ältere verschwinden, die Zahl steht unter „Synchronisation“.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
-                        <td>
-                            <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
-                            <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
-                            <label for="ctp-post-page-index">
-                                <input type="checkbox" id="ctp-post-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
-                                <?php esc_html_e('Beitragsseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
-                            </label>
-                            <p class="description">
-                                <?php esc_html_e('Ab Werk aus, weil Beiträge sich meist an die eigene Gruppe richten.', 'churchtools-plugin'); ?>
-                            </p>
-                        </td>
-                    </tr>
-                </table>
+                                <p class="description">
+                                    <?php esc_html_e('Wird die Seite später umbenannt, führen alte Links ins Leere.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Suchmaschinen', 'churchtools-plugin'); ?></th>
+                            <td>
+                                <?php // Verstecktes Feld vor dem Kaestchen, damit das Ausschalten speicherbar ist. ?>
+                                <input type="hidden" name="<?php echo esc_attr($indexFieldName); ?>" value="0">
+                                <label for="ctp-post-page-index">
+                                    <input type="checkbox" id="ctp-post-page-index" name="<?php echo esc_attr($indexFieldName); ?>" value="1" <?php checked($settings['page_index']); ?>>
+                                    <?php esc_html_e('Beitragsseiten für Suchmaschinen freigeben', 'churchtools-plugin'); ?>
+                                </label>
+                                <p class="description">
+                                    <?php esc_html_e('Beiträge richten sich oft nur an die eigene Gruppe.', 'churchtools-plugin'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <?php SettingsPage::renderSaveBar(); ?>
         </form>
@@ -361,7 +356,7 @@ final class PostsTab
             <?php if (!$facts['enabled']) : ?>
                 <p class="ctp-empty-state"><?php self::renderDisabledHint(); ?></p>
             <?php else : ?>
-                <p class="description">
+                <p class="ctp-note">
                     <?php $fetched = (string) ($stored['fetched'] ?? ''); ?>
                     <?php if ($fetched === '') : ?>
                         <?php esc_html_e('Noch nicht synchronisiert.', 'churchtools-plugin'); ?>
@@ -444,11 +439,7 @@ final class PostsTab
                 <p class="description"><?php self::renderDisabledHint(); ?></p>
             <?php else : ?>
                 <?php
-                SettingsPage::renderActionBar(
-                    'ctp-run-post-sync',
-                    __('Jetzt synchronisieren', 'churchtools-plugin'),
-                    __('Holt die Beiträge öffentlicher Gruppen sofort, unabhängig vom Intervall.', 'churchtools-plugin')
-                );
+                SettingsPage::renderActionBar('ctp-run-post-sync', __('Jetzt synchronisieren', 'churchtools-plugin'));
                 ?>
                 <?php if ($problem !== null) : ?>
                     <div class="notice notice-<?php echo esc_attr($problem['type']); ?> inline">
@@ -458,10 +449,6 @@ final class PostsTab
                 <?php SettingsPage::renderImageWarning(PostSync::getImageWarning(), 'posts'); ?>
                 <?php
                 SettingsPage::renderOverviewRows([
-                    [
-                        'label' => __('Gespeicherte Beiträge', 'churchtools-plugin'),
-                        'value' => (string) $facts['post_count'],
-                    ],
                     [
                         'label' => __('Aus Gruppen', 'churchtools-plugin'),
                         'value' => (string) $facts['group_count'],
@@ -517,12 +504,9 @@ final class PostsTab
         }
         ?>
         <div class="ctp-panel">
-            <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
+            <h2><?php esc_html_e('Einbinden', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Beiträge (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“.', 'churchtools-plugin'); ?>
-            </p>
-            <p class="description">
-                <?php esc_html_e('Ein Klick auf die Kachel öffnet den ganzen Beitrag im Popup oder, unter „Beiträge → Eigene Seiten“ eingestellt, auf einer eigenen Seite. Einen Button nach ChurchTools gibt es nicht, weil ein Beitrag dort keine öffentliche Seite hat.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Block oder WPBakery-Element – alle zeigen dasselbe.', 'churchtools-plugin'); ?>
             </p>
         </div>
 
@@ -560,7 +544,7 @@ final class PostsTab
                 <tbody>
                     <tr>
                         <td><code>groups</code></td>
-                        <td><?php esc_html_e('Nur Beiträge dieser Gruppen, nach ID, kommagetrennt (IDs stehen unter „Beiträge → Beitragsliste“). Leer = alle öffentlichen Gruppen.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Gruppen-IDs, kommagetrennt, leer = alle öffentlichen.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
@@ -569,7 +553,7 @@ final class PostsTab
                             <?php
                             printf(
                                 /* translators: %d: maximum number of posts kept */
-                                esc_html__('Wie viele Beiträge erscheinen, die neuesten zuerst. 0 = alle gespeicherten (höchstens %d).', 'churchtools-plugin'),
+                                esc_html__('Anzahl, 0 = alle gespeicherten (höchstens %d).', 'churchtools-plugin'),
                                 (int) PostSettings::get()['max_posts']
                             );
                             ?>
@@ -578,32 +562,32 @@ final class PostsTab
                     </tr>
                     <tr>
                         <td><code>layout</code></td>
-                        <td><?php esc_html_e('grid: Kachelraster mit Auszug. featured: je Beitrag eine große Kachel, Bild daneben.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('grid = Raster, featured = große Kachel.', 'churchtools-plugin'); ?></td>
                         <td><code>grid</code></td>
                     </tr>
                     <tr>
                         <td><code>columns</code></td>
-                        <td><?php esc_html_e('Höchstens so viele Spalten (2–6), wie in den Inhaltsbereich passen – je Kachel mindestens 240px. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Höchstzahl der Spalten (2–6), nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>
                     </tr>
                     <tr>
                         <td><code>click</code></td>
-                        <td><?php esc_html_e('Was ein Klick auf die Kachel tut: popup, page (eigene Seite), none (nicht klickbar) oder default (wie unter „Beiträge → Eigene Seiten“).', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('popup, page, none oder default (wie unter „Eigene Seiten“).', 'churchtools-plugin'); ?></td>
                         <td><code>default</code></td>
                     </tr>
                     <tr>
                         <td><code>finder</code></td>
-                        <td><?php esc_html_e('1: Knöpfe für die Gruppen über den Beiträgen, ab zwei Gruppen. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('1: Knöpfe je Gruppe, nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>search</code></td>
-                        <td><?php esc_html_e('1: Suchfeld für Titel, Gruppe und Text. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('1: Suchfeld, nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>paging</code></td>
-                        <td><?php esc_html_e('1: Button „Weitere Beiträge anzeigen“, je Klick so viele wie limit. Nur bei grid.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('1: „Weitere Beiträge anzeigen“, nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                 </tbody>

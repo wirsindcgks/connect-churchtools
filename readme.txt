@@ -32,7 +32,7 @@ Das Plugin gleicht ausgewählte Kalender, Gruppen-Homepages und auf Wunsch die B
 1. Unter https://github.com/wirsindcgks/connect-churchtools/releases/latest die Datei `churchtools-plugin-vX.Y.Z.zip` herunterladen – nicht „Source code (zip)“, darin fehlen die gebauten Bestandteile.
 2. Unter Plugins → Installieren → Plugin hochladen installieren und aktivieren. Im Menü erscheint „ChurchTools“.
 3. Einstellungen → Verbindung: Instanz-Namen (`musterkirche` für https://musterkirche.church.tools, bei Instanzen unter krz.tools die ganze Adresse `musterkirche.krz.tools`) und API-Key eintragen, dann „Verbindung testen“.
-4. Termine → Kalender: „Kalender von ChurchTools laden“ und die gewünschten anhaken, optional mit Farbe und Standardbild.
+4. Termine → Kalender: „Kalender laden“ und die gewünschten anhaken, optional mit Farbe und Standardbild.
 5. Übersicht: einmal „Jetzt synchronisieren“. Danach läuft der Abgleich von selbst.
 6. Den Block „Termine (ChurchTools)“, das WPBakery-Element oder einen Shortcode einfügen. Fertige Beispiele stehen je Bereich unter „Einbinden“.
 
@@ -100,7 +100,7 @@ Dieselben drei Namen in der Kategorie „ChurchTools“. Kalendernamen aus einem
 
 = Gruppen =
 
-Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewünschten aktivieren und speichern; der erste Abgleich startet von selbst. Welche Gruppen, Bilder und Filter erscheinen, entscheidet die Homepage in ChurchTools.
+Unter Gruppen → Homepages die „Homepages laden“, die gewünschten aktivieren und speichern; der erste Abgleich startet von selbst. Welche Gruppen, Bilder und Filter erscheinen, entscheidet die Homepage in ChurchTools.
 
 `[ctp_groups homepage="Kleingruppen" finder="1" search="1"]`
 `[ctp_groups groups="514,269" layout="featured"]`
@@ -112,7 +112,7 @@ Unter Gruppen → Homepages die „Homepages von ChurchTools laden“, die gewü
 * `columns` – wie bei den Terminen. Nur `grid`.
 * `finder` – `1` zeigt Knöpfe für Kategorie, Wochentag und Zielgruppe. Nur `grid`.
 * `search` – `1` zeigt das Suchfeld (Name, Kategorie, Wochentag, Zielgruppe, Beschreibung). Nur `grid`.
-* `click` – `default` (Standard, wie unter „Gruppen → Eigene Seiten“), `popup`, `page` oder `none` (seit 2.12).
+* `click` – `default` (Standard, wie unter Gruppen → Eigene Seiten), `popup`, `page` oder `none` (seit 2.12).
 
 Ein Klick auf die Kachel öffnet die Gruppe im Popup mit dem ganzen Text oder, unter Gruppen → Eigene Seiten eingestellt, auf einer eigenen Seite je Gruppe (ab Werk nicht für Suchmaschinen freigegeben; freigegeben stehen sie in `/churchtools-gruppen-sitemap.xml`); nach ChurchTools führt nur der Button „In ChurchTools ansehen“. Unter Gruppen → Synchronisation lässt er sich auf das Popup beschränken oder ausblenden; dort lässt sich auch der Treffpunkt der Gruppen übernehmen und anzeigen (ab Werk aus, öffentlich sichtbar). Hat die Gruppe eine Höchstzahl, stehen die freien Plätze dabei. Ein Knopf im Gruppenfinder erscheint nur, wenn er die Liste eingrenzt; Gruppen für „Jeder“ und solche ohne Zielgruppe passen zu jeder gewählten Zielgruppe.
 
@@ -133,7 +133,7 @@ Ab Werk aus: Unter Beiträge → Synchronisation „Beiträge öffentlicher Grup
 * `finder` – `1` zeigt Knöpfe für die Gruppen, ab zwei Gruppen. Nur `grid`.
 * `search` – `1` zeigt ein Suchfeld für Titel, Gruppe und Text. Nur `grid`.
 * `paging` – `1` zeigt den Button „Weitere Beiträge anzeigen“, je Klick so viele wie `limit`. Nur `grid`.
-* `click` – `default` (Standard, wie unter „Beiträge → Eigene Seiten“), `popup`, `page` oder `none` (seit 2.12).
+* `click` – `default` (Standard, wie unter Beiträge → Eigene Seiten), `popup`, `page` oder `none` (seit 2.12).
 
 Übernommen werden nur Beiträge aus öffentlichen Gruppen, die für alle sichtbar sind, die die Gruppe sehen – mit Titel, Text, Veröffentlichungs- und Ablaufdatum, Gruppe und bis zu vier Bildern. Beiträge nur für Mitglieder, abgelaufene, gesperrte und aus anderen Instanzen eingebundene Beiträge bleiben draußen, auch wenn der API-Key sie sehen darf.
 

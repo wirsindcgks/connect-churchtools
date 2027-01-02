@@ -31,12 +31,9 @@ final class EmbedTab
     {
         ?>
         <div class="ctp-panel">
-            <h2><?php esc_html_e('Drei Wege, dieselbe Darstellung', 'churchtools-plugin'); ?></h2>
+            <h2><?php esc_html_e('Einbinden', 'churchtools-plugin'); ?></h2>
             <p class="description">
-                <?php esc_html_e('Per Shortcode, Gutenberg-Block oder WPBakery-Element „Termine (ChurchTools)“ – alle drei zeigen dasselbe. Das Aussehen kommt aus „Einstellungen → Design“; die Optionen unten gelten nur für den einen Baustein.', 'churchtools-plugin'); ?>
-            </p>
-            <p class="description">
-                <?php esc_html_e('Block und WPBakery-Element bieten dieselben Optionen in ihrer eigenen Seitenleiste an. Zu eigenen Theme-Templates siehe readme.txt.', 'churchtools-plugin'); ?>
+                <?php esc_html_e('Per Shortcode, Block oder WPBakery-Element – alle zeigen dasselbe.', 'churchtools-plugin'); ?>
             </p>
         </div>
         <?php self::renderShortcodeReference(); ?>
@@ -91,9 +88,6 @@ final class EmbedTab
         // Panel darunter, fuer die selteneren Faelle. ?>
         <div class="ctp-panel">
             <h2><?php esc_html_e('Beispiele zum Kopieren', 'churchtools-plugin'); ?></h2>
-            <p class="description">
-                <?php esc_html_e('Fertige Shortcodes für die häufigsten Fälle – der erste aktive Kalender dieser Instanz ist bereits eingesetzt.', 'churchtools-plugin'); ?>
-            </p>
             <ul class="ctp-shortcode-examples">
                 <?php foreach ($examples as $example) : ?>
                     <li>
@@ -109,9 +103,6 @@ final class EmbedTab
 
         <div class="ctp-panel">
             <h2><?php esc_html_e('Alle Attribute', 'churchtools-plugin'); ?></h2>
-            <p class="description">
-                <?php esc_html_e('Jedes Attribut ist optional; ohne Angabe gilt der Standard rechts.', 'churchtools-plugin'); ?>
-            </p>
 
             <table class="widefat striped">
                 <thead>
@@ -124,12 +115,12 @@ final class EmbedTab
                 <tbody>
                     <tr>
                         <td><code>calendar</code></td>
-                        <td><?php esc_html_e('Kommagetrennte Kalender-IDs und/oder -Namen. Leer = alle aktiven Kalender.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Kalender-IDs oder -Namen, kommagetrennt; leer = alle aktiven.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
                         <td><code>tags</code></td>
-                        <td><?php esc_html_e('Nur Termine mit einem dieser Tags: kommagetrennte Tag-Namen und/oder -IDs. Es zählen nur Tags, die im Reiter „Tags“ angehakt sind. Leer = keine Einschränkung.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Tag-Namen oder -IDs, kommagetrennt; nur eingeschaltete Tags zählen.', 'churchtools-plugin'); ?></td>
                         <td>&ndash;</td>
                     </tr>
                     <tr>
@@ -140,7 +131,7 @@ final class EmbedTab
                     <tr>
                         <td><code>limit</code></td>
                         <td>
-                            <?php esc_html_e('Obergrenze, 0 = unbegrenzt. Bei list/grid nur ein Deckel pro Nachlade-Schritt (die Menge bestimmt months), bei upcoming die Gesamtzahl inkl. großer Kachel (0 = 10), bei month ohne Wirkung.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Höchstzahl, 0 = unbegrenzt (bei upcoming 10).', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
@@ -150,7 +141,7 @@ final class EmbedTab
                             <?php
                             printf(
                                 /* translators: %d: globally configured number of months per page. */
-                                esc_html__('Zeitraum pro Seite in Monaten (nur list/grid). 0 = die Einstellung unter „Einstellungen → Design“ (aktuell %d).', 'churchtools-plugin'),
+                                esc_html__('Monate pro Seite, 0 = Wert unter „Design“ (aktuell %d).', 'churchtools-plugin'),
                                 (int) Settings::get()['paging_months']
                             );
                             ?>
@@ -159,43 +150,43 @@ final class EmbedTab
                     </tr>
                     <tr>
                         <td><code>paging</code></td>
-                        <td><?php esc_html_e('Button „Weitere Termine laden“ anzeigen (nur list/grid). 0 = nur der erste Zeitraum, ohne Nachladen.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('0 blendet „Weitere Termine laden“ aus.', 'churchtools-plugin'); ?></td>
                         <td><code>1</code></td>
                     </tr>
                     <tr>
                         <td><code>columns</code></td>
-                        <td><?php esc_html_e('Nur bei Grid-Layout: höchstens so viele Spalten (2–6), wie in den Inhaltsbereich passen – je Kachel mindestens 240px.', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Höchstzahl der Spalten (2–6), nur bei grid.', 'churchtools-plugin'); ?></td>
                         <td><code>3</code></td>
                     </tr>
                     <tr>
                         <td><code>click</code></td>
                         <td>
                             <code>default</code> &middot; <code>none</code> &middot; <code>popup</code> &middot; <code>page</code>
-                            &ndash; <?php esc_html_e('überschreibt das Klickverhalten aus „Einstellungen → Design“ nur für diesen Shortcode', 'churchtools-plugin'); ?>
+                            &ndash; <?php esc_html_e('default = wie unter „Design“', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>default</code></td>
                     </tr>
                     <tr>
                         <td><code>filter</code></td>
                         <td>
-                            <?php esc_html_e('Kalenderfilter-Dropdown anzeigen (nur list/grid/month, nur bei ≥2 Kalendern im Ergebnis)', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Kalenderfilter, ab zwei Kalendern.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>search</code></td>
-                        <td><?php esc_html_e('Freitext-Suchleiste anzeigen (nur list/grid, filtert Titel/Untertitel/Ort; bei month ohne Wirkung)', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Suchfeld für Titel, Untertitel und Ort.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>month_dividers</code></td>
-                        <td><?php esc_html_e('Termine nach Monat gruppiert darstellen (nur list/grid)', 'churchtools-plugin'); ?></td>
+                        <td><?php esc_html_e('Termine nach Monat gruppiert.', 'churchtools-plugin'); ?></td>
                         <td><code>0</code></td>
                     </tr>
                     <tr>
                         <td><code>finder</code></td>
                         <td>
-                            <?php esc_html_e('Eventfinder: Knöpfe für Kalender, Tags und Zeitraum (nur list/grid/month, bei month ohne Zeitraum und Suche); ersetzt filter, nimmt search auf. Der frühere Name eventfinder gilt weiter.', 'churchtools-plugin'); ?>
+                            <?php esc_html_e('Knöpfe für Kalender, Tags und Zeitraum.', 'churchtools-plugin'); ?>
                         </td>
                         <td><code>0</code></td>
                     </tr>
